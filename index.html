@@ -355,6 +355,9 @@ table.svt2{border-collapse:collapse;width:100%;font-size:13px}table.svt2 th{back
 .ctl{padding-left:20px;font-size:14px;line-height:1.7}.ctdoc h3{font-size:15px;margin:12px 0 4px}
 .sgw{margin-top:10px}.sgw canvas{display:block;width:100%;max-width:560px;height:170px;border:1px dashed #9aa6b8;border-radius:8px;background:#fff;touch-action:none;margin:6px 0}
 .ctsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e3e6ec;margin-top:12px;padding-top:12px}.ctsg img{height:80px;border:1px solid #e3e6ec;border-radius:6px}
+.dbb{display:flex;flex-direction:column;gap:8px}.dbr{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr auto 38px;gap:8px;align-items:center;font-size:13px}.dbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbt{background:#eef2f8;border-radius:4px;height:10px;overflow:hidden}.dbt i{display:block;height:100%;background:#004fec;border-radius:4px}.dbr small{color:#888;text-align:right}
+.dbm{display:flex;align-items:flex-end;gap:14px;height:200px;padding:10px 4px}.dbm>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px}.dbm i{display:block;width:60%;max-width:48px;background:#004fec;border-radius:4px 4px 0 0;min-height:2px}.dbm span{color:#666}
+tr.on td{background:#f0f4ff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -847,30 +850,55 @@ RENDER.notify=()=>{const b=$('#ob-body');if(!b)return;const c=ntCfg();
   <div class="tbl"><table class="stack"><thead><tr><th style="width:110px">만든 날</th><th style="width:110px">종류</th><th style="width:120px">회원</th><th>내용</th><th style="width:230px"></th></tr></thead><tbody>${L.length?L.map(([k,o])=>`<tr><td data-l="날짜">${esc(o.d||'')}</td><td data-l="종류"><span class="chip">${esc(lab(o.key))}</span></td><td data-l="회원"><a href="#notify" data-open="${esc(o.mid)}">${esc(mname(o.mid))}</a><div class="meta">${esc(phone(o.to))}</div></td><td data-l="내용" style="white-space:pre-wrap">${esc(o.text)}</td><td data-l="">${obTab==='대기'?`<a class="sm btnlink pri" href="sms:${esc(o.to)}?body=${encodeURIComponent(o.text)}" data-obs="${esc(k)}">📱 문자앱으로</a> <button class="sm" data-obc="${esc(k)}">복사</button> <button class="sm" data-obk="${esc(k)}">건너뛰기</button>`:obTab==='발송'?`<span class="meta">${esc(o.how||'')} ${o.sent?new Date(o.sent).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</span>`:`<button class="sm" data-obr="${esc(k)}">다시 대기로</button>`}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">${obTab==='대기'?'보낼 알림이 없어요.':'기록이 없어요.'}</td></tr>`}</tbody></table></div>`};
 
 /* ---------- 경영 대시보드 ---------- */
-SHELL.dash=()=>`<div class="head"><div><h1 id="h-date"></h1><div class="sub" id="h-sub"></div></div><div class="seg"><button data-go="sched">스케줄러</button><button data-go="members">회원검색</button><button class="pri" data-go="entry">출석 체크</button></div></div>
-<div class="kpis" id="h-k"></div>
-<div class="cols"><div class="panel"><h2>오늘 수업 <span class="note" id="h-lc"></span></h2><ul class="list" id="h-les"></ul></div>
-<div class="panel"><h2>곧 끝나는 이용권 <span class="note">7일 이내 · 잔여 3회 이하</span></h2><ul class="list" id="h-exp"></ul></div>
-<div class="panel"><h2>오늘 입장 <span class="note" id="h-cnt"></span></h2><ul class="list" id="h-today"></ul></div>
-<div class="panel"><h2>오늘 결제</h2><ul class="list" id="h-pay"></ul></div></div><div id="h-start"></div>`;
-RENDER.dash=()=>{
-  const t=D.t,d=pd(t);
-  $('#h-date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
-  $('#h-sub').textContent=`${cfg().name}${me()?' · '+me().name+'님':''}`;
-  const mids=Object.keys(S.members);
-  let act=0;const soon=[];
-  mids.forEach(id=>{const p=mstat(id);if(p&&live(p.info.st)){act++;if(p.info.st==='임박')soon.push(p)}});
-  const tp=paysIn(t).map(x=>x[1]),mp=paysIn(t.slice(0,7)).map(x=>x[1]);
-  const items=(S.sched[t]&&S.sched[t].items||[]).filter(i=>!i.cx).sort((a,b)=>a.time.localeCompare(b.time));
-  const k=[['오늘 매출',won(sumPay(tp)),'sales',`${tp.length}건`],['이번 달 매출',won(sumPay(mp)),'sales',''],['오늘 입장',D.todayList.length+'명','entry-log',''],['오늘 수업',items.length+'건','sched',`예약 ${items.reduce((a,i)=>a+(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기').length,0)}명`],['이용 중인 회원',act+'명','members',`전체 ${mids.length}명`],['곧 끝나는 이용권',soon.length+'건','target','',soon.length>0]];
-  $('#h-k').innerHTML=k.map(([a,b,g,s,h])=>`<button class="kpi${h?' hot':''}" data-go="${g}"><span>${a}</span><b>${esc(b)}</b><small>${esc(s)}</small></button>`).join('');
-  $('#h-lc').textContent=items.length+'건';
-  $('#h-les').innerHTML=items.length?items.map(i=>`<li><span class="meta" style="width:3.2em">${esc(i.time)}</span><div class="grow"><b>${esc(itemTitle(i))}</b><div class="meta">${esc(sname(i.staff))}${i.room?' · '+esc(i.room):''} · ${(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기').length}/${esc(i.cap)}명</div></div><button class="sm" data-item="${esc(t)}|${esc(i.id)}">출결</button></li>`).join(''):'<li class="empty">오늘 수업이 없어요.</li>';
-  soon.sort((a,b)=>a.end.localeCompare(b.end));
-  $('#h-exp').innerHTML=soon.length?soon.slice(0,10).map(p=>`<li><div class="grow"><b>${esc(mname(p.mid))}</b> <span class="meta">${esc(p.name)}</span><div class="meta">${esc(phone(S.members[p.mid]&&S.members[p.mid].phone))} · ${esc(p.info.left)}</div></div><button class="sm" data-open="${esc(p.mid)}">보기</button></li>`).join(''):'<li class="empty">곧 끝나는 이용권이 없어요.</li>';
-  todayList('#h-today','#h-cnt');
-  $('#h-pay').innerHTML=tp.length?tp.sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8).map(p=>`<li><div class="grow">${esc(p.mid&&S.members[p.mid]?S.members[p.mid].name:p.mname||'')} · ${esc(p.item)}<div class="meta">${esc(p.type)} · ${esc(p.method)}${p.staff?' · '+esc(sname(p.staff)):''}</div></div><b>${won(p.amount)}</b></li>`).join(''):'<li class="empty">오늘 결제가 없어요.</li>';
-  $('#h-start').innerHTML=ready&&!mids.length?`<div class="panel" style="margin-top:14px"><h2>처음 시작하기</h2><p>1. <a href="#center">센터 설정</a>에서 센터 이름, 운영 시간, 룸, 락커 수를 정해요. 2. <a href="#staff">직원·강사</a>를 등록해요. 3. <a href="#products">이용권 상품</a>을 만들어요. 4. <a href="#members">회원</a>을 등록하거나 엑셀에서 붙여넣어 옮겨요.</p></div>`:'';
+/* ---------- 통계분석 › 경영 대시보드 (바디코디 AI 경영 대시보드 구성) ---------- */
+let dbTab='sales',dbPer='month',dbSid='',dbYm='';
+SHELL.dash=()=>`<div class="head"><div><h1>경영 대시보드</h1><div class="sub" id="db-sub"></div></div>
+<div class="seg" role="tablist">${[['sales','매출 분석'],['staff','임직원 성과']].map(([k,l])=>`<button data-dbt="${k}" aria-pressed="${dbTab===k}">${l}</button>`).join('')}</div></div><div id="db-body"></div>`;
+BIND.dash=()=>{$('.head [role=tablist]').onclick=e=>{const b=e.target.closest('[data-dbt]');if(!b)return;dbTab=b.dataset.dbt;$$('[data-dbt]').forEach(x=>x.setAttribute('aria-pressed',x===b));RENDER.dash()};
+  $('#db-body').onclick=e=>{const p=e.target.closest('[data-dbp]');if(p){dbPer=p.dataset.dbp;RENDER.dash();return}const s=e.target.closest('[data-dbs]');if(s){dbSid=s.dataset.dbs;RENDER.dash()}};
+  $('#db-body').onchange=e=>{if(e.target.id==='db-ym'){dbYm=e.target.value;RENDER.dash()}if(e.target.id==='db-sid'){dbSid=e.target.value;RENDER.dash()}}};
+const dbPays=(a,b)=>Object.values(S.pays).filter(p=>(p.date||'')>=a&&(p.date||'')<=b);
+const dbSum=L=>L.reduce((x,p)=>x+(+p.amount||0),0);
+const dbGroup=(L,f)=>{const o={};L.forEach(p=>{const k=f(p)||'기타';o[k]=(o[k]||0)+(+p.amount||0)});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const dbBars=(rows,tot)=>rows.length?`<div class="dbb">${rows.map(([k,v])=>`<div class="dbr"><span class="dbl">${esc(k)}</span><span class="dbt"><i style="width:${tot?Math.max(2,Math.round(Math.abs(v)/tot*100)):0}%"></i></span><b>${won(v)}</b><small>${tot?Math.round(v/tot*100):0}%</small></div>`).join('')}</div>`:'<div class="empty">매출이 없어요.</div>';
+const dbCat=p=>{if(p.type==='일반 상품')return'일반 상품';const ps=p.pid&&S.passes[p.pid];if(!ps)return'기타';const c=catOfPass(ps);return({lesson:'개인레슨',group:'그룹수업',entry:'회원권(시설이용)',option:'옵션'})[c]||'기타'};
+const dbPct=(a,b)=>b?`${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}%`:'-';
+function dbLessons(sid,a,b){let n=0;for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;for(const it of(doc.items||[])){if(it.cx||it.type!=='pt'||(sid&&it.staff!==sid))continue;for(const bk of(it.bk||[])){const st=bst(bk,d);if(st==='출석'||st==='결석'||st==='자동결석')n++}}}return n}
+RENDER.dash=()=>{if(!$('#db-body'))return;const t=today(),ym=t.slice(0,7);
+  $('#db-sub').textContent=`${cfg().name} · ${t.replace(/-/g,'.')} 기준 · 결제 금액 기준`;
+  if(dbTab==='sales'){
+    const wkA=monday(t),pr={today:[t,t,'오늘'],week:[wkA,t,'이번 주'],month:[ym+'-01',t,'이번 달']}[dbPer];
+    const L=dbPays(pr[0],pr[1]),tot=dbSum(L);
+    const day=dbSum(dbPays(t,t)),yd=dbSum(dbPays(addD(t,-1),addD(t,-1))),lw=dbSum(dbPays(addD(t,-7),addD(t,-7)));
+    const dim=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),dn=+t.slice(8,10);
+    const mon=dbSum(dbPays(ym+'-01',t)),pm=addM(ym+'-01',-1).slice(0,7),pmSame=dbSum(dbPays(pm+'-01',pm+'-'+pad(Math.min(dn,new Date(+pm.slice(0,4),+pm.slice(5,7),0).getDate()))));
+    const mTot=m=>dbSum(dbPays(m+'-01',m+'-31')),m1=mTot(pm),m2=mTot(addM(ym+'-01',-2).slice(0,7)),m3=mTot(addM(ym+'-01',-3).slice(0,7)),avg3=Math.round((m1+m2+m3)/3);
+    const est=dn?Math.round(mon/dn*dim):0;
+    const months=[];for(let i=5;i>=0;i--){const m=addM(ym+'-01',-i).slice(0,7);months.push([m,i?mTot(m):mon])}const mx=Math.max(1,...months.map(x=>x[1]));
+    $('#db-body').innerHTML=`<div class="seg" style="margin:6px 0 12px">${[['today','오늘'],['week','이번 주'],['month','이번 달']].map(([k,l])=>`<button data-dbp="${k}" aria-pressed="${dbPer===k}">${l}</button>`).join('')}</div>
+    <div class="kpis"><div class="kpi"><span>${pr[2]} 매출</span><b>${won(tot)}</b><small>${L.length}건</small></div>
+    <div class="kpi"><span>오늘 매출</span><b>${won(day)}</b><small>어제 대비 ${dbPct(day,yd)} · 지난주 같은 요일 대비 ${dbPct(day,lw)}</small></div>
+    <div class="kpi"><span>이번 달 매출</span><b>${won(mon)}</b><small>전월 같은 기간 대비 ${dbPct(mon,pmSame)}</small></div>
+    <div class="kpi"><span>3개월 평균 월매출</span><b>${won(avg3)}</b><small>이번 달 ${dbPct(est,avg3)} (예상 기준)</small></div>
+    <div class="kpi hot"><span>이번 달 예상 매출</span><b>${won(est)}</b><small>지금 속도로 ${dim}일까지</small></div></div>
+    <div class="cols"><div class="panel"><h2>이용권별 매출 <span class="note">${pr[2]}</span></h2>${dbBars(dbGroup(L,p=>(p.item||'').replace(/ ×\d+$/,'')).slice(0,10),tot)}</div>
+    <div class="panel"><h2>결제수단별 매출 <span class="note">${pr[2]}</span></h2>${dbBars(dbGroup(L,p=>p.method),tot)}</div>
+    <div class="panel"><h2>판매분류별 매출 <span class="note">${pr[2]}</span></h2>${dbBars(dbGroup(L,p=>p.type),tot)}</div>
+    <div class="panel"><h2>상품 종류별 매출 <span class="note">${pr[2]}</span></h2>${dbBars(dbGroup(L,dbCat),tot)}</div>
+    <div class="panel" style="grid-column:1/-1"><h2>최근 6개월 월매출</h2><div class="dbm">${months.map(([m,v])=>`<div><b>${v?Math.round(v/10000).toLocaleString('ko-KR')+'만':'0'}</b><i style="height:${Math.round(v/mx*140)}px"></i><span>${+m.slice(5)}월</span></div>`).join('')}</div></div></div>`;
+  }else{
+    dbYm=dbYm||ym;const a=dbYm+'-01',b=dbYm+'-31';const L=dbPays(a,b),tot=dbSum(L);
+    const pt=p=>dbCat(p)==='개인레슨';
+    const rows=staffList(true).map(([k,s])=>{const my=L.filter(p=>p.staff===k),ptL=my.filter(pt);return{k,name:s.name,sales:dbSum(my),n:my.length,ptAvg:ptL.length?Math.round(dbSum(ptL)/ptL.length):0,share:tot?Math.round(dbSum(my)/tot*100):0,les:dbLessons(k,a,b)}}).filter(r=>r.sales||r.les||S.staff[r.k].active!==false).sort((x,y)=>y.sales-x.sales||y.les-x.les);
+    if(!dbSid||!S.staff[dbSid])dbSid=rows[0]?rows[0].k:'';
+    const hist=[];for(let i=5;i>=0;i--){const m=addM(dbYm+'-01',-i).slice(0,7);const P=dbPays(m+'-01',m+'-31').filter(p=>p.staff===dbSid);hist.push([m,dbSum(P),dbLessons(dbSid,m+'-01',m+'-31')])}
+    const mx=Math.max(1,...hist.map(h=>h[1]));
+    $('#db-body').innerHTML=`<div class="tools"><input type="month" id="db-ym" value="${esc(dbYm)}" style="width:auto"></div>
+    <div class="kpis"><div class="kpi"><span>${+dbYm.slice(5)}월 전체 매출</span><b>${won(tot)}</b></div><div class="kpi"><span>평균 PT 매출</span><b>${won((()=>{const P=L.filter(pt);return P.length?dbSum(P)/P.length:0})())}</b><small>개인레슨 1건당</small></div><div class="kpi"><span>PT 소진 횟수</span><b>${dbLessons('',a,b)}회</b><small>출석·결석 차감 기준</small></div></div>
+    <div class="panel"><h2>임직원별 성과 비교</h2><div class="scroll"><table class="hrt"><thead><tr><th>임직원</th><th class="num">매출</th><th class="num">판매 건수</th><th class="num">평균 PT 매출</th><th class="num">기여도</th><th class="num">PT 소진 횟수</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="click${r.k===dbSid?' on':''}" data-dbs="${esc(r.k)}"><td><b>${esc(r.name)}</b></td><td class="num">${won(r.sales)}</td><td class="num">${r.n}건</td><td class="num">${won(r.ptAvg)}</td><td class="num">${r.share}%</td><td class="num">${r.les}회</td></tr>`).join(''):'<tr><td colspan="6" class="empty">임직원이 없어요.</td></tr>'}</tbody></table></div></div>
+    <div class="panel" style="margin-top:12px"><h2>개인 월별 성과 <select id="db-sid" style="width:auto;margin-left:8px">${staffOpts(dbSid)}</select></h2>
+    <div class="dbm">${hist.map(([m,v,n])=>`<div><b>${v?Math.round(v/10000).toLocaleString('ko-KR')+'만':'0'}</b><i style="height:${Math.round(v/mx*140)}px"></i><span>${+m.slice(5)}월 · ${n}회</span></div>`).join('')}</div><p class="note">막대는 매출, 아래 숫자는 그달 PT 소진 횟수예요.</p></div>`;
+  }
 };
 function todayList(ls,cs){
   const L=[...D.todayList].sort((a,b)=>b.t.localeCompare(a.t));
@@ -1670,6 +1698,7 @@ function sellForm(mid){
     else put('pays',uid(),{...base,amount:0,method:'미수',at:Date.now()});
     if(pt){const m=S.members[mid];put('members',mid,{...m,points:(+m.points||0)-pt,plog:[...(m.plog||[]),{d:today(),n:-pt,r:p.name+' 결제',by:sname(meId)}]})}
     toast(`이용권을 판매했어요.${p.unpaid?' 미수금 '+won(p.unpaid):''}`);
+    setTimeout(()=>ask('전자계약서를 지금 작성할까요?',()=>ctWrite(mid,pid),'계약서 작성'),400);
   };
 }
 function payEdit(k){
