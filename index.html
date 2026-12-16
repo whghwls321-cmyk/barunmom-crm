@@ -622,8 +622,8 @@ function derive(){
       (lessons[b.m]=lessons[b.m]||[]).push({day,it,b,st});
       if(st==='출석'&&(!last[b.m]||last[b.m]<day))last[b.m]=day;
       if(!b.p)continue;
-      if(st==='출석'||st==='결석'||st==='자동결석')used[b.p]=(used[b.p]||0)+1;
-      else if(st==='예약')resv[b.p]=(resv[b.p]||0)+1;
+      const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;if(st==='출석'||((st==='결석'||st==='자동결석')&&cfg().absDeduct!==false))used[b.p]=(used[b.p]||0)+k1;
+      else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1;
     }}
   for(const[id,m]of Object.entries(S.members))if(m.lastVisit&&(!last[id]||last[id]<m.lastVisit))last[id]=m.lastVisit;
   const byM={};
@@ -1568,7 +1568,9 @@ function drawItem(key){
   $('#box').onclick=e=>{
     const a=e.target.closest('[data-addbk]');
     if(a){const mid=a.dataset.addbk;if((it.bk||[]).some(b=>b.m===mid&&b.st!=='취소'))return toast('이미 예약된 회원이에요.');
-      const p=usable(mid,'lesson'),st=act.length>=it.cap?'대기':'예약';
+      const al=it.allow||(it.cls&&S.classes[it.cls]&&S.classes[it.cls].allow)||[],need=it.ded??1;const p=(D.byM[mid]||[]).filter(x=>(x.info.st==='이용중'||x.info.st==='임박')&&(al.length?al.includes(x.cat):['lesson','group'].includes(passUse(x)))&&d>=x.start&&d<=x.end&&(x.kind!=='count'||x.info.rem-x.info.resv>=need)).sort((x,y)=>x.end.localeCompare(y.end))[0],st=act.length>=it.cap?'대기':'예약';
+      if(al.length&&!p)return toast(`이 수업은 ${al.join(', ')} 이용권으로만 참석할 수 있어요.`);
+      const wl=it.wait??(it.cls&&S.classes[it.cls]?S.classes[it.cls].wait:null);if(st==='대기'&&wl!=null&&(it.bk||[]).filter(b=>b.st==='대기').length>=wl)return toast(wl?`대기 인원(${wl}명)이 다 찼어요.`:'이 수업은 대기를 받지 않아요.');
       const nb={id:uid(),m:mid,p:p?p.id:null,st,at:Date.now()};saveItem(d,{...it,bk:[...(it.bk||[]),nb]});if(st==='예약')notify('book',mid,bkVars(d,it),'b'+nb.id);toast(`${mname(mid)}님 ${st}했어요.${p?'':' 레슨 이용권이 없어 횟수는 차감되지 않아요.'}`);return}
     const b=e.target.closest('[data-bk]');
     if(b){const s=b.dataset.s,was=it.bk.find(x=>x.id===b.dataset.bk);let bk=it.bk.map(x=>x.id===b.dataset.bk?{...x,st:s}:x);
@@ -1579,12 +1581,12 @@ function drawItem(key){
 
 /* ---------- 그룹수업 관리 ---------- */
 SHELL.gclass=()=>`<div class="head"><div><h1>그룹수업 관리</h1><div class="sub">수업을 등록하고 요일·시간을 정하면 기간 동안의 시간표가 한 번에 만들어져요.</div></div><div class="seg"><button class="pri" id="gc-new">그룹수업 등록</button></div></div>
-<div class="tbl scroll"><table class="stack"><thead><tr><th>수업명</th><th>강사</th><th>요일·시간</th><th>수업 시간</th><th>정원</th><th>최소 인원</th><th>룸</th><th>운영 기간</th><th>예정 수업</th><th></th></tr></thead><tbody id="gc-tb"></tbody></table></div>`;
+<div class="tbl scroll"><table class="stack"><thead><tr><th>수업 이름</th><th>강사</th><th>요일·시간</th><th>수업 소요 시간</th><th>수업 정원</th><th>대기 가능 인원</th><th>이용권 차감 횟수</th><th>참석 가능한 이용권</th><th>자동 폐강(최소 인원)</th><th>룸</th><th>운영 기간</th><th>연결된 스케줄</th><th></th></tr></thead><tbody id="gc-tb"></tbody></table></div>`;
 BIND.gclass=()=>{$('#gc-new').onclick=()=>gcForm();
   $('#gc-tb').onclick=e=>{const b=e.target.closest('[data-gc]');if(!b)return;const id=b.dataset.gc;if(b.dataset.a==='edit')gcForm(id);else if(b.dataset.a==='gen')gcGen(id);else if(b.dataset.a==='del')ask('이 그룹수업을 삭제할까요? 예약이 없는 앞으로의 수업도 지워져요.',()=>gcDel(id))}};
 const gcFuture=id=>{const t=today();let n=0;for(const[d,doc]of Object.entries(S.sched))if(d>=t)for(const i of(doc.items||[]))if(i.cls===id&&!i.cx)n++;return n};
 RENDER.gclass=()=>{const L=Object.entries(S.classes||{}).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'','ko'));
-  $('#gc-tb').innerHTML=L.length?L.map(([k,c])=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(sname(c.staff)||'미지정')}</td><td>${esc((c.days||[]).map(x=>'월화수목금토일'[x]).join('·'))} ${esc(c.time)}</td><td>${esc(c.dur)}분</td><td>${esc(c.cap)}명</td><td>${c.min?esc(c.min)+'명':'-'}</td><td>${esc(c.room||'-')}</td><td>${esc(c.start)} ~ ${esc(c.end)}</td><td>${gcFuture(k)}건</td><td><button class="sm" data-gc="${esc(k)}" data-a="gen">시간표 생성</button> <button class="sm" data-gc="${esc(k)}" data-a="edit">수정</button> <button class="sm dan" data-gc="${esc(k)}" data-a="del">삭제</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">등록된 그룹수업이 없어요. 오른쪽 위 버튼으로 등록하세요.</td></tr>'};
+  $('#gc-tb').innerHTML=L.length?L.map(([k,c])=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(sname(c.staff)||'미지정')}</td><td>${esc((c.days||[]).map(x=>'월화수목금토일'[x]).join('·'))} ${esc(c.time)}</td><td>${esc(c.dur)}분</td><td>${esc(c.cap)}명</td><td>${c.wait==null||c.wait===''?'제한 없음':esc(c.wait)+'명'}</td><td>${esc(c.ded??1)}회</td><td>${(c.allow||[]).length?esc(c.allow.join(', ')):'전체'}</td><td>${c.min?esc(c.min)+'명':'-'}</td><td>${esc(c.room||'-')}</td><td>${esc(c.start)} ~ ${esc(c.end)}</td><td>${gcFuture(k)}건</td><td><button class="sm" data-gc="${esc(k)}" data-a="gen">시간표 생성</button> <button class="sm" data-gc="${esc(k)}" data-a="edit">수정</button> <button class="sm dan" data-gc="${esc(k)}" data-a="del">삭제</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">등록된 그룹수업이 없어요. 오른쪽 위 버튼으로 등록하세요.</td></tr>'};
 function gcForm(id){const c=id?S.classes[id]:{name:'',staff:'',days:[0,2,4],time:'19:00',dur:50,cap:10,min:0,room:'',start:today(),end:addM(today(),3)};
   const rooms=(cfg().rooms||'').split(',').map(s=>s.trim()).filter(Boolean);
   modal(`<form id="gcf"><h2>${id?'그룹수업 수정':'그룹수업 등록'}</h2><div class="grid2" style="margin-top:10px">
@@ -1594,18 +1596,21 @@ function gcForm(id){const c=id?S.classes[id]:{name:'',staff:'',days:[0,2,4],time
   <label>수업 시간(분)<input type="number" id="gc-d" min="10" step="5" value="${esc(c.dur)}"></label>
   <label>정원<input type="number" id="gc-c" min="1" value="${esc(c.cap)}"></label>
   <label>최소 인원 (미달 시 폐강 안내)<input type="number" id="gc-m" min="0" value="${esc(c.min||0)}"></label>
+  <label>대기 가능 인원 (비우면 제한 없음)<input type="number" id="gc-wt" min="0" value="${esc(c.wait??'')}"></label>
+  <label>이용권 차감 횟수<input type="number" id="gc-dd" min="0" value="${esc(c.ded??1)}"></label>
   <label>룸<select id="gc-r"><option value="">없음</option>${opt(rooms,c.room)}</select></label>
   <label>운영 시작일<input type="date" id="gc-a" value="${esc(c.start)}"></label>
   <label>운영 종료일<input type="date" id="gc-b" value="${esc(c.end)}"></label>
   </div><div style="margin-top:10px"><span class="note">요일</span><div class="seg" id="gc-w">${[...'월화수목금토일'].map((w,i)=>`<label class="ck"><input type="checkbox" value="${i}" ${(c.days||[]).includes(i)?'checked':''}>${w}</label>`).join('')}</div></div>
+  <div style="margin-top:10px"><span class="note">참석 가능한 이용권 (아무것도 안 고르면 모든 레슨·그룹 이용권)</span><div class="seg" id="gc-al" style="flex-wrap:wrap">${[...new Set(Object.values(S.products).map(x=>x.cat).filter(Boolean))].map(k=>`<label class="ck"><input type="checkbox" value="${esc(k)}" ${(c.allow||[]).includes(k)?'checked':''}>${esc(k)}</label>`).join('')}</div></div>
   <div class="row"><button type="button" data-x>취소</button><button class="pri">${id?'저장':'등록하고 시간표 생성'}</button></div></form>`,null,1);
   $('#gcf').onsubmit=e=>{e.preventDefault();const days=$$('#gc-w input:checked').map(x=>+x.value);if(!days.length)return toast('요일을 하나 이상 골라 주세요.');
-    const o={...c,name:val('gc-n'),staff:val('gc-s'),time:val('gc-t'),dur:num('gc-d')||50,cap:num('gc-c')||1,min:num('gc-m'),room:val('gc-r'),start:val('gc-a')||today(),end:val('gc-b')||addM(today(),3),days,at:c.at||Date.now()};
+    const o={...c,name:val('gc-n'),staff:val('gc-s'),time:val('gc-t'),dur:num('gc-d')||50,cap:num('gc-c')||1,min:num('gc-m'),wait:val('gc-wt')===''?null:num('gc-wt'),ded:val('gc-dd')===''?1:num('gc-dd'),allow:$$('#gc-al input:checked').map(x=>x.value),room:val('gc-r'),start:val('gc-a')||today(),end:val('gc-b')||addM(today(),3),days,at:c.at||Date.now()};
     const k=id||uid();put('classes',k,o);close();if(!id)setTimeout(()=>gcGen(k),50);else toast('저장했어요. 바뀐 내용은 앞으로 만드는 시간표부터 적용돼요.')}}
 function gcGen(id){const c=S.classes[id];if(!c)return;let n=0;const t=today();
   for(let d=c.start<t?t:c.start;d<=c.end;d=addD(d,1)){const w=(pd(d).getDay()+6)%7;if(!c.days.includes(w))continue;
     const doc=S.sched[d]||{items:[]};if((doc.items||[]).some(i=>i.cls===id&&i.time===c.time))continue;
-    put('sched',d,{items:[...(doc.items||[]),{id:uid(),type:'group',cls:id,name:c.name,time:c.time,dur:c.dur,staff:c.staff,room:c.room,cap:c.cap,min:c.min,bk:[]}]});n++}
+    put('sched',d,{items:[...(doc.items||[]),{id:uid(),type:'group',cls:id,name:c.name,time:c.time,dur:c.dur,staff:c.staff,room:c.room,cap:c.cap,min:c.min,wait:c.wait??null,ded:c.ded??1,allow:c.allow||[],bk:[]}]});n++}
   toast(n?`${c.name} 수업 ${n}건을 시간표에 넣었어요.`:'새로 만들 수업이 없어요. 이미 시간표에 있어요.')}
 function gcDel(id){const t=today();let n=0;
   for(const[d,doc]of Object.entries(S.sched)){if(d<t)continue;const keep=(doc.items||[]).filter(i=>!(i.cls===id&&!(i.bk||[]).some(b=>b.st!=='취소')));if(keep.length!==(doc.items||[]).length){n+=(doc.items||[]).length-keep.length;put('sched',d,{items:keep})}}
@@ -3030,12 +3035,12 @@ RENDER.stats=()=>{const t=today(),months=[...Array(12)].map((_,i)=>ds(new Date(p
 /* ---------- 센터관리 ---------- */
 SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(canAdm||mode!=='db')&&!window.BM_WEB?'<div class="panel" style="margin-bottom:14px;border-color:#004fec"><h2>새 서버로 옮기기</h2><p class="meta">직원이 claude.ai 계정 없이 쓰는 새 주소로 옮길 때, 지금 데이터를 한 파일로 내려받아요. 회원 개인정보가 들어 있으니 새 서버에 올린 뒤 파일은 지워 주세요.</p><button class="pri" id="exp-go">새 서버로 옮길 파일 내려받기</button></div>':''}
 <div class="cols"><form class="panel" id="cf2"><h2>기본 정보</h2><div class="grid2"><label>센터 이름<input id="ce-n"></label><label>운영 시작(시)<input type="number" id="ce-o" min="0" max="23"></label><label>운영 종료(시)<input type="number" id="ce-c" min="1" max="24"></label><label>락커 수<input type="number" id="ce-l" min="0" max="999"></label></div>
-<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><label style="margin-top:8px">그룹수업 자동 폐강 (최소 인원 미달 시)<select id="ce-ax"><option value="0">사용 안 함</option><option value="1">수업 1시간 전</option><option value="2">수업 2시간 전</option><option value="3">수업 3시간 전</option><option value="6">수업 6시간 전</option><option value="12">수업 12시간 전</option></select></label><h3 style="margin-top:14px">개인레슨 예약 설정 (센터 통합)</h3><div class="grid2"><label>수업 시간 단위(분)<select id="ce-ru"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>60</option></select></label><label>예약 가능 기간(일 뒤까지)<input type="number" id="ce-ro" min="0"></label><label>예약 마감(수업 몇 분 전)<input type="number" id="ce-rb" min="0"></label><label>취소 마감(수업 몇 분 전)<input type="number" id="ce-rc" min="0"></label></div><p class="note">강사별로 다르게 하려면 인사관리 › 임직원 상세 › 예약 설정에서 바꿔요.</p><div class="row"><button class="pri">저장</button></div></form>
+<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><label style="margin-top:8px">그룹수업 자동 폐강 (최소 인원 미달 시)<select id="ce-ax"><option value="0">사용 안 함</option><option value="1">수업 1시간 전</option><option value="2">수업 2시간 전</option><option value="3">수업 3시간 전</option><option value="6">수업 6시간 전</option><option value="12">수업 12시간 전</option></select></label><h3 style="margin-top:14px">개인레슨 예약 설정 (센터 통합)</h3><div class="grid2"><label>수업 시간 단위(분)<select id="ce-ru"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>60</option></select></label><label>예약 가능 기간(일 뒤까지)<input type="number" id="ce-ro" min="0"></label><label>예약 마감(수업 몇 분 전)<input type="number" id="ce-rb" min="0"></label><label>취소 마감(수업 몇 분 전)<input type="number" id="ce-rc" min="0"></label></div><label style="margin-top:8px">결석 시 이용권 차감<select id="ce-ad"><option value="1">이용권 차감 (결석도 1회 사용)</option><option value="0">이용권 미차감</option></select></label><p class="note">강사별로 다르게 하려면 인사관리 › 임직원 상세 › 예약 설정에서 바꿔요.</p><div class="row"><button class="pri">저장</button></div></form>
 <div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원용 앱 (회원이 직접 예약·홀딩 신청)</li></ul></div></div>`;
 BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:Date.now(),cols:{}};COLS.forEach(c=>{if(!['pw','joinreq','staffself'].includes(c))o.cols[c]=S[c]});let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
   const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;$('#ce-o').value=c.open;$('#ce-c').value=c.closeH;$('#ce-l').value=c.lockers;$('#ce-r').value=c.rooms;
-  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r'),autoCx:+val('ce-ax')||0,resv:{unit:+val('ce-ru')||30,openDays:num('ce-ro'),bookBefore:num('ce-rb'),cxBefore:num('ce-rc')}});toast('저장했어요.')};$('#ce-ax').value=String(cfg().autoCx||0);{const r=staffResv('');$('#ce-ru').value=String(r.unit);$('#ce-ro').value=r.openDays;$('#ce-rb').value=r.bookBefore;$('#ce-rc').value=r.cxBefore}
+  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r'),autoCx:+val('ce-ax')||0,resv:{unit:+val('ce-ru')||30,openDays:num('ce-ro'),bookBefore:num('ce-rb'),cxBefore:num('ce-rc')},absDeduct:val('ce-ad')!=='0'});toast('저장했어요.')};$('#ce-ad').value=cfg().absDeduct===false?'0':'1';$('#ce-ax').value=String(cfg().autoCx||0);{const r=staffResv('');$('#ce-ru').value=String(r.unit);$('#ce-ro').value=r.openDays;$('#ce-rb').value=r.bookBefore;$('#ce-rc').value=r.cxBefore}
   $('#ce-json').onclick=()=>copy(JSON.stringify(S),'전체 데이터를 복사했어요.')};
 RENDER.center=()=>{$('#ce-cnt').textContent=`회원 ${Object.keys(S.members).length}명 · 이용권 ${Object.keys(S.passes).length}건 · 결제 ${Object.keys(S.pays).length}건 · 상품 ${Object.keys(S.products).length}개 · 직원 ${Object.keys(S.staff).length}명`};
 
