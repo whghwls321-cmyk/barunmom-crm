@@ -3584,6 +3584,46 @@ RENDER.expquery=()=>{if(!$('#eq-c'))return;const c1=$('#eq-c'),v1=c1.value;c1.in
 function exPayForm(k){const x=S.exp[k];if(!x)return;modal(`<form id="exp2"><h2>미지급 결제</h2><p class="sub">${esc(x.vendor||'')} ${esc(x.name||'')} · 미지급 ${won(x.unpaid)}</p><div class="grid2"><label>결제 금액<input type="number" id="ep-a" min="1" max="${+x.unpaid}" value="${+x.unpaid}"></label><label>수단<select id="ep-m">${opt([['card','카드'],['bank','이체'],['cash','현금']])}</select></label></div><div class="row"><button type="button" data-x>취소</button><button class="pri">결제</button></div></form>`,null,1);
   $('#exp2').onsubmit=e=>{e.preventDefault();const a=Math.min(num('ep-a'),+x.unpaid);if(!(a>0))return;const p={...exPay(x)};p[val('ep-m')]=(+p[val('ep-m')]||0)+a;put('exp',k,{...x,pay:p,unpaid:(+x.unpaid)-a,amount:exAmt(x)+a,log:[...(x.log||[]),{t:`미지급 ${won(a)} 결제`,at:today(),by:sname(meId)}]});close();toast('결제했어요.')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-expay]');if(b)exPayForm(b.dataset.expay)});
+/* ===== v4: 일반 상품 판매·매출조회 (바디코디식) ===== */
+function goodsSell(mid){const L=Object.entries(S.goods||{}).filter(([,g])=>!g.hidden);
+  if(!L.length){toast('판매할 일반 상품이 없어요. 센터관리 › 일반 상품 관리에서 먼저 추가하세요.');return}
+  modal(`<form id="gs"><h2>일반 상품 판매 · ${esc(mname(mid))}</h2><div class="grid2"><label>상품<select id="gs-g">${opt(L.map(([k,g])=>[k,`${g.name} (${won(g.price)})`]))}</select></label><label>수량<input id="gs-q" type="number" min="1" value="1"></label>
+  <label>할인금액<input id="gs-dc" type="number" min="0" step="100" value="0"></label><label>미수금<input id="gs-u" type="number" min="0" step="100" value="0"></label>
+  <label>결제 수단<select id="gs-m">${opt(METHODS)}</select></label><label>판매 담당<select id="gs-s"><option value="">없음</option>${staffOpts(meId)}</select></label><label>결제일<input type="date" id="gs-d" value="${today()}"></label><label>메모<input id="gs-n"></label></div><p class="note" id="gs-t"></p><div class="row"><button type="button" data-x>취소</button><button class="pri">판매</button></div></form>`,null,1);
+  const tot=()=>{const g=S.goods[val('gs-g')],ls=(g?+g.price:0)*(num('gs-q')||1),pay=ls-num('gs-dc')-num('gs-u');$('#gs-t').textContent=`정가 ${won(ls)} · 결제금액 ${won(pay)}${g&&g.stock!==''&&g.stock!=null?` · 재고 ${g.stock}개`:''}`};tot();['gs-g','gs-q','gs-dc','gs-u'].forEach(k=>$('#'+k).oninput=tot);$('#gs-g').onchange=tot;
+  $('#gs').onsubmit=e=>{e.preventDefault();const gid=val('gs-g'),g=S.goods[gid],q=num('gs-q')||1;if(g.stock!==''&&g.stock!=null&&+g.stock<q)return toast('재고가 모자라요.');
+    const ls=(+g.price)*q,dc=num('gs-dc'),up=num('gs-u');if(dc+up>ls)return toast('할인·미수금이 정가보다 커요.');const left=g.stock!==''&&g.stock!=null?+g.stock-q:'';
+    put('pays',uid(),{mid,mname:mname(mid),gid,qty:q,unit:+g.price,list:ls,disc:dc,unpaid:up,item:`${g.name}${q>1?' ×'+q:''}`,amount:ls-dc-up,method:val('gs-m'),type:'일반 상품',gk:'결제',stockAfter:left,staff:val('gs-s'),note:val('gs-n'),date:val('gs-d')||today(),at:Date.now()});
+    if(left!=='')put('goods',gid,{...g,stock:left});close();toast('일반 상품을 판매했어요.');openMember(mid,'pay')}}
+const gsK=p=>p.gk||(+p.amount<0?'환불':'결제');
+let gsPage=0;
+SHELL.goodsales=()=>{const[a,b]=qrRange('month');return`<div class="head"><div><h1>일반 상품 매출조회</h1><div class="sub">회원에게 판매한 일반 상품(음료, 용품 등)의 매출이에요.</div></div></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="date" id="gsl-a" value="${a}"><span>부터</span><input type="date" id="gsl-b" value="${b}"><span>까지</span>${qrBar('gsl','month')}</div>
+<div class="tools" style="flex-wrap:wrap"><select id="gsl-g"></select><select id="gsl-k2">${opt([['','결제 분류 전체'],['결제','결제'],['취소','취소'],['환불','환불']])}</select><select id="gsl-s"></select><select id="gsl-m"></select><button class="pri" id="gsl-go">조회</button></div></div>
+<h2>일반 상품 매출내역 요약</h2><div class="kpis" id="gsl-k"></div>
+<div class="panel"><h2>일반 상품 매출내역 목록</h2><div class="tools"><input type="search" id="gsl-q" placeholder="회원·상품 검색" autocomplete="off"><button id="gsl-dl">다운로드</button><span class="grow"></span><select id="gsl-ps">${opt(PSZ,'20')}</select></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th>결제일시</th><th>회원명</th><th>연락처</th><th>판매상품</th><th>결제분류</th><th class="num">단가</th><th class="num">수량</th><th class="num">정가</th><th class="num">할인금액</th><th class="num">결제금액</th><th>결제수단</th><th class="num">미수금액</th><th class="num">판매 후 재고량</th><th>결제 담당자</th><th>메모</th><th>기타</th></tr></thead><tbody id="gsl-tb"></tbody></table></div><div class="mspg" id="gsl-pg"></div></div>`};
+const gsRows2=()=>{const a=val('gsl-a'),b=val('gsl-b'),g=val('gsl-g'),k=val('gsl-k2'),s=val('gsl-s'),m=val('gsl-m'),q=(val('gsl-q')||'').trim();
+  return Object.entries(S.pays).filter(([,p])=>p.type==='일반 상품'&&(p.date||'')>=a&&(p.date||'')<=b&&(!g||p.gid===g)&&(!k||gsK(p)===k)&&(!s||(p.staff||'')===s)&&(!m||p.method===m)&&(!q||(p.item||'').includes(q)||(p.mname||mname(p.mid)||'').includes(q))).sort((x,y)=>(y[1].date||'').localeCompare(x[1].date||'')||(+y[1].at||0)-(+x[1].at||0))};
+BIND.goodsales=()=>{const re=()=>{gsPage=0;RENDER.goodsales()};qrBind('gsl',re);$('#gsl-go').onclick=re;['gsl-a','gsl-b','gsl-g','gsl-k2','gsl-s','gsl-m','gsl-ps'].forEach(k=>$('#'+k).onchange=re);$('#gsl-q').oninput=re;
+  $('#gsl-dl').onclick=()=>{const L=gsRows2();dlCsv(`일반상품매출_${val('gsl-a')}_${val('gsl-b')}`,['결제일시','회원명','연락처','판매상품','결제분류','단가','수량','정가','할인금액','결제금액','결제수단','미수금액','판매 후 재고량','결제 담당자','메모'],L.map(([,p])=>{const m=S.members[p.mid]||{};return[p.date+slTime(p),p.mname||m.name||'',phone(m.phone),p.item,gsK(p),p.unit||'',p.qty||1,p.list||Math.abs(+p.amount||0),p.disc||0,p.amount,p.method,p.unpaid||0,p.stockAfter??'',sname(p.staff),p.note||'']}))};
+  $('#gsl-tb').onclick=e=>{const c=e.target.closest('[data-gscx]');if(c){gsCancel(c.dataset.gscx);return}const r=e.target.closest('[data-gm]');if(r&&S.members[r.dataset.gm])openMember(r.dataset.gm,'pay')}};
+RENDER.goodsales=()=>{if(!$('#gsl-tb'))return;
+  const g1=$('#gsl-g'),v1=g1.value;g1.innerHTML='<option value="">상품명 전체</option>'+opt(Object.entries(S.goods||{}).map(([k,g])=>[k,g.name]),v1);
+  const s1=$('#gsl-s'),v2=s1.value;s1.innerHTML='<option value="">담당자 전체</option>'+opt(staffList(true).map(([k,s])=>[k,s.name]),v2);
+  const m1=$('#gsl-m'),v3=m1.value;m1.innerHTML='<option value="">결제 수단 전체</option>'+opt(METHODS,v3);
+  const L=gsRows2(),P=L.map(x=>x[1]),pos=P.filter(p=>gsK(p)==='결제');
+  $('#gsl-k').innerHTML=[['판매금액',won(pos.reduce((a,p)=>a+(+p.list||+p.amount||0)-(+p.disc||0),0))],['결제금액',won(pos.reduce((a,p)=>a+(+p.amount||0),0))],['환불금액',won(-P.filter(p=>gsK(p)!=='결제').reduce((a,p)=>a+(+p.amount||0),0))],['미수금액',won(pos.reduce((a,p)=>a+(+p.unpaid||0),0))]].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+  const ps=+val('gsl-ps')||20,np=Math.max(1,Math.ceil(L.length/ps));if(gsPage>=np)gsPage=np-1;
+  const done=new Set(Object.values(S.pays).filter(p=>p.ref).map(p=>p.ref));
+  $('#gsl-tb').innerHTML=L.length?L.slice(gsPage*ps,(gsPage+1)*ps).map(([k,p])=>{const m=S.members[p.mid]||{};return`<tr class="click" data-gm="${esc(p.mid)}"><td>${esc(p.date+slTime(p))}</td><td>${esc(p.mname||m.name||'')}</td><td>${esc(phone(m.phone))}</td><td>${esc(p.item)}</td><td>${esc(gsK(p))}</td><td class="num">${p.unit?won(p.unit):'-'}</td><td class="num">${esc(p.qty||1)}</td><td class="num">${won(p.list||Math.abs(+p.amount||0))}</td><td class="num">${won(p.disc||0)}</td><td class="num"><b style="${+p.amount<0?'color:var(--bad)':''}">${won(p.amount)}</b></td><td>${esc(p.method||'')}</td><td class="num">${won(p.unpaid||0)}</td><td class="num">${p.stockAfter===''||p.stockAfter==null?'-':esc(p.stockAfter)}</td><td>${esc(sname(p.staff))}</td><td>${esc(p.note||'')}</td><td>${gsK(p)==='결제'&&!done.has(k)?`<button class="sm" data-gscx="${esc(k)}">취소·환불</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="16" class="empty">검색 결과가 없어요.</td></tr>';
+  pager($('#gsl-pg'),gsPage,np,i=>{gsPage=i;RENDER.goodsales()})};
+function gsCancel(k){const p=S.pays[k];if(!p)return;const amt=+p.amount||0;
+  modal(`<form id="gsc"><h2>일반 상품 취소·환불</h2><p class="sub">${esc(p.mname||'')} · ${esc(p.item)} · 결제 ${won(amt)}</p><div class="grid2"><label>구분<select id="gsc-k">${opt([['취소','결제 취소 (당일·카드 취소)'],['환불','환불 (돈 돌려줌)']],p.date===today()?'취소':'환불')}</select></label><label>환불 금액<input type="number" id="gsc-a" min="0" max="${amt}" value="${amt}"></label><label>환불 수단<select id="gsc-m">${opt(METHODS,p.method)}</select></label><label><input type="checkbox" id="gsc-st" checked> 재고 되돌리기</label></div><label style="margin-top:8px">사유<input id="gsc-n"></label><div class="row"><button type="button" data-x>닫기</button><button class="pri dan">처리</button></div></form>`,null,1);
+  $('#gsc').onsubmit=e=>{e.preventDefault();const kd=val('gsc-k'),a=Math.min(num('gsc-a'),amt);const g=S.goods[p.gid];let left='';
+    if($('#gsc-st').checked&&g&&g.stock!==''&&g.stock!=null){left=+g.stock+(+p.qty||1);put('goods',p.gid,{...g,stock:left})}
+    put('pays',uid(),{mid:p.mid,mname:p.mname,gid:p.gid,qty:-(+p.qty||1),unit:p.unit,list:-(+p.list||amt),item:p.item+' '+val('gsc-k'),amount:-a,method:val('gsc-m'),type:'일반 상품',gk:val('gsc-k'),ref:k,stockAfter:left,staff:meId,note:val('gsc-n'),date:today(),at:Date.now()});
+    close();toast(kd+' 처리했어요.')}}
 
 ROUTE_P.expquery='지출내역 조회';
 
