@@ -40,14 +40,14 @@ begin
   select data into m from docs where col='members' and id=mid;
   res := jsonb_build_object(
     'mid',mid,
-    'center',coalesce((select data from docs where col='settings' and id='center'),'{}'::jsonb)->'name',
+    'center',(select jsonb_build_object('name',data->'name','tel',data->'tel','addr',data->'addr','absDeduct',data->'absDeduct') from docs where col='settings' and id='center'),
     'cfg',jsonb_build_object('show',sh,'notice',cfg->'notice','pin',coalesce((cfg->>'pin')::boolean,false)),
     'member',jsonb_build_object('name',m->'name','phone',m->'phone','birth',m->'birth','gender',m->'gender','joined',m->'joined','points',m->'points','staff',m->'staff','no',m->'no','smsOff',m->'smsOff'),
     'staff',(select coalesce(jsonb_object_agg(id,data->'name'),'{}'::jsonb) from docs where col='staff'),
     'passes',(select coalesce(jsonb_object_agg(id,data),'{}'::jsonb) from docs where col='passes' and data->>'mid'=mid),
     'pays',case when coalesce((sh->>'pays')::boolean,true) then (select coalesce(jsonb_object_agg(id,data-'note'-'staff'),'{}'::jsonb) from docs where col='pays' and data->>'mid'=mid) else '{}'::jsonb end,
     'sched',(select coalesce(jsonb_object_agg(s.id,s.items),'{}'::jsonb) from (
-        select d2.id, jsonb_agg(jsonb_build_object('id',it->'id','time',it->'time','dur',it->'dur','type',it->'type','name',it->'name','staff',it->'staff','cx',it->'cx',
+        select d2.id, jsonb_agg(jsonb_build_object('id',it->'id','time',it->'time','dur',it->'dur','type',it->'type','name',it->'name','staff',it->'staff','cx',it->'cx','ded',it->'ded',
           'bk',(select jsonb_agg(b) from jsonb_array_elements(it->'bk') b where b->>'m'=mid))) items
         from docs d2, jsonb_array_elements(d2.data->'items') it
         where d2.col='sched' and exists(select 1 from jsonb_array_elements(it->'bk') b where b->>'m'=mid)
