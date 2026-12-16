@@ -504,7 +504,20 @@ async function after(justReg){await loadAcct();if(!acct)return showRegister();if
   try{sessionStorage.setItem('bm-auth',sess.user.id)}catch(e){}
   if(justReg&&acct.role==='대표'){return showImport(true)}
   if(/[?&]import\b/.test(location.search)&&acct.role==='대표')return showImport(false);
+  let rl='';try{rl=localStorage.getItem('bm-role')||''}catch(e){}
+  if(rl==='staff'&&acct.role==='대표'&&!sessionStorage.getItem('bm-pv'))return pickStaff();
+  if(sessionStorage.getItem('bm-pv'))pvBanner();
   hide();readyRes()}
+async function pickStaff(){gate('<h2>불러오는 중…</h2>');const {data}=await sb.from('docs').select('id,data').eq('col','staff');
+  const L=(data||[]).filter(r=>r.data&&r.data.active!==false&&r.data.role!=='대표').sort((a,b)=>(a.data.name||'').localeCompare(b.data.name||'','ko'));
+  gate(`<h2>직원 화면 미리보기</h2><p>대표님 계정이에요. 어느 직원의 화면으로 볼지 골라 주세요. 그 직원의 권한대로 메뉴와 회원이 보여요.</p><div style="display:grid;gap:6px">${L.map(r=>`<button type="button" data-pv="${esc(r.id)}">${esc(r.data.name)} <span style="color:#6b7486;font-weight:500">· ${esc(r.data.role||'')}</span></button>`).join('')||'<p>등록된 직원이 없어요.</p>'}</div><button type="button" class="ln" id="pv-own">대표 화면으로 들어가기</button>`);
+  document.querySelectorAll('#sbg [data-pv]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('gymboard-me',b.dataset.pv);sessionStorage.setItem('bm-act','1');sessionStorage.setItem('bm-pv',b.dataset.pv)}catch(e){}pvBanner();hide();readyRes()});
+  $g('#pv-own').onclick=()=>{try{localStorage.setItem('bm-role','owner')}catch(e){}hide();readyRes()}}
+function pvBanner(){document.documentElement.classList.add('bm-pv');if($g('#pvb'))return;const b=document.createElement('div');b.id='pvb';
+  b.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9000;background:#1d2433;color:#fff;border-radius:22px;padding:8px 8px 8px 16px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:calc(100vw - 20px)';
+  b.innerHTML='<span>직원 화면 미리보기 중</span><button type="button" style="font:inherit;font-weight:700;border:0;border-radius:16px;padding:6px 12px;background:#fff;color:#004FEC;cursor:pointer">대표 화면으로</button>';
+  b.querySelector('button').onclick=()=>{try{sessionStorage.removeItem('bm-pv');sessionStorage.removeItem('bm-act');localStorage.setItem('bm-role','owner');localStorage.removeItem('gymboard-me')}catch(e){}location.reload()};
+  const st=document.createElement('style');st.textContent='html.bm-pv #me-s{display:none}';document.head.append(st);document.body.append(b)}
 function showImport(first){gate(`<h2>기존 데이터 가져오기</h2><p>예전 바른몸 CRM(claude.ai)의 센터 설정 › "새 서버로 옮길 파일 내려받기"로 받은 파일을 골라 주세요. 같은 항목은 덮어써요.</p><input type="file" id="si-f" accept=".json,application/json"><div class="er"></div><button class="p" id="si-go">가져오기</button><button id="si-skip">${first?'나중에 할게요':'닫기'}</button>`);
   $g('#si-skip').onclick=()=>{hide();readyRes()};
   $g('#si-go').onclick=async()=>{const f=$g('#si-f').files[0];if(!f)return err('파일을 골라 주세요.');let o;try{o=JSON.parse(await f.text())}catch(e){return err('파일을 읽지 못했어요.')}
@@ -606,7 +619,9 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   g.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{MB.lim[b.dataset.more]=(MB.lim[b.dataset.more]||30)+50;mbRender()});
   g.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>mbCt(b.dataset.ct));
   $g('#mb-out').onclick=()=>{try{localStorage.removeItem('bm-member')}catch(e){}MB.d=null;g.remove();showLogin('member')};
-  $g('#mb-rf').onclick=()=>mbLogin(MB.cred,true,true)}
+  $g('#mb-rf').onclick=()=>mbLogin(MB.cred,true,true);
+  if(MB.pv&&!$g('#mbpv')){const b=document.createElement('div');b.id='mbpv';b.style.cssText='position:sticky;top:0;z-index:2;background:#1d2433;color:#fff;font-size:13px;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap';b.innerHTML='<span>대표 미리보기: 이 회원에게 보이는 화면이에요</span><button type="button" style="font:inherit;font-weight:700;border:0;border-radius:14px;padding:4px 10px;background:#fff;color:#004FEC;cursor:pointer" data-a="pick">다른 회원</button><button type="button" style="font:inherit;font-weight:700;border:0;border-radius:14px;padding:4px 10px;background:#fff;color:#004FEC;cursor:pointer" data-a="own">대표 화면으로</button>';g.prepend(b);
+    b.onclick=e=>{const a=e.target.dataset.a;if(!a)return;MB.d=null;g.remove();if(a==='pick')return pickMember(acct&&acct.phone);try{localStorage.setItem('bm-role','owner');localStorage.removeItem('bm-member')}catch(x){}history.replaceState(null,'',location.pathname);location.reload()}}}
 function mbCt(k){const x=(MB.d.contracts||{})[k];if(!x)return;let html='';try{html=x.kind==='join'&&typeof ctJoinDoc==='function'?ctJoinDoc(x)+ctSignBlock(x):`<h2>${esc(x.title||'계약서')}</h2><p>작성일 ${esc(x.date)}</p>${x.sign?`<img src="${esc(x.sign)}" style="height:60px">`:''}`}catch(e){html='<p>계약서를 표시하지 못했어요.</p>'}
   const g=$g('#mbp');g.innerHTML=`<div class="w"><div class="top"><button id="mb-bk">← 돌아가기</button><span class="sp"></span><button id="mb-pr">인쇄·PDF 저장</button></div><div class="doc" id="mb-doc">${html}</div></div>`;
   $g('#mb-bk').onclick=()=>mbRender();
@@ -623,8 +638,20 @@ async function mbLogin(cr,auto,refresh){MB.cred=cr;const btn=$g('#ml button.p');
   MB.d=data;mbRender()}
 function memberForm(cr){cr=cr||{};return `<form id="ml"><label>이름<input id="ml-n" required maxlength="20" autocomplete="name" value="${esc(cr.nm||'')}"></label><label>휴대폰 번호<input id="ml-p" inputmode="tel" autocomplete="tel" required placeholder="010-0000-0000" value="${esc(cr.ph||'')}"></label>
   <label id="ml-pinw" style="display:none"><span>비밀번호(PIN)</span><input id="ml-pin" type="password" inputmode="numeric" minlength="4" maxlength="6" autocomplete="current-password"></label>
-  <label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="ml-k" checked style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 바로 보기)</label><div class="er"></div><button class="p">내 정보 보기</button></form><p>센터에 등록한 이름과 휴대폰 번호를 넣으면 내 이용권·예약·결제 내역을 볼 수 있어요.</p>`}
-function bindMember(){$g('#ml').onsubmit=e=>{e.preventDefault();err('');const pin=$g('#ml-pinw').style.display==='none'?null:$g('#ml-pin').value.trim();mbLogin({nm:$g('#ml-n').value.trim(),ph:mdig($g('#ml-p').value),pin,keep:$g('#ml-k').checked})}}
+  <label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="ml-k" checked style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 바로 보기)</label><div class="er"></div><button class="p">내 정보 보기</button></form><p>센터에 등록한 이름과 휴대폰 번호를 넣으면 내 이용권·예약·결제 내역을 볼 수 있어요.</p><button type="button" class="ln" id="ml-pv">대표 계정으로 회원 화면 미리보기</button>`}
+async function ownerMb(){if(sess){await loadAcct();if(acct&&acct.role==='대표')return pickMember()}
+  gate(`<h2>회원 화면 미리보기</h2><p>대표님 휴대폰 번호와 비밀번호로 로그인하면, 고른 회원에게 보이는 화면을 그대로 볼 수 있어요.</p><form id="ol"><label>휴대폰 번호<input id="ol-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000"></label><label>비밀번호<input id="ol-w" type="password" autocomplete="current-password" required></label><div class="er"></div><button class="p">로그인</button></form><button type="button" class="ln" id="ol-b">← 회원 로그인으로</button>`);
+  $g('#ol-b').onclick=()=>showLogin('member');
+  $g('#ol').onsubmit=async e=>{e.preventDefault();err('');const {data,error}=await sb.auth.signInWithPassword({email:mail($g('#ol-p').value),password:$g('#ol-w').value});if(error)return err('휴대폰 번호 또는 비밀번호가 맞지 않아요.');
+    sess=data.session;try{sessionStorage.setItem('bm-live','1')}catch(x){}await loadAcct();if(!acct||acct.role!=='대표'){err('대표 계정만 미리보기를 할 수 있어요.');return}pickMember(acct.phone)}}
+async function pickMember(myPh){gate('<h2>불러오는 중…</h2>');const {data}=await sb.from('docs').select('id,data->name,data->phone,data->deleted').eq('col','members');
+  const M=(data||[]).filter(r=>r.name&&!r.deleted);const me=M.find(r=>myPh&&mdig(r.phone)===mdig(myPh));
+  gate(`<h2>어느 회원 화면을 볼까요?</h2><input id="pm-q" placeholder="회원 이름 또는 번호 뒷자리" style="font:inherit;font-size:16px;padding:11px 12px;border:1px solid #d5dbe6;border-radius:10px"><div id="pm-r" style="display:grid;gap:6px;max-height:50vh;overflow:auto"></div><div class="er"></div><button type="button" class="ln" id="pm-b">← 회원 로그인으로</button>`);
+  const draw=()=>{const q=$g('#pm-q').value.trim();const L=(q?M.filter(r=>r.name.includes(q)||mdig(r.phone).endsWith(mdig(q))&&mdig(q).length>=3):(me?[me]:[])).slice(0,20);
+    $g('#pm-r').innerHTML=L.map(r=>`<button type="button" data-pm="${esc(r.id)}">${esc(r.name)} <span style="color:#6b7486;font-weight:500">· ${esc(mph(r.phone))}</span></button>`).join('')||'<p>이름으로 찾아 주세요.</p>'};
+  $g('#pm-q').oninput=draw;draw();$g('#pm-b').onclick=()=>showLogin('member');
+  $g('#pm-r').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;const r=M.find(x=>x.id===b.dataset.pm);MB.pv=true;mbLogin({nm:r.name,ph:mdig(r.phone)})}}
+function bindMember(){const pv=$g('#ml-pv');if(pv)pv.onclick=()=>ownerMb();$g('#ml').onsubmit=e=>{e.preventDefault();err('');const pin=$g('#ml-pinw').style.display==='none'?null:$g('#ml-pin').value.trim();mbLogin({nm:$g('#ml-n').value.trim(),ph:mdig($g('#ml-p').value),pin,keep:$g('#ml-k').checked})}}
 async function start(){if(!window.supabase||!CFG.url){gate('<h2>서버 설정이 아직 없어요</h2><p>잠시 후 다시 열어 주세요.</p>');return}
   sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});window.SB=sb;
   const {data}=await sb.auth.getSession();sess=data.session;let ls={};try{ls=localStorage}catch(e){}
