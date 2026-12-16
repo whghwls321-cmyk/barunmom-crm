@@ -142,6 +142,26 @@ tr.click:hover td{background:var(--card)}
 .lk button b{font-size:17px}
 .lk .u{background:var(--skyl);border-color:var(--sky)}
 .lk .x{border-color:var(--bad)}
+.msbar{display:flex;gap:8px;max-width:680px;margin:6px auto 12px}.msbar input{flex:1}
+.msq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-bottom:14px}
+.msq .lbl{background:var(--blue);color:#fff;border-radius:6px;padding:7px 12px;font-size:13px;font-weight:700}
+.msq button{font-size:13px;min-height:32px;background:#eef1f6;border:1px solid #d9dfe9;border-radius:6px;color:#3a4352;font-weight:500}
+.msq button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.msadv{width:100%;border-collapse:collapse;font-size:13px;border-top:2px solid var(--ink);background:#fff}
+.msadv th{background:#f5f7fb;text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;width:120px;vertical-align:middle}
+.msadv td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.msadv .ck{display:inline-flex;gap:4px;margin-right:12px;white-space:nowrap;font-size:13px}
+.msadv input,.msadv select{font-size:13px;min-height:32px;height:32px;padding:3px 8px;width:auto}.msadv input[type=date]{width:138px}.msadv input.n{width:60px}.msadv select{max-width:230px}.msadv input[type=checkbox],.msadv input[type=radio]{height:auto;min-height:0;width:auto}#ms-per{width:auto;min-height:32px;font-size:13px}
+.msadv .auto,.msadv tr.auto>th,.msadv tr.auto>td{background:#fff6cc}.autot{font-style:normal;font-size:11px;background:#ffcf3f;color:#5a4300;border-radius:4px;padding:1px 5px;margin-left:4px}
+.msadv .note{font-size:12px;margin-top:4px}.msadv td:has(input[type=date]){white-space:nowrap}
+.msdays button{min-height:28px;font-size:12px;padding:0 8px;margin-right:2px}.msdays button.on{background:var(--skyl);border-color:var(--blue);color:var(--blue)}
+.msbtns{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.lnk{background:none;border:0;color:var(--blue);font-weight:600;min-height:28px}
+.msbulk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.msbulk button{min-height:32px;font-size:13px}
+.msinfo{background:#fff8d6;border:1px solid #f0dc8a;padding:8px 12px;border-radius:6px;font-size:13px;margin:8px 0}
+.mstbl{font-size:13px}.mstbl th{cursor:pointer;white-space:nowrap}.mstbl td{white-space:nowrap}
+.mspg{display:flex;gap:4px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}.mspg button{min-height:30px;min-width:32px;padding:0 8px}.mspg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .quick button{border-radius:999px;font-size:13px;min-height:34px}
 .quick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1520,46 +1540,227 @@ RENDER.bookings=()=>{const c=val('bk-r')==='custom';$('#bk-a').style.display=$('
   $('#bk-s').textContent=`${R.length}건 · 예약 ${cnt('예약')} · 출석 ${cnt('출석')} · 결석 ${cnt('결석')+cnt('자동결석')} · 취소 ${cnt('취소')}`;
   $('#bk-tb').innerHTML=R.length?R.slice(0,500).map(r=>`<tr><td>${esc(r.day)} (${wd(r.day)})</td><td>${esc(r.it.time)}</td><td><a href="#bookings" data-open="${esc(r.bk.m)}">${esc(mname(r.bk.m))}</a></td><td>${esc(phone(S.members[r.bk.m]&&S.members[r.bk.m].phone))}</td><td>${esc(sname(r.it.staff))}</td><td>${esc(r.p?r.p.name:(r.it.name||''))}</td><td>${r.seq&&r.p?esc(r.seq+'/'+r.p.total):''}</td><td>${esc(r.rem)}</td><td>${chip(r.st)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">예약 내역이 없어요.</td></tr>'};
 
-/* ---------- 고객관리: 회원검색 ---------- */
-let mQuick='all',mLimit=100,mSort='name',mStaff='';
-const QUICK=[['all','전체'],['live','유효 회원'],['soon','만료 임박'],['low','잔여 3회 이하'],['hold','홀딩 중'],['exp','만료 회원'],['none','이용권 없음'],['new','이번 달 신규'],['absent','30일 미출석'],['birth','이번 달 생일'],['unpaid','미수금'],['nosms','문자 거부']];
-function quickOk(r,k){const t=D.t,p=r.p;switch(k){
-  case'live':return p&&live(r.st);case'soon':return r.st==='임박'&&p.info.dl<=7;case'low':return p&&live(r.st)&&p.info.rem!==null&&p.info.rem<=3;case'hold':return r.st==='정지중';
-  case'exp':return r.st==='만료'||r.st==='환불';case'none':return!p;case'new':return(r.m.joined||'').startsWith(t.slice(0,7));case'absent':return p&&live(r.st)&&diff(D.last[r.id]||p.start,t)>=30;
-  case'birth':return(r.m.birth||'').slice(5,7)===t.slice(5,7);case'unpaid':return(D.byM[r.id]||[]).some(x=>+x.unpaid>0&&!x.refunded);case'nosms':return!!r.m.smsOff;default:return true}}
-SHELL.members=()=>`<div class="head"><div><h1>회원검색</h1><div class="sub" id="m-sub"></div></div><div class="seg"><button id="m-import">엑셀에서 붙여넣기</button><button id="m-csv">목록 복사</button><button class="pri" id="m-new">회원 등록</button></div></div>
-<div class="quick" id="m-quick">${QUICK.map(([k,l])=>`<button data-q="${k}" aria-pressed="${k===mQuick}">${l}</button>`).join('')}</div>
-<div class="tools"><input type="search" id="m-q" placeholder="이름, 전화번호, 회원번호" autocomplete="off"><select id="m-staff" aria-label="담당자"></select><select id="m-g" aria-label="성별">${opt([['','성별 전체'],'여','남'])}</select>
-<select id="m-sort" aria-label="정렬">${opt([['name','이름순'],['end','만료일순'],['recent','최근 방문순'],['paid','결제금액순'],['new','최근 등록순']],mSort)}</select></div>
-<div class="tbl scroll"><table class="stack"><thead><tr><th>이름</th><th>회원번호</th><th>연락처</th><th>이용권</th><th>상태</th><th>남은 기간</th><th>담당</th><th>최근 방문</th></tr></thead><tbody id="m-tb"></tbody></table></div><div id="m-more"></div>`;
-BIND.members=()=>{
-  $('#m-quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;mQuick=b.dataset.q;$$('#m-quick button').forEach(x=>x.setAttribute('aria-pressed',x===b));RENDER.members()};
-  ['m-q','m-g'].forEach(i=>$('#'+i).oninput=()=>RENDER.members());$('#m-staff').onchange=()=>{mStaff=val('m-staff');RENDER.members()};$('#m-sort').onchange=()=>{mSort=val('m-sort');RENDER.members()};
-  $('#m-new').onclick=()=>memberForm();$('#m-import').onclick=importForm;
-  $('#m-csv').onclick=()=>{const rows=memberRows();copy(['이름\t회원번호\t연락처\t성별\t생년월일\t가입일\t담당\t이용권\t상태\t종료일\t남은 횟수',...rows.map(r=>[r.m.name,r.m.no||'',phone(r.m.phone),r.m.gender,r.m.birth,r.m.joined,sname(r.m.staff),r.p?r.p.name:'',r.st,r.p?r.p.end:'',r.p&&r.p.info.rem!==null?r.p.info.rem:''].join('\t'))].join('\n'),`${rows.length}명 목록을 복사했어요. 엑셀에 붙여넣으세요.`)};
-};
-function memberRows(){
-  const qs=val('m-q'),dg=digits(qs),g=val('m-g');
-  let rows=Object.entries(S.members).filter(([id])=>mineM(id)).map(([id,m])=>{const p=mstat(id);return{id,m,p,st:p?p.info.st:'없음'}});
-  if(qs)rows=rows.filter(r=>(r.m.name||'').includes(qs)||(dg&&(digits(r.m.phone).includes(dg)||String(r.m.no||'')===dg)));
-  if(mQuick!=='all')rows=rows.filter(r=>quickOk(r,mQuick));
-  if(mStaff)rows=rows.filter(r=>r.m.staff===mStaff||(r.p&&r.p.trainer===mStaff));
-  if(g)rows=rows.filter(r=>r.m.gender===g);
-  const paid={};Object.entries(S.members).forEach(([k,m])=>paid[k]=+m.paidTotal||0);Object.values(S.pays).forEach(p=>{if(p.mid)paid[p.mid]=(paid[p.mid]||0)+(+p.amount||0)});
-  const SO={name:(a,b)=>(a.m.name||'').localeCompare(b.m.name||'','ko'),end:(a,b)=>(a.p?a.p.end:'9').localeCompare(b.p?b.p.end:'9'),recent:(a,b)=>(D.last[b.id]||'').localeCompare(D.last[a.id]||''),paid:(a,b)=>(paid[b.id]||0)-(paid[a.id]||0),new:(a,b)=>(b.m.joined||'').localeCompare(a.m.joined||'')};
-  return rows.sort(SO[mSort]||SO.name);
+/* ---------- 고객관리: 회원검색 (바디코디 상세검색과 같은 조건·동작) ---------- */
+const SRC_BC=['전단지','간판','현수막','워크인','회원추천','지인추천','블로그','페이스북','인스타그램','홈페이지','온라인배너','인터넷 검색','키워드 광고','기업제휴','재등록','기타'];
+const MS_TYPES=[['all','전체회원'],['live','유효회원'],['hold','홀딩회원'],['nopay','미결제회원'],['unpaid','미수금회원'],['exp','만료회원']];
+const MS_CLS=[['패키지','패키지'],['개인레슨','개인레슨'],['그룹수업','그룹수업'],['회원권','회원권(시설이용)'],['옵션','옵션이용']];
+const passCls=p=>p.cls||(p.use==='entry'?'회원권':p.use==='group'?'그룹수업':p.use==='option'?'옵션':'개인레슨');
+const monthEnd=s=>addD(addM(s.slice(0,8)+'01',1),-1);
+const msDef=()=>({type:'live',cls:[],cat:'',prod:'',stop:false,hold:'inc',kind:[],vcMode:'all',vcYm:today().slice(0,7),vcDays:'30',vcN:'',vcOp:'ge',payP:'all',payA:'',payB:'',payN:'',payOp:'',ageG:'',g:'',sms:'',bm:[],src:[],grp:'',mst:'',pst:'',tst:'',tA:'',tB:'',exA:'',exB:'',exT:'last',lvA:'',lvB:'',lpA:'',lpB:'',fpA:'',fpB:'',ssA:'',ssB:'',remN:'',remOp:'le',rgA:'',rgB:'',photo:''});
+let msF=msDef(),msQ='',msKey='',msAuto=new Set(),msOpen=true,msPage=1,msPer=25,msSortK='name',msSortD=1,msSel=new Set(),msAt='',msLast=[];
+const MS_QUICK=[
+ ['o1','#잔여횟수 3회 이하 회원',()=>({type:'live',remN:'3',remOp:'le'})],
+ ['o2','#개인레슨 잔여3회 이하 회원',()=>({type:'live',cls:['개인레슨'],remN:'3',remOp:'le'})],
+ ['o3','#그룹수업 잔여3회 이하 회원',()=>({type:'live',cls:['그룹수업'],remN:'3',remOp:'le'})],
+ ['o4','#5일 이내 기간 만료 회원',t=>({type:'live',exT:'last',exA:t,exB:addD(t,5)})],
+ ['o5','#이번달 내 기간 만료 회원',t=>({type:'live',exT:'last',exA:t,exB:monthEnd(t)})],
+ ['o6','#다음달 내 기간 만료 회원',t=>{const n=addM(t.slice(0,8)+'01',1);return{type:'live',exT:'last',exA:n,exB:monthEnd(n)}}],
+ ['o7','#이번달 생일 회원',t=>({type:'all',bm:[String(+t.slice(5,7))]})],
+ ['e1x','#PT 7일 안 만료',t=>({type:'live',cls:['개인레슨'],exT:'last',exA:t,exB:addD(t,7)})],
+ ['r7','#PT 남았는데 7일 안 끝',t=>({type:'live',cls:['개인레슨'],exT:'last',exA:t,exB:addD(t,7),remN:'3',remOp:'ge'})],
+ ['l30','#PT 끝나고 재등록 안 함',t=>({type:'exp',cls:['개인레슨'],exT:'last',exA:addD(t,-30),exB:addD(t,-1)})],
+ ['r3cold','#PT 3회 이하 · 2주 안 옴',()=>({type:'live',cls:['개인레슨'],vcMode:'recent',vcDays:'14',vcN:'0',vcOp:'le',remN:'3',remOp:'le'})],
+ ['vnew','#신규 2주 · 2회 이하',t=>({type:'live',vcMode:'recent',vcDays:'14',vcN:'2',vcOp:'le',rgA:addD(t,-13),rgB:t})]];
+const msIn=(v,a,b)=>!!v&&(!a||v>=a)&&(!b||v<=b);
+function msPayRange(f,t){const y=+t.slice(0,4),m0=t.slice(0,8)+'01';switch(f.payP){
+  case'cur':return[m0,t];case'prev':{const p=addM(m0,-1);return[p,monthEnd(p)]}case'1m':return[addM(t,-1),t];case'3m':return[addM(t,-3),t];
+  case'year':return[y+'-01-01',t];case'lastyear':return[(y-1)+'-01-01',(y-1)+'-12-31'];case'custom':return[f.payA,f.payB];default:return['','']}}
+function msVisits(id){const L=[];(D.lessons[id]||[]).forEach(x=>{if(x.st==='출석')L.push(x.day)});(D.visits[id]||[]).forEach(x=>L.push(x.day));return L}
+function msRows(){
+  const f=msF,t=today(),qs=msQ.trim(),dg=digits(qs),payBy={};
+  Object.values(S.pays).forEach(p=>{if(p.mid)(payBy[p.mid]=payBy[p.mid]||[]).push(p)});
+  const pr=f.prod&&S.products[f.prod];const[pa,pb]=msPayRange(f,t);
+  const passF=!!(f.cls.length||f.cat||f.prod||f.kind.length);
+  const pf=p=>(!f.cls.length||f.cls.includes(passCls(p)))&&(!f.cat||(p.cat||'기타')===f.cat)&&(!pr||p.name===pr.name||prodOfPass(p)===f.prod)&&(!f.kind.length||f.kind.includes(p.kind==='count'?'count':'period'));
+  const out=[];
+  for(const[id,m]of Object.entries(S.members)){
+    if(!m||m.deleted||!mineM(id))continue;
+    if(qs&&!((m.name||'').includes(qs)||(dg.length>=3&&digits(m.phone).includes(dg))||String(m.no||'')===qs||(m.memo||'').includes(qs)))continue;
+    const all=D.byM[id]||[],valid=all.filter(p=>live(p.info.st)||p.info.st==='예정'),pays=payBy[id]||[];
+    let base;
+    switch(f.type){
+      case'live':if(!valid.length)continue;base=valid;break;
+      case'hold':base=all.filter(p=>p.info.st==='정지중');if(!base.length)continue;break;
+      case'exp':if(!all.length||valid.length)continue;base=all;break;
+      case'nopay':if(all.length||pays.length||+m.paidTotal)continue;base=all;break;
+      case'unpaid':base=all.filter(p=>!p.refunded&&+p.unpaid>0);if(!base.length)continue;break;
+      default:base=all}
+    const sp=passF?base.filter(pf):base;
+    if(passF&&!sp.length)continue;
+    if(passF&&f.hold==='only'&&valid.some(p=>!pf(p)))continue;
+    const ag=age(m.birth);
+    if(f.ageG!==''){if(ag==='')continue;const g=+f.ageG;if(g===0?ag>=10:g===50?ag<50:Math.floor(ag/10)*10!==g)continue}
+    if(f.g&&m.gender!==f.g)continue;
+    if(f.sms==='y'&&m.smsOff)continue;if(f.sms==='n'&&!m.smsOff)continue;
+    if(f.bm.length&&!(m.birth&&f.bm.includes(String(+m.birth.slice(5,7)))))continue;
+    if(f.src.length&&!f.src.includes(m.source||'미입력'))continue;
+    if(f.grp&&(m.group||'')!==f.grp)continue;
+    if(f.mst&&m.staff!==f.mst)continue;
+    if(f.pst&&!base.some(p=>p.trainer===f.pst))continue;
+    if(f.tst&&!(D.lessons[id]||[]).some(x=>x.st==='출석'&&x.it.staff===f.tst&&(!f.tA||x.day>=f.tA)&&(!f.tB||x.day<=f.tB)))continue;
+    const isV=p=>live(p.info.st)||p.info.st==='예정',spv=sp.filter(isV),spx=spv.length?spv:sp;const ends=all.map(p=>p.end).filter(Boolean).sort(),lastEnd=ends[ends.length-1]||'';
+    if(f.exA||f.exB){if(f.exT==='each'?!sp.some(p=>msIn(p.end,f.exA,f.exB)):!msIn(lastEnd,f.exA,f.exB))continue}
+    const lv=D.last[id]||'';if((f.lvA||f.lvB)&&!msIn(lv,f.lvA,f.lvB))continue;
+    const pd2=pays.filter(p=>+p.amount>0).map(p=>p.date).filter(Boolean).sort();
+    const fp=pd2[0]||m.firstPay||'',lp=pd2[pd2.length-1]||m.lastPay||'';
+    if((f.fpA||f.fpB)&&!msIn(fp,f.fpA,f.fpB))continue;
+    if((f.lpA||f.lpB)&&!msIn(lp,f.lpA,f.lpB))continue;
+    if((f.ssA||f.ssB)&&!sp.some(p=>msIn(p.start,f.ssA,f.ssB)))continue;
+    const cp=spx.filter(p=>p.info.rem!==null),rem=cp.reduce((a,p)=>a+Math.max(0,p.info.rem),0);
+    if(f.remN!==''){if(!cp.length)continue;if(f.remOp==='ge'?rem<+f.remN:rem>+f.remN)continue}
+    if((f.rgA||f.rgB)&&!msIn(m.joined,f.rgA,f.rgB))continue;
+    if(f.photo==='y'&&!m.photo)continue;if(f.photo==='n'&&m.photo)continue;
+    const vd=msVisits(id);let vc;
+    if(f.vcMode==='ym')vc=vd.filter(d=>d.startsWith(f.vcYm)).length;
+    else if(f.vcMode==='recent'){const a=addD(t,-((+f.vcDays||30)-1));vc=vd.filter(d=>d>=a&&d<=t).length}
+    else vc=Math.max(vd.length,+m.visitBase||0);
+    if(f.vcN!==''&&(f.vcOp==='ge'?vc<+f.vcN:vc>+f.vcN))continue;
+    const ids=new Set(sp.map(p=>p.id));
+    const ps=pays.filter(p=>(!passF||ids.has(p.pid))&&(!pa||(p.date||'')>=pa)&&(!pb||(p.date||'')<=pb));
+    const paySum=ps.length||pa||passF?ps.reduce((a,p)=>a+(+p.amount||0),0):(+m.paidTotal||0);
+    if(f.payOp&&f.payN!==''&&(f.payOp==='ge'?paySum<+f.payN:paySum>+f.payN))continue;
+    const ve=spv.map(p=>p.end).sort()[0]||spx.map(p=>p.end).sort().pop()||'';
+    out.push({id,m,sp,age:ag,lastEnd,spEnd:ve,rem:cp.length?rem:'',vc,paySum,fp,lp,lv,pinfo:spx.length?spx[0].name+(spx.length>1?` 외 ${spx.length-1}개`:''):''});
+  }
+  const K={name:r=>r.m.name||'',g:r=>r.m.gender||'',age:r=>r.age===''?-1:r.age,birth:r=>r.m.birth||'',phone:r=>digits(r.m.phone),point:r=>+r.m.points||0,fp:r=>r.fp,lp:r=>r.lp,pass:r=>r.pinfo,lastEnd:r=>r.lastEnd,spEnd:r=>r.spEnd,rem:r=>r.rem===''?-1:r.rem,lv:r=>r.lv,vc:r=>r.vc,grp:r=>r.m.group||'',sms:r=>r.m.smsOff?1:0,staff:r=>sname(r.m.staff),no:r=>+r.m.no||0,joined:r=>r.m.joined||'',pay:r=>r.paySum};
+  const k=K[msSortK]||K.name;
+  return out.sort((a,b)=>{const x=k(a),y=k(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko'))*msSortD||(a.m.name||'').localeCompare(b.m.name||'','ko')});
 }
-RENDER.members=()=>{
-  $('#m-staff').innerHTML=`<option value="">담당자 전체</option>`+staffOpts(mStaff);
-  const rows=memberRows(),total=Object.keys(S.members).filter(mineM).length;
-  $('#m-sub').textContent=`전체 ${total}명`+(rows.length!==total?` · 검색 결과 ${rows.length}명`:'');
-  $('#m-tb').innerHTML=rows.length?rows.slice(0,mLimit).map(r=>`<tr class="click" tabindex="0" data-open="${esc(r.id)}"><td><b>${esc(r.m.name)}</b> <span class="note">${esc(r.m.gender||'')}${age(r.m.birth)!==''?' '+age(r.m.birth):''}</span></td><td>${esc(r.m.no||'')}</td><td>${esc(phone(r.m.phone))}</td><td>${r.p?esc(r.p.name):''}</td><td>${chip(r.st)}</td><td>${r.p?esc(r.p.info.left):''}</td><td>${esc(sname(r.p&&r.p.trainer||r.m.staff))}</td><td>${D.last[r.id]?esc(D.last[r.id]):''}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">${ready?(total?'조건에 맞는 회원이 없어요.':'아직 등록된 회원이 없어요.'):'불러오는 중…'}</td></tr>`;
-  $('#m-more').innerHTML=rows.length>mLimit?`<div class="row" style="justify-content:center"><button id="m-mb">${rows.length-mLimit}명 더 보기</button></div>`:'';
-  if($('#m-mb'))$('#m-mb').onclick=()=>{mLimit+=300;RENDER.members()};
+function msPanel(){
+  const f=msF,A=(...k)=>k.some(x=>msAuto.has(x))?' class="auto"':'',AT=(...k)=>k.some(x=>msAuto.has(x))?' <i class="autot">자동</i>':'';
+  const rad=(n,v,l,cur)=>`<label class="ck"><input type="radio" name="${n}" value="${esc(v)}" ${String(cur)===String(v)?'checked':''}> ${esc(l)}</label>`;
+  const cb=(n,v,l,arr)=>`<label class="ck"><input type="checkbox" name="${n}" value="${esc(v)}" ${arr.includes(String(v))?'checked':''}> ${esc(l)}</label>`;
+  const dr=(a,b)=>`<input type="date" id="ms-${a}" value="${esc(f[a])}"> ~ <input type="date" id="ms-${b}" value="${esc(f[b])}">`;
+  const vis=([,p])=>f.stop||!p.hidden;
+  const cats=[...new Set(Object.entries(S.products).filter(vis).map(([,p])=>p.cat||'기타'))].sort((a,b)=>a.localeCompare(b,'ko'));
+  const prods=f.cat?Object.entries(S.products).filter(vis).filter(([,p])=>(p.cat||'기타')===f.cat).sort((a,b)=>(a[1].order??999)-(b[1].order??999)):[];
+  const groups=[...new Set([...Object.values(S.members).map(m=>m&&m.group).filter(Boolean),...((S.settings.mgroups&&S.settings.mgroups.list)||[])])].sort();
+  const yms=[];for(let i=0;i<36;i++)yms.push(addM(today().slice(0,8)+'01',-i).slice(0,7));
+  const allSt=`<option value="">담당자를 선택해 주세요.</option>`+opt(Object.entries(S.staff).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'','ko')).map(([k,s])=>[k,s.name+(s.active===false?' (퇴사)':'')]),'');
+  const stSel=(id,v)=>`<select id="ms-${id}">${allSt.replace(`value="${esc(v)}"`,`value="${esc(v)}" selected`)}</select>`;
+  return`<table class="msadv"><tbody>
+<tr${A('type')}><th>회원구분${AT('type')}</th><td colspan="5">${MS_TYPES.map(([v,l])=>rad('ms-type',v,l,f.type)).join('')}</td></tr>
+<tr><th${A('cls')}>이용권 분류${AT('cls')}</th><td${A('cls')}>${MS_CLS.map(([v,l])=>cb('ms-cls',v,l,f.cls)).join('')}</td>
+ <th>이용권 종류</th><td><select id="ms-cat"><option value="">이용권 종류를 선택해 주세요.</option>${opt(cats,f.cat)}</select><label class="ck" style="margin-top:4px"><input type="checkbox" id="ms-stop" ${f.stop?'checked':''}> 판매중지 이용권 보기</label></td>
+ <th>이용권 상품</th><td><select id="ms-prod" ${f.cat?'':'disabled'}><option value="">이용권 상품을 선택해 주세요.</option>${opt(prods.map(([k,p])=>[k,p.name]),f.prod)}</select><div class="note">※ 이용권 종류를 먼저 선택해 주세요.</div></td></tr>
+<tr><th>보유 조건</th><td colspan="5">${rad('ms-hold','inc','선택한 이용권을 포함',f.hold)}${rad('ms-hold','only','선택한 이용권만 보유',f.hold)}</td></tr>
+<tr><th>이용권 속성</th><td>${cb('ms-kind','period','기간제',f.kind)}${cb('ms-kind','count','횟수제',f.kind)}</td>
+ <th${A('vcN')}>누적 방문 수${AT('vcN')}</th><td colspan="3"${A('vcN')}>${rad('ms-vcm','all','전체기간',f.vcMode)}${rad('ms-vcm','ym','년월',f.vcMode)}<select id="ms-vym" style="width:110px">${opt(yms,f.vcYm)}</select> ${rad('ms-vcm','recent','최근',f.vcMode)}<span class="msdays">${[7,14,30,60].map(n=>`<button type="button" data-vd="${n}" class="${String(n)===String(f.vcDays)?'on':''}">${n}일</button>`).join('')}</span><input class="n" id="ms-vd" inputmode="numeric" value="${esc(f.vcDays)}"> 일 이내 &nbsp; <input class="n" id="ms-vcn" inputmode="numeric" value="${esc(f.vcN)}" placeholder="횟수"> 회 <select id="ms-vco">${opt([['ge','이상'],['le','이하']],f.vcOp)}</select></td></tr>
+<tr><th>총 결제금액</th><td colspan="5"><select id="ms-payp">${opt([['all','전체기간'],['cur','당월'],['prev','전월'],['1m','최근 1개월'],['3m','최근 3개월'],['year','올해'],['lastyear','작년'],['custom','직접지정']],f.payP)}</select> ${dr('payA','payB')} <input id="ms-payn" inputmode="numeric" value="${esc(f.payN)}" placeholder="금액(원)" style="width:130px"> 원 <select id="ms-payo">${opt([['','범위 미적용'],['ge','이상'],['le','이하']],f.payOp)}</select><div class="note">실제 결제 완료 금액(환불·취소 제외) + 일반상품 결제. 이용권을 선택하면 해당 이용권 결제액만 집계됩니다.</div></td></tr>
+<tr><th>나이</th><td><select id="ms-age">${opt([['','나이를 선택해 주세요.'],['0','10대 미만'],['10','10대'],['20','20대'],['30','30대'],['40','40대'],['50','50대 이상']],f.ageG)}</select></td>
+ <th>성별</th><td>${rad('ms-g','','전체',f.g)}${rad('ms-g','남','남성',f.g)}${rad('ms-g','여','여성',f.g)}</td>
+ <th>SMS 동의 여부</th><td>${rad('ms-sms','','전체',f.sms)}${rad('ms-sms','y','동의',f.sms)}${rad('ms-sms','n','미동의',f.sms)}</td></tr>
+<tr${A('bm')}><th>생일 월${AT('bm')}</th><td colspan="5">${Array.from({length:12},(_,i)=>cb('ms-bm',i+1,(i+1)+'월',f.bm)).join('')}</td></tr>
+<tr><th>유입경로</th><td colspan="5">${[...SRC_BC,'미입력'].map(v=>cb('ms-src',v,v,f.src)).join('')}</td></tr>
+<tr><th>회원 그룹</th><td><select id="ms-grp"><option value="">회원 그룹을 선택해 주세요.</option>${opt(groups,f.grp)}</select></td>
+ <th>회원관리 담당자</th><td>${stSel('mst',f.mst)}</td><th>개인레슨 담당자</th><td>${stSel('pst',f.pst)}</td></tr>
+<tr><th>수업한 강사</th><td colspan="5">${stSel('tst',f.tst).replace('담당자를 선택해 주세요.','강사를 선택해 주세요.')} &nbsp;수업 기간 ${dr('tA','tB')}</td></tr>
+<tr${A('exA')}><th>만료일${AT('exA')}</th><td colspan="5">${dr('exA','exB')} &nbsp;${rad('ms-ext','last','최종 만료일',f.exT)}${rad('ms-ext','each','개별 이용권 만료일',f.exT)}</td></tr>
+<tr><th>최근 방문일</th><td>${dr('lvA','lvB')}</td><th>최근 결제일</th><td>${dr('lpA','lpB')}</td><th>첫 결제일</th><td>${dr('fpA','fpB')}</td></tr>
+<tr><th>이용권 사용 시작일</th><td>${dr('ssA','ssB')}</td><th${A('remN')}>잔여횟수${AT('remN')}</th><td${A('remN')}><input class="n" id="ms-remn" inputmode="numeric" value="${esc(f.remN)}"> 회 <select id="ms-remo">${opt([['ge','이상'],['le','이하']],f.remOp)}</select></td><th${A('rgA')}>회원 등록일${AT('rgA')}</th><td${A('rgA')}>${dr('rgA','rgB')}</td></tr>
+<tr><th>사진 등록 상태</th><td colspan="5">${rad('ms-photo','','전체',f.photo)}${rad('ms-photo','y','등록',f.photo)}${rad('ms-photo','n','미등록',f.photo)}</td></tr>
+</tbody></table>
+<div class="msbtns"><button class="pri" id="ms-go">설정한 조건으로 회원 검색하기</button><button id="ms-reset">검색조건 초기화</button></div>`}
+function msRead(){
+  const r=n=>{const e=document.querySelector(`[name="${n}"]:checked`);return e?e.value:''},c=n=>$$(`[name="${n}"]:checked`).map(e=>e.value);
+  if(!$('#ms-cat'))return;
+  msF={...msF,type:r('ms-type')||'all',cls:c('ms-cls'),cat:val('ms-cat'),prod:val('ms-prod'),stop:$('#ms-stop').checked,hold:r('ms-hold')||'inc',kind:c('ms-kind'),
+    vcMode:r('ms-vcm')||'all',vcYm:val('ms-vym'),vcDays:val('ms-vd'),vcN:val('ms-vcn')===''?'':String(+digits(val('ms-vcn'))||0),vcOp:val('ms-vco'),
+    payP:val('ms-payp'),payA:val('ms-payA'),payB:val('ms-payB'),payN:digits(val('ms-payn')),payOp:val('ms-payo'),ageG:val('ms-age'),g:r('ms-g'),sms:r('ms-sms'),bm:c('ms-bm'),src:c('ms-src'),
+    grp:val('ms-grp'),mst:val('ms-mst'),pst:val('ms-pst'),tst:val('ms-tst'),tA:val('ms-tA'),tB:val('ms-tB'),exA:val('ms-exA'),exB:val('ms-exB'),exT:r('ms-ext')||'last',
+    lvA:val('ms-lvA'),lvB:val('ms-lvB'),lpA:val('ms-lpA'),lpB:val('ms-lpB'),fpA:val('ms-fpA'),fpB:val('ms-fpB'),ssA:val('ms-ssA'),ssB:val('ms-ssB'),
+    remN:val('ms-remn')===''?'':String(+digits(val('ms-remn'))||0),remOp:val('ms-remo'),rgA:val('ms-rgA'),rgB:val('ms-rgB'),photo:r('ms-photo')};
+  if(msF.payP==='custom'&&!msF.payA&&!msF.payB)msF.payP='all';
+}
+SHELL.members=()=>`<div class="head"><div><h1>회원 검색</h1><div class="sub" id="m-sub"></div></div><div class="seg"><button id="m-import">엑셀에서 붙여넣기</button><button class="pri" id="m-new">회원 등록</button></div></div>
+<div class="msbar"><input type="search" id="m-q" placeholder="회원 이름, 전화번호 또는 메모 내용으로 검색하기" autocomplete="off" value="${esc(msQ)}"><button class="pri" id="m-go">검색</button></div>
+<div class="msq" id="m-quick"><span class="lbl">상황별 빠른 찾기</span>${MS_QUICK.map(([k,l])=>`<button type="button" data-q="${k}" class="${k===msKey?'on':''}">${esc(l)}</button>`).join('')}</div>
+<div id="ms-adv"${msOpen?'':' hidden'}></div>
+<div class="row" style="justify-content:center"><button type="button" id="ms-tog" class="lnk">${msOpen?'상세검색 닫기 ▲':'상세검색 열기 ▼'}</button></div>
+<div class="msbulk"><button type="button" id="m-csv">검색된 전체 회원 엑셀 다운로드</button><span class="sep">|</span><button type="button" id="mb-sms">회원 문자 전송</button><button type="button" id="mb-staff">담당자 일괄 변경</button><span class="sep">|</span><button type="button" id="mb-ct">전자계약서 작성</button><button type="button" id="mb-ext">만료일 연장</button><button type="button" id="mb-grp">그룹 추가</button><button type="button" id="mb-del">회원 삭제</button><span class="grow"></span><span class="note" id="ms-at"></span></div>
+<div id="ms-msg"></div>
+<div class="row" style="align-items:center"><b id="ms-cnt"></b><span class="note" id="ms-selc"></span><span class="grow"></span><select id="ms-per" aria-label="페이지당">${opt([[25,'25개'],[50,'50개'],[100,'100개']],msPer)}</select></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th><input type="checkbox" id="ms-all" aria-label="이 페이지 전체 선택"></th>${[['name','이름'],['g','성별'],['age','나이'],['birth','생년월일'],['phone','전화번호'],['point','포인트'],['fp','첫 결제일'],['lp','최근 결제일'],['pass','이용권 정보'],['lastEnd','최종 만료일'],['spEnd','검색한 이용권 만료일'],['rem','잔여횟수 합계'],['lv','최근 방문일'],['vc','누적 방문 수'],['grp','그룹'],['sms','SMS'],['staff','담당자'],['no','회원번호'],['joined','등록일'],['pay','총 결제금액']].map(([k,l])=>`<th data-sk="${k}">${l}${msSortK===k?(msSortD>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody id="m-tb"></tbody></table></div>
+<div class="mspg" id="m-more"></div>`;
+function msRun(keepPage){msLast=msRows();if(!keepPage)msPage=1;const d=new Date();msAt=`${today()} ${pad(d.getHours())}시${pad(d.getMinutes())}분`;msDraw()}
+function msTargets(){const L=msLast.filter(r=>msSel.has(r.id));return L.length?L:null}
+function msDraw(){
+  const R=msLast,total=Object.entries(S.members).filter(([id,m])=>m&&!m.deleted&&mineM(id)).length;
+  $('#m-sub').textContent=`전체 회원 ${total}명`;
+  $('#ms-at').textContent=msAt?`검색일시 : ${msAt}`:'';
+  const q=MS_QUICK.find(x=>x[0]===msKey);
+  $('#ms-msg').innerHTML=q?`<div class="msinfo">「${esc(q[1].slice(1))}」 조건으로 찾았어요. 위 상세 검색에서 노란 칸이 자동으로 채워졌어요.</div>`:'';
+  $('#ms-cnt').textContent=`총 ${R.length}건`;
+  $('#ms-selc').textContent=msSel.size?` · ${msSel.size}명 선택됨`:'';
+  const pages=Math.max(1,Math.ceil(R.length/msPer));if(msPage>pages)msPage=pages;
+  const P=R.slice((msPage-1)*msPer,msPage*msPer);
+  $('#m-tb').innerHTML=P.length?P.map(r=>{const m=r.m;return`<tr class="click" tabindex="0" data-open="${esc(r.id)}"><td><input type="checkbox" data-sel="${esc(r.id)}" ${msSel.has(r.id)?'checked':''} aria-label="선택"></td><td><b>${esc(m.name)}</b></td><td>${esc(m.gender||'')}</td><td>${r.age}</td><td>${esc(m.birth||'')}</td><td>${esc(phone(m.phone))}</td><td>${(+m.points||0).toLocaleString()}</td><td>${esc(r.fp)}</td><td>${esc(r.lp)}</td><td>${esc(r.pinfo)}</td><td>${esc(r.lastEnd)}</td><td>${esc(r.spEnd)}</td><td>${r.rem}</td><td>${esc(r.lv)}</td><td>${r.vc}</td><td>${esc(m.group||'')}</td><td>${m.smsOff?'미동의':'동의'}</td><td>${esc(sname(m.staff))}</td><td>${esc(m.no||'')}</td><td>${esc(m.joined||'')}</td><td>${won(r.paySum)}</td></tr>`}).join(''):`<tr><td colspan="21" class="empty">${ready?'조건에 맞는 데이터가 없습니다':'불러오는 중…'}</td></tr>`;
+  $('#ms-all').checked=P.length>0&&P.every(r=>msSel.has(r.id));
+  const nums=[];const s=Math.max(1,msPage-4),e=Math.min(pages,s+9);for(let i=s;i<=e;i++)nums.push(i);
+  $('#m-more').innerHTML=`<button data-pg="1" aria-label="처음">«</button><button data-pg="${Math.max(1,msPage-1)}" aria-label="이전">‹</button>${nums.map(i=>`<button data-pg="${i}" class="${i===msPage?'on':''}">${i}</button>`).join('')}<button data-pg="${Math.min(pages,msPage+1)}" aria-label="다음">›</button><button data-pg="${pages}" aria-label="끝">»</button><span class="note">${msPage}/${pages} 페이지 · ${R.length}건</span>${R.length?` <button type="button" id="ms-selall" class="lnk">검색된 ${R.length}명 모두 선택</button>`:''}${msSel.size?` <button type="button" id="ms-selnone" class="lnk">선택 해제</button>`:''}`;
+}
+function msBindPanel(){
+  $('#ms-adv').innerHTML=msPanel();
+  $('#ms-cat').onchange=()=>{msRead();msF.prod='';msBindPanel()};
+  $('#ms-stop').onchange=()=>{msRead();msBindPanel()};
+  $$('#ms-adv [data-vd]').forEach(b=>b.onclick=()=>{$('#ms-vd').value=b.dataset.vd;$$('#ms-adv [data-vd]').forEach(x=>x.classList.toggle('on',x===b));const r=document.querySelector('[name="ms-vcm"][value="recent"]');if(r)r.checked=true});
+  $('#ms-payp').onchange=()=>{const c=val('ms-payp')==='custom';$('#ms-payA').disabled=$('#ms-payB').disabled=!c};$('#ms-payp').onchange();
+  $('#ms-go').onclick=()=>{msRead();msKey='';msAuto=new Set();$$('#m-quick [data-q]').forEach(x=>x.classList.remove('on'));msBindPanel();msRun()};
+  $('#ms-reset').onclick=()=>{msF=msDef();msKey='';msAuto=new Set();msQ='';$('#m-q').value='';$$('#m-quick [data-q]').forEach(x=>x.classList.remove('on'));msBindPanel();msRun()};
+}
+BIND.members=()=>{
+  msBindPanel();
+  const go=()=>{msQ=val('m-q');msRead();msRun()};
+  $('#m-go').onclick=go;$('#m-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  $('#m-quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=MS_QUICK.find(x=>x[0]===b.dataset.q);const p=q[2](today());
+    msF={...msDef(),...p};msAuto=new Set(Object.keys(p).map(k=>k==='exB'?'exA':k==='rgB'?'rgA':k==='remOp'?'remN':k==='vcOp'||k==='vcDays'||k==='vcMode'?'vcN':k));msKey=q[0];msQ='';$('#m-q').value='';msOpen=true;$('#ms-adv').hidden=false;$('#ms-tog').textContent='상세검색 닫기 ▲';
+    $$('#m-quick [data-q]').forEach(x=>x.classList.toggle('on',x===b));msBindPanel();msRun()};
+  $('#ms-tog').onclick=()=>{msOpen=!msOpen;$('#ms-adv').hidden=!msOpen;$('#ms-tog').textContent=msOpen?'상세검색 닫기 ▲':'상세검색 열기 ▼'};
+  $('#ms-per').onchange=()=>{msPer=+val('ms-per');msPage=1;msDraw()};
+  $('#m-more').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){msPage=+b.dataset.pg;msDraw();return}
+    if(e.target.id==='ms-selall'){msLast.forEach(r=>msSel.add(r.id));msDraw()}if(e.target.id==='ms-selnone'){msSel.clear();msDraw()}};
+  document.querySelector('.mstbl thead').onclick=e=>{if(e.target.id==='ms-all'){const P=msLast.slice((msPage-1)*msPer,msPage*msPer);P.forEach(r=>e.target.checked?msSel.add(r.id):msSel.delete(r.id));msDraw();return}
+    const th=e.target.closest('[data-sk]');if(!th)return;if(msSortK===th.dataset.sk)msSortD=-msSortD;else{msSortK=th.dataset.sk;msSortD=1}
+    $$('.mstbl [data-sk]').forEach(x=>x.textContent=x.textContent.replace(/ [▲▼]$/,'')+(x.dataset.sk===msSortK?(msSortD>0?' ▲':' ▼'):''));msRun(true)};
+  $('#m-tb').addEventListener('click',e=>{const c=e.target.closest('[data-sel]');if(c){e.stopPropagation();c.checked?msSel.add(c.dataset.sel):msSel.delete(c.dataset.sel);$('#ms-selc').textContent=msSel.size?` · ${msSel.size}명 선택됨`:'';return}},true);
+  $('#m-new').onclick=()=>memberForm();$('#m-import').onclick=importForm;
+  $('#m-csv').onclick=()=>{if(!can('excel'))return toast('엑셀 권한이 없어요.');const R=msLast;
+    const H=['이름','성별','나이','생년월일','전화번호','포인트','첫 결제일','최근 결제일','이용권 정보','최종 만료일','검색한 이용권 만료일','잔여횟수 합계','최근 방문일','누적 방문 수','그룹','SMS','담당자','회원번호','등록일','총 결제금액','유입경로'];
+    const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+    const csv='﻿'+[H,...R.map(r=>[r.m.name,r.m.gender,r.age,r.m.birth,phone(r.m.phone),+r.m.points||0,r.fp,r.lp,r.pinfo,r.lastEnd,r.spEnd,r.rem,r.lv,r.vc,r.m.group,r.m.smsOff?'미동의':'동의',sname(r.m.staff),r.m.no,r.m.joined,r.paySum,r.m.source])].map(a=>a.map(q).join(',')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`회원검색_${today()}_${R.length}명.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(`${R.length}명을 엑셀 파일로 내려받았어요.`)};
+  const need=()=>{const T=msTargets();if(!T)toast('목록 왼쪽 네모 칸으로 회원을 먼저 선택해 주세요.');return T};
+  $('#mb-sms').onclick=()=>{const T=need();if(!T)return;const ok=T.filter(r=>!r.m.smsOff&&digits(r.m.phone).length>=10),no=T.length-ok.length,nums=ok.map(r=>digits(r.m.phone));
+    modal(`<div class="bcm"><div class="bcm-h">회원 문자 전송<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b">
+    <p class="sub">받는 사람 ${ok.length}명${no?` (문자 미동의·번호 없음 ${no}명 제외)`:''}. 실제 발송은 휴대폰 문자앱에서 직접 보내요.</p>
+    <label>보낼 내용<textarea id="ms-txt" style="min-height:120px" placeholder="[바른몸] 안녕하세요, #{이름}님."></textarea></label>
+    <div class="note">#{이름}은 한 명씩 보낼 때 이름으로 바뀌어요.</div>
+    <div class="row"><button type="button" id="ms-cpn">번호 복사</button><button type="button" id="ms-cpt">내용 복사</button><a class="btnlink pri" id="ms-open" href="#">문자앱 열기 (단체)</a></div>
+    <div class="note" style="margin-top:8px">한 명씩 보내기:</div><div style="max-height:220px;overflow:auto">${ok.map(r=>`<div class="row" style="justify-content:space-between"><span>${esc(r.m.name)} ${esc(phone(r.m.phone))}</span><a class="btnlink" data-one="${esc(r.id)}" href="#">문자앱</a></div>`).join('')}</div></div></div>`);
+    const body=n=>val('ms-txt').replace(/#\{이름\}/g,n||'회원');
+    $('#ms-cpn').onclick=()=>copy(nums.join(','),`${nums.length}개 번호를 복사했어요.`);$('#ms-cpt').onclick=()=>copy(body(''),'내용을 복사했어요.');
+    $('#ms-open').onclick=e=>{e.preventDefault();location.href=`sms:${nums.join(',')}${/iPhone|iPad/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(body(''))}`};
+    $$('[data-one]').forEach(a=>a.onclick=e=>{e.preventDefault();const m=S.members[a.dataset.one];location.href=`sms:${digits(m.phone)}${/iPhone|iPad/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(body(m.name))}`})};
+  $('#mb-staff').onclick=()=>{if(!can('medit'))return toast('회원 정보 수정 권한이 없어요.');const T=need();if(!T)return;
+    modal(`<form id="ms-sf" class="bcm"><div class="bcm-h">담당자 일괄 변경<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b"><p class="sub">선택한 회원 ${T.length}명의 회원관리 담당자를 바꿔요.</p>
+    <label>새 담당자<select id="ms-ns"><option value="">담당자 없음</option>${staffOpts('')}</select></label><div class="row"><button type="button" data-x>취소</button><button class="pri">${T.length}명 변경</button></div></div></form>`);
+    $('#ms-sf').onsubmit=e=>{e.preventDefault();const s=val('ms-ns');T.forEach(r=>put('members',r.id,{...S.members[r.id],staff:s,plog:[...(S.members[r.id].plog||[]),{at:today()+' '+hm(),by:sname(meId),t:`담당자 변경 → ${sname(s)||'없음'}`}]}));close();toast(`${T.length}명의 담당자를 ${sname(s)||'없음'}(으)로 바꿨어요.`);setTimeout(()=>msRun(true),300)}};
+  $('#mb-ct').onclick=()=>{const T=msTargets();if(T&&T.length>1)return toast('전자계약서는 한 명씩 작성해요. 한 명만 선택해 주세요.');ctWrite(T?T[0].id:'')};
+  $('#mb-ext').onclick=()=>{const T=need();if(!T)return;extForm(T.map(r=>r.id))};
+  $('#mb-grp').onclick=()=>{if(!can('medit'))return toast('회원 정보 수정 권한이 없어요.');const T=need();if(!T)return;
+    const groups=[...new Set(Object.values(S.members).map(m=>m&&m.group).filter(Boolean))].sort();
+    modal(`<form id="ms-gf" class="bcm"><div class="bcm-h">그룹 추가<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b"><p class="sub">선택한 회원 ${T.length}명을 그룹에 넣어요. 비우고 저장하면 그룹이 빠져요.</p>
+    <label>그룹 이름<input id="ms-gn" list="ms-gl" placeholder="예: 허리 재활반"><datalist id="ms-gl">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label><div class="row"><button type="button" data-x>취소</button><button class="pri">${T.length}명 저장</button></div></div></form>`);
+    $('#ms-gf').onsubmit=e=>{e.preventDefault();const g=val('ms-gn');T.forEach(r=>put('members',r.id,{...S.members[r.id],group:g}));close();toast(g?`${T.length}명을 「${g}」 그룹에 넣었어요.`:`${T.length}명의 그룹을 뺐어요.`);setTimeout(()=>msRun(true),300)}};
+  $('#mb-del').onclick=()=>{if(!can('mdel'))return toast('회원 삭제 권한이 없어요.');const T=need();if(!T)return;
+    ask(`선택한 회원 ${T.length}명(${T.slice(0,3).map(r=>r.m.name).join(', ')}${T.length>3?' 외':''})을 삭제할까요? 이용권·출석·예약도 함께 지워지고 결제 내역은 매출 기록으로 남아요. 되돌릴 수 없어요.`,()=>{T.forEach(r=>delMember(r.id));msSel.clear();setTimeout(()=>msRun(true),300)})};
+  if(!msLast.length||!msAt)msRun();else msRun(true);
 };
+RENDER.members=()=>{if(!$('#ms-adv'))return;if(!$('#ms-adv').innerHTML)msBindPanel();msRun(true)};
+
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))openMember(e.target.dataset.open)});
 
-const SRC=['','블로그','지인추천','인스타그램','네이버','현수막','홈페이지','인터넷 검색','간판·현장','전단지','기타'];
+const SRC=['',...SRC_BC];
 function memberForm(id,pre){
   const m=id?S.members[id]:(pre||{});
   const ph=digits(m.phone||''),p1=ph.slice(0,3)||'010',p2=ph.length>10?ph.slice(3,7):ph.slice(3,6),p3=ph.length>10?ph.slice(7):ph.slice(6);
@@ -1581,7 +1782,7 @@ function memberForm(id,pre){
    <div class="mfr"><span>유입 상태</span><div class="fl">${['전화','방문','온라인','지인추천'].map(v=>rad('mf-in',v,v,(m.inflow||'방문')===v)).join('')}</div></div>
   </div><div class="mfc">
    <div class="mfr"><span>회원 등록일</span><div class="fl"><input id="mf-jy" inputmode="numeric" maxlength="4" value="${esc(jy)}" placeholder="년도" style="width:90px"> 년 <input id="mf-jm" inputmode="numeric" maxlength="2" value="${esc(jm)}" placeholder="월" style="width:60px"> 월 <input id="mf-jd" inputmode="numeric" maxlength="2" value="${esc(jd)}" placeholder="일" style="width:60px"> 일</div></div>
-   <div class="mfr"><span>유입 경로</span><select id="mf-src" style="width:180px">${opt([['','유입 경로 선택'],...SRC.filter(Boolean)],m.source)}</select></div>
+   <div class="mfr"><span>유입 경로</span><select id="mf-src" style="width:180px">${opt([['','유입 경로 선택'],...new Set([...SRC.filter(Boolean),...(m.source?[m.source]:[])])],m.source)}</select></div>
    <div class="mfr"><span>추천회원</span><div class="fl"><input id="mf-ref" value="${esc(m.ref)}" placeholder="이름 또는 휴대폰 번호"><button type="button" class="nvy" id="mf-rs">회원 검색</button></div></div>
    <div id="mf-rr"></div>
    <div class="mfr"><span>생년월일</span><div class="fl"><input id="mf-by" inputmode="numeric" maxlength="4" value="${esc(by)}" placeholder="년도" style="width:90px"> 년 <input id="mf-bm" inputmode="numeric" maxlength="2" value="${esc(bm)}" placeholder="월" style="width:60px"> 월 <input id="mf-bd" inputmode="numeric" maxlength="2" value="${esc(bd)}" placeholder="일" style="width:60px"> 일 <span style="margin-left:10px">만</span> <input id="mf-age" readonly placeholder="나이" style="width:60px"> 세</div></div>
@@ -1625,7 +1826,7 @@ function drawMember(){
   const les=[...(D.lessons[id]||[])].sort((a,b)=>(b.day+b.it.time).localeCompare(a.day+a.it.time));
   const s=mstat(id),unpaid=ps.reduce((a,p)=>a+(p.refunded?0:+p.unpaid||0),0),lk=Object.entries(S.lockers).find(([,l])=>l.mid===id);
   const logs=ps.flatMap(p=>(p.log||[]).map(l=>({...l,n:p.name}))).sort((a,b)=>b.at.localeCompare(a.at));
-  const paid=sumPay(pays.map(x=>x[1]))+(+m.paidTotal||0),livePs=ps.filter(p=>live(p.info.st)||p.info.st==='예정');
+  const paid=pays.length?sumPay(pays.map(x=>x[1])):(+m.paidTotal||0),livePs=ps.filter(p=>live(p.info.st)||p.info.st==='예정');
   const T=[['home','홈'],['pass','이용권 '+ps.length],['pay','판매내역 '+pays.length],['visit','출석·레슨'],['point','포인트'],['consult','상담·레슨 일지 '+(m.consults||[]).length],['survey','설문'+(m.survey?' ✓':'')],['log','변경내역']];
   let body='';
   if(mTab==='home'){
@@ -2098,9 +2299,9 @@ function csForm(mid0){let mid=mid0||'';
   R.onclick=e=>{const o=e.target.closest('[data-pm]');if(!o)return;mid=o.dataset.pm;q.value=mname(mid);R.hidden=true};
   $('#csf').onsubmit=e=>{e.preventDefault();if(!mid)return $('#cs-e').textContent='회원을 검색해서 골라 주세요.';if(!val('cs-t').trim())return $('#cs-e').textContent='상담 내용을 적어 주세요.';
     const m=S.members[mid];put('members',mid,{...m,consults:[...(m.consults||[]),{d:val('cs-d')||today(),k:'상담',sid:val('cs-s'),how:val('cs-h'),why:val('cs-w'),t:val('cs-t').trim(),by:sname(meId)}]});close();toast('상담을 등록했어요.');setTimeout(drawCs,300)}}
-function extForm(){
-  const L=Object.entries(S.passes).filter(([k,p])=>!['만료','환불'].includes(pinfo({id:k,...p},D.used,D.resv,D.t).st));
-  modal(`<form id="xf"><h2>만료일 일괄 연장</h2><p class="sub">휴관이나 명절처럼 모든 회원의 이용권을 같은 날수만큼 늘려요. 만료·환불되지 않은 이용권 ${L.length}건이 대상이에요. 저장 직후 되돌리기를 누르면 취소돼요.</p>
+function extForm(mids){
+  const L=Object.entries(S.passes).filter(([k,p])=>(!mids||mids.includes(p.mid))&&!['만료','환불'].includes(pinfo({id:k,...p},D.used,D.resv,D.t).st));
+  modal(`<form id="xf"><h2>만료일 일괄 연장</h2><p class="sub">휴관이나 명절처럼 ${mids?`선택한 회원 ${mids.length}명의`:'모든 회원의'} 이용권을 같은 날수만큼 늘려요. 만료·환불되지 않은 이용권 ${L.length}건이 대상이에요. 저장 직후 되돌리기를 누르면 취소돼요.</p>
   <div class="grid2"><label>연장 일수<input id="xf-n" type="number" min="1" value="1" required></label><label>사유<input id="xf-r" placeholder="예: 설 연휴 휴관"></label></div>
   <div class="row"><button type="button" data-x>취소</button><button class="pri">${L.length}건 연장</button></div></form>`,null,1);
   $('#xf').onsubmit=async e=>{e.preventDefault();const n=num('xf-n');if(!(n>0))return;const r=val('xf-r'),tag=uid();close();
