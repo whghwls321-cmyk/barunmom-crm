@@ -375,7 +375,7 @@ table.svt2{border-collapse:collapse;width:100%;font-size:13px}table.svt2 th{back
 .ctl{padding-left:20px;font-size:14px;line-height:1.7}.ctdoc h3{font-size:15px;margin:12px 0 4px}
 .ctbig{max-height:60vh;overflow:auto}.ctsec{border:1px solid #dfe4ec;border-radius:6px;padding:8px 12px;background:#fafbfd;font-size:13px;line-height:1.6;white-space:normal}.ctag{display:block;margin:6px 0 12px;font-weight:600;color:#1f5fd6}.ctall{display:block;margin:12px 0;padding:10px;border:1px solid #1f5fd6;border-radius:8px;background:#eef4ff;font-weight:700}.ctsg2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:12px}.ctsg2>div{display:flex;align-items:center;gap:10px}.ctsg2 img{height:70px;border-bottom:1px solid #999}.ctseal{border:2px solid #c22;color:#c22;padding:4px 6px;font-size:11px;border-radius:4px}
 .sdm{max-width:1180px}.sdt{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #cfd6e2;margin:12px 0}.sdt button{border:0;border-radius:0;background:#eef1f6;padding:10px;font-weight:600;color:#445}.sdt button.on{background:#fff;color:#111;box-shadow:inset 0 -3px 0 #004fec}.sdh{display:grid;grid-template-columns:340px 1fr;gap:14px}.sdd{display:flex;gap:4px;margin:6px 0}.sdd label{flex:1}.sdd input{display:none}.sdd span{display:block;text-align:center;padding:6px 0;border:1px solid #cfd6e2;border-radius:4px;cursor:pointer}.sdd input:checked+span{background:#004fec;color:#fff;border-color:#004fec}.sdg{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #dfe4ec;min-height:260px}.sdg>div{border-right:1px solid #dfe4ec;padding:4px;display:flex;flex-direction:column;gap:4px}.sdg>div>b{text-align:center;background:#f3f5f8;padding:4px 0;margin:-4px -4px 2px}.sdr{position:relative;background:#e8efff;border-left:3px solid #004fec;font-size:12px;padding:4px 6px}.sdr i{position:absolute;top:2px;right:4px;cursor:pointer;font-style:normal;color:#c22}.sat{color:#1f5fd6}.sun{color:#d33}.sdcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.sdcal b{text-align:center;font-size:13px}.sdcal button{padding:10px 0;border:1px solid #dfe4ec;background:#fff;border-radius:4px}.sdcal button.on{background:#ffe9e9;border-color:#d33;color:#d33;font-weight:700}.sdcal button.td{outline:2px solid #004fec}@media(max-width:800px){.sdh{grid-template-columns:1fr}}
-.sgw{margin-top:10px}.sgw canvas{display:block;width:100%;max-width:900px;height:220px;border:1px dashed #9aa6b8;border-radius:8px;background:#fff;touch-action:none;margin:6px 0}
+.sgw{margin-top:10px}.sgw canvas{display:block;width:100%;max-width:900px;height:220px;border:1px dashed #9aa6b8;border-radius:8px;background:#fff;touch-action:none;margin:6px 0;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}.sgbig{margin-right:6px}.sgov{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.sgov-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.sgov canvas{flex:1;width:100%;min-height:0;border:2px dashed #9aa6b8;border-radius:10px;touch-action:none;background:#fff}html.sgov-on,html.sgov-on body{overflow:hidden;overscroll-behavior:none}@media(max-width:700px){.sgw canvas{height:min(46vh,320px)}}
 .ctsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e3e6ec;margin-top:12px;padding-top:12px}.ctsg img{height:80px;border:1px solid #e3e6ec;border-radius:6px}
 .dbb{display:flex;flex-direction:column;gap:8px}.dbr{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr auto 38px;gap:8px;align-items:center;font-size:13px}.dbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbt{background:#eef2f8;border-radius:4px;height:10px;overflow:hidden}.dbt i{display:block;height:100%;background:#004fec;border-radius:4px}.dbr small{color:#888;text-align:right}
 .dbm{display:flex;align-items:flex-end;gap:14px;height:200px;padding:10px 4px}.dbm>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px}.dbm i{display:block;width:60%;max-width:48px;background:#004fec;border-radius:4px 4px 0 0;min-height:2px}.dbm span{color:#666}
@@ -1321,12 +1321,6 @@ function ctWrite(mid0){let mid=mid0||'';
       close();toast(`${c.mname}님 계약서를 저장했어요.`);setTimeout(()=>ctView(id),200)}};
   modal('',null,0);draw();
 }
-function sigPad(cv){const x=cv.getContext('2d');x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';let on=false;
-  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
-  cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);e.preventDefault()};
-  cv.onpointermove=e=>{if(!on)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke();cv.dataset.ink='1';e.preventDefault()};
-  cv.onpointerup=cv.onpointercancel=()=>{on=false}}
-function sigData(cv){const t=document.createElement('canvas');t.width=360;t.height=104;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,360,104);x.drawImage(cv,0,0,360,104);return t.toDataURL('image/jpeg',0.75)}
 function ctPrint(html,title){const w=window.open('','_blank');if(!w)return toast('팝업이 막혀 있어요. 팝업을 허용해 주세요.');
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:sans-serif;max-width:760px;margin:24px auto;color:#111;line-height:1.6;font-size:13px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f3f5f8;width:16%}.note,.meta{color:#666;font-size:12px}h3{font-size:15px;margin:14px 0 4px}.ctsec{border:1px solid #ccc;padding:8px 12px}.ctsg2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:12px}.ctsg2>div{display:flex;align-items:center;gap:10px}.ctsg2 img{height:70px}.ctseal{border:2px solid #c22;color:#c22;padding:4px 6px;font-size:11px;border-radius:4px}button{display:none}</style>${html}<scr`+`ipt>onload=()=>print()<\/scr`+`ipt>`);w.document.close()}
 async function ctView(id){const c=S.contracts[id];if(!c)return;
@@ -3837,6 +3831,30 @@ function noticeForm(id){const n=id?S.notices[id]:{title:'',body:'',pin:false,mem
   $('#ntf').onsubmit=e=>{e.preventDefault();const dt=(d,h,m)=>d?`${d}T${h||'00'}:${m||'00'}`:'';const s=dt(val('nt-sd'),val('nt-sh'),val('nt-sm')),en=dt(val('nt-ed'),val('nt-eh'),val('nt-em'));
     if(s&&en&&en<s)return toast('종료일시가 시작일시보다 빨라요.');
     put('notices',id||uid(),{...n,title:val('nt-t'),body:$('#nt-b').value.trim(),pin:$('#nt-p').checked,member:$('#nt-m').checked,tg:val('nt-tg'),s,e:en,by:n.by||meId,d:n.d||today(),at:n.at||Date.now()});close();toast('저장했어요.')}}
+/* 서명 패드: 마우스·트랙패드·손가락·애플펜슬, 화면 크기에 맞춤, 전체 화면 서명 */
+function sigFit(cv){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(cv.width===W&&cv.height===H)return;
+  let old=null;if(cv.dataset.ink){old=document.createElement('canvas');old.width=cv.width;old.height=cv.height;old.getContext('2d').drawImage(cv,0,0)}
+  cv.width=W;cv.height=H;if(old)cv.getContext('2d').drawImage(old,0,0,W,H)}
+function sigPad(cv){const x=cv.getContext('2d');let id=null,last=null;
+  requestAnimationFrame(()=>sigFit(cv));if(!cv._sigRs){cv._sigRs=1;addEventListener('resize',()=>{if(cv.isConnected)sigFit(cv)})}
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  const lw=e=>{const r=cv.getBoundingClientRect(),k=cv.width/(r.width||1),p=e.pointerType==='pen'&&e.pressure>0?0.55+e.pressure*1.1:1;return Math.max(2,3.2*k*p)};
+  const st=()=>{x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';x.fillStyle='#111'};
+  cv.onpointerdown=e=>{if(id!==null)return;if(e.pointerType==='mouse'&&e.button!==0)return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}st();last=pt(e);x.beginPath();x.arc(last[0],last[1],lw(e)/2,0,7);x.fill();cv.dataset.ink='1';e.preventDefault()};
+  cv.onpointermove=e=>{if(e.pointerId!==id)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[e];st();for(const ev of (L.length?L:[e])){const p=pt(ev);x.lineWidth=lw(ev);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p}cv.dataset.ink='1';e.preventDefault()};
+  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===id){id=null;last=null}};
+  const stop=e=>{if(e.cancelable)e.preventDefault()};cv.addEventListener('touchstart',stop,{passive:false});cv.addEventListener('touchmove',stop,{passive:false});
+  if(!cv.dataset.big&&!cv.nextElementSibling?.classList.contains('sgbig')){const b=document.createElement('button');b.type='button';b.className='sm sgbig';b.textContent='⤢ 크게 쓰기 (전체 화면)';b.onclick=()=>sigBig(cv);cv.after(b)}}
+function sigBig(cv){const o=document.createElement('div');o.className='sgov';
+  o.innerHTML=`<div class="sgov-h"><b>${esc(cv.closest('.sgw')?.querySelector('.meta')?.textContent?.split('·')[0]||'서명')}</b><span class="meta">가로로 돌리면 더 넓게 쓸 수 있어요</span><span style="flex:1"></span><button type="button" class="sm" data-o="clr">다시 쓰기</button><button type="button" class="sm" data-o="x">취소</button><button type="button" class="pri" data-o="ok">완료</button></div><canvas data-big="1"></canvas>`;
+  document.body.appendChild(o);document.documentElement.classList.add('sgov-on');const bc=o.querySelector('canvas');sigPad(bc);
+  const end=()=>{o.remove();document.documentElement.classList.remove('sgov-on')};
+  o.onclick=e=>{const k=e.target.dataset&&e.target.dataset.o;if(!k)return;
+    if(k==='clr'){bc.getContext('2d').clearRect(0,0,bc.width,bc.height);bc.dataset.ink='';return}
+    if(k==='x')return end();
+    if(!bc.dataset.ink){toast('서명을 써 주세요.');return}
+    sigFit(cv);const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);const s=Math.min(cv.width/bc.width,cv.height/bc.height),w=bc.width*s,h=bc.height*s;x.drawImage(bc,(cv.width-w)/2,(cv.height-h)/2,w,h);cv.dataset.ink='1';end()}}
+function sigData(cv){const W=480,H=Math.max(90,Math.min(240,Math.round(W*cv.height/(cv.width||1))));const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(cv,0,0,W,H);return t.toDataURL('image/jpeg',0.8)}
 
 ROUTE_P.expquery='지출내역 조회';
 
