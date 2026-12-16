@@ -445,7 +445,7 @@ function showLogin(role,cr){let ls={};try{ls=localStorage}catch(e){}
   role=role||(/[?&]m(=|&|$)/.test(location.search)?'member':ls['bm-role'])||'owner';
   const tab=(k,l)=>`<button type="button" data-role="${k}" style="flex:1;font-size:15px;padding:10px;${role===k?'background:#004FEC;color:#fff;border-color:#004FEC':''}">${l}</button>`;
   gate(`<h2>로그인</h2><div style="display:flex;gap:6px">${tab('owner','대표')}${tab('staff','직원')}${tab('member','회원')}</div>`+(role==='member'?memberForm(cr):`<form id="sl"><label>휴대폰 번호<input id="sl-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000" value="${esc(ls['bm-phone']||'')}"></label><label>비밀번호<input id="sl-w" type="password" autocomplete="current-password" required></label><label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="sl-k" ${ls['bm-keep']==='0'?'':'checked'} style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 자동 로그인)</label><div class="er"></div><button class="p">로그인</button></form>${role==='staff'?'<button class="ln" id="sl-r">처음이에요 · 임직원 등록</button>':''}<p>${role==='owner'?'대표 비밀번호를 잊었으면 Claude에게 말해 주세요.':'비밀번호를 잊었으면 대표님께 말씀해 주세요.'}</p>`));
-  document.querySelectorAll('#sbg [data-role]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('bm-role',b.dataset.role)}catch(e){}showLogin(b.dataset.role)});
+  document.querySelectorAll('#sbg [data-role]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('bm-role',b.dataset.role)}catch(e){}if(sess&&b.dataset.role!=='member'){history.replaceState(null,'',location.pathname+location.hash);return after()}showLogin(b.dataset.role)});
   if(role==='member')return bindMember();
   if($g('#sl-r'))$g('#sl-r').onclick=()=>showRegister();
   $g('#sl').onsubmit=async e=>{e.preventDefault();err('');const keep=$g('#sl-k').checked,ph=$g('#sl-p').value;const {data,error}=await sb.auth.signInWithPassword({email:mail(ph),password:$g('#sl-w').value});
@@ -595,10 +595,11 @@ async function start(){if(!window.supabase||!CFG.url){gate('<h2>서버 설정이
   sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});window.SB=sb;
   const {data}=await sb.auth.getSession();sess=data.session;let ls={};try{ls=localStorage}catch(e){}
   if(sess&&ls['bm-keep']==='0'){let live=null;try{live=sessionStorage.getItem('bm-live')}catch(e){}if(!live){await sb.auth.signOut();sess=null}}
-  if(sess){try{sessionStorage.setItem('bm-live','1')}catch(e){}return after()}
+  const isM=/[?&]m(=|&|$)/.test(location.search);
+  if(sess&&!isM){try{sessionStorage.setItem('bm-live','1')}catch(e){}return after()}
   let mm=null;try{mm=JSON.parse(ls['bm-member']||'null')}catch(e){}
   if(mm&&mm.nm&&mm.ph){gate('<h2>불러오는 중…</h2><div class="er"></div>');return mbLogin(mm,true)}
-  showLogin()}
+  showLogin(isM?'member':null)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
