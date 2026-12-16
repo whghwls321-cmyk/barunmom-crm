@@ -3699,6 +3699,42 @@ RENDER.salesperf=()=>{_r();if(!$('#spf-f'))return;const F=spFunnel(spYm),[y,m]=s
   $('#spf-c1').innerHTML=src(F.tel);$('#spf-c2').innerHTML=src(F.walk);
   const by={};F.L.forEach(x=>{const k=x.l.staff||'';const o=by[k]=by[k]||{on:0,tel:0,face:0,pay:0,amt:0,up:0,a1:0,a2:0,a3:0};if(x.ch==='온라인')o.on++;if(x.ch==='전화')o.tel++;const face=x.l.came||x.ch==='워크인'||x.ch==='지인추천';if(face)o.face++;if(x.c){o.pay++;o.amt+=x.c.amt;o.up+=x.c.up;if(x.ch==='워크인')o.a2+=x.c.amt;else if(x.ch==='지인추천')o.a3+=x.c.amt;else o.a1+=x.c.amt}});
   const R=Object.entries(by);$('#spf-st').innerHTML=R.length?R.map(([k,o])=>`<tr><td>${esc(sname(k)||'미지정')}</td><td class="num">${o.on}</td><td class="num">${o.tel}</td><td class="num">${o.face}</td><td class="num">${o.pay}</td><td class="num">${o.face?Math.round(o.pay/o.face*100):0}%</td><td class="num">${won(o.amt+o.up)}</td><td class="num">${won(o.amt)}</td><td class="num">${won(o.up)}</td><td class="num">${won(o.a1)}</td><td class="num">${won(o.a2)}</td><td class="num">${won(o.a3)}</td></tr>`).join(''):'<tr><td colspan="12" class="empty">데이터가 없어요.</td></tr>'}}
+/* ===== v4: OT/상담 관리 — OT 커맨드센터 (바디코디식) ===== */
+const OTW=['희망','고민중','거절'],OTS=['OT 대기','OT 예약','OT 진행','OT 완료','PT 전환','전환 실패'];
+let otTab='ot',otF='all',otQ='';
+const otPT=(id,o)=>{const at=o.at||'';return Object.values(S.pays).some(p=>p.mid===id&&(p.date||'')>=at&&+p.amount>0&&p.pid&&S.passes[p.pid]&&S.passes[p.pid].use==='lesson')};
+function otList(){return Object.entries(S.members).filter(([,m])=>m.ot&&!m.ot.removed).map(([id,m])=>{const o=m.ot,pt=o.st==='PT 전환'||otPT(id,o);return{id,m,o,pt,st:pt?'PT 전환':o.st||'OT 대기'}})}
+{const _s=SHELL.consults,_b=BIND.consults,_r=RENDER.consults;
+SHELL.consults=()=>`<div class="mcw"><aside class="mcs"><h3>OT/상담 관리</h3>${[['ot','OT/상담 회원관리'],['rej','OT 거절 회원'],['fail','PT 전환 실패 회원'],['log','상담·OT 기록']].map(([k,l])=>`<a href="#" data-ott="${k}">${l}</a>`).join('')}</aside><div class="mcm" id="ot-m"></div></div>`;
+BIND.consults=()=>{$('.mcs').onclick=e=>{const a=e.target.closest('[data-ott]');if(!a)return;e.preventDefault();otTab=a.dataset.ott;$('#ot-m').innerHTML='';RENDER.consults()}};
+RENDER.consults=()=>{const el=$('#ot-m');if(!el)return;$$('.mcs [data-ott]').forEach(a=>a.classList.toggle('on',a.dataset.ott===otTab));
+  if(otTab==='log'){if(!$('#cs-tb')){el.innerHTML=_s();_b()}return _r()}
+  const A=otList(),tot=A.length,c=w=>A.filter(x=>(x.o.will||'희망')===w).length,pt=A.filter(x=>x.pt).length;
+  let L=otTab==='rej'?A.filter(x=>x.o.will==='거절'):otTab==='fail'?A.filter(x=>x.st==='전환 실패'):A.filter(x=>x.o.will!=='거절'&&x.st!=='전환 실패');
+  if(otTab==='ot'){if(otF==='hope')L=L.filter(x=>(x.o.will||'희망')==='희망');else if(otF==='think')L=L.filter(x=>x.o.will==='고민중');else if(otF==='can')L=L.filter(x=>!x.pt&&(x.o.will||'희망')!=='거절'&&['OT 완료','OT 진행'].includes(x.st))}
+  if(otQ)L=L.filter(x=>(x.m.name||'').includes(otQ)||digits(x.m.phone).includes(digits(otQ)||'@'));
+  L.sort((a,b)=>(b.o.at||'').localeCompare(a.o.at||''));
+  const pc=n=>tot?(n/tot*100).toFixed(0)+'%':'0%';
+  el.innerHTML=`<div class="head"><div><h1>${otTab==='rej'?'OT 거절 회원':otTab==='fail'?'PT 전환 실패 회원':'OT 커맨드센터'}</h1><div class="sub">신규 회원 OT 현황을 한눈에 관리해요.</div></div><div class="seg"><button id="ot-dl">엑셀 다운로드</button><button class="pri" id="ot-add">+ OT회원 추가</button></div></div>
+  <div class="kpis">${[['전체 OT',tot],['OT 희망',`${c('희망')}명 · ${pc(c('희망'))}`],['고민중',`${c('고민중')}명 · ${pc(c('고민중'))}`],['거절',`${c('거절')}명`],['미배정',A.filter(x=>!x.o.staff).length],['PT 전환율',tot?(pt/tot*100).toFixed(2)+'%':'0.00%']].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
+  <div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="search" id="ot-q" placeholder="회원명 또는 연락처 검색" value="${esc(otQ)}">${otTab==='ot'?`<div class="seg" id="ot-f">${[['all','전체'],['hope','희망'],['think','고민중'],['can','✨ 전환 가능만']].map(([k,l])=>`<button type="button" data-otf="${k}" class="${otF===k?'on':''}">${l}</button>`).join('')}</div>`:''}<span class="grow"></span><span class="note">${L.length}건</span></div>
+  <div class="tbl scroll"><table class="mstbl"><thead><tr><th>OT 등록일</th><th>회원</th><th>회원 등록일</th><th>OT 의사</th><th>운영 상태</th><th>OT 진행 담당</th><th>최근 메모</th><th>PT</th><th>빠른 액션</th></tr></thead><tbody id="ot-tb">${L.length?L.map(x=>{const n=(x.o.notes||[]).slice(-1)[0];return`<tr><td>${esc(x.o.at||'')}</td><td><a href="#consults" data-open="${esc(x.id)}"><b>${esc(x.m.name)}</b></a><br><small class="note">${esc(phone(x.m.phone))}</small></td><td>${esc(x.m.joined||'')}</td>
+   <td><select data-otw="${esc(x.id)}">${opt(OTW,x.o.will||'희망')}</select></td><td><select data-ots="${esc(x.id)}">${opt(OTS,x.st)}</select></td><td><select data-otp="${esc(x.id)}"><option value="">미배정</option>${staffOpts(x.o.staff||'')}</select></td>
+   <td>${n?`<small>${esc(n.d)} ${esc(n.by||'')}</small><br>${esc(n.t)}`:'-'}</td><td>${x.pt?'<b style="color:#16a34a">전환</b>':'-'}</td><td><button class="sm" data-otn="${esc(x.id)}">메모</button> <button class="sm" data-otb="${esc(x.id)}">OT 예약</button> <button class="sm dan" data-otx="${esc(x.id)}">제외</button></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">조건에 맞는 회원이 없어요.</td></tr>'}</tbody></table></div></div>`;
+  const upd=(id,ch)=>{const m=S.members[id];put('members',id,{...m,ot:{...m.ot,...ch}})};
+  $('#ot-q').oninput=()=>{otQ=val('ot-q');const p=$('#ot-q').selectionStart;RENDER.consults();const q=$('#ot-q');q.focus();q.setSelectionRange(p,p)};
+  if($('#ot-f'))$('#ot-f').onclick=e=>{const b=e.target.closest('[data-otf]');if(!b)return;otF=b.dataset.otf;RENDER.consults()};
+  $('#ot-tb').onchange=e=>{const t=e.target;if(t.dataset.otw)upd(t.dataset.otw,{will:t.value});else if(t.dataset.ots)upd(t.dataset.ots,{st:t.value});else if(t.dataset.otp)upd(t.dataset.otp,{staff:t.value})};
+  $('#ot-tb').onclick=e=>{const b=e.target.closest('[data-otn],[data-otb],[data-otx]');if(!b)return;const d=b.dataset;
+    if(d.otx){const m=S.members[d.otx];ask(`${m.name}님을 OT 목록에서 뺄까요? (회원 정보는 그대로)`,()=>upd(d.otx,{removed:true}))}
+    else if(d.otb){location.hash='#sched';toast('시간을 눌러 OT 예약을 잡아 주세요. (기타 스케줄 → OT)')}
+    else if(d.otn){const id=d.otn,m=S.members[id];modal(`<form id="otnf"><h2>${esc(m.name)} OT 메모</h2>${(m.ot.notes||[]).length?`<ul class="list">${[...m.ot.notes].reverse().map(n=>`<li><div class="grow"><b>${esc(n.d)}</b> <span class="meta">${esc(n.by||'')}</span><div>${esc(n.t)}</div></div></li>`).join('')}</ul>`:''}<label>새 메모<textarea id="otn-t" required></textarea></label><div class="row"><button type="button" data-x>닫기</button><button class="pri">저장</button></div></form>`,null,1);
+      $('#otnf').onsubmit=ev=>{ev.preventDefault();const t=val('otn-t').trim();if(!t)return;const nm={d:today(),t,by:sname(meId)};upd(id,{notes:[...(m.ot.notes||[]),nm]});put('members',id,{...S.members[id],consults:[...(S.members[id].consults||[]),{d:today(),k:'OT',t,by:sname(meId)}]});close();toast('메모를 남겼어요.')}}};
+  $('#ot-add').onclick=()=>{modal(`<div><h2>OT회원 추가 — 회원 검색</h2><label>이름 또는 전화번호<input id="ota-q" placeholder="예: 김민수, 010-1234" autocomplete="off"></label><ul class="list" id="ota-l"><li class="empty">CRM 전체 회원 중 검색하여 OT를 신청할 수 있어요.</li></ul><div class="row"><button type="button" data-x>닫기</button></div></div>`,null,1);
+    $('#ota-q').oninput=()=>{const q=val('ota-q').trim(),dq=digits(q);if(q.length<1){$('#ota-l').innerHTML='';return}const R=Object.entries(S.members).filter(([,m])=>(m.name||'').includes(q)||(dq.length>=3&&digits(m.phone).includes(dq))).slice(0,30);
+      $('#ota-l').innerHTML=R.length?R.map(([k,m])=>`<li class="click" data-ota="${esc(k)}"><div class="grow"><b>${esc(m.name)}</b> <span class="meta">${esc(phone(m.phone))} · 등록 ${esc(m.joined||'')}</span></div>${m.ot&&!m.ot.removed?'<span class="chip">이미 OT</span>':'<button class="sm pri">추가</button>'}</li>`).join(''):'<li class="empty">검색 결과가 없어요.</li>'};
+    $('#ota-l').onclick=e=>{const li=e.target.closest('[data-ota]');if(!li)return;const id=li.dataset.ota,m=S.members[id];if(m.ot&&!m.ot.removed)return;put('members',id,{...m,ot:{at:today(),will:'희망',st:'OT 대기',staff:m.staff||'',notes:[]}});close();toast(`${m.name}님을 OT 회원으로 추가했어요.`)};setTimeout(()=>$('#ota-q').focus(),50)};
+  $('#ot-dl').onclick=()=>dlCsv('OT회원_'+today(),['OT 등록일','회원','연락처','회원 등록일','OT 의사','운영 상태','OT 진행 담당','최근 메모','PT 전환'],L.map(x=>{const n=(x.o.notes||[]).slice(-1)[0];return[x.o.at||'',x.m.name,phone(x.m.phone),x.m.joined||'',x.o.will||'희망',x.st,sname(x.o.staff)||'미배정',n?n.t:'',x.pt?'전환':'']}))}}
 
 ROUTE_P.expquery='지출내역 조회';
 
