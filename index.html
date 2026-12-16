@@ -1630,6 +1630,10 @@ function ptBook(date,time,mid0,staff0){
     :`<span>이름</span><div><input id="pb-nn" placeholder="예: 홍길동"></div><span>휴대폰</span><div><input id="pb-np" inputmode="tel" placeholder="010-0000-0000"></div>
     <span>담당자</span><div><select id="pb-st"><option value="">미지정</option>${staffOpts(staff0||(me()&&me().role==='강사'?meId:''))}</select></div>`}
     <span>시간</span><div class="pbtm"><input type="date" id="pb-d" value="${esc(date)}"> ${tsel('pb-s',time)} ~ ${tsel('pb-e',end0(time))}</div>
+    <span>반복 예약</span><div><label class="ck"><input type="checkbox" id="pb-rp" ${rp.on?'checked':''}> 같은 요일·시간으로 반복해서 예약</label><div id="pb-rpx" ${rp.on?'':'hidden'} style="margin-top:6px;display:grid;gap:6px">
+      <div class="seg" style="flex-wrap:wrap">${[[1,'월'],[2,'화'],[3,'수'],[4,'목'],[5,'금'],[6,'토'],[0,'일']].map(([k,l])=>`<label class="ck" style="margin-right:8px"><input type="checkbox" data-rd="${k}" ${rp.days.includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="pb-ru">${opt(who==='reg'?[['pass','이용권이 끝날 때까지'],['date','끝나는 날짜 지정'],['n','횟수 지정']]:[['date','끝나는 날짜 지정'],['n','횟수 지정']],rp.mode)}</select><input type="date" id="pb-rdt" value="${esc(rp.until)}" ${rp.mode==='date'?'':'hidden'}><input type="number" id="pb-rn" min="1" placeholder="회" style="width:90px" value="${esc(rp.n)}" ${rp.mode==='n'?'':'hidden'}></div>
+      <div class="note" id="pb-rpi"></div></div></div>
     <span>개인레슨 스케줄 메모</span><div><textarea id="pb-memo" rows="4"></textarea></div>
     </div><div class="note" id="pb-w"></div>
     <div class="row pbf"><button type="button" data-x>취소</button><button class="pri">예약하기</button></div></form>`;
@@ -1643,8 +1647,23 @@ function ptBook(date,time,mid0,staff0){
     if(st0){$('#pb-d').value=st0.d;setT('pb-s',st0.s);setT('pb-e',st0.e);$('#pb-memo').value=st0.memo;if(st0.st!==undefined&&$('#pb-st')&&who!=='reg')$('#pb-st').value=st0.st}
     else if(mid){const p=S.passes[val('pb-p')];if(p&&p.dur)setT('pb-e',mt(Math.min(tm(time)+(+p.dur),24*60-5)))}
     $('#pb-s-h').onchange=$('#pb-s-m').onchange=()=>{const p=$('#pb-p')&&S.passes[val('pb-p')];setT('pb-e',mt(Math.min(tm(hv('pb-s'))+((p&&+p.dur)||50),24*60-5)))};
+    const rpSync=()=>{rp.on=$('#pb-rp').checked;rp.days=$$('#pbf [data-rd]').filter(x=>x.checked).map(x=>+x.dataset.rd);rp.mode=val('pb-ru');rp.until=val('pb-rdt');rp.n=val('pb-rn');$('#pb-rpx').hidden=!rp.on;$('#pb-rdt').hidden=rp.mode!=='date';$('#pb-rn').hidden=rp.mode!=='n';rpInfo()};
+    $('#pb-rp').onchange=()=>{if($('#pb-rp').checked&&!$$('#pbf [data-rd]').some(x=>x.checked)){const k=pd(val('pb-d')).getDay();const c=$(`#pbf [data-rd="${k}"]`);if(c)c.checked=true}rpSync()};
+    $$('#pbf [data-rd]').forEach(x=>x.onchange=rpSync);$('#pb-ru').onchange=rpSync;$('#pb-rdt').onchange=rpSync;$('#pb-rn').oninput=rpSync;$('#pb-d').addEventListener('change',rpInfo);if($('#pb-p'))$('#pb-p').addEventListener('change',rpInfo);rpInfo();
     $('#pbf').onsubmit=e=>{e.preventDefault();save()};
   };
+  const rp={on:false,days:[],mode:'pass',until:'',n:''};
+  const rpPass=()=>{const pid=$('#pb-p')?val('pb-p'):'';return pid&&mid?(D.byM[mid]||[]).find(x=>x.id===pid):null};
+  const rpDates=()=>{const d=val('pb-d');if(!d)return{L:[],why:''};const p=who==='reg'?rpPass():null;const days=rp.days.length?rp.days:[pd(d).getDay()];
+    if(who!=='reg'&&rp.mode==='pass')rp.mode='date';
+    let until=rp.mode==='date'?(rp.until||''):'9999-12-31',lim=rp.mode==='n'?Math.max(0,parseInt(rp.n)||0):Infinity,why='';
+    if(rp.mode==='date'&&!until)return{L:[],why:'끝나는 날짜를 골라 주세요.'};if(rp.mode==='n'&&!lim)return{L:[],why:'횟수를 적어 주세요.'};
+    let byEnd=false,byCnt=false,left=0;if(p){if(p.end&&p.end<until){until=p.end;byEnd=true}if(p.kind==='count'){left=Math.max(0,(p.info.rem||0)-(p.info.resv||0));if(left<lim){lim=left;byCnt=true}}}
+    if(until==='9999-12-31'&&lim===Infinity)return{L:[],why:'끝나는 날짜나 횟수를 정해 주세요.'};
+    const L=[];for(let x=d,i=0;x<=until&&L.length<lim&&i<40000;x=addD(x,1),i++){if(!days.includes(pd(x).getDay()))continue;if(p&&(x<p.start||(p.holds||[]).some(h=>h.s<=x&&x<=h.e)))continue;L.push(x)}
+    if(p&&!left&&p.kind==='count')why='남은 횟수가 없어요.';else if(byCnt&&L.length>=lim)why='남은 횟수 '+left+'회까지';else if(byEnd&&L.length<lim)why='이용권 만료일 '+p.end+'까지';
+    return{L,why}};
+  const rpInfo=()=>{const el=$('#pb-rpi');if(!el)return;if(!rp.on){el.textContent='';return}const{L,why}=rpDates();el.textContent=L.length?`총 ${L.length}회 · ${L[0]} ~ ${L[L.length-1]}${why?' ('+why+')':''}`:(why||'예약할 날짜가 없어요.')};
   let st0=null;
   const hv=id=>val(id+'-h')+':'+val(id+'-m');
   const tm=s=>{const[h,m]=String(s).split(':').map(Number);return h*60+(m||0)};
@@ -1656,6 +1675,7 @@ function ptBook(date,time,mid0,staff0){
       if(sid){const R=staffResv(sid),st=new Date(d+'T'+s+':00').getTime(),now=Date.now();if(st>now&&st-now<R.bookBefore*60e3)msg=(msg?msg+' ':'')+`예약 마감(수업 ${R.bookBefore}분 전)이 지났어요.`;if(R.openDays&&diff(today(),d)>R.openDays)msg=(msg?msg+' ':'')+`예약 가능 기간(${R.openDays}일)보다 먼 날짜예요.`}
       if(msg&&save.ok!==k){save.ok=k;return w(msg+' 그래도 넣으려면 [예약하기]를 한 번 더 눌러 주세요.')}}
     if(who==='new'){const nn=val('pb-nn').trim();if(!nn)return w('이름을 적어 주세요.');
+      if(rp.on){const{L,why}=rpDates();if(!L.length)return w(why||'예약할 날짜가 없어요.');const grp=uid();L.forEach(x=>saveItem(x,{id:uid(),type:'pt',name:nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),guest:1,time:s,dur,staff:val('pb-st'),room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[]}));close();toast(`미등록 회원 ${L.length}회 반복 예약을 넣었어요.`);return}
       saveItem(d,{id:uid(),type:'pt',name:nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),guest:1,time:s,dur,staff:val('pb-st'),room:'',cap:1,memo:val('pb-memo'),bk:[]});close();toast('미등록 회원 예약을 넣었어요.');return}
     if(!mid)return w('회원을 검색해서 골라 주세요.');
     const pid=$('#pb-p')?val('pb-p'):'';const p=pid&&(D.byM[mid]||[]).find(x=>x.id===pid);
@@ -1663,6 +1683,10 @@ function ptBook(date,time,mid0,staff0){
     if(p.kind==='count'&&p.info.rem-p.info.resv<=0)return w('남은 횟수가 모두 예약돼 있어요.');
     if(d<p.start||d>p.end)return w(`이 이용권은 ${p.start} ~ ${p.end} 사이에만 예약할 수 있어요.`);
     const sf=val('pb-st');const clash=(S.sched[d]&&S.sched[d].items||[]).find(x=>x.type==='pt'&&!x.cx&&x.staff===sf&&sf&&tm(x.time)<tm(s)+dur&&tm(s)<tm(x.time)+(+x.dur||50)&&(x.bk||[]).some(b=>b.st!=='취소'));
+    if(rp.on){const{L,why}=rpDates();if(!L.length)return w(why||'예약할 날짜가 없어요.');
+      const busy=x=>sf&&(S.sched[x]&&S.sched[x].items||[]).some(y=>y.type==='pt'&&!y.cx&&y.staff===sf&&tm(y.time)<tm(s)+dur&&tm(s)<tm(y.time)+(+y.dur||50)&&(y.bk||[]).some(b=>b.st!=='취소'));
+      const ok=L.filter(x=>!busy(x)),sk=L.length-ok.length;if(!ok.length)return w('모든 날짜에 강사 일정이 겹쳐요.');
+      return ask(`${mname(mid)}님 ${ok.length}회 반복 예약할까요? (${ok[0]} ~ ${ok[ok.length-1]}${sk?`, 강사 일정이 겹치는 ${sk}회는 건너뜀`:''})`,()=>{const grp=uid();ok.forEach((x,i)=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(x,nit);if(!i)notify('book',mid,bkVars(x,nit),'b'+nit.bk[0].id)});toast(`${mname(mid)}님 ${ok.length}회 반복 예약했어요.`)},'예약하기')}
     const go=()=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(d,nit);notify('book',mid,bkVars(d,nit),'b'+nit.bk[0].id);close();toast(`${mname(mid)}님 ${d.slice(5).replace('-','/')} ${s} 예약했어요.`)};
     if(clash)return ask(`${sname(sf)} 강사님은 그 시간에 ${esc(itemTitle(clash))} 예약이 있어요. 그래도 예약할까요?`,go);
     go()};
