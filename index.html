@@ -362,6 +362,15 @@ tr.on td{background:#f0f4ff}
 .mcm{flex:1;padding:16px 20px;min-width:0}.mcf{background:#f3f5f8;padding:16px;border-radius:4px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:center}.mcf .row1,.mcm .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mcf input[type=date],.mcf select{width:auto}
 button.ok{background:#2fb86e;color:#fff;border-color:#2fb86e}.mct{max-width:320px;white-space:pre-wrap}.mch{font-size:17px;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:10px}
 @media(max-width:760px){.mcw{flex-direction:column}.mcs{width:auto;border-right:0;border-bottom:1px solid #e3e6ec}}
+.pfl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:14px}.pfh{width:40px;color:#555}.pfl a{color:#666;text-decoration:none}.pfl a.on{color:#004fec;font-weight:700}
+.pw2{display:flex;gap:14px;margin-top:14px;align-items:flex-start}.pcl{width:230px;flex:none;border:1px solid #e3e6ec;border-radius:8px;background:#fff;padding:10px;max-height:70vh;overflow:auto}.pcl input{margin-bottom:8px}
+.pci{padding:7px 6px;font-size:14px;cursor:pointer;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pci:hover,.pci.on{background:#f0f4ff;color:#004fec}
+.ptg{display:inline-block;background:#efe9ff;color:#6a4bd8;border-radius:4px;font-size:11px;padding:1px 6px;margin-right:6px;font-weight:600}
+.pcards{flex:1;border:1px solid #e3e6ec;border-radius:8px;background:#fff;min-width:0}.pcd{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #eef0f4}.pcd:last-child{border-bottom:0}
+.pcn{display:block;background:none;border:0;padding:4px 0;min-height:0;color:#6a4bd8;font-size:17px;font-weight:700;text-align:left;cursor:pointer}.pcp{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.pcp b{font-size:16px}.pok{color:#1a9b57;font-size:13px}
+button.lk{background:none;border:0;color:#666}button.pv{background:#efe9ff;color:#6a4bd8;border-color:#e2d8ff}button.pg{background:#e9f8ef;color:#1a9b57;border-color:#d3f0de}
+.mcs a small{font-weight:400}
+@media(max-width:760px){.pw2{flex-direction:column}.pcl{width:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2093,27 +2102,55 @@ function extForm(){
     for(const[k,p]of L)put('passes',k,plog({...p,end:addD(p.end,n),ext:[...(p.ext||[]),{n,r,tag,at:today()+' '+hm(),by:sname(meId)}]},`일괄 연장 ${n}일${r?' · '+r:''}`));
     await q;toast(`${L.length}건을 ${n}일 연장했어요.`,()=>{for(const[k]of L){const p=S.passes[k];if(p&&(p.ext||[]).some(x=>x.tag===tag))put('passes',k,plog({...p,end:addD(p.end,-n),ext:p.ext.filter(x=>x.tag!==tag)},`일괄 연장 ${n}일 되돌림`))}})};
 }
-SHELL.products=()=>`<div class="head"><div><h1>${pTab==='stop'?'판매 중지 이용권':'판매 이용권'}</h1><div class="sub">이용권 종류 아래에 상품을 묶어요. 화살표로 판매 화면 노출 순서를 바꿀 수 있어요.</div></div><div class="seg"><button id="p-newcat">이용권 종류 만들기</button><button class="pri" data-prod="">상품 추가</button></div></div>
-<div class="tools"><div class="seg" id="p-tab">${[['sale','판매 중'],['stop','판매 중지']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${pTab===k}">${l}</button>`).join('')}</div><select id="p-cls" aria-label="분류">${opt([['','모든 분류'],...PCLS])}</select><input type="search" id="p-q" placeholder="이용권 이름" autocomplete="off"></div>
-<div id="p-list"></div>`;
 const PCLS=['개인레슨','그룹수업','회원권','패키지','옵션'];
 let pCat='',pTab='sale';
 const pClsOf=p=>p.cls||(p.use==='entry'?'회원권':'개인레슨');
-BIND.products=()=>{$('#p-tab').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;pTab=b.dataset.pt;cur='';route()};$('#p-cls').onchange=()=>RENDER.products();$('#p-q').oninput=()=>RENDER.products();
-  $('#p-newcat').onclick=()=>{modal(`<form id="pcf"><h2>이용권 종류 만들기</h2><div class="grid2"><label>이용권 종류 이름 *<input id="pc-n" required placeholder="예: 대표원장 메디컬 레슨 (050분)"></label><label>분류<select id="pc-c">${opt(PCLS)}</select></label></div><p class="note">만든 다음 그 종류 아래에 상품을 추가하세요.</p><div class="row"><button type="button" data-x>취소</button><button class="pri">다음: 상품 추가</button></div></form>`,null,1);
-    $('#pcf').onsubmit=e=>{e.preventDefault();pCat=val('pc-n');const c=val('pc-c');close();prodForm(null,{cat:pCat,cls:c})}};
-  $('#p-list').onclick=e=>{const m=e.target.closest('[data-pmv]');if(m){const[id,dir]=m.dataset.pmv.split('|');pMove(id,+dir);return}
-    const t=e.target.closest('[data-ptog]');if(t){const p=S.products[t.dataset.ptog];put('products',t.dataset.ptog,{...p,hidden:!p.hidden});toast(p.hidden?'다시 판매해요.':'판매를 중지했어요. 판매 중지 탭에서 볼 수 있어요.');return}
-    const a=e.target.closest('[data-pcadd]');if(a){const L=Object.values(S.products).filter(p=>(p.cat||'기타')===a.dataset.pcadd);prodForm(null,{cat:a.dataset.pcadd,cls:L[0]&&pClsOf(L[0]),kind:L[0]&&L[0].kind,use:L[0]&&L[0].use,dur:L[0]&&L[0].dur})}}};
 function pSorted(){return Object.entries(S.products).sort((a,b)=>(a[1].order??999)-(b[1].order??999)||(a[1].cat||'').localeCompare(b[1].cat||'','ko'))}
 function pMove(id,dir){const L=pSorted(),me=S.products[id],same=L.filter(([,p])=>(p.cat||'기타')===(me.cat||'기타'));const i=same.findIndex(([k])=>k===id),j=i+dir;if(j<0||j>=same.length)return;
   const[ok,op]=same[j];const a=me.order??i,b=op.order??j;put('products',id,{...me,order:b===a?a+dir:b});put('products',ok,{...op,order:a})}
-RENDER.products=()=>{const cls=val('p-cls'),q=val('p-q');
-  const L=pSorted().filter(([,p])=>(pTab==='stop')===!!p.hidden&&(!cls||pClsOf(p)===cls)&&(!q||(p.name+(p.cat||'')).includes(q)));
+/* ---------- 이용권 관리 › 현장 판매 이용권 (바디코디 화면 구성: 왼쪽 메뉴 · 필터 · 종류 목록 · 상품 카드) ---------- */
+let pF=new Set(),pSort='order',pCatSel='';
+const P_FILTERS=[['period','기간제'],['count','횟수제'],['개인레슨','개인레슨'],['그룹수업','그룹수업'],['회원권','회원권(시설이용)'],['옵션','옵션'],['패키지','패키지 이용권']];
+const pTag=p=>({개인레슨:'개인',그룹수업:'그룹',회원권:'회원권',옵션:'옵션',패키지:'패키지'})[pClsOf(p)]||'개인';
+SHELL.products=()=>`<div class="mcw"><aside class="mcs"><h3>현장 판매 이용권</h3>${[['sale','판매 이용권','(구 판매 서비스)'],['order','이용권 노출 순서 설정',''],['stop','판매 중지 이용권','(구 삭제 서비스)']].map(([k,l,s])=>`<a href="#" data-pt="${k}" class="${pTab===k?'on':''}">${l} <small class="meta">${s}</small></a>`).join('')}</aside>
+<div class="mcm"><div class="head" style="margin-bottom:10px"><div><h1>${pTab==='stop'?'판매 중지 이용권':pTab==='order'?'이용권 노출 순서 설정':'판매 이용권'}</h1>${pTab==='order'?'<div class="sub">화살표로 판매 화면에 보이는 순서를 바꿔요.</div>':''}</div>
+<div class="seg">${pTab!=='order'?'<button class="pv" id="p-goord">노출 순서 설정 바로가기</button>':''}<button class="pg" id="p-newcat">이용권 종류 만들기</button><button class="pri" data-prod="">이용권 상품 만들기</button></div></div>
+${pTab==='order'?`<div class="tools"><select id="p-cls" aria-label="분류">${opt([['','모든 분류'],...PCLS])}</select><input type="search" id="p-q" placeholder="이용권 이름" autocomplete="off"></div><div id="p-list"></div>`
+:`<div class="pfl"><span class="pfh">필터</span><label class="ck"><input type="checkbox" data-pf="*" ${pF.size?'':'checked'}> 전체</label>${P_FILTERS.map(([k,l])=>`<label class="ck"><input type="checkbox" data-pf="${k}" ${pF.has(k)?'checked':''}> ${l}</label>`).join('')}</div>
+<div class="pfl"><span class="pfh">정렬</span>${[['order','저장 순서'],['name','이름순'],['new','등록순']].map(([k,l])=>`<a href="#" data-ps="${k}" class="${pSort===k?'on':''}">${pSort===k?'✓ ':''}${l}</a>`).join('')}</div>
+<div class="pw2"><div class="pcl"><input type="search" id="p-cq" placeholder="이용권 검색 (최소 2자 이상)" autocomplete="off"><div id="p-cats"></div></div><div class="pcards" id="p-cards"></div></div>`}</div></div>`;
+BIND.products=()=>{
+  $('.mcs').onclick=e=>{const a=e.target.closest('[data-pt]');if(!a)return;e.preventDefault();pTab=a.dataset.pt;cur='';route()};
+  if($('#p-goord'))$('#p-goord').onclick=()=>{pTab='order';cur='';route()};
+  $('#p-newcat').onclick=()=>{modal(`<form id="pcf"><h2>이용권 종류 만들기</h2><div class="grid2"><label>이용권 종류 이름 *<input id="pc-n" required placeholder="예: 대표원장 메디컬 레슨 (050분)"></label><label>분류<select id="pc-c">${opt(PCLS)}</select></label></div><p class="note">만든 다음 그 종류 아래에 상품을 추가하세요.</p><div class="row"><button type="button" data-x>취소</button><button class="pri">만들기</button></div></form>`,null,1);
+    $('#pcf').onsubmit=e=>{e.preventDefault();pCat=val('pc-n');const c=val('pc-c');close();prodForm(null,{cat:pCat,cls:c})}};
+  if(pTab==='order'){$('#p-cls').onchange=()=>RENDER.products();$('#p-q').oninput=()=>RENDER.products();
+    $('#p-list').onclick=e=>{const m=e.target.closest('[data-pmv]');if(m){const[id,dir]=m.dataset.pmv.split('|');pMove(id,+dir);return}
+      const t=e.target.closest('[data-ptog]');if(t){const p=S.products[t.dataset.ptog];put('products',t.dataset.ptog,{...p,hidden:!p.hidden});toast(p.hidden?'다시 판매해요.':'판매를 중지했어요.');return}
+      const a=e.target.closest('[data-pcadd]');if(a){const L=Object.values(S.products).filter(p=>(p.cat||'기타')===a.dataset.pcadd);prodForm(null,{cat:a.dataset.pcadd,cls:L[0]&&pClsOf(L[0]),kind:L[0]&&L[0].kind,use:L[0]&&L[0].use,dur:L[0]&&L[0].dur})}};return}
+  $('.pfl').parentElement.addEventListener('change',e=>{const c=e.target.closest('[data-pf]');if(!c)return;const k=c.dataset.pf;if(k==='*')pF.clear();else c.checked?pF.add(k):pF.delete(k);$$('[data-pf]').forEach(x=>x.checked=x.dataset.pf==='*'?!pF.size:pF.has(x.dataset.pf));RENDER.products()});
+  $$('[data-ps]').forEach(a=>a.onclick=e=>{e.preventDefault();pSort=a.dataset.ps;$$('[data-ps]').forEach(x=>{x.classList.toggle('on',x===a);x.textContent=(x===a?'✓ ':'')+x.textContent.replace(/^✓ /,'')});RENDER.products()});
+  $('#p-cq').oninput=()=>RENDER.products();
+  $('#p-cats').onclick=e=>{const c=e.target.closest('[data-pcs]');if(!c)return;pCatSel=pCatSel===c.dataset.pcs?'':c.dataset.pcs;RENDER.products()};
+  $('#p-cards').onclick=e=>{const t=e.target.closest('[data-ptog]');if(t){const p=S.products[t.dataset.ptog];put('products',t.dataset.ptog,{...p,hidden:!p.hidden});toast(p.hidden?'다시 판매해요.':'판매를 중지했어요. 판매 중지 이용권에서 볼 수 있어요.')}}};
+const pOrderRender=()=>{const cls=val('p-cls'),q=val('p-q');
+  const L=pSorted().filter(([,p])=>!p.hidden&&(!cls||pClsOf(p)===cls)&&(!q||(p.name+(p.cat||'')).includes(q)));
   const groups=[];const gi={};for(const e of L){const c=e[1].cat||'기타';if(!(c in gi)){gi[c]=groups.length;groups.push([c,[]])}groups[gi[c]][1].push(e)}
   const lim=p=>[p.dayLim?`일 ${p.dayLim}회`:'',p.weekLim?`주 ${p.weekLim}회`:''].filter(Boolean).join(' · ')||'무제한';
-  $('#p-list').innerHTML=groups.length?groups.map(([c,ps])=>`<div class="pgroup"><div class="pghead"><div><b>${esc(c)}</b> <span class="chip st-예정">${esc(pClsOf(ps[0][1]))}</span> <span class="note">${ps.length}개</span></div>${pTab==='sale'?`<button class="sm" data-pcadd="${esc(c)}">+ 상품 추가</button>`:''}</div>
-    <table class="stack ptbl"><thead><tr><th style="width:70px">순서</th><th>상품명</th><th>속성</th><th>횟수</th><th>기간</th><th>이용 제한</th><th>수업 시간</th><th class="num">정가</th><th>판매 상태</th><th></th></tr></thead><tbody>${ps.map(([k,p],i)=>`<tr><td><button class="sm" data-pmv="${esc(k)}|-1" aria-label="위로" ${i?'':'disabled'}>▲</button><button class="sm" data-pmv="${esc(k)}|1" aria-label="아래로" ${i<ps.length-1?'':'disabled'}>▼</button></td><td><b>${esc(p.name)}</b></td><td>${p.kind==='count'?'횟수제':'기간제'}</td><td>${p.kind==='count'?esc(p.count)+'회':'-'}</td><td>${p.days?esc(p.days)+'일':esc(p.months||1)+'개월'}</td><td>${esc(lim(p))}</td><td>${p.dur?esc(p.dur)+'분':''}</td><td class="num">${won(p.price)}</td><td><label class="ck"><input type="checkbox" data-ptog="${esc(k)}" ${p.hidden?'':'checked'}>${p.hidden?'중지':'판매중'}</label></td><td><div class="seg"><button class="sm" data-prod="${esc(k)}">수정</button><button class="sm dan" data-proddel="${esc(k)}">삭제</button></div></td></tr>`).join('')}</tbody></table></div>`).join(''):`<div class="empty">${pTab==='stop'?'판매 중지한 이용권이 없어요.':ready?'아직 상품이 없어요. 이용권 종류를 만들고 상품을 추가하세요.':'불러오는 중…'}</div>`};
+  $('#p-list').innerHTML=groups.length?groups.map(([c,ps])=>`<div class="pgroup"><div class="pghead"><div><b>${esc(c)}</b> <span class="chip st-예정">${esc(pClsOf(ps[0][1]))}</span> <span class="note">${ps.length}개</span></div><button class="sm" data-pcadd="${esc(c)}">+ 상품 추가</button></div>
+    <table class="stack ptbl"><thead><tr><th style="width:70px">순서</th><th>상품명</th><th>속성</th><th>횟수</th><th>기간</th><th>이용 제한</th><th>수업 시간</th><th class="num">정가</th><th>판매 상태</th><th></th></tr></thead><tbody>${ps.map(([k,p],i)=>`<tr><td><button class="sm" data-pmv="${esc(k)}|-1" aria-label="위로" ${i?'':'disabled'}>▲</button><button class="sm" data-pmv="${esc(k)}|1" aria-label="아래로" ${i<ps.length-1?'':'disabled'}>▼</button></td><td><b>${esc(p.name)}</b></td><td>${p.kind==='count'?'횟수제':'기간제'}</td><td>${p.kind==='count'?esc(p.count)+'회':'-'}</td><td>${p.days?esc(p.days)+'일':esc(p.months||1)+'개월'}</td><td>${esc(lim(p))}</td><td>${p.dur?esc(p.dur)+'분':''}</td><td class="num">${won(p.price)}</td><td><label class="ck"><input type="checkbox" data-ptog="${esc(k)}" ${p.hidden?'':'checked'}>${p.hidden?'중지':'판매중'}</label></td><td><div class="seg"><button class="sm" data-prod="${esc(k)}">수정</button><button class="sm dan" data-proddel="${esc(k)}">삭제</button></div></td></tr>`).join('')}</tbody></table></div>`).join(''):`<div class="empty">${ready?'판매 중인 상품이 없어요.':'불러오는 중…'}</div>`};
+RENDER.products=()=>{if(pTab==='order'){if($('#p-list'))pOrderRender();return}if(!$('#p-cards'))return;
+  const stop=pTab==='stop',cq=val('p-cq').trim();
+  const fk=[...pF].filter(k=>k==='period'||k==='count'),fc=[...pF].filter(k=>k!=='period'&&k!=='count');
+  let L=pSorted().filter(([,p])=>stop===!!p.hidden&&(!fk.length||fk.includes(p.kind))&&(!fc.length||fc.includes(pClsOf(p))));
+  const cats=[];for(const[,p]of L){const c=p.cat||'기타';if(!cats.some(x=>x[0]===c))cats.push([c,pTag(p)])}
+  const catShown=cats.filter(([c])=>cq.length<2||c.includes(cq));
+  $('#p-cats').innerHTML=catShown.length?catShown.map(([c,t])=>`<div class="pci${pCatSel===c?' on':''}" data-pcs="${esc(c)}"><span class="ptg">${esc(t)}</span>${esc(c)}</div>`).join(''):'<div class="empty">이용권 종류가 없어요.</div>';
+  if(pCatSel)L=L.filter(([,p])=>(p.cat||'기타')===pCatSel);if(cq.length>=2)L=L.filter(([,p])=>(p.name+(p.cat||'')).includes(cq));
+  if(pSort==='name')L.sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));else if(pSort==='new')L.sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  const per=p=>p.days?p.days+'일':(p.months||1)+'개월';
+  $('#p-cards').innerHTML=L.length?L.map(([k,p])=>`<div class="pcd"><div class="grow"><div class="meta"><span class="ptg">${esc(pTag(p))}</span>${esc(p.cat||'')}</div><button type="button" class="pcn" data-prod="${esc(k)}">${esc(p.name)}</button><div class="meta">${p.kind==='count'?esc(p.count)+'회 / ':''}${esc(per(p))} / 일일 : ${p.dayLim?esc(p.dayLim)+'회':'무제한'} · 주간 : ${p.weekLim?esc(p.weekLim)+'회':'무제한'}</div></div>
+    <div class="pcp"><b>${won(p.price)}</b><label class="ck ${p.hidden?'':'pok'}"><input type="checkbox" data-ptog="${esc(k)}" ${p.hidden?'':'checked'}> ${p.hidden?'판매중지':'판매중'}</label></div><button class="sm lk" data-prod="${esc(k)}">수정 ›</button></div>`).join(''):`<div class="empty">${stop?'판매 중지한 이용권이 없어요.':'조건에 맞는 이용권이 없어요.'}</div>`};
 function prodForm(id,pre){
   const p=id?S.products[id]:{kind:'count',use:'lesson',days:70,cat:pCat,...(pre||{})};
   const cats=[...new Set(Object.values(S.products).map(x=>x.cat).filter(Boolean))];
