@@ -432,6 +432,9 @@ main{padding:12px 10px 70px}
 #box{max-height:92vh;overflow:auto}
 input,select,textarea{font-size:16px}
 }
+
+html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [data-stperm],html.notown #st-tb [data-staff],html.notown .stl-side{display:none!important}
+#m-undo>a{color:#d14!important;font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -721,7 +724,7 @@ async function boot(){
   if(d){
     db=d;mode='db';await authInit();capInit();
     const timer=setTimeout(()=>{if(!ready)bar('데이터 서버에 아직 연결되지 않았어요. 인터넷 연결을 확인해 주세요.')},10000);
-    COLS.forEach(c=>{if(ADMIN_COLS.includes(c)&&!canAdm){got.add(c);return}db.collection(c).onSnapshot(s=>{
+    COLS.forEach(c=>{if(ADMIN_COLS.includes(c)&&!canAdm&&c!=='payroll'){got.add(c);return}db.collection(c).onSnapshot(s=>{
       const o={};s.docs.forEach(x=>o[x.id]=x.data());if(c==='staff'||c==='staffself'){RAWST[c]=o;S.staffself=RAWST.staffself||{};S.staff=mergeStaff()}else S[c]=o;
       if(!s.metadata.fromCache)got.add(c);
       if(!ready&&got.size===COLS.length){ready=true;clearTimeout(timer);bar('');setTimeout(()=>{cur='';route()},0)}
@@ -746,7 +749,8 @@ const me=()=>S.staff[meId]||null;
 const role=()=>{if(mode==='db'&&USER&&myUid&&!isOwn){const ms=myStaff();return ms?ms[1].role:'강사'}return Object.keys(S.staff).length&&me()?me().role:'대표'};
 const BOSS=()=>['대표','매니저'].includes(role());
 const ACCESS={대표:'*',매니저:'*',데스크:['home','sched','cust','pass','acct'],강사:['home','sched','cust']};
-const canMenu=k=>{if(k==='home')return true;const p=myPerm();if(p)return p.menus[k]!==false;const a=ACCESS[role()]||ACCESS['데스크'];return a==='*'||a.includes(k)};
+const IS_OWN=()=>role()==='대표'||(mode==='db'&&isOwn);
+const canMenu=k=>{if(k==='home'||k==='hr')return true;const p=myPerm();if(p)return p.menus[k]!==false;const a=ACCESS[role()]||ACCESS['데스크'];return a==='*'||a.includes(k)};
 /* ---------- 직원별 권한 설정 (대표만 바꿈) ---------- */
 const PMENU=[['sched','스케줄러'],['cust','고객관리'],['pass','이용권 관리'],['hr','인사관리'],['acct','회계관리'],['stats','통계분석'],['center','센터관리']];
 const PACT=[['allm','다른 강사 담당 회원도 보기·관리'],['medit','회원 정보 수정'],['mdel','회원 삭제'],['sell','이용권·일반 상품 판매'],['refund','판매 수정·환불'],['excel','엑셀용 복사(회원·예약 목록)'],['close','일일 마감·지출 등록']];
@@ -1487,7 +1491,7 @@ const schBind=(ty)=>()=>{
     const col=e.target.closest('.col');if(!col)return;
     const r=col.getBoundingClientRect(),c=cfg(),m=Math.floor((e.clientY-r.top)/52*2)*30+c.open*60;itemForm(null,col.dataset.d,mt(Math.min(m,c.closeH*60-30)),null,ty)});
 };
-const schItems=(d,ty)=>(S.sched[d]&&S.sched[d].items||[]).filter(i=>i.type===ty&&!schOff.has(i.staff||'')&&(!isTrainer()||ty==='group'||i.staff===meId)).sort((a,b)=>a.time.localeCompare(b.time));
+const schItems=(d,ty)=>(S.sched[d]&&S.sched[d].items||[]).filter(i=>i.type===ty&&!schOff.has(i.staff||'')&&(IS_OWN()||ty==='group'||i.staff===meId)).sort((a,b)=>a.time.localeCompare(b.time));
 function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기'),n=act.length;
   const bk=act[0],st=bk?bst(bk,d,i):'';
   const p=bk&&S.passes[bk.p],m=bk&&S.members[bk.m];
@@ -1497,7 +1501,7 @@ function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!
   return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(scolor(i.staff))};${style}">${body}<span class="evs">${i.gid?'📅 ':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
 function schRender(ty){return()=>{
   const c=cfg(),t=today();
-  $('#sc-staff').innerHTML=[['','미지정'],...staffList().map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
+  $('#sc-staff').innerHTML=[...(IS_OWN()||schF.type!=='pt'?[['','미지정']]:[]),...staffList().filter(([k])=>IS_OWN()||schF.type!=='pt'||k===meId).map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
   let days;
   if(schView==='day')days=[schDay];else if(schView==='week')days=[...Array(7)].map((_,i)=>addD(wk,i));
   else{const st=monday(schDay.slice(0,8)+'01');days=[...Array(42)].map((_,i)=>addD(st,i))}
@@ -1865,7 +1869,7 @@ BIND.bookings=()=>{if(!BIND.bookings.v){BIND.bookings.v=1;$('#bk-r').value='toda
   $('#bk-csv').onclick=()=>{const R=bkRows();copy([BK_COLS.map(c=>c[1]).join('\t'),...R.map(r=>[r.day,r.time,r.m,r.ph,r.sf,r.pd,r.seq,r.rem,r.pn,r.st,r.price].join('\t'))].join('\n'),`${R.length}건을 복사했어요. 엑셀에 붙여넣으세요.`)}};
 RENDER.bookings=()=>{const c=val('bk-r')==='custom';$('#bk-a').style.display=$('#bk-b').style.display=c?'':'none';
   const sel=$('#bk-sf'),v=sel.value;sel.innerHTML='<option value="">모든 강사</option>'+staffOpts(v);
-  const R=bkRows(),cnt=k=>R.filter(r=>r.st===k).length;
+  const R=bkRows().filter(r=>IS_OWN()||r.it.type!=='pt'||r.it.staff===meId),cnt=k=>R.filter(r=>r.st===k).length;
   $('#bk-s').textContent=`${R.length}건 · 예약 ${cnt('예약')} · 출석 ${cnt('출석')} · 결석 ${cnt('결석')+cnt('자동결석')} · 취소 ${cnt('취소')}`;
   const ps=+val('bk-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(bkPage>=np)bkPage=np-1;
   $$('[data-bks]').forEach(th=>{th.querySelector('i').textContent=bkSort.k===th.dataset.bks?(bkSort.d>0?' ▲':' ▼'):''});
@@ -2739,7 +2743,7 @@ SHELL.staff=()=>`<div id="st-join"></div>
 BIND.staff=()=>{$('#st-ret').onchange=e=>{stRet=e.target.checked;RENDER.staff()};$('#st-q').oninput=e=>{stQ=e.target.value.trim();RENDER.staff()};
   $('#st-roles').onclick=e=>{const a=e.target.closest('[data-strole]');if(a){stRole=a.dataset.strole;RENDER.staff()}};
   $('#st-tb').onclick=e=>{const d=e.target.closest('[data-stdet]');if(d){e.stopPropagation();staffDetail(d.dataset.stdet)}const pm=e.target.closest('[data-stperm]');if(pm){e.stopPropagation();permForm(pm.dataset.stperm)}}};
-RENDER.staff=()=>{joinPanel();const all=staffList(true);const R=['대표','매니저','데스크','강사'];
+RENDER.staff=()=>{if(IS_OWN())joinPanel();else{const j=$('#st-join');if(j)j.innerHTML='';const rb=$('.stl [data-staff=""]');if(rb)rb.style.display='none'}const all=staffList(true).filter(([k])=>IS_OWN()||k===meId);const R=['대표','매니저','데스크','강사'];
   $('#st-roles').innerHTML=`<a data-strole="" class="${stRole===''?'on':''}">전체 <b>${all.length}</b></a>`+R.map(r=>`<a data-strole="${r}" class="${stRole===r?'on':''}">${r} <b>${all.filter(([,s])=>s.role===r).length}</b></a>`).join('');
   const RO={대표:0,매니저:1,데스크:2,강사:3};const L=all.filter(([,s])=>(!stRole||s.role===stRole)&&(stRet||s.active!==false)&&(stQ.length<2||(s.name||'').includes(stQ)||digits(s.phone).includes(digits(stQ)||'@'))).sort((a,b)=>(RO[a[1].role]??9)-(RO[b[1].role]??9)||(a[1].name||'').localeCompare(b[1].name||'','ko'));
   $('#st-tb').innerHTML=L.length?L.map(([k,s])=>`<tr><td><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${esc(s.color)};color:#fff;font-weight:700">${esc((s.name||'?')[0])}</span></td><td><b>${esc(s.name)}</b></td><td>${s.gender?`<span class="gch ${s.gender==='여'?'f':''}">${s.gender==='여'?'여성':'남성'}</span>`:'-'}</td><td>${esc(phone(s.phone))}</td><td>${s.role==='대표'?'대표자<div class="meta">(기본 직급)</div>':esc(s.role)}</td><td>${esc(s.team||'-')}</td><td>${s.uid?(s.role==='강사'?'<span class="badge-app t">강사</span>':'<span class="badge-app">관리자</span> <span class="badge-app t">강사</span>'):''}</td><td>${esc(s.join||'-')}${s.active===false?`<div class="meta">(퇴사${s.out?' : '+esc(s.out):''})</div>`:''}</td><td><button class="sm" data-stdet="${esc(k)}">상세</button> <button class="sm" data-staff="${esc(k)}">수정</button>${canAdm||mode!=='db'?` <button class="sm" data-stperm="${esc(k)}" style="background:#1f2a5a;color:#fff;border-color:#1f2a5a">권한</button>`:''}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">${ready?'등록된 직원이 없어요.':'불러오는 중…'}</td></tr>`};
@@ -2751,7 +2755,7 @@ function staffOffMsg(sid,d,s,dur){{const cm=d?centerOffMsg(d,s,dur):'';if(cm)ret
   const H=st.hours;if(!H||!Object.values(H).some(a=>a&&a.length))return'';
   const L=H[sdDow(d)]||[];const t=x=>{const[a,b]=String(x).split(':').map(Number);return a*60+(b||0)};const s0=t(s),e0=s0+(+dur||50)+(+st.prep||0);
   if(!L.some(([a,b])=>t(a)<=s0&&e0<=t(b)))return`${st.name} 선생님의 개인레슨 수업 시간(${SD_DAYS[sdDow(d)]} ${L.map(r=>r.join('~')).join(', ')||'없음'}) 밖이에요${st.prep?` (준비 시간 ${st.prep}분 포함)`:''}.`;return''}
-function staffDetail(id,tab){const s=S.staff[id];if(!s)return;const t=today();tab=tab||'info';
+function staffDetail(id,tab){const s=S.staff[id];if(!s)return;if(!IS_OWN()&&id!==meId)return;const t=today();tab=tab||'info';
   const mine=Object.entries(S.members).filter(([,m])=>m.staff===id),pl=[...new Set(Object.values(S.passes).filter(p=>p.trainer===id&&passUse(p)==='lesson'&&(!p.end||p.end>=t)&&!p.refund).map(p=>p.mid))];
   const sch=[...schItems(t,'pt'),...schItems(t,'group')].filter(i=>i.staff===id&&!i.cx).sort((a,b)=>a.time.localeCompare(b.time));
   const card=(t2,n,body)=>`<div class="panel" style="margin:0"><h2>${t2} <span class="meta">${n}</span></h2><div style="max-height:360px;overflow:auto">${body}</div></div>`;
@@ -3040,15 +3044,15 @@ BIND.payroll=()=>{pyYm=pyYm||today().slice(0,7);const mv=n=>{pyYm=addM(pyYm+'-01
   $('#py-ou').onchange=e=>{pyOnlyUn=e.target.checked;RENDER.payroll()};$('#py-r').onchange=e=>{pyRet=e.target.checked;RENDER.payroll()};
   $('#py-tb').onclick=e=>{const b=e.target.closest('[data-pyd]');if(b)paySlip(b.dataset.pyd,pyYm)};
   $('#py-x').onclick=()=>{const L=pyRows();copy([['이름','상태','월 급여 지급액','기본급','급여 조정액','공제액','커미션','개인레슨 수당','그룹수업 수당'].join('\t'),...L.map(([k,s,f])=>[s.name,f.sv&&f.sv.done?'확정':'미확정',f.total,f.base,f.adj.base||0,f.ded,f.comm,f.lesson,f.group].join('\t'))].join('\n'),'급여정산 표를 복사했어요. 엑셀에 붙여넣으세요.')}};
-const pyRows=()=>staffList(true).filter(([k,s])=>(pyRet||s.active!==false||S.payroll[pyYm+'_'+k])).map(([k,s])=>{const sv=S.payroll[pyYm+'_'+k];return[k,s,sv&&sv.done?{...sv.snap,sv,adj:sv.adj||{}}:payFinal(k,pyYm)]}).filter(([,,f])=>!pyOnlyUn||!(f.sv&&f.sv.done));
-RENDER.payroll=()=>{if(!$('#py-tb'))return;if(!canAdm&&mode==='db'){$('#py-tb').innerHTML='<tr><td colspan="13" class="empty">급여 정보는 대표 계정에서만 볼 수 있어요.</td></tr>';return}
+const pyRows=()=>staffList(true).filter(([k,s])=>IS_OWN()||(k===meId&&S.payroll[pyYm+'_'+k]&&S.payroll[pyYm+'_'+k].done)).filter(([k,s])=>(!IS_OWN()||pyRet||s.active!==false||S.payroll[pyYm+'_'+k])).map(([k,s])=>{const sv=S.payroll[pyYm+'_'+k];return[k,s,sv&&sv.done?{...sv.snap,sv,adj:sv.adj||{}}:payFinal(k,pyYm)]}).filter(([,,f])=>!pyOnlyUn||!(f.sv&&f.sv.done));
+RENDER.payroll=()=>{if(!$('#py-tb'))return;if(!IS_OWN()){const t=$('.tools',$('#py-tb').closest('main')||document);if(t)t.style.display='none'}if(false){$('#py-tb').innerHTML='<tr><td colspan="13" class="empty">급여 정보는 대표 계정에서만 볼 수 있어요.</td></tr>';return}
   $('#py-l').textContent=`${pyYm.slice(0,4)}년 ${+pyYm.slice(5)}월`;const L=pyRows();
   const done=L.filter(([,,f])=>f.sv&&f.sv.done),un=L.filter(([,,f])=>!(f.sv&&f.sv.done));
   $('#py-cs').textContent=won(done.reduce((a,[,,f])=>a+f.total,0));$('#py-cn').textContent=done.length+'명';$('#py-us').textContent=won(un.reduce((a,[,,f])=>a+f.total,0));$('#py-un').textContent=un.length+'명';
   $('#py-warn').innerHTML=un.length?'<div class="pywarn">⚠ 아직 급여확정이 되지 않은 임직원이 있습니다. 정확한 급여정산을 위해서 꼭 급여확정을 진행해주세요.</div>':'';
   const mx=Math.max(1,...L.map(([,,f])=>f.total));$('#py-ch').innerHTML=L.map(([,s,f])=>`<div class="pyb"><small>${Math.round(f.total/10000)}만</small><i style="height:${Math.max(2,f.total/mx*120)}px"></i><span>${esc(s.name)}</span></div>`).join('');
   const ad=(f,k)=>{const v=+(f.adj||{})[k]||0;return v?won(v):'0원'};
-  $('#py-tb').innerHTML=L.map(([k,s,f])=>`<tr><td><span class="stch ${f.sv&&f.sv.done?'':'warn'}">${f.sv&&f.sv.done?'확정':'가정산'}</span></td><td><b>${esc(s.name)}</b>${s.active===false?' <span class="meta">퇴사</span>':''}</td><td><button class="sm" data-pyd="${esc(k)}">상세조회</button></td><td class="num hi">${won(f.total)}</td><td class="num">${won(f.base)}</td><td class="num">${ad(f,'base')}</td><td class="num"><span class="chip">${pct(f.rate)}</span> ${won(f.ded)}</td><td class="num">${won(f.comm)}</td><td class="num">${ad(f,'comm')}</td><td class="num">${won(f.lesson)}</td><td class="num">${ad(f,'lesson')}</td><td class="num">${won(f.group)}</td><td class="num">${ad(f,'group')}</td></tr>`).join('')||'<tr><td colspan="13" class="empty">직원이 없어요.</td></tr>'};
+  $('#py-tb').innerHTML=L.map(([k,s,f])=>`<tr><td><span class="stch ${f.sv&&f.sv.done?'':'warn'}">${f.sv&&f.sv.done?'확정':'가정산'}</span></td><td><b>${esc(s.name)}</b>${s.active===false?' <span class="meta">퇴사</span>':''}</td><td><button class="sm" data-pyd="${esc(k)}">상세조회</button></td><td class="num hi">${won(f.total)}</td><td class="num">${won(f.base)}</td><td class="num">${ad(f,'base')}</td><td class="num"><span class="chip">${pct(f.rate)}</span> ${won(f.ded)}</td><td class="num">${won(f.comm)}</td><td class="num">${ad(f,'comm')}</td><td class="num">${won(f.lesson)}</td><td class="num">${ad(f,'lesson')}</td><td class="num">${won(f.group)}</td><td class="num">${ad(f,'group')}</td></tr>`).join('')||(IS_OWN()?'<tr><td colspan="13" class="empty">직원이 없어요.</td></tr>':'<tr><td colspan="13" class="empty">이 달에 대표님이 확정한 내 급여 명세서가 아직 없어요.</td></tr>')};
 let slTab='sum',slView='sched';
 function paySlip(sid,ym){const s=S.staff[sid],sv=S.payroll[ym+'_'+sid],locked=sv&&sv.done,f=locked?{...sv.snap,sv,adj:sv.adj||{}}:payFinal(sid,ym);
   const T=[['sum','급여정산 명세서 요약'],['comm','영업 커미션'],['lesson','개인레슨 수당'],['group','그룹수업 수당'],['hist','급여 확정 내역']];
@@ -3949,7 +3953,32 @@ function sigData(cv){const W=480,H=Math.max(90,Math.min(240,Math.round(W*cv.heig
 
 ROUTE_P.expquery='지출내역 조회';
 
-const okR=k=>!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
+/* ---------- 대표 전용: 되돌리기 (서버 스냅샷으로 복구) ---------- */
+function undoBtn(){try{const own=IS_OWN()&&window.SB;let b=document.getElementById('m-undo');const menu=document.getElementById('menu');if(!menu)return;
+  if(!own){if(b)b.remove();return}
+  if(!b){const first=menu.querySelector('.mi');if(!first)return;b=document.createElement('div');b.className='mi undo-mi';b.id='m-undo';b.innerHTML='<a href="#" title="대표 전용: 지난 백업 시점으로 되돌리기">↺ 되돌리기</a>';first.after(b);b.onclick=e=>{e.preventDefault();e.stopPropagation();undoPanel()}}}catch(e){}}
+setInterval(undoBtn,800);
+const UNDO_K={daily:'매일 0시 자동 백업','before-restore':'되돌리기 직전 상태',manual:'직접 만든 백업'};
+async function undoPanel(){if(!IS_OWN())return toast('대표만 쓸 수 있어요.');if(!window.SB)return toast('새 주소(웹 버전)에서만 쓸 수 있어요.');
+  modal('<h2>되돌리기</h2><p class="meta">불러오는 중…</p>');
+  const{data,error}=await window.SB.rpc('snap_list');if(error){$('#box').innerHTML='<h2>되돌리기</h2><p class="note">백업 목록을 못 불러왔어요: '+esc(error.message)+'</p><div class="row"><button data-x>닫기</button></div>';return}
+  const L=data||[];const kst=t=>new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,16).replace('T',' ');
+  $('#box').innerHTML=`<h2>되돌리기 <span class="meta">대표 전용</span></h2>
+   <p class="note">날짜를 고르면 그 시점의 회원·이용권·결제·스케줄 등 전체 데이터로 되돌려요. 되돌리기 직전 상태는 자동으로 따로 보관돼서, 잘못 되돌려도 다시 원래대로 돌릴 수 있어요. (직원 비밀번호·계정은 바뀌지 않아요)</p>
+   <div class="row" style="justify-content:flex-start;margin:6px 0"><button id="un-now">지금 상태 백업해 두기</button></div>
+   <div style="max-height:50vh;overflow:auto;border:1px solid #e3e8f0;border-radius:8px">${L.length?L.map(s=>`<label class="ck" style="display:flex;gap:10px;padding:9px 12px;border-bottom:1px solid #eef2f7;align-items:center"><input type="radio" name="un" value="${s.id}"><b style="min-width:150px">${esc(kst(s.at))}</b><span class="chip ${s.kind==='daily'?'':'st-예약'}">${esc(UNDO_K[s.kind]||s.kind)}</span><span class="meta">${s.n}건</span></label>`).join(''):'<div class="empty">아직 백업이 없어요. 매일 0시에 자동으로 만들어져요.</div>'}</div>
+   <div class="row" style="margin-top:10px"><button data-x>닫기</button><button class="pri" id="un-go" disabled>이 시점으로 되돌리기</button></div>`;
+  $$('#box [name=un]').forEach(r=>r.onchange=()=>{$('#un-go').disabled=false});
+  $('#un-now').onclick=async()=>{const{error:e}=await window.SB.rpc('snap_now');if(e)return toast('백업 실패: '+e.message);toast('지금 상태를 백업했어요.');undoPanel()};
+  $('#un-go').onclick=()=>{const r=$('#box [name=un]:checked');if(!r)return;const s=L.find(x=>String(x.id)===r.value);
+    modal(`<h2>${esc(kst(s.at))} 상태로 되돌릴까요?</h2><p class="note">그 뒤에 입력한 회원·결제·예약 등은 모두 그 시점으로 돌아가요. 지금 상태는 「되돌리기 직전 상태」로 자동 보관돼요.</p><p>확인하려면 <b>되돌리기</b>를 입력하세요.</p><input id="un-c" autocomplete="off"><div class="row" style="margin-top:10px"><button data-x>취소</button><button class="pri" id="un-ok" disabled>되돌리기 실행</button></div>`,null,1);
+    $('#un-c').oninput=e=>$('#un-ok').disabled=e.target.value.trim()!=='되돌리기';
+    $('#un-ok').onclick=async()=>{$('#un-ok').disabled=true;$('#un-ok').textContent='되돌리는 중…';const{data:res,error:e}=await window.SB.rpc('snap_restore',{sid:s.id});
+      if(e){$('#un-ok').textContent='되돌리기 실행';return toast('되돌리기 실패: '+e.message)}
+      close();toast(`되돌렸어요. 바뀐 항목 ${res.changed}건, 지운 항목 ${res.deleted}건. 화면을 새로 불러와요.`);setTimeout(()=>location.reload(),1800)}}}
+
+setInterval(()=>{try{document.documentElement.classList.toggle('notown',!IS_OWN())}catch(e){}},700);
+const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();
 }
