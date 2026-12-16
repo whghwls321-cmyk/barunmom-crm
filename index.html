@@ -645,7 +645,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -938,9 +938,9 @@ async function svFetch(mid,quiet){const c=svCfg(),m=S.members[mid];if(!MCP||!c.s
     if(!rows2.length){if(!quiet)toast(m.name+'님의 설문 응답을 찾지 못했어요.');put('members',mid,{...S.members[mid],surveyChk:Date.now()});return null}
     const row=rows2[rows2.length-1];put('members',mid,{...S.members[mid],survey:{at:Date.now(),form:c.name,q:head,a:head.map((_,i)=>String(row[i]??''))},surveyChk:Date.now()});if(!quiet)toast('설문 응답을 불러왔어요.');return true}
   catch(e){if(!quiet)toast('시트를 읽지 못했어요: '+((e&&e.message)||'오류'));return null}}
-function surveyTab(id,m){const s=m.survey,c=svCfg();
-  return `<div class="jbar"><div><b>${esc(c.name)} 설문</b> ${s?`<span class="meta">${esc(new Date(s.at).toLocaleDateString('ko-KR'))} 불러옴</span>`:''}</div><div><button id="sv-get" ${MCP&&c.sheet?'':'disabled'}>${s?'다시 불러오기':'설문 불러오기'}</button></div></div>
-  ${!c.sheet?`<div class="fi"><p class="note">구글 폼 응답이 저장되는 구글 시트 주소를 넣으면, 회원 이름이나 전화번호로 응답을 찾아 여기에 보여 줘요.</p><div class="fl"><input id="sv-url" placeholder="https://docs.google.com/spreadsheets/d/..."><button class="pri" id="sv-save">연결</button></div></div>`:''}
+function surveyTab(id,m){const s=m.survey||svOf(m),c=svCfg();
+  return `<div class="jbar"><div><b>${esc(s&&s.form||c.name)} 설문</b> ${s?`<span class="meta">${s.ts?esc(s.ts)+' 응답'+(s.n>1?' (총 '+s.n+'회 응답, 최근 것)':''):esc(new Date(s.at).toLocaleDateString('ko-KR'))+' 불러옴'}</span>`:''}</div><div><button id="sv-get" ${MCP&&c.sheet?'':'disabled'}>${s?'다시 불러오기':'설문 불러오기'}</button></div></div>
+  ${!c.sheet&&!Object.keys(S.surveys||{}).length?`<div class="fi"><p class="note">구글 폼 응답이 저장되는 구글 시트 주소를 넣으면, 회원 이름이나 전화번호로 응답을 찾아 여기에 보여 줘요.</p><div class="fl"><input id="sv-url" placeholder="https://docs.google.com/spreadsheets/d/..."><button class="pri" id="sv-save">연결</button></div></div>`:''}
   ${s&&s.sum?`<div class="fi jtxt" style="margin-bottom:10px"><b>AI 요약</b>\n${esc(s.sum)}</div>`:''}
   ${s?`<table class="svt"><tbody>${s.q.map((q,i)=>s.a[i]&&!/타임스탬프|timestamp/i.test(q)?`<tr><th>${esc(q)}</th><td>${esc(s.a[i])}</td></tr>`:'').join('')}</tbody></table>`:'<p class="empty">아직 불러온 설문이 없어요.</p>'}`}
 function surveyBind(id){const sv=$('#sv-save');if(sv)sv.onclick=()=>{const u=val('sv-url');if(!sheetId(u)||sheetId(u).length<20)return toast('구글 시트 주소를 확인해 주세요.');put('settings','survey',{...svCfg(),sheet:u});toast('설문 시트를 연결했어요.');svFetch(id).then(()=>drawMember())};const b=$('#sv-get');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='불러오는 중…';await svFetch(id);drawMember()};
@@ -2081,7 +2081,7 @@ function drawMember(){
   const s=mstat(id),unpaid=ps.reduce((a,p)=>a+(p.refunded?0:+p.unpaid||0),0),lk=Object.entries(S.lockers).find(([,l])=>l.mid===id);
   const logs=ps.flatMap(p=>(p.log||[]).map(l=>({...l,n:p.name}))).sort((a,b)=>b.at.localeCompare(a.at));
   const paid=pays.length?sumPay(pays.map(x=>x[1])):(+m.paidTotal||0),livePs=ps.filter(p=>live(p.info.st)||p.info.st==='예정');
-  const T=[['home','홈'],['pass','이용권 '+ps.length],['pay','판매내역 '+pays.length],['visit','출석·레슨'],['point','포인트'],['consult','상담·레슨 일지 '+(m.consults||[]).length],['survey','설문'+(m.survey?' ✓':'')],['log','변경내역']];
+  const T=[['home','홈'],['pass','이용권 '+ps.length],['pay','판매내역 '+pays.length],['visit','출석·레슨'],['point','포인트'],['consult','상담·레슨 일지 '+(m.consults||[]).length],['survey','설문'+(m.survey||svOf(m)?' ✓':'')],['log','변경내역']];
   let body='';
   if(mTab==='home'){
     const[y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
@@ -3799,6 +3799,9 @@ function lpForm(){const el=$('#lp-form');if(!el)return;const id=lpEdit,l=id?S.le
   if(id){$('#lf-del').onclick=()=>ask(`${l.name} 잠재고객을 삭제할까요?`,()=>{del('leads',id);lpEdit=null;lpForm()});
     if($('#lf-conv'))$('#lf-conv').onclick=()=>{const o=collect();put('leads',id,o);memberForm(null,{name:o.name,phone:o.phone,gender:o.gender,source:o.source,staff:o.staff,consults:(o.logs||[]).map(x=>({d:x.d,k:'상담',t:x.t,by:x.by})),leadId:id})}}}
 function leadForm(id){location.hash='#leads';lpEdit=id||null;setTimeout(()=>{lpForm();if(RENDER.leads)RENDER.leads();const f=$('#lp-form');if(f)f.scrollIntoView({behavior:'smooth'})},80)}
+function svOf(m){if(!m)return null;const SV=S.surveys||{};let d=digits(m.phone||'');if(d.startsWith('82'))d='0'+d.slice(2);const nm=(m.name||'').replace(/\s|님/g,'');
+  const v=SV[d]||SV['nm_'+nm]||(d.length>=8?Object.entries(SV).find(([k,x])=>k.length>=10&&k.slice(-8)===d.slice(-8)&&(x.name||'').replace(/\s|님/g,'')===nm)?.[1]:null);
+  if(!v||!v.list||!v.list.length)return null;const L=v.list[v.list.length-1];return{at:v.at,ts:L.ts,n:v.list.length,form:v.form,q:v.q,a:L.a}}
 
 ROUTE_P.expquery='지출내역 조회';
 
