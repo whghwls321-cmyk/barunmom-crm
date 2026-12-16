@@ -407,7 +407,7 @@ button.lk{background:none;border:0;color:#666}button.pv{background:#efe9ff;color
 .pmc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.pmct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
 .optbl th{width:40px;text-align:left}.optbl td{padding:4px 6px}.optbl input[type=time]{width:120px}
 .opcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}.opcal b{text-align:center;font-size:12px;color:var(--mut)}.opcal button{min-height:34px;padding:0}.opcal button.on{background:#e0322b;color:#fff;border-color:#e0322b}.opcal button.td{outline:2px solid var(--blue)}
-.dbx-c{display:flex;flex-direction:column;gap:6px}.dbx-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dbx-big{font-size:28px;font-weight:800;color:var(--pri,#2563eb)}.dbx-r{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:center;font-size:13px;border-top:1px solid var(--line,#e5e7eb);padding-top:6px}.dbx-r em{font-style:normal;text-align:right}.dbx-r em.up{color:#16a34a}.dbx-r em.dn{color:#dc2626}
+.dbx-c{display:flex;flex-direction:column;gap:6px}.dbx-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dbx-big{font-size:28px;font-weight:800;color:var(--pri,#2563eb)}.dbx-r{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:center;font-size:13px;border-top:1px solid var(--line,#e5e7eb);padding-top:6px}.dbx-r em{font-style:normal;text-align:right}.dbx-r em.up{color:#16a34a}.dbx-r em.dn{color:#dc2626}.lpw{grid-template-columns:minmax(0,1fr) 380px!important}tr.lp1 td:first-child{box-shadow:inset 3px 0 #93c5fd}tr.lp2 td:first-child{box-shadow:inset 3px 0 #2563eb}#lp-form h3{font-size:13px;margin:12px 0 6px;color:var(--sub,#64748b)}@media(max-width:900px){.lpw{grid-template-columns:1fr!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3673,8 +3673,8 @@ const spLeads=ym=>Object.entries(S.leads||{}).filter(([,l])=>(l.date||'').starts
 function spConv(l){if(!l.mid&&l.status!=='등록')return null;const mid=l.mid||Object.keys(S.members).find(k=>digits(S.members[k].phone)===digits(l.phone)&&S.members[k].name===l.name);if(!mid)return{n:1,amt:0,up:0};
   const P=Object.values(S.pays).filter(p=>p.mid===mid&&p.type==='신규'&&(p.date||'')>=(l.date||''));const ps=Object.values(S.passes).filter(p=>p.mid===mid&&P.some(x=>x.pid===p.id||x.pid&&S.passes[x.pid]===p));
   return{n:1,amt:P.reduce((a,p)=>a+(+p.amount||0),0),up:Object.values(S.passes).filter(p=>p.mid===mid&&+p.unpaid>0).reduce((a,p)=>a+(+p.unpaid||0),0)}}
-function spFunnel(ym){const L=spLeads(ym).map(([id,l])=>({id,l,ch:l.ch||(l.source==='워크인'?'워크인':/추천/.test(l.source||'')?'지인추천':'전화'),c:spConv(l)}));
-  const tel=L.filter(x=>x.ch==='전화'||x.ch==='온라인'),rsv=tel.filter(x=>x.l.visit),rv=rsv.filter(x=>x.l.came),after=tel.filter(x=>!x.l.visit&&x.l.came),walk=L.filter(x=>x.ch==='워크인'),ref=L.filter(x=>x.ch==='지인추천'),lost=tel.filter(x=>!x.l.came&&x.l.status==='실패');
+function spFunnel(ym){const L=spLeads(ym).map(([id,l])=>({id,l,ch:l.ch||(l.source==='워크인'?'방문':/추천/.test(l.source||'')?'지인추천':'전화'),c:spConv(l)}));
+  const tel=L.filter(x=>x.ch==='전화'||x.ch==='온라인'),rsv=tel.filter(x=>x.l.visit),rv=rsv.filter(x=>x.l.came),after=tel.filter(x=>!x.l.visit&&x.l.came),walk=L.filter(x=>(x.ch==='워크인'||x.ch==='방문')),ref=L.filter(x=>x.ch==='지인추천'),lost=tel.filter(x=>!x.l.came&&x.l.status==='실패');
   const pay=G=>{const c=G.filter(x=>x.c);return{n:c.length,amt:c.reduce((a,x)=>a+x.c.amt,0),r:G.length?Math.round(c.length/G.length*100):0}};
   return{L,tel,rsv,rv,after,walk,ref,lost,p:{rv:pay(rv),after:pay(after),walk:pay(walk),ref:pay(ref)},pt:pay([...rv,...after,...walk,...ref])}}
 SHELL.salesperf=()=>`<div class="head"><div><h1>세일즈 성과분석</h1><div class="sub">신규 고객이 문의부터 회원 전환까지 어느 단계에서 얼마나 이어지는지 봐요. 잠재고객 관리에 문의 방식·방문 여부를 입력하면 채워져요.</div></div>
@@ -3697,7 +3697,7 @@ RENDER.salesperf=()=>{_r();if(!$('#spf-f'))return;const F=spFunnel(spYm),[y,m]=s
   <tr><td class="note">지난달</td><td class="num note">${P.p.rv.n}건<br>${won(P.p.rv.amt)}</td><td class="num note">${P.p.after.n}건<br>${won(P.p.after.amt)}</td><td class="num note">${P.p.walk.n}건<br>${won(P.p.walk.amt)}</td><td class="num note">${P.p.ref.n}건<br>${won(P.p.ref.amt)}</td><td class="num note">${P.pt.n}건<br>${won(P.pt.amt)}</td></tr></tbody></table></div>`;
   const src=G=>{const o={};G.forEach(x=>{const k=x.l.source||'미입력';o[k]=(o[k]||0)+1});const a=Object.entries(o).sort((x,y)=>y[1]-x[1]);return a.length?a.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/a[0][1]*100}%"></i><b>${v}명</b></div>`).join(''):'<div class="empty">데이터가 없어요.</div>'};
   $('#spf-c1').innerHTML=src(F.tel);$('#spf-c2').innerHTML=src(F.walk);
-  const by={};F.L.forEach(x=>{const k=x.l.staff||'';const o=by[k]=by[k]||{on:0,tel:0,face:0,pay:0,amt:0,up:0,a1:0,a2:0,a3:0};if(x.ch==='온라인')o.on++;if(x.ch==='전화')o.tel++;const face=x.l.came||x.ch==='워크인'||x.ch==='지인추천';if(face)o.face++;if(x.c){o.pay++;o.amt+=x.c.amt;o.up+=x.c.up;if(x.ch==='워크인')o.a2+=x.c.amt;else if(x.ch==='지인추천')o.a3+=x.c.amt;else o.a1+=x.c.amt}});
+  const by={};F.L.forEach(x=>{const k=x.l.staff||'';const o=by[k]=by[k]||{on:0,tel:0,face:0,pay:0,amt:0,up:0,a1:0,a2:0,a3:0};if(x.ch==='온라인')o.on++;if(x.ch==='전화')o.tel++;const face=x.l.came||(x.ch==='워크인'||x.ch==='방문')||x.ch==='지인추천';if(face)o.face++;if(x.c){o.pay++;o.amt+=x.c.amt;o.up+=x.c.up;if((x.ch==='워크인'||x.ch==='방문'))o.a2+=x.c.amt;else if(x.ch==='지인추천')o.a3+=x.c.amt;else o.a1+=x.c.amt}});
   const R=Object.entries(by);$('#spf-st').innerHTML=R.length?R.map(([k,o])=>`<tr><td>${esc(sname(k)||'미지정')}</td><td class="num">${o.on}</td><td class="num">${o.tel}</td><td class="num">${o.face}</td><td class="num">${o.pay}</td><td class="num">${o.face?Math.round(o.pay/o.face*100):0}%</td><td class="num">${won(o.amt+o.up)}</td><td class="num">${won(o.amt)}</td><td class="num">${won(o.up)}</td><td class="num">${won(o.a1)}</td><td class="num">${won(o.a2)}</td><td class="num">${won(o.a3)}</td></tr>`).join(''):'<tr><td colspan="12" class="empty">데이터가 없어요.</td></tr>'}}
 /* ===== v4: OT/상담 관리 — OT 커맨드센터 (바디코디식) ===== */
 const OTW=['희망','고민중','거절'],OTS=['OT 대기','OT 예약','OT 진행','OT 완료','PT 전환','전환 실패'];
@@ -3735,6 +3735,70 @@ RENDER.consults=()=>{const el=$('#ot-m');if(!el)return;$$('.mcs [data-ott]').for
       $('#ota-l').innerHTML=R.length?R.map(([k,m])=>`<li class="click" data-ota="${esc(k)}"><div class="grow"><b>${esc(m.name)}</b> <span class="meta">${esc(phone(m.phone))} · 등록 ${esc(m.joined||'')}</span></div>${m.ot&&!m.ot.removed?'<span class="chip">이미 OT</span>':'<button class="sm pri">추가</button>'}</li>`).join(''):'<li class="empty">검색 결과가 없어요.</li>'};
     $('#ota-l').onclick=e=>{const li=e.target.closest('[data-ota]');if(!li)return;const id=li.dataset.ota,m=S.members[id];if(m.ot&&!m.ot.removed)return;put('members',id,{...m,ot:{at:today(),will:'희망',st:'OT 대기',staff:m.staff||'',notes:[]}});close();toast(`${m.name}님을 OT 회원으로 추가했어요.`)};setTimeout(()=>$('#ota-q').focus(),50)};
   $('#ot-dl').onclick=()=>dlCsv('OT회원_'+today(),['OT 등록일','회원','연락처','회원 등록일','OT 의사','운영 상태','OT 진행 담당','최근 메모','PT 전환'],L.map(x=>{const n=(x.o.notes||[]).slice(-1)[0];return[x.o.at||'',x.m.name,phone(x.m.phone),x.m.joined||'',x.o.will||'희망',x.st,sname(x.o.staff)||'미배정',n?n.t:'',x.pt?'전환':'']}))}}
+/* ===== v4: 잠재고객 관리 (바디코디식: 목록 + 오른쪽 입력창) ===== */
+LCH.splice(0,LCH.length,'전화','방문','온라인','지인추천');
+const LPUR=['시설이용','개인레슨','그룹수업','다이어트','재활운동','체형교정','체력증가','건강유지'],LCHN=['매우 낮음','낮음','보통','높음','매우 높음'];
+let lpA='',lpB='',lpSel=new Set(),lpEdit=null;
+const lpCnt=l=>(l.contacts||[]).length;
+const lpPaid=l=>{const c=spConv(l);return c?c:null};
+function smsNums(list,title){const ok=list.filter(x=>digits(x.phone).length>=10);if(!ok.length)return toast('보낼 번호가 없어요.');const nums=ok.map(x=>digits(x.phone)),sep=/iPhone|iPad/.test(navigator.userAgent)?'&':'?';
+  modal(`<form id="smn"><h2>${esc(title)}</h2><p class="sub">${ok.length}명 · 문구를 쓰고 「문자앱 열기」를 누르면 휴대폰 문자앱에 채워져요. 실제 발송은 휴대폰에서 해요.</p><textarea id="smn-t" rows="5" placeholder="보낼 문구"></textarea><p class="note">${ok.map(x=>esc(x.name)).join(', ')}</p><div class="row"><button type="button" data-x>닫기</button><button type="button" id="smn-c">번호 복사</button><button class="pri">문자앱 열기</button></div></form>`,null,1);
+  $('#smn-c').onclick=()=>copy(nums.join(','),'번호를 복사했어요.');$('#smn').onsubmit=e=>{e.preventDefault();location.href=`sms:${nums.join(',')}${sep}body=${encodeURIComponent(val('smn-t'))}`}}
+SHELL.leads=()=>{const t=today();lpA=lpA||t.slice(0,8)+'01';lpB=lpB||t;return`<div class="head"><div><h1>잠재고객 목록</h1><div class="sub">전화·온라인 문의나 방문한 고객 정보를 기록하고 상담 일정을 관리해요. <span class="chip">1회 연락</span> <span class="chip on">2회 이상 연락</span></div></div></div>
+<div class="sidecols lpw"><div><div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="date" id="lp-a" value="${lpA}"><span>부터</span><input type="date" id="lp-b" value="${lpB}"><span>까지</span><div class="seg" id="lp-qr">${[['tm','이번달'],['pm','지난달'],['tw','이번주'],['pw','지난주'],['td','오늘'],['yd','어제'],['all','전체']].map(([k,l])=>`<button type="button" data-lq="${k}">${l}</button>`).join('')}</div></div>
+<div class="tools" style="flex-wrap:wrap"><select id="lp-s"></select><select id="lp-c">${opt([['','가능성 전체'],...LCHN.map(x=>[x,x])])}</select><select id="lp-p">${opt([['','결제 구분 전체'],['y','결제'],['n','미결제']])}</select><select id="lp-n">${opt([['','연락 횟수 전체'],['0','0회'],['1','1회'],['2','2회'],['3','3회 이상']])}</select><input type="search" id="lp-q" placeholder="이름·전화번호"><button class="pri" id="lp-go">조회</button></div></div>
+<div class="kpis" id="l-k"></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><button id="lp-del" class="dan">일괄 삭제</button><button id="lp-sms">일괄 문자발송</button><button id="lp-smsl">일괄 문자기록</button><button id="lp-tel">일괄 전화연락</button><button id="lp-st">일괄 담당자 지정</button></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th><input type="checkbox" id="lp-all"></th><th>구분</th><th>등록일시</th><th>담당자</th><th>고객 정보</th><th>유입 정보</th><th>방문 정보</th><th>마케팅 정보</th><th>결제 정보</th><th>가능성</th></tr></thead><tbody id="l-tb"></tbody></table></div></div></div>
+<div class="panel" id="lp-form"></div></div>`};
+function lpRows(){const s=val('lp-s'),c=val('lp-c'),p=val('lp-p'),n=val('lp-n'),q=val('lp-q'),dq=digits(q);
+  return Object.entries(S.leads||{}).filter(([,l])=>{const d=l.date||'';if(lpA&&d<lpA)return false;if(lpB&&d>lpB)return false;if(s&&(l.staff||'')!==s)return false;if(c&&l.chance!==c)return false;
+    const pd_=!!lpPaid(l);if(p==='y'&&!pd_)return false;if(p==='n'&&pd_)return false;if(n!==''){const k=lpCnt(l);if(n==='3'?k<3:k!==+n)return false}
+    if(q&&!((l.name||'').includes(q)||(dq&&digits(l.phone).includes(dq))))return false;return true}).sort((a,b)=>(+b[1].at||0)-(+a[1].at||0))}
+BIND.leads=()=>{const re=()=>{lpA=val('lp-a');lpB=val('lp-b');RENDER.leads()};['lp-a','lp-b','lp-s','lp-c','lp-p','lp-n'].forEach(k=>$('#'+k).onchange=re);$('#lp-q').oninput=re;$('#lp-go').onclick=re;
+  $('#lp-qr').onclick=e=>{const b=e.target.closest('[data-lq]');if(!b)return;const t=today(),k=b.dataset.lq,d0=pd(t),w=(d0.getDay()+6)%7,mon=addD(t,-w);let a,z;
+    if(k==='tm'){a=t.slice(0,8)+'01';z=t}else if(k==='pm'){const d=new Date(d0.getFullYear(),d0.getMonth()-1,1);a=ds(d);z=ds(new Date(d0.getFullYear(),d0.getMonth(),0))}else if(k==='tw'){a=mon;z=t}else if(k==='pw'){a=addD(mon,-7);z=addD(mon,-1)}else if(k==='td'){a=z=t}else if(k==='yd'){a=z=addD(t,-1)}else{a='';z=''}
+    $('#lp-a').value=a;$('#lp-b').value=z;re()};
+  $('#lp-all').onchange=()=>{const on=$('#lp-all').checked;lpRows().forEach(([k])=>on?lpSel.add(k):lpSel.delete(k));RENDER.leads()};
+  const sel=()=>[...lpSel].filter(k=>S.leads[k]);
+  $('#lp-del').onclick=()=>{const L=sel();if(!L.length)return toast('고객을 먼저 선택해 주세요.');ask(`선택한 ${L.length}명을 삭제할까요?`,()=>{L.forEach(k=>del('leads',k));lpSel.clear()})};
+  $('#lp-sms').onclick=()=>{const L=sel();if(!L.length)return toast('고객을 먼저 선택해 주세요.');smsNums(L.map(k=>S.leads[k]),'잠재고객 일괄 문자')};
+  const logC=(kind)=>{const L=sel();if(!L.length)return toast('고객을 먼저 선택해 주세요.');modal(`<form id="lpc"><h2>일괄 ${kind} 기록</h2><p class="sub">${L.length}명</p><label>내용<textarea id="lpc-t" placeholder="${kind} 내용"></textarea></label><div class="row"><button type="button" data-x>취소</button><button class="pri">기록</button></div></form>`,null,1);
+    $('#lpc').onsubmit=e=>{e.preventDefault();const t=val('lpc-t');L.forEach(k=>{const l=S.leads[k];put('leads',k,{...l,contacts:[...(l.contacts||[]),{d:today(),k:kind,t,by:sname(meId)}],logs:t?[...(l.logs||[]),{d:today(),t:`[${kind}] ${t}`,by:sname(meId)}]:l.logs})});close();toast('기록했어요.')}};
+  $('#lp-smsl').onclick=()=>logC('문자');$('#lp-tel').onclick=()=>logC('전화');
+  $('#lp-st').onclick=()=>{const L=sel();if(!L.length)return toast('고객을 먼저 선택해 주세요.');modal(`<form id="lps"><h2>일괄 담당자 지정</h2><label>담당자<select id="lps-s">${staffOpts(meId)}</select></label><div class="row"><button type="button" data-x>취소</button><button class="pri">지정</button></div></form>`,null,1);$('#lps').onsubmit=e=>{e.preventDefault();L.forEach(k=>put('leads',k,{...S.leads[k],staff:val('lps-s')}));close();toast('담당자를 지정했어요.')}};
+  $('#l-tb').onclick=e=>{if(e.target.closest('[data-lsel]'))return;const r=e.target.closest('[data-lrow]');if(r){lpEdit=r.dataset.lrow;lpForm()}};
+  $('#l-tb').onchange=e=>{const c=e.target.closest('[data-lsel]');if(c){c.checked?lpSel.add(c.dataset.lsel):lpSel.delete(c.dataset.lsel)}};
+  lpForm()};
+RENDER.leads=()=>{if(!$('#l-tb'))return;const s1=$('#lp-s'),v=s1.value;s1.innerHTML='<option value="">담당자 전체</option>'+opt(staffList(true).map(([k,s])=>[k,s.name]),v);
+  const L=lpRows(),ym=today().slice(0,7),mo=Object.values(S.leads||{}).filter(l=>(l.date||'').startsWith(ym)),conv=mo.filter(l=>lpPaid(l)).length;
+  $('#l-k').innerHTML=[['조회 결과',L.length+'명'],['이번 달 문의',mo.length+'명'],['이번 달 결제 전환',conv+'명'],['전환율',mo.length?Math.round(conv/mo.length*100)+'%':'-']].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+  $('#l-tb').innerHTML=L.length?L.map(([k,l])=>{const n=lpCnt(l),pay=lpPaid(l),ag=l.birth?age(l.birth):'';return`<tr class="click ${n>=2?'lp2':n===1?'lp1':''} ${lpEdit===k?'on':''}" data-lrow="${esc(k)}"><td><input type="checkbox" data-lsel="${esc(k)}" ${lpSel.has(k)?'checked':''}></td><td>${esc(l.ch||'전화')}</td><td>${esc(l.date||'')}${l.at?` ${pad(new Date(+l.at).getHours())}:${pad(new Date(+l.at).getMinutes())}`:''}</td><td>${esc(sname(l.staff)||'-')}${l.recheck?' <span class="chip">재확인</span>':''}</td>
+    <td><b>${esc(l.name)}</b> ${esc(l.gender||'')}${ag!==''?` ${ag}세`:''}<br><small>${esc(phone(l.phone))}</small></td><td>${esc(l.source||'-')}</td><td>${l.visit?esc(l.visit+' '+(l.visitT||'')):'-'}${l.came?' <span class="chip ok">방문</span>':''}</td><td>${esc((l.purpose||[]).join(', ')||'-')}</td><td>${pay?`결제 ${won(pay.amt)}`:'미결제'}</td><td>${esc(l.chance||'미선택')}</td></tr>`}).join(''):`<tr><td colspan="10" class="empty">검색 결과가 없어요.</td></tr>`;
+  if(lpEdit&&!S.leads[lpEdit]){lpEdit=null;lpForm()}};
+function lpForm(){const el=$('#lp-form');if(!el)return;const id=lpEdit,l=id?S.leads[id]:{date:today(),ch:'전화',status:'문의'};const by=(l.birth||'').split('-');
+  el.innerHTML=`<form id="lpf"><div class="head" style="margin:0"><h2>잠재고객 정보</h2><div class="seg"><button type="button" id="lpf-new">신규등록</button></div></div>
+  <h3>주요 정보</h3><div class="grid2"><label>이름 *<input id="lf-n" required value="${esc(l.name||'')}"></label><label>연락처 *<input id="lf-p" required inputmode="tel" value="${esc(phone(l.phone||''))}"></label></div>
+  <h3>유입 상태</h3><div class="seg" id="lpf-ch">${LCH.map(x=>`<button type="button" data-v="${x}" class="${(l.ch||'전화')===x?'on':''}">${x}</button>`).join('')}</div>
+  <h3>유입 경로</h3><select id="lf-src">${opt(SRC,l.source||'')}</select>
+  <h3>기본 정보</h3><div class="grid2"><label>성별<select id="lf-g">${opt([['','선택 안 함'],'남','여'],l.gender||'')}</select></label><label>생년월일<input type="date" id="lf-b" value="${esc(l.birth||'')}"></label>
+  <label>등록자<select id="lf-rb"><option value="">등록자 선택</option>${staffOpts(l.regBy||(id?'':meId))}</select></label><label>담당자<select id="lf-st"><option value="">담당자 선택</option>${staffOpts(l.staff||'')}</select></label></div>
+  <label class="ck"><input type="checkbox" id="lf-rc" ${l.recheck?'checked':''}> 재확인 필요</label>
+  <h3>등록 목적</h3><div class="seg" id="lpf-pu" style="flex-wrap:wrap">${LPUR.map(x=>`<button type="button" data-v="${x}" class="${(l.purpose||[]).includes(x)?'on':''}">${x}</button>`).join('')}</div>
+  <h3>등록 가능성</h3><div class="seg" id="lpf-cn" style="flex-wrap:wrap">${['미선택',...LCHN].map(x=>`<button type="button" data-v="${x}" class="${(l.chance||'미선택')===x?'on':''}">${x}</button>`).join('')}</div>
+  <h3>방문 예약</h3><div class="grid2"><label>날짜<input type="date" id="lf-v" value="${esc(l.visit||'')}"></label><label>시간<input type="time" id="lf-vt" step="600" value="${esc(l.visitT||'')}"></label></div><label class="ck"><input type="checkbox" id="lf-cm" ${l.came?'checked':''}> 센터 방문(대면 상담)함</label>
+  <div class="grid2"><label>상태<select id="lf-s">${opt(LST,l.status||'문의')}</select></label><label>문의일<input type="date" id="lf-d" value="${esc(l.date||today())}"></label></div>
+  <label>상담 내용 추가<textarea id="lf-t" placeholder="오늘 나눈 이야기"></textarea></label>
+  ${(l.logs||[]).length?`<ul class="list">${[...l.logs].reverse().slice(0,8).map(x=>`<li><div class="grow"><b>${esc(x.d)}</b> <span class="meta">${esc(x.by||'')}</span><div style="white-space:pre-wrap">${esc(x.t)}</div></div></li>`).join('')}</ul>`:''}
+  <div class="row">${id?`<button type="button" class="dan" id="lf-del">삭제</button>${l.status!=='등록'?'<button type="button" id="lf-conv">회원으로 전환</button>':''}`:''}<button class="pri">${id?'저장':'등록'}</button></div></form>`;
+  const segT=(sel,multi)=>$(sel).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(multi)b.classList.toggle('on');else $$(sel+' [data-v]').forEach(x=>x.classList.toggle('on',x===b))};
+  segT('#lpf-ch');segT('#lpf-pu',1);segT('#lpf-cn');
+  $('#lpf-new').onclick=()=>{lpEdit=null;lpForm();RENDER.leads()};
+  const collect=()=>{const ch=($('#lpf-ch .on')||{}).dataset,cn=($('#lpf-cn .on')||{}).dataset;const o={...l,name:val('lf-n').trim(),phone:digits(val('lf-p')),ch:ch?ch.v:'전화',source:val('lf-src'),gender:val('lf-g'),birth:val('lf-b'),regBy:val('lf-rb'),staff:val('lf-st'),recheck:$('#lf-rc').checked,purpose:$$('#lpf-pu .on').map(b=>b.dataset.v),chance:cn&&cn.v!=='미선택'?cn.v:'',visit:val('lf-v'),visitT:val('lf-vt'),came:$('#lf-cm').checked,status:val('lf-s'),date:val('lf-d')||today(),at:l.at||Date.now()};const t=val('lf-t');if(t)o.logs=[...(l.logs||[]),{d:today(),t,by:sname(meId)}];return o};
+  $('#lpf').onsubmit=e=>{e.preventDefault();const o=collect();if(!o.name||o.phone.length<9)return toast('이름과 연락처를 확인해 주세요.');const k=id||uid();put('leads',k,o);lpEdit=k;toast(id?'저장했어요.':'등록했어요.');setTimeout(lpForm,50)};
+  if(id){$('#lf-del').onclick=()=>ask(`${l.name} 잠재고객을 삭제할까요?`,()=>{del('leads',id);lpEdit=null;lpForm()});
+    if($('#lf-conv'))$('#lf-conv').onclick=()=>{const o=collect();put('leads',id,o);memberForm(null,{name:o.name,phone:o.phone,gender:o.gender,source:o.source,staff:o.staff,consults:(o.logs||[]).map(x=>({d:x.d,k:'상담',t:x.t,by:x.by})),leadId:id})}}}
+function leadForm(id){location.hash='#leads';lpEdit=id||null;setTimeout(()=>{lpForm();if(RENDER.leads)RENDER.leads();const f=$('#lp-form');if(f)f.scrollIntoView({behavior:'smooth'})},80)}
 
 ROUTE_P.expquery='지출내역 조회';
 
