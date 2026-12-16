@@ -570,7 +570,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   else if(MB.tab==='pay'){body=`<div class="mt" style="margin-bottom:8px">결제 ${paid.length}회 · 합계 <b style="color:#004FEC">${mwon(tot)}</b>${pays.some(p=>(+p.amount||0)<0)?' (환불 차감)':''}</div>${pays.length?`<table><tr><th>날짜</th><th>내용</th><th>수단</th><th class="r">금액</th></tr>${pays.map(p=>`<tr><td>${esc(p.date||'')}</td><td>${esc(p.item||'')}${p.type?`<div class="mt">${esc(p.type)}</div>`:''}</td><td>${esc(p.method||'')}</td><td class="r" style="${(+p.amount||0)<0?'color:#d02b2b':''}">${mwon(p.amount)}</td></tr>`).join('')}</table>`:'<div class="em">결제 내역이 없어요.</div>'}`}
   else if(MB.tab==='ct'){const L=Object.entries(d.contracts||{}).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''));
     body=L.length?L.map(([k,x])=>`<div class="ctw"><div class="g"><b>${esc(x.title||'계약서')}</b><div class="mt">${esc(x.date||'')} 서명${x.kind==='bodycodi'?' · 이전 프로그램에서 작성':''}</div></div>${x.kind==='bodycodi'?'<span class="mt">원본은 센터에 요청해 주세요</span>':`<button data-ct="${esc(k)}">보기</button>`}</div>`).join(''):'<div class="em">서명한 계약서가 없어요.</div>'}
-  else if(MB.tab==='nt'){const L=d.notices||[];body=L.length?L.map(n=>`<div class="ps"><div class="n">${esc(n.title||'')}</div><div class="mt">${esc(n.d||'')}</div><div class="nt" style="margin-top:6px">${esc(n.body||'')}</div></div>`).join(''):'<div class="em">공지가 없어요.</div>'}
+  else if(MB.tab==='nt'){const nw=new Date(Date.now()+9*3600e3).toISOString().slice(0,16),hasLive=live.length>0;const L=(d.notices||[]).filter(n=>(!n.s||n.s<=nw)&&(!n.e||n.e>=nw)&&(!n.tg||n.tg==='all'||(n.tg==='valid'?hasLive:!hasLive))).sort((a,b)=>(!!b.pin-!!a.pin));body=L.length?L.map(n=>`<div class="ps"><div class="n">${esc(n.title||'')}</div><div class="mt">${esc(n.d||'')}</div><div class="nt" style="margin-top:6px">${esc(n.body||'')}</div></div>`).join(''):'<div class="em">공지가 없어요.</div>'}
   else {body=`<table><tr><th>이름</th><td>${esc(m.name)}</td></tr><tr><th>휴대폰</th><td>${esc(mph(m.phone))}</td></tr>${m.birth?`<tr><th>생년월일</th><td>${esc(m.birth)}</td></tr>`:''}${m.joined?`<tr><th>가입일</th><td>${esc(m.joined)}</td></tr>`:''}${(d.staff||{})[m.staff]?`<tr><th>담당</th><td>${esc(d.staff[m.staff])}</td></tr>`:''}${m.points?`<tr><th>포인트</th><td>${esc(m.points)}P</td></tr>`:''}</table><p class="mt" style="margin-top:10px">정보가 바뀌었으면 센터에 알려 주세요.${cen.tel?` 센터 전화 <a href="tel:${esc(mdig(cen.tel))}">${esc(cen.tel)}</a>`:''}${cen.addr?`<br>${esc(cen.addr)}`:''}</p>`}
   g.innerHTML=`<div class="w"><div class="top"><b class="l">b</b>${esc(cen.name||'바른몸 연구소')}<span class="sp"></span><button id="mb-rf">새로고침</button><button id="mb-out">로그아웃</button></div>
   <div class="card"><h2>${esc(m.name)} 회원님</h2><div class="mt">${esc(mph(m.phone))} · 오늘 ${esc(c.t)}</div></div>
@@ -3802,6 +3802,41 @@ function leadForm(id){location.hash='#leads';lpEdit=id||null;setTimeout(()=>{lpF
 function svOf(m){if(!m)return null;const SV=S.surveys||{};let d=digits(m.phone||'');if(d.startsWith('82'))d='0'+d.slice(2);const nm=(m.name||'').replace(/\s|님/g,'');
   const v=SV[d]||SV['nm_'+nm]||(d.length>=8?Object.entries(SV).find(([k,x])=>k.length>=10&&k.slice(-8)===d.slice(-8)&&(x.name||'').replace(/\s|님/g,'')===nm)?.[1]:null);
   if(!v||!v.list||!v.list.length)return null;const L=v.list[v.list.length-1];return{at:v.at,ts:L.ts,n:v.list.length,form:v.form,q:v.q,a:L.a}}
+/* 커뮤니티 관리 > 공지사항 (바디코디식) */
+const NTG={all:'전체회원',valid:'유효회원',expired:'만료회원'};let NTQ={sort:'at',f:'title',q:'',pg:1};
+const ntFmt=v=>{if(!v)return'';const d=new Date(v);if(isNaN(d))return esc(v);const w='일월화수목금토'[d.getDay()],h=d.getHours();return `${d.getFullYear()}. ${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} (${w}) ${h<12?'오전':'오후'} ${String(h%12||12).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const ntState=n=>{const nw=new Date(Date.now()+9*3600e3).toISOString().slice(0,16);if(n.s&&n.s>nw)return'예정';if(n.e&&n.e<nw)return'종료';return'게시중'};
+SHELL.notice=()=>`<div class="head"><div><h1>공지사항</h1><div class="sub">공개로 등록한 공지는 회원 화면(링크 ?m)의 공지 탭에 공지 기간 동안, 발송 대상 회원에게만 보여요.</div></div><button class="pri" id="nt-new">공지사항 등록</button></div>
+<div class="bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><select id="nt-sort" aria-label="정렬"><option value="at">등록일 순</option><option value="title">제목 순</option><option value="s">시작일 순</option><option value="e">종료일 순</option></select><span style="flex:1"></span><select id="nt-f" aria-label="검색 구분"><option value="title">제목</option><option value="by">등록자</option></select><input id="nt-q" placeholder="검색" style="width:200px"></div>
+<div class="tbl"><table class="stack"><thead><tr><th style="width:60px">번호</th><th>제목</th><th style="width:100px">등록자</th><th style="width:90px">발송대상</th><th style="width:230px">시작/종료일</th><th style="width:150px">등록일</th><th style="width:80px">공개여부</th><th style="width:70px">내용수정</th></tr></thead><tbody id="nt-tb"></tbody></table></div><div id="nt-pg" class="pager" style="display:flex;gap:4px;justify-content:center;margin-top:10px"></div>`;
+BIND.notice=()=>{$('#nt-new').onclick=()=>noticeForm();$('#nt-sort').value=NTQ.sort;$('#nt-f').value=NTQ.f;$('#nt-q').value=NTQ.q;
+  $('#nt-sort').onchange=()=>{NTQ.sort=val('nt-sort');NTQ.pg=1;render()};$('#nt-f').onchange=()=>{NTQ.f=val('nt-f');NTQ.pg=1;render()};$('#nt-q').oninput=()=>{NTQ.q=val('nt-q');NTQ.pg=1;render()};
+  $('#nt-pg').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){NTQ.pg=+b.dataset.pg;render()}};
+  $('#nt-tb').onclick=e=>{const o=e.target.closest('[data-nto]');if(o){const n=S.notices[o.dataset.nto];put('notices',o.dataset.nto,{...n,member:o.checked});toast(o.checked?'공개로 바꿨어요.':'비공개로 바꿨어요.');return}const r=e.target.closest('[data-nt]');if(r)noticeForm(r.dataset.nt)}};
+RENDER.notice=()=>{if(!$('#nt-tb'))return;const q=NTQ.q.trim().toLowerCase();
+  let L=Object.entries(S.notices).filter(([k,n])=>!q||(NTQ.f==='by'?sname(n.by):n.title||'').toLowerCase().includes(q));
+  const key={at:n=>-(n.at||0),title:n=>n.title||'',s:n=>n.s||'',e:n=>n.e||''}[NTQ.sort];
+  L.sort((a,b)=>(!!b[1].pin-!!a[1].pin)||(key(a[1])<key(b[1])?-1:key(a[1])>key(b[1])?1:0));
+  const P=10,pages=Math.max(1,Math.ceil(L.length/P));if(NTQ.pg>pages)NTQ.pg=pages;const V=L.slice((NTQ.pg-1)*P,NTQ.pg*P);
+  $('#nt-tb').innerHTML=V.length?V.map(([k,n],i)=>{const st=ntState(n);return `<tr><td data-l="번호">${n.pin?'<b class="chip">고정</b>':L.length-((NTQ.pg-1)*P+i)}</td><td data-l="제목"><a href="javascript:void 0" data-nt="${esc(k)}"><b>${esc(n.title)}</b></a> <span class="chip ${st==='게시중'?'':'g'}">${st}</span></td><td data-l="등록자">${esc(sname(n.by))}</td><td data-l="발송대상">${NTG[n.tg||'all']}</td><td data-l="시작/종료일" class="meta">${n.s?ntFmt(n.s)+' 부터':'바로'}<br>${n.e?ntFmt(n.e)+' 까지':'계속'}</td><td data-l="등록일" class="meta">${n.at?ntFmt(n.at):esc(n.d||'')}</td><td data-l="공개여부"><label class="sw"><input type="checkbox" data-nto="${esc(k)}" ${n.member?'checked':''}> ${n.member?'공개':'비공개'}</label></td><td data-l="내용수정"><button type="button" data-nt="${esc(k)}">수정</button></td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${ready?'등록된 공지가 없어요.':'불러오는 중…'}</td></tr>`;
+  $('#nt-pg').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button type="button" data-pg="${i+1}" class="${i+1===NTQ.pg?'pri':''}">${i+1}</button>`).join(''):''};
+function noticeForm(id){const n=id?S.notices[id]:{title:'',body:'',pin:false,member:true,tg:'all'};
+  const sd=(n.s||'').slice(0,10),sh=(n.s||'').slice(11,13)||'',sm=(n.s||'').slice(14,16)||'00',ed=(n.e||'').slice(0,10),eh=(n.e||'').slice(11,13)||'',em=(n.e||'').slice(14,16)||'00';
+  const H=v=>`<option value="">시</option>`+Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join(''),M=v=>Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0')).map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+  modal(`<form id="ntf"><h2>${id?'공지사항 수정':'공지사항 등록하기'}</h2>
+  <div class="fl" style="align-items:end"><label style="flex:1">제목<input id="nt-t" maxlength="25" placeholder="제목 작성 (최대 25자 이내)" value="${esc(n.title)}" required></label><label class="ck" style="margin-bottom:8px"><input type="checkbox" id="nt-m" ${n.member!==false?'checked':''}> 공개</label></div>
+  <label>발송 대상<select id="nt-tg">${Object.entries(NTG).map(([k,l])=>`<option value="${k}" ${(n.tg||'all')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="meta" style="margin:8px 0 4px">공지 기간 (비우면 바로 / 계속)</div>
+  <div class="fl"><span style="width:56px">시작일시</span><input type="date" id="nt-sd" value="${sd}"><select id="nt-sh">${H(sh)}</select><select id="nt-sm">${M(sm)}</select></div>
+  <div class="fl"><span style="width:56px">종료일시</span><input type="date" id="nt-ed" value="${ed}"><select id="nt-eh">${H(eh)}</select><select id="nt-em">${M(em)}</select></div>
+  <div class="meta" style="margin:8px 0 4px">공지 설정</div><label class="ck"><input type="checkbox" id="nt-p" ${n.pin?'checked':''}> 고정 여부 (회원 화면에서 맨 위)</label>
+  <label>내용<textarea id="nt-b" style="min-height:200px" maxlength="3000">${esc(n.body)}</textarea></label>
+  <p class="note">회원 앱 푸쉬 알림은 없어요. 알리려면 SMS/알림톡 메뉴에서 문자로 보내세요.</p>
+  <div class="row">${id?'<button type="button" class="dan" id="nt-del">삭제</button>':''}<button type="button" data-x>목록으로</button><button class="pri">${id?'저장':'등록'}</button></div></form>`);
+  if(id)$('#nt-del').onclick=()=>ask('이 공지를 삭제할까요?',()=>del('notices',id));
+  $('#ntf').onsubmit=e=>{e.preventDefault();const dt=(d,h,m)=>d?`${d}T${h||'00'}:${m||'00'}`:'';const s=dt(val('nt-sd'),val('nt-sh'),val('nt-sm')),en=dt(val('nt-ed'),val('nt-eh'),val('nt-em'));
+    if(s&&en&&en<s)return toast('종료일시가 시작일시보다 빨라요.');
+    put('notices',id||uid(),{...n,title:val('nt-t'),body:$('#nt-b').value.trim(),pin:$('#nt-p').checked,member:$('#nt-m').checked,tg:val('nt-tg'),s,e:en,by:n.by||meId,d:n.d||today(),at:n.at||Date.now()});close();toast('저장했어요.')}}
 
 ROUTE_P.expquery='지출내역 조회';
 
