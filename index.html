@@ -350,6 +350,11 @@ table.svt2{border-collapse:collapse;width:100%;font-size:13px}table.svt2 th{back
 .box.narrow:has(.pbk){width:min(720px,100%)}.pbtm{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.pbtm select{width:auto}.pbtm input[type=date]{width:auto;color:#004fec;font-weight:700}
 .pbk .pbf{justify-content:center;border-top:1px solid #e3e6ec;padding-top:14px;margin-top:14px}
 @media(max-width:600px){.pbg{grid-template-columns:1fr}}
+.ctbox{border:1px solid #e3e6ec;border-radius:8px;padding:14px 16px;max-height:340px;overflow:auto;background:#fafbfd;margin:10px 0}
+.ctt{width:100%;border-collapse:collapse;margin:10px 0}.ctt th,.ctt td{border:1px solid #dfe3ea;padding:6px 8px;text-align:left;font-size:14px}.ctt th{background:#f3f5f8;width:18%;font-weight:600}
+.ctl{padding-left:20px;font-size:14px;line-height:1.7}.ctdoc h3{font-size:15px;margin:12px 0 4px}
+.sgw{margin-top:10px}.sgw canvas{display:block;width:100%;max-width:560px;height:170px;border:1px dashed #9aa6b8;border-radius:8px;background:#fff;touch-action:none;margin:6px 0}
+.ctsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e3e6ec;margin-top:12px;padding-top:12px}.ctsg img{height:80px;border:1px solid #e3e6ec;border-radius:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -486,7 +491,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -617,7 +622,7 @@ const MENU=[
  ['cust','고객관리',[['members','회원 검색'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
- ['acct','회계관리',[['sales','이용권 매출조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출']]],
+ ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stats','통계']]],
  ['center','센터관리',[['openclose','오픈·마감 체크'],['notify','SMS/알림톡'],['center','센터 설정'],['goods','일반 상품 관리']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -959,6 +964,95 @@ function noticeForm(id){const n=id?S.notices[id]:{title:'',body:'',pin:false};
   <div class="row">${id?'<button type="button" class="dan" id="nt-del">삭제</button>':''}<button type="button" data-x>취소</button><button class="pri">저장</button></div></form>`);
   if(id)$('#nt-del').onclick=()=>ask('이 공지를 삭제할까요?',()=>del('notices',id));
   $('#ntf').onsubmit=e=>{e.preventDefault();put('notices',id||uid(),{...n,title:val('nt-t'),body:$('#nt-b').value.trim(),pin:$('#nt-p').checked,by:n.by||meId,d:n.d||today(),at:n.at||Date.now()});close();toast('저장했어요.')}}
+/* ---------- 회계관리 › 일반 상품 매출 조회 ---------- */
+let gsA='',gsB='';
+SHELL.goodsales=()=>`<div class="head"><div><h1>일반 상품 매출 조회</h1><div class="sub">회원에게 판매한 일반 상품(음료, 용품 등)의 매출이에요.</div></div>
+<div class="seg"><input type="date" id="gsl-a" style="width:auto"> ~ <input type="date" id="gsl-b" style="width:auto"><button id="gsl-m">이번 달</button><button id="gsl-x">내역 복사</button></div></div>
+<div class="kpis" id="gsl-k"></div><div class="tools"><input type="search" id="gsl-q" placeholder="회원 또는 상품 이름" autocomplete="off"></div>
+<div class="scroll"><table class="hrt"><thead><tr><th>판매일</th><th>회원</th><th>상품</th><th>수량</th><th>결제 수단</th><th>판매 담당</th><th class="num">금액</th></tr></thead><tbody id="gsl-tb"></tbody></table></div>`;
+BIND.goodsales=()=>{const t=today();gsA=gsA||t.slice(0,8)+'01';gsB=gsB||t;$('#gsl-a').value=gsA;$('#gsl-b').value=gsB;
+  $('#gsl-a').onchange=()=>{gsA=val('gsl-a');RENDER.goodsales()};$('#gsl-b').onchange=()=>{gsB=val('gsl-b');RENDER.goodsales()};$('#gsl-q').oninput=()=>RENDER.goodsales();
+  $('#gsl-m').onclick=()=>{gsA=today().slice(0,8)+'01';gsB=today();$('#gsl-a').value=gsA;$('#gsl-b').value=gsB;RENDER.goodsales()};
+  $('#gsl-x').onclick=()=>{const L=gsRows();copy(['판매일\t회원\t상품\t수량\t결제수단\t판매담당\t금액',...L.map(([,p])=>[p.date,p.mname||mname(p.mid),p.item,p.qty||1,p.method,sname(p.staff),p.amount].join('\t'))].join('\n'))}};
+const gsRows=()=>{const q=val('gsl-q').trim();return Object.entries(S.pays).filter(([,p])=>p.type==='일반 상품'&&(p.date||'')>=gsA&&(p.date||'')<=gsB&&(!q||(p.item||'').includes(q)||(p.mname||mname(p.mid)).includes(q))).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''))};
+RENDER.goodsales=()=>{if(!$('#gsl-tb'))return;const L=gsRows();const tot=L.reduce((a,[,p])=>a+(+p.amount||0),0),qty=L.reduce((a,[,p])=>a+(+p.qty||1),0);
+  const by={};L.forEach(([,p])=>{const k=(p.item||'').replace(/ ×\d+$/,'');by[k]=(by[k]||0)+(+p.amount||0)});const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  $('#gsl-k').innerHTML=[['매출 합계',won(tot)],['판매 건수',L.length+'건'],['판매 수량',qty+'개'],['가장 많이 팔린 상품',top?top[0]:'-']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+  $('#gsl-tb').innerHTML=L.length?L.map(([,p])=>`<tr class="click" data-gm="${esc(p.mid)}"><td>${esc(p.date)}</td><td>${esc(p.mname||mname(p.mid))}</td><td>${esc(p.item)}</td><td>${esc(p.qty||1)}</td><td>${esc(p.method)}</td><td>${esc(sname(p.staff))}</td><td class="num">${won(p.amount)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">이 기간에 판매한 일반 상품이 없어요.</td></tr>';
+  $('#gsl-tb').onclick=e=>{const r=e.target.closest('[data-gm]');if(r&&S.members[r.dataset.gm])openMember(r.dataset.gm,'pay')}};
+
+/* ---------- 회계관리 › 전자계약서 (작성·서명·조회) ---------- */
+const CT_TERMS=`1. 이용권은 계약서에 적힌 기간과 횟수 안에서 사용할 수 있어요.
+2. 개인레슨은 예약제로 운영하며, 수업 24시간 전까지 취소하지 않으면 1회 차감돼요.
+3. 이용 기간이 끝나면 남은 횟수는 사라져요. 홀딩(일시정지)은 센터 규정에 따라 신청할 수 있어요.
+4. 환불은 「체육시설의 설치·이용에 관한 법률」과 소비자분쟁해결기준에 따라 이미 이용한 횟수와 위약금을 뺀 금액으로 해요.
+5. 센터 시설과 기구를 이용하다 본인 부주의로 다치거나 물건을 잃어버린 경우 센터는 책임지지 않아요.
+6. 회원 정보는 회원 관리와 수업 안내에만 사용하며, 동의 없이 다른 곳에 제공하지 않아요.`;
+const ctCfg=()=>({title:'바른몸 이용 계약서',terms:CT_TERMS,...(S.settings.contract||{})});
+let ctA='',ctB='';
+SHELL.contracts=()=>`<div class="head"><div><h1>전자계약서 조회</h1><div class="sub">회원이 화면에 직접 서명한 이용 계약서를 모아 봐요.</div></div>
+<div class="seg"><input type="date" id="ct-a" style="width:auto"> ~ <input type="date" id="ct-b" style="width:auto"><button id="ct-cfg">계약서 양식</button><button class="pri" id="ct-new">계약서 작성</button></div></div>
+<div class="tools"><input type="search" id="ct-q" placeholder="회원 이름 또는 이용권" autocomplete="off"></div>
+<div class="scroll"><table class="hrt"><thead><tr><th>작성일</th><th>회원</th><th>휴대폰</th><th>이용권</th><th class="num">금액</th><th>담당자</th><th>서명</th><th></th></tr></thead><tbody id="ct-tb"></tbody></table></div>`;
+BIND.contracts=()=>{const t=today();ctA=ctA||addM(t,-3);ctB=ctB||t;$('#ct-a').value=ctA;$('#ct-b').value=ctB;
+  $('#ct-a').onchange=()=>{ctA=val('ct-a');RENDER.contracts()};$('#ct-b').onchange=()=>{ctB=val('ct-b');RENDER.contracts()};$('#ct-q').oninput=()=>RENDER.contracts();
+  $('#ct-new').onclick=()=>ctWrite();$('#ct-cfg').onclick=ctSetup;
+  $('#ct-tb').onclick=e=>{const b=e.target.closest('[data-ct]');if(b)ctView(b.dataset.ct)}};
+RENDER.contracts=()=>{if(!$('#ct-tb'))return;const q=val('ct-q').trim();
+  const L=Object.entries(S.contracts||{}).filter(([,c])=>(c.date||'')>=ctA&&(c.date||'')<=ctB&&(!q||(c.mname||'').includes(q)||(c.pname||'').includes(q))&&(isTrainer()?mineM(c.mid):true)).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  $('#ct-tb').innerHTML=L.length?L.map(([k,c])=>`<tr class="click" data-ct="${esc(k)}"><td>${esc(c.date)}</td><td><b>${esc(c.mname)}</b></td><td>${esc(phone(c.mphone))}</td><td>${esc(c.pname||'-')}</td><td class="num">${c.price?won(c.price):'-'}</td><td>${esc(c.sname||'')}</td><td>${c.sign?'<span class="chip st-출석">서명 완료</span>':'<span class="chip st-예약">서명 전</span>'}</td><td><button class="sm" data-ct="${esc(k)}">보기</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">이 기간에 작성한 계약서가 없어요.</td></tr>'};
+function ctSetup(){if(!BOSS())return toast('계약서 양식은 대표·매니저만 바꿀 수 있어요.');const c=ctCfg();
+  modal(`<form id="ctsf"><h2>계약서 양식</h2><label>제목<input id="cts-t" value="${esc(c.title)}"></label><label>약관 (한 줄에 한 항목)<textarea id="cts-x" rows="12">${esc(c.terms)}</textarea></label><div class="row"><button type="button" id="cts-d">기본 문구로</button><button type="button" data-x>취소</button><button class="pri">저장</button></div></form>`);
+  $('#cts-d').onclick=()=>{$('#cts-x').value=CT_TERMS};
+  $('#ctsf').onsubmit=e=>{e.preventDefault();put('settings','contract',{title:val('cts-t')||'이용 계약서',terms:$('#cts-x').value.trim()||CT_TERMS});close();toast('계약서 양식을 저장했어요.')}}
+function ctDoc(c){const cf={title:c.title||ctCfg().title,terms:c.terms||ctCfg().terms};
+  return `<div class="ctdoc"><h2 style="text-align:center">${esc(cf.title)}</h2><p class="meta" style="text-align:center">${esc(cfg().name||APP)} · 작성일 ${esc(c.date)}</p>
+  <table class="ctt"><tr><th>회원 이름</th><td>${esc(c.mname)}</td><th>휴대폰</th><td>${esc(phone(c.mphone))}</td></tr>
+  <tr><th>생년월일</th><td>${esc(c.mbirth||'-')}</td><th>담당자</th><td>${esc(c.sname||'-')}</td></tr>
+  <tr><th>이용권</th><td colspan="3">${esc(c.pname||'-')}</td></tr>
+  <tr><th>이용 기간</th><td>${c.start?esc(c.start)+' ~ '+esc(c.end):'-'}</td><th>횟수</th><td>${c.total?esc(c.total)+'회':'기간제'}</td></tr>
+  <tr><th>결제 금액</th><td>${c.price?won(c.price):'-'}</td><th>결제 수단</th><td>${esc(c.method||'-')}</td></tr></table>
+  <h3>이용 약관</h3><ol class="ctl">${cf.terms.split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${c.memo?`<h3>특약 사항</h3><p>${esc(c.memo)}</p>`:''}
+  <p>위 내용을 확인했고 이용 약관${c.agreeP?'과 개인정보 수집·이용':''}에 동의합니다.</p></div>`}
+function ctWrite(mid0,pid0){let mid=mid0||'',pid=pid0||'';
+  const draw=()=>{const m=S.members[mid];const ps=mid?(D.byM[mid]||[]).filter(p=>!['환불'].includes(p.info.st)):[];if(mid&&!pid&&ps[0])pid=ps[0].id;const p=pid&&S.passes[pid];
+    $('#box').innerHTML=`<form id="ctw"><h2>전자계약서 작성</h2>
+    <div class="pbg" style="margin:10px 0"><span>회원 검색</span><div class="pbs"><input id="ctw-q" type="search" autocomplete="off" placeholder="이름, 휴대폰 뒷자리" value="${m?esc(m.name):''}"><div id="ctw-r" class="pbd" hidden></div></div>
+    <span>이용권</span><div>${mid?(ps.length?`<select id="ctw-p"><option value="">이용권 없이 작성</option>${ps.map(x=>`<option value="${esc(x.id)}" ${x.id===pid?'selected':''}>${esc(x.name)} (${esc(x.start)} ~ ${esc(x.end)})</option>`).join('')}</select>`:'<span class="meta">판매한 이용권이 없어요. 이용권 없이 작성돼요.</span>'):'<span class="meta">회원을 먼저 골라 주세요.</span>'}</div>
+    <span>담당자</span><div><select id="ctw-s"><option value="">없음</option>${staffOpts((p&&p.trainer)||(m&&m.staff)||meId)}</select></div>
+    <span>특약 사항</span><div><input id="ctw-memo" placeholder="없으면 비워 두세요"></div></div>
+    ${mid?`<div class="ctbox">${ctDoc(ctData())}</div>
+    <label class="rad"><input type="checkbox" id="ctw-a1"> 위 이용 약관을 모두 읽었고 동의합니다. (필수)</label>
+    <label class="rad"><input type="checkbox" id="ctw-a2"> 개인정보 수집·이용에 동의합니다. (필수)</label>
+    <div class="sgw"><div class="meta">회원 서명 (손가락이나 마우스로 써 주세요)</div><canvas id="ctw-c" width="560" height="170"></canvas><button type="button" class="sm" id="ctw-clr">다시 쓰기</button></div>`:''}
+    <div class="note" id="ctw-w"></div><div class="row"><button type="button" data-x>취소</button><button class="pri">저장</button></div></form>`;
+    const q=$('#ctw-q'),R=$('#ctw-r');q.oninput=()=>{const L=matches(q.value);R.hidden=!q.value.trim();R.innerHTML=L.length?L.map(([id,mm])=>`<div class="pbo" data-pm="${esc(id)}"><b>${esc(mm.name)}</b><span>${esc(phone(mm.phone))}</span></div>`).join(''):'<div class="pbo none">검색된 회원이 없어요</div>'};
+    R.onclick=e=>{const o=e.target.closest('[data-pm]');if(!o)return;mid=o.dataset.pm;pid='';draw()};
+    if($('#ctw-p'))$('#ctw-p').onchange=()=>{pid=val('ctw-p');draw()};
+    if($('#ctw-memo'))$('#ctw-memo').oninput=()=>{};
+    const cv=$('#ctw-c');if(cv)sigPad(cv);if($('#ctw-clr'))$('#ctw-clr').onclick=()=>{const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);cv.dataset.ink=''};
+    $('#ctw').onsubmit=e=>{e.preventDefault();const w=t=>{$('#ctw-w').textContent=t};
+      if(!mid)return w('회원을 골라 주세요.');if(!$('#ctw-a1').checked||!$('#ctw-a2').checked)return w('필수 동의 두 개에 체크해 주세요.');
+      if(!cv.dataset.ink)return w('회원 서명을 받아 주세요.');
+      const c={...ctData(),memo:val('ctw-memo'),agreeP:1,sign:sigData(cv),at:Date.now(),by:meId};
+      const id=uid();put('contracts',id,c);close();toast(`${c.mname}님 계약서를 저장했어요.`);setTimeout(()=>ctView(id),200)}};
+  const ctData=()=>{const m=S.members[mid]||{},p=pid&&S.passes[pid],cf=ctCfg();return{mid,mname:m.name||'',mphone:m.phone||'',mbirth:m.birth||'',pid:pid||'',pname:p?p.name:'',start:p?p.start:'',end:p?p.end:'',total:p&&p.kind==='count'?p.total:'',price:p?(+p.price||0):0,method:p?(p.method||''):'',sid:$('#ctw-s')?val('ctw-s'):'',sname:sname($('#ctw-s')?val('ctw-s'):((p&&p.trainer)||'')),date:today(),title:cf.title,terms:cf.terms}};
+  modal('',null,0);draw();
+}
+function sigPad(cv){const x=cv.getContext('2d');x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';let on=false;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);e.preventDefault()};
+  cv.onpointermove=e=>{if(!on)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke();cv.dataset.ink='1';e.preventDefault()};
+  cv.onpointerup=cv.onpointercancel=()=>{on=false}}
+function sigData(cv){const t=document.createElement('canvas');t.width=280;t.height=85;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,280,85);x.drawImage(cv,0,0,280,85);return t.toDataURL('image/jpeg',0.7)}
+function ctView(id){const c=S.contracts[id];if(!c)return;
+  modal(`<div id="ctp">${ctDoc(c)}<div class="ctsg"><span>회원 서명</span>${c.sign?`<img src="${esc(c.sign)}" alt="${esc(c.mname)} 서명">`:'<span class="meta">서명 없음</span>'}<span class="meta">${esc(c.mname)} · ${new Date(c.at||Date.now()).toLocaleString('ko-KR')}</span></div></div>
+  <div class="row"><button type="button" id="ctv-m">회원 보기</button>${BOSS()?'<button type="button" class="dan" id="ctv-d">삭제</button>':''}<button type="button" id="ctv-p">인쇄·PDF 저장</button><button type="button" class="pri" data-x>닫기</button></div>`);
+  $('#ctv-m').onclick=()=>{if(S.members[c.mid])openMember(c.mid)};
+  if($('#ctv-d'))$('#ctv-d').onclick=()=>ask('이 계약서를 삭제할까요? 되돌릴 수 없어요.',()=>{del('contracts',id);toast('계약서를 삭제했어요.')});
+  $('#ctv-p').onclick=()=>{const w=window.open('','_blank');if(!w)return toast('팝업이 막혀 있어요. 팝업을 허용해 주세요.');w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(c.mname)} 계약서</title><style>body{font-family:sans-serif;max-width:720px;margin:24px auto;color:#111;line-height:1.6}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left;font-size:14px}th{background:#f3f5f8;width:18%}.meta{color:#666;font-size:13px}img{height:80px}</style>${$('#ctp').innerHTML}<scr`+`ipt>onload=()=>print()<\/scr`+`ipt>`);w.document.close()}}
+
 /* ---------- 상단 바·헤더 ---------- */
 function rTop(){const t=today();
   const todo=Object.values(S.tasks).filter(x=>taskOn(x,t)&&!x.done).length;
@@ -1048,9 +1142,10 @@ const schItems=(d,ty)=>(S.sched[d]&&S.sched[d].items||[]).filter(i=>i.type===ty&
 function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기'),n=act.length;
   const bk=act[0],st=bk?bst(bk,d):'';
   const p=bk&&S.passes[bk.p],m=bk&&S.members[bk.m];
-  const body=i.type==='pt'?(bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} <span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
+  const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>b.st==='취소');
+  const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} <span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
     :`<b>${esc(i.time)} ${esc(i.name||'그룹수업')}</b><span>${n}/${esc(i.cap)}명${i.room?' · '+esc(i.room):''}</span>`;
-  return `<div class="ev ${i.cx?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(scolor(i.staff))};${style}">${body}<span class="evs">${i.gid?'📅 ':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
+  return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(scolor(i.staff))};${style}">${body}<span class="evs">${i.gid?'📅 ':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
 function schRender(ty){return()=>{
   const c=cfg(),t=today();
   $('#sc-staff').innerHTML=[['','미지정'],...staffList().map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
@@ -1486,12 +1581,12 @@ function drawMember(){
   <div>${chip(s?s.info.st:'없음')} <span class="note">${esc(m.gender||'')}${age(m.birth)!==''?' · 만 '+age(m.birth)+'세':''}</span></div>
   <div class="note" style="margin-top:6px">${esc(phone(m.phone))}<br>회원번호 ${esc(m.no||'-')} · 등록 ${esc(m.joined||'')}${m.staff?'<br>담당 '+esc(sname(m.staff)):''}${lk?'<br>락커 '+esc(lk[0])+'번 ~'+esc(md(lk[1].end)):''}${m.source?'<br>유입 '+esc(m.source):''}${m.smsOff?'<br>문자 수신 거부':''}</div>
   <button class="${checked?'':'pri'}" style="width:100%;margin-top:10px" id="mm-ci" ${checked?'disabled':''}>${checked?'오늘 입장함':'체크인'}</button>
-  <div class="acts"><button id="mm-sell">이용권 판매</button><button id="mm-goods">일반 상품 판매</button><button id="mm-hold">홀딩</button><button id="mm-pay">판매 수정·환불</button><button id="mm-pt">포인트</button><button id="mm-sms">문자</button><button id="mm-cs">상담</button><button id="mm-edit">정보 수정</button>${BOSS()?'<button class="dan" id="mm-del">삭제</button>':''}</div>
+  <div class="acts"><button id="mm-sell">이용권 판매</button><button id="mm-goods">일반 상품 판매</button><button id="mm-ct">전자계약서</button><button id="mm-hold">홀딩</button><button id="mm-pay">판매 수정·환불</button><button id="mm-pt">포인트</button><button id="mm-sms">문자</button><button id="mm-cs">상담</button><button id="mm-edit">정보 수정</button>${BOSS()?'<button class="dan" id="mm-del">삭제</button>':''}</div>
   <h3>보유 이용권</h3>${livePs.length?livePs.map(p=>`<div class="pcard"><b>${esc(p.name)}</b> ${chip(p.info.st)}<div class="note">${esc(p.start)} ~ ${esc(p.end)}<br>${esc(p.info.left)}${p.trainer?' · '+esc(sname(p.trainer)):''}</div></div>`).join(''):'<div class="note">유효한 이용권이 없어요.</div>'}</div>
   <div><div class="tabs">${T.map(([k,l])=>`<button data-mt="${k}" aria-pressed="${k===mTab}">${esc(l)}</button>`).join('')}</div>${body}</div></div>`;
   $('#mm-ci').onclick=()=>checkin(id);
   $('#mm-sell').onclick=()=>{mTab='pass';drawMember();sellForm(id)};
-  $('#mm-goods').onclick=()=>goodsSell(id);
+  $('#mm-goods').onclick=()=>goodsSell(id);$('#mm-ct').onclick=()=>ctWrite(id);
   $('#mm-hold').onclick=()=>{const p=livePs.find(x=>x.info.st!=='정지중');p?holdForm(p.id):toast('홀딩할 이용권이 없어요.')};
   $('#mm-pay').onclick=()=>{mTab='pay';drawMember()};
   $('#mm-pt').onclick=()=>{mTab='point';drawMember()};$('#mm-cs').onclick=()=>{mTab='consult';drawMember()};
