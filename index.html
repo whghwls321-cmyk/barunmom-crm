@@ -578,7 +578,7 @@ function derive(){
   }
   for(const[day,doc]of Object.entries(S.sched))for(const it of(doc.items||[])){if(it.cx)continue;
     for(const b of(it.bk||[])){
-      const st=bst(b,day);
+      const st=bst(b,day,it);
       (lessons[b.m]=lessons[b.m]||[]).push({day,it,b,st});
       if(st==='출석'&&(!last[b.m]||last[b.m]<day))last[b.m]=day;
       if(!b.p)continue;
@@ -595,7 +595,7 @@ function derive(){
   for(const[,b]of bl){cn[b.p]=(cn[b.p]===undefined?(+(S.passes[b.p]||{}).pre||0):cn[b.p])+1;seq[b.id]=cn[b.p]}
   D={t,used,resv,last,visits,todayList,byM,lessons,seq};
 }
-function bst(b,day){if(b.st==='예약'&&day<today())return'자동결석';return b.st}
+function bst(b,day,it){if(b.st!=='예약')return b.st;const t=today();if(day<t)return'출석';if(day===t&&it&&it.time){const[h,m]=it.time.split(':').map(Number);const n=new Date();if(h*60+m+(+it.dur||50)<=n.getHours()*60+n.getMinutes())return'출석'}return b.st}
 function pinfo(p,used,resv,t){
   const u=(used[p.id]||0)+(+p.pre||0),r=resv[p.id]||0,rem=p.kind==='count'?(Number(p.total)||0)-u:null,dl=diff(t,p.end);
   let st;
@@ -1169,7 +1169,7 @@ const schBind=(ty)=>()=>{
 };
 const schItems=(d,ty)=>(S.sched[d]&&S.sched[d].items||[]).filter(i=>i.type===ty&&!schOff.has(i.staff||'')&&(!isTrainer()||ty==='group'||i.staff===meId)).sort((a,b)=>a.time.localeCompare(b.time));
 function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기'),n=act.length;
-  const bk=act[0],st=bk?bst(bk,d):'';
+  const bk=act[0],st=bk?bst(bk,d,i):'';
   const p=bk&&S.passes[bk.p],m=bk&&S.members[bk.m];
   const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>b.st==='취소');
   const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} <span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
@@ -1392,9 +1392,9 @@ function drawItem(key){
   $('#box').innerHTML=`<div class="btop"><div><h2>${esc(itemTitle(it))}</h2><div class="sub">${esc(d)} (${wd(d)}) ${esc(it.time)} · ${esc(it.dur)}분 · ${it.type==='pt'?'개인레슨':'그룹수업'} · ${esc(sname(it.staff)||'강사 미지정')}${it.room?' · '+esc(it.room):''} · ${act.length}/${esc(it.cap)}명${wait.length?` · 대기 ${wait.length}`:''}</div>${it.min&&act.length<it.min&&!it.cx?`<div class="note" style="color:var(--bad)">최소 인원 ${esc(it.min)}명에 못 미쳐요. 폐강할지 확인하세요.</div>`:''}</div>
   <div class="seg"><button class="sm" id="ii-edit">수정</button><button class="sm" id="ii-cx">${it.cx?'폐강 취소':'폐강'}</button><button class="sm" data-x>닫기</button></div></div>
   <div class="fi"><label for="ii-q">예약 추가</label><input id="ii-q" type="search" placeholder="회원 이름, 전화번호, 회원번호" autocomplete="off"><div id="ii-r"></div></div>
-  ${(it.bk||[]).length?`<ul class="list">${it.bk.map(b=>{const st=bst(b,d);const p=S.passes[b.p];const inf=p?pinfo({id:b.p,...p},D.used,D.resv,D.t):null;return `<li><div class="grow"><b>${esc(mname(b.m))}</b> ${chip(st)}<div class="meta">${p?esc(p.name)+(inf&&inf.rem!==null?' · 남은 '+inf.rem+'회':''):'이용권 없음'}</div></div>
+  ${(it.bk||[]).length?`<ul class="list">${it.bk.map(b=>{const st=bst(b,d,it);const p=S.passes[b.p];const inf=p?pinfo({id:b.p,...p},D.used,D.resv,D.t):null;return `<li><div class="grow"><b>${esc(mname(b.m))}</b> ${chip(st)}<div class="meta">${p?esc(p.name)+(inf&&inf.rem!==null?' · 남은 '+inf.rem+'회':''):'이용권 없음'}</div></div>
   ${st==='대기'?'':`<button class="sm" data-bk="${esc(b.id)}" data-s="출석">출석</button><button class="sm" data-bk="${esc(b.id)}" data-s="결석">결석</button>`}<button class="sm dan" data-bk="${esc(b.id)}" data-s="취소">취소</button></li>`}).join('')}</ul>`:'<div class="empty">예약한 회원이 없어요.</div>'}
-  <p class="note">예약하면 횟수가 묶이고, 출석이나 결석으로 확정할 때 차감돼요. 처리하지 않은 예약은 다음 날 자동 결석이 돼요. 취소하면 대기 1순위가 자동으로 예약돼요.</p>`;
+  <p class="note">예약하면 횟수가 묶이고, 출석이나 결석으로 확정할 때 차감돼요. 수업 시간이 지나면 자동으로 출석 처리돼요. 안 온 회원만 결석을 눌러 주세요. 취소하면 대기 1순위가 자동으로 예약돼요.</p>`;
   $('#ii-edit').onclick=()=>itemForm(key);
   $('#ii-cx').onclick=()=>{saveItem(d,{...it,cx:!it.cx});toast(it.cx?'수업을 다시 열었어요.':'폐강했어요. 예약 횟수는 묶이지 않아요.')};
   $('#ii-q').oninput=()=>{$('#ii-r').innerHTML=matches(val('ii-q')).slice(0,6).map(([id,m])=>{const p=usable(id,'lesson');return `<div class="hit" style="padding:8px 0"><div class="grow"><b>${esc(m.name)}</b> <span class="meta">${esc(phone(m.phone))} · ${p?esc(p.name)+' '+esc(p.info.left):'레슨 이용권 없음'}</span></div><button class="sm pri" data-addbk="${esc(id)}">${act.length>=it.cap?'대기 등록':'예약'}</button></div>`}).join('')};
@@ -2189,7 +2189,7 @@ function payroll2(sid,ym){
   // 개인레슨 수당
   if(h.lesson&&h.lesson.on){const l=h.lesson,rows=[];
     Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).sort().forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='pt'||i.cx||i.staff!==sid)return;
-      (i.bk||[]).forEach(b=>{const st=bst(b,d);if(!['출석','결석','자동결석'].includes(st))return;const ps=S.passes[b.p];if(!ps)return;rows.push({d,i,b,st,ps})})}));
+      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석'].includes(st))return;const ps=S.passes[b.p];if(!ps)return;rows.push({d,i,b,st,ps})})}));
     const ownSales=pays.filter(([,p])=>p.staff===sid).reduce((a,[,p])=>a+(+p.amount||0),0);
     let n=0;rows.forEach(r=>{const pid=prodOfPass(r.ps),cf=l.prods[pid]||l.prods['name:'+r.ps.name];n+=r.st==='출석'?1:0;
       const tb=l.tierBy==='count'?n:ownSales,ti=tierOf(l.tiers,tb),v=cf&&ti?(+((cf.v||[])[ti.i])||0):0;
