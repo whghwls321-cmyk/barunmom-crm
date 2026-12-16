@@ -639,7 +639,7 @@ async function mbLogin(cr,auto,refresh){MB.cred=cr;const btn=$g('#ml button.p');
 function memberForm(cr){cr=cr||{};return `<form id="ml"><label>이름<input id="ml-n" required maxlength="20" autocomplete="name" value="${esc(cr.nm||'')}"></label><label>휴대폰 번호<input id="ml-p" inputmode="tel" autocomplete="tel" required placeholder="010-0000-0000" value="${esc(cr.ph||'')}"></label>
   <label id="ml-pinw" style="display:none"><span>비밀번호(PIN)</span><input id="ml-pin" type="password" inputmode="numeric" minlength="4" maxlength="6" autocomplete="current-password"></label>
   <label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="ml-k" checked style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 바로 보기)</label><div class="er"></div><button class="p">내 정보 보기</button></form><p>센터에 등록한 이름과 휴대폰 번호를 넣으면 내 이용권·예약·결제 내역을 볼 수 있어요.</p><button type="button" class="ln" id="ml-pv">대표 계정으로 회원 화면 미리보기</button>`}
-async function ownerMb(){if(sess){await loadAcct();if(acct&&acct.role==='대표')return pickMember()}
+async function ownerMb(){if(sess){await loadAcct();if(acct&&acct.role==='대표')return pickMember(acct.phone)}
   gate(`<h2>회원 화면 미리보기</h2><p>대표님 휴대폰 번호와 비밀번호로 로그인하면, 고른 회원에게 보이는 화면을 그대로 볼 수 있어요.</p><form id="ol"><label>휴대폰 번호<input id="ol-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000"></label><label>비밀번호<input id="ol-w" type="password" autocomplete="current-password" required></label><div class="er"></div><button class="p">로그인</button></form><button type="button" class="ln" id="ol-b">← 회원 로그인으로</button>`);
   $g('#ol-b').onclick=()=>showLogin('member');
   $g('#ol').onsubmit=async e=>{e.preventDefault();err('');const {data,error}=await sb.auth.signInWithPassword({email:mail($g('#ol-p').value),password:$g('#ol-w').value});if(error)return err('휴대폰 번호 또는 비밀번호가 맞지 않아요.');
@@ -1664,6 +1664,17 @@ function ptBook(date,time,mid0,staff0){
     if(p&&!left&&p.kind==='count')why='남은 횟수가 없어요.';else if(byCnt&&L.length>=lim)why='남은 횟수 '+left+'회까지';else if(byEnd&&L.length<lim)why='이용권 만료일 '+p.end+'까지';
     return{L,why}};
   const rpInfo=()=>{const el=$('#pb-rpi');if(!el)return;if(!rp.on){el.textContent='';return}const{L,why}=rpDates();el.textContent=L.length?`총 ${L.length}회 · ${L[0]} ~ ${L[L.length-1]}${why?' ('+why+')':''}`:(why||'예약할 날짜가 없어요.')};
+  const rpConf=(x,s,dur,sf,mid)=>{const a=tm(s),b=a+dur,out=[];(S.sched[x]&&S.sched[x].items||[]).forEach(y=>{if(y.cx)return;const ya=tm(y.time),yb=ya+(+y.dur||50);if(!(ya<b&&a<yb))return;const bks=(y.bk||[]).filter(k=>k.st!=='취소');
+      if(mid&&bks.some(k=>k.m===mid)){out.push(`회원 본인 다른 예약 ${y.time}${y.staff&&S.staff&&S.staff[y.staff]?' ('+(S.staff[y.staff].name||'')+')':''}`);return}
+      if(sf&&y.staff===sf){if(y.type==='pt'){if(y.guest)out.push(`${y.time} ${y.name||'미등록'} (미등록)`);else if(bks.length)out.push(`${y.time} ${bks.map(k=>mname(k.m)).join(', ')}`);else if(!y.bk||!y.bk.length)out.push(`${y.time} ${y.name||'기타 일정'}`)}else out.push(`${y.time} ${y.name||'그룹수업'} (그룹수업)`)}});return out};
+  const rpPreview=(L,s,dur,sf,mid,go,who2)=>{const R=L.map(x=>({x,c:rpConf(x,s,dur,sf,mid)}));const nc=R.filter(r=>r.c.length).length;const dn=['일','월','화','수','목','금','토'];
+    modal(`<h2>${esc(who2)} 반복 예약 확인</h2><p class="note">${R.length}회 중 <b style="color:${nc?'#d14':'inherit'}">${nc}회는 다른 일정과 시간이 겹쳐요.</b> 겹치는 날은 기본으로 빠져 있어요. 그래도 넣으려면 체크하세요.</p>
+      <div style="margin:6px 0"><label class="ck"><input type="checkbox" id="rpv-onlyc"> 겹치는 날만 보기</label></div>
+      <div id="rpv-l" style="max-height:50vh;overflow:auto;border:1px solid #e3e8f0;border-radius:8px">${R.map((r,i)=>`<label class="ck rpv-r${r.c.length?' rpv-c':''}" style="display:flex;gap:8px;padding:7px 10px;border-bottom:1px solid #eef2f7;${r.c.length?'background:#fff4f4':''}"><input type="checkbox" data-rpv="${i}" ${r.c.length?'':'checked'}><span style="min-width:120px">${r.x} (${dn[pd(r.x).getDay()]}) ${esc(s)}</span><span style="color:${r.c.length?'#d14':'#2a8a4a'}">${r.c.length?'겹침: '+esc(r.c.join(' / ')):'가능'}</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button data-x>취소</button><button class="pri" id="rpv-go"></button></div>`);
+    const cnt=()=>{const n=$$('#rpv-l [data-rpv]').filter(c=>c.checked).length;$('#rpv-go').textContent=n+'회 예약하기';$('#rpv-go').disabled=!n};cnt();
+    $$('#rpv-l [data-rpv]').forEach(c=>c.onchange=cnt);$('#rpv-onlyc').onchange=e=>$$('#rpv-l .rpv-r').forEach(r=>r.style.display=e.target.checked&&!r.classList.contains('rpv-c')?'none':'flex');
+    $('#rpv-go').onclick=()=>{const ok=$$('#rpv-l [data-rpv]').filter(c=>c.checked).map(c=>R[+c.dataset.rpv].x);if(!ok.length)return;close();go(ok)}};
   let st0=null;
   const hv=id=>val(id+'-h')+':'+val(id+'-m');
   const tm=s=>{const[h,m]=String(s).split(':').map(Number);return h*60+(m||0)};
@@ -1675,7 +1686,7 @@ function ptBook(date,time,mid0,staff0){
       if(sid){const R=staffResv(sid),st=new Date(d+'T'+s+':00').getTime(),now=Date.now();if(st>now&&st-now<R.bookBefore*60e3)msg=(msg?msg+' ':'')+`예약 마감(수업 ${R.bookBefore}분 전)이 지났어요.`;if(R.openDays&&diff(today(),d)>R.openDays)msg=(msg?msg+' ':'')+`예약 가능 기간(${R.openDays}일)보다 먼 날짜예요.`}
       if(msg&&save.ok!==k){save.ok=k;return w(msg+' 그래도 넣으려면 [예약하기]를 한 번 더 눌러 주세요.')}}
     if(who==='new'){const nn=val('pb-nn').trim();if(!nn)return w('이름을 적어 주세요.');
-      if(rp.on){const{L,why}=rpDates();if(!L.length)return w(why||'예약할 날짜가 없어요.');const grp=uid();L.forEach(x=>saveItem(x,{id:uid(),type:'pt',name:nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),guest:1,time:s,dur,staff:val('pb-st'),room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[]}));close();toast(`미등록 회원 ${L.length}회 반복 예약을 넣었어요.`);return}
+      if(rp.on){const{L,why}=rpDates();if(!L.length)return w(why||'예약할 날짜가 없어요.');const gnm=nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),gsf=val('pb-st');return rpPreview(L,s,dur,gsf,null,ok=>{const grp=uid();ok.forEach(x=>saveItem(x,{id:uid(),type:'pt',name:gnm,guest:1,time:s,dur,staff:gsf,room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[]}));toast(`미등록 회원 ${ok.length}회 반복 예약을 넣었어요.`)},nn+'님')}
       saveItem(d,{id:uid(),type:'pt',name:nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),guest:1,time:s,dur,staff:val('pb-st'),room:'',cap:1,memo:val('pb-memo'),bk:[]});close();toast('미등록 회원 예약을 넣었어요.');return}
     if(!mid)return w('회원을 검색해서 골라 주세요.');
     const pid=$('#pb-p')?val('pb-p'):'';const p=pid&&(D.byM[mid]||[]).find(x=>x.id===pid);
@@ -1684,9 +1695,7 @@ function ptBook(date,time,mid0,staff0){
     if(d<p.start||d>p.end)return w(`이 이용권은 ${p.start} ~ ${p.end} 사이에만 예약할 수 있어요.`);
     const sf=val('pb-st');const clash=(S.sched[d]&&S.sched[d].items||[]).find(x=>x.type==='pt'&&!x.cx&&x.staff===sf&&sf&&tm(x.time)<tm(s)+dur&&tm(s)<tm(x.time)+(+x.dur||50)&&(x.bk||[]).some(b=>b.st!=='취소'));
     if(rp.on){const{L,why}=rpDates();if(!L.length)return w(why||'예약할 날짜가 없어요.');
-      const busy=x=>sf&&(S.sched[x]&&S.sched[x].items||[]).some(y=>y.type==='pt'&&!y.cx&&y.staff===sf&&tm(y.time)<tm(s)+dur&&tm(s)<tm(y.time)+(+y.dur||50)&&(y.bk||[]).some(b=>b.st!=='취소'));
-      const ok=L.filter(x=>!busy(x)),sk=L.length-ok.length;if(!ok.length)return w('모든 날짜에 강사 일정이 겹쳐요.');
-      return ask(`${mname(mid)}님 ${ok.length}회 반복 예약할까요? (${ok[0]} ~ ${ok[ok.length-1]}${sk?`, 강사 일정이 겹치는 ${sk}회는 건너뜀`:''})`,()=>{const grp=uid();ok.forEach((x,i)=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(x,nit);if(!i)notify('book',mid,bkVars(x,nit),'b'+nit.bk[0].id)});toast(`${mname(mid)}님 ${ok.length}회 반복 예약했어요.`)},'예약하기')}
+      return rpPreview(L,s,dur,sf,mid,ok=>{const grp=uid();ok.forEach((x,i)=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(x,nit);if(!i)notify('book',mid,bkVars(x,nit),'b'+nit.bk[0].id)});toast(`${mname(mid)}님 ${ok.length}회 반복 예약했어요.`)},mname(mid)+'님')}
     const go=()=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(d,nit);notify('book',mid,bkVars(d,nit),'b'+nit.bk[0].id);close();toast(`${mname(mid)}님 ${d.slice(5).replace('-','/')} ${s} 예약했어요.`)};
     if(clash)return ask(`${sname(sf)} 강사님은 그 시간에 ${esc(itemTitle(clash))} 예약이 있어요. 그래도 예약할까요?`,go);
     go()};
