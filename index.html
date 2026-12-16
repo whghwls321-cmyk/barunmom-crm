@@ -2087,7 +2087,7 @@ function drawMember(){
     const vset=new Set(vis.filter(v=>v.day.startsWith(calM)).map(v=>v.day)),lset=new Set(les.filter(x=>x.day.startsWith(calM)&&x.st==='출석').map(x=>x.day));
     const att=les.filter(x=>x.st==='출석').length,abs=les.filter(x=>x.st==='결석'||x.st==='자동결석').length;
     const lastD=D.last[id],ago=lastD?diff(lastD,today()):null,m30=addD(today(),-29),mon=new Set([...vis.filter(v=>v.day>=m30).map(v=>v.day),...les.filter(x=>x.st==='출석'&&x.day>=m30&&x.day<=today()).map(x=>x.day)]).size,refund=-sumPay(pays.map(x=>x[1]).filter(p=>+p.amount<0));
-    body=`<div class="minis"><div><span class="note">마지막 방문 후</span><b>${ago===null?'-':ago+'일'}</b></div><div><span class="note">최근 한 달 방문</span><b>${mon}일</b></div><div><span class="note">누적 방문</span><b>${vis.length+att+(+m.visitBase||0)}회</b></div><div><span class="note">누적 결제</span><b>${won(paid)}</b></div><div><span class="note">누적 환불</span><b>${won(refund)}</b></div><div><span class="note">포인트</span><b>${(+m.points||0).toLocaleString('ko-KR')}P</b></div></div>${unpaid?`<p class="note" style="color:var(--bad);margin:-4px 0 10px">미수금 ${won(unpaid)}</p>`:''}${abs?`<p class="note" style="margin:-4px 0 10px">수업 출석 ${att}회 · 결석 ${abs}회</p>`:''}
+    body=`<div class="minis"><div><span class="note">마지막 방문 후</span><b>${ago===null?'-':ago+'일'}</b></div><div><span class="note">최근 한 달 방문</span><b>${mon}일</b></div><div><span class="note">누적 방문</span><b>${Math.max(msVisits(id).length,+m.visitBase||0)}회</b></div><div><span class="note">누적 결제</span><b>${won(paid)}</b></div><div><span class="note">누적 환불</span><b>${won(refund)}</b></div><div><span class="note">포인트</span><b>${(+m.points||0).toLocaleString('ko-KR')}P</b></div></div>${unpaid?`<p class="note" style="color:var(--bad);margin:-4px 0 10px">미수금 ${won(unpaid)}</p>`:''}${abs?`<p class="note" style="margin:-4px 0 10px">수업 출석 ${att}회 · 결석 ${abs}회</p>`:''}
     <div class="btop" style="margin-bottom:6px"><h3>${y}년 ${mo}월 출석</h3><div class="seg"><button class="sm" id="cal-p" aria-label="이전 달">‹</button><button class="sm" id="cal-n" aria-label="다음 달">›</button></div></div>
     <div class="mcal">${[...WD].map(w=>`<div class="h">${w}</div>`).join('')}${'<div></div>'.repeat(first)}${[...Array(nd)].map((_,i)=>{const d=`${calM}-${pad(i+1)}`;return `<div class="${lset.has(d)?'l':vset.has(d)?'v':''}">${i+1}</div>`}).join('')}</div>
     <p class="note">하늘색은 입장, 주황색은 수업 출석이에요.</p>
@@ -3426,6 +3426,101 @@ function opsBind(){const c=cfg(),H=cHours();let rooms=(c.roomList&&c.roomList.le
     if(mn>mx){mn=6;mx=23}put('settings','center',{...(S.settings.center||{}),hours,open:mn,closeH:Math.min(24,Math.max(mn+1,mx)),holidays:hol,roomList:rooms,rooms:rooms.map(r=>r.n).join(', '),accounts:acc,expSoon:[num('op-x1')||3,num('op-x2')||7]});toast('운영 관리를 저장했어요.')}}
 function centerOffMsg(d,s,dur){const c=cfg();if((c.holidays||[]).includes(d))return`이날(${d})은 센터 휴일이에요.`;const H=c.hours;if(!H)return'';const h=H[pd(d).getDay()];if(!h)return'';if(h.off)return`${WD[pd(d).getDay()]}요일은 센터 휴무예요.`;
   if(s){const a=tmin(s),b=a+(+dur||50);if(a<tmin(h.s)||b>tmin(h.e))return`센터 운영 시간(${h.s}~${h.e}) 밖이에요.`}return''}
+
+/* ===== v4 ===== */
+/* ===== v4: 회계관리 › 이용권 매출조회 (바디코디식) ===== */
+const SLM=[['day','일일 매출 보고'],['week','주간 매출 보고'],['month','월간 매출 보고'],['q','분기 매출 보고'],['year','연간 매출 보고'],['range','기간 지정 조회'],['unpaid','누적 미수내역 보고']];
+const SLV={mode:'day',d:'',a:'',b:'',by:'sale',sf:new Set(),cat:'',nr:'',meth:'',list:'all',exCx:false,onlyUp:false,sum:false,page:0,ps:20};
+function slmRange(){const d=SLV.d||today(),y=+d.slice(0,4),m=+d.slice(5,7);
+  if(SLV.mode==='day')return[d,d,`${y}년 ${m}월 ${+d.slice(8)}일 (${wd(d)})`];
+  if(SLV.mode==='week'){const w=pd(d).getDay(),a=addD(d,-((w+6)%7)),b=addD(a,6);return[a,b,`${a.replace(/-/g,'.')} ~ ${b.replace(/-/g,'.')}`]}
+  if(SLV.mode==='month')return[`${y}-${pad(m)}-01`,ds(new Date(y,m,0)),`${y}년 ${m}월`];
+  if(SLV.mode==='q'){const q=Math.floor((m-1)/3);return[`${y}-${pad(q*3+1)}-01`,ds(new Date(y,q*3+3,0)),`${y}년 ${q+1}분기`]}
+  if(SLV.mode==='year')return[`${y}-01-01`,`${y}-12-31`,`${y}년`];
+  return[SLV.a||today().slice(0,7)+'-01',SLV.b||today(),'기간 지정']}
+function slmMove(n){const d=SLV.d||today();if(SLV.mode==='day')SLV.d=addD(d,n);else if(SLV.mode==='week')SLV.d=addD(d,7*n);else{const y=+d.slice(0,4),m=+d.slice(5,7),k=SLV.mode==='month'?1:SLV.mode==='q'?3:12,t=new Date(y,m-1+k*n,1);SLV.d=ds(t)}}
+const slIsGoods=p=>!!p.gid||p.type==='일반 상품';
+const slIsRef=p=>+p.amount<0||p.type==='환불';
+const slIsNew=p=>p.type==='신규';
+const slIsRe=p=>/재등록/.test(p.type||'');
+const slIsXfer=p=>/양도 수수료/.test(p.item||'')||p.type==='양도';
+const slCat=p=>p.type==='업그레이드'?'업그레이드':p.type==='교체'?'교체':slIsXfer(p)?'양도':'이용권 판매';
+const slPerf=p=>p.perf||p.staff||'';
+const slStatus=p=>slIsRef(p)?'환불':p.type==='미수금 수납'?'미수금 결제':slIsXfer(p)?'양도':p.type==='업그레이드'?'업그레이드':p.type==='교체'?'교체':(p.pid&&S.passes[p.pid]&&S.passes[p.pid].refunded)?'판매(환불됨)':'판매';
+const slTime=p=>{if(!p.at)return'';const d=new Date(+p.at);return ds(d)===p.date?` ${pad(d.getHours())}:${pad(d.getMinutes())}`:''};
+function slBase(){const[a,b]=slmRange();return Object.entries(S.pays).filter(([,p])=>!slIsGoods(p)&&(p.date||'')>=a&&(p.date||'')<=b)}
+function slFilt(E){return E.filter(([,p])=>{if(SLV.sf.size&&!SLV.sf.has(SLV.by==='perf'?slPerf(p):(p.staff||'')))return false;
+  if(SLV.cat&&slCat(p)!==SLV.cat)return false;if(SLV.nr==='new'&&!slIsNew(p))return false;if(SLV.nr==='re'&&!slIsRe(p))return false;
+  if(SLV.meth&&(p.method||'')!==SLV.meth)return false;return true})}
+const slCnt=L=>`${new Set(L.map(p=>p.pid||p.at||p.item)).size}건 / ${new Set(L.map(p=>p.mid||p.mname)).size}명`;
+function slSaleAmt(a,b){const fd={};Object.values(S.pays).forEach(x=>{if(x.pid&&!slIsRef(x)&&(!fd[x.pid]||x.date<fd[x.pid]))fd[x.pid]=x.date});const hp=new Set(Object.values(S.pays).map(x=>x.pid));let t=0;for(const[id,p]of Object.entries(S.passes)){const d=p.saleDate||fd[id]||(!hp.has(id)?p.start:'');if(d&&d>=a&&d<=b)t+=+p.price||0}
+  Object.values(S.pays).forEach(x=>{if(!x.pid&&!slIsGoods(x)&&!slIsRef(x)&&x.date>=a&&x.date<=b)t+=+x.amount||0});return t}
+function slMonthly(a,b){const ms=[];let d=a.slice(0,7);while(d<=b.slice(0,7)){ms.push(d);const[y,m]=d.split('-').map(Number);d=m===12?`${y+1}-01`:`${y}-${pad(m+1)}`}
+  const P=Object.values(S.pays).filter(p=>!slIsGoods(p)),cm=today().slice(0,7);let T=[0,0,0,0,0,0,0,0];
+  const rows=ms.map(ym=>{const L=P.filter(p=>(p.date||'').startsWith(ym)),pos=L.filter(p=>!slIsRef(p)),neg=L.filter(slIsRef);const py=(+ym.slice(0,4)-1)+ym.slice(4),prev=sumPay(P.filter(p=>(p.date||'').startsWith(py)&&!slIsRef(p)));
+    const v=[sumPay(pos),sumPay(pos.filter(slIsNew)),sumPay(pos.filter(slIsRe)),sumPay(pos.filter(slIsXfer)),-sumPay(neg),-sumPay(neg)];const pr=v[0]-v[5];
+    v.forEach((x,i)=>T[i]+=x);T[6]+=pr;if(ym<=cm)T[7]+=prev;
+    return`<tr><td><a href="#sales" data-slm="${ym}">${+ym.slice(0,4)}년 ${+ym.slice(5)}월</a></td>${v.map(x=>`<td class="num">${won(x)}</td>`).join('')}<td class="num"><b>${won(pr)}</b></td><td class="num">${won(prev)}</td><td class="num">${ym>cm||!prev?'-':(v[0]>=prev?'+':'')+((v[0]-prev)/prev*100).toFixed(1)+'%'}</td></tr>`}).join('');
+  return`<div class="panel"><h2>월별 매출</h2><p class="note">월을 누르면 그 달의 월간 매출 보고로 이동해요. 합계 줄의 전년 비교는 전년 같은 기간(이번 달까지) 기준이에요.</p><div class="tbl scroll"><table class="mstbl"><thead><tr><th>월</th><th class="num">결제금액</th><th class="num">신규등록</th><th class="num">재등록</th><th class="num">양도 수수료</th><th class="num">환불</th><th class="num">환불지급액</th><th class="num">수익금액</th><th class="num">전년 동월 결제금액</th><th class="num">증감률</th></tr></thead><tbody id="sl-mt">${rows}<tr><td><b>합계</b></td>${T.slice(0,6).map(x=>`<td class="num"><b>${won(x)}</b></td>`).join('')}<td class="num"><b>${won(T[6])}</b></td><td class="num"><b>${won(T[7])}</b></td><td class="num">${T[7]?(T[0]>=T[7]?'+':'')+((T[0]-T[7])/T[7]*100).toFixed(1)+'%':'-'}</td></tr></tbody></table></div></div>`}
+SHELL.sales=()=>`<div class="head"><div><h1>이용권 매출조회</h1><div class="sub">결제·환불 기록으로 계산해요. (일반 상품은 일반 상품 매출 조회에서)</div></div><div class="seg"><button id="s-add">매출 직접 입력</button><button id="s-dl">엑셀 다운로드</button></div></div>
+<div class="seg" id="sl-mode" style="flex-wrap:wrap;margin-bottom:10px">${SLM.map(([k,l])=>`<button type="button" data-m="${k}">${l}</button>`).join('')}</div>
+<div id="sl-main"></div>`;
+BIND.sales=()=>{if(!SLV.d)SLV.d=today();$('#s-add').onclick=salesForm;
+  $('#sl-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;SLV.mode=b.dataset.m;SLV.page=0;if(SLV.mode==='range'&&!SLV.a){SLV.a=today().slice(0,7)+'-01';SLV.b=today()}RENDER.sales()};
+  $('#s-dl').onclick=()=>{if(SLV.mode==='unpaid'){const R=slUnpaid();return dlCsv('누적미수내역_'+today(),['판매일','회원명','연락처','이용권','판매가','결제금액','미수금','판매담당자'],R.map(r=>[r.p.saleDate||r.p.start||'',r.m.name||'',phone(r.m.phone),r.p.name,r.p.price||0,(+r.p.price||0)-(+r.p.unpaid||0),r.p.unpaid,sname(r.p.seller||r.p.trainer)]))}
+    const[a,b]=slmRange();const L=slList();dlCsv(`이용권매출_${a}_${b}`,['결제일시','회원명','연락처','판매상품','판매상태','판매분류','결제수단','결제방법','결제금액','판매담당자','매출실적 담당자','메모'],L.map(([,p])=>{const m=S.members[p.mid]||{};return[p.date+slTime(p),m.name||p.mname||'',phone(m.phone),p.item,slStatus(p),p.type,p.method,'수기등록',p.amount,sname(p.staff),sname(slPerf(p)),p.note||'']}))}};
+function slList(){let E=slFilt(slBase());
+  if(SLV.list==='pass')E=E.filter(([,p])=>!slIsRef(p)&&(slIsNew(p)||slIsRe(p)||p.type==='업그레이드'||p.type==='교체'));
+  else if(SLV.list==='refund')E=E.filter(([,p])=>slIsRef(p));else if(SLV.list==='pay')E=E.filter(([,p])=>!slIsRef(p));
+  if(SLV.exCx)E=E.filter(([,p])=>!(p.pid&&S.passes[p.pid]&&S.passes[p.pid].refunded)&&!slIsRef(p));
+  if(SLV.onlyUp)E=E.filter(([,p])=>p.method==='미수'||p.type==='미수금 수납'||(p.pid&&S.passes[p.pid]&&+S.passes[p.pid].unpaid>0));
+  return E.sort((x,y)=>(y[1].date||'').localeCompare(x[1].date||'')||(+y[1].at||0)-(+x[1].at||0))}
+function slUnpaid(){return Object.entries(S.passes).filter(([,p])=>!p.refunded&&+p.unpaid>0).map(([id,p])=>({id,p,m:S.members[p.mid]||{}})).sort((x,y)=>(y.p.start||'').localeCompare(x.p.start||''))}
+RENDER.sales=()=>{if(!$('#sl-main'))return;$$('#sl-mode [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===SLV.mode));
+  if(SLV.mode==='unpaid'){const R=slUnpaid(),tot=R.reduce((a,r)=>a+(+r.p.unpaid||0),0);
+    const sd=id=>Object.values(S.pays).filter(x=>x.pid===id).map(x=>x.date).sort()[0]||S.passes[id].start||'';
+    $('#sl-main').innerHTML=`<h2>누적 미수금 개요</h2><div class="kpis"><div class="kpi"><b>${won(tot)}</b><span>누적 미수금 금액</span></div><div class="kpi"><b>${R.length}건 / ${new Set(R.map(r=>r.p.mid)).size}명</b><span>미수 이용권</span></div></div>
+    <div class="tbl scroll"><table class="mstbl"><thead><tr><th>판매일</th><th>판매회원</th><th>연락처</th><th>판매상품</th><th>이용권 상태</th><th class="num">정가</th><th class="num">차감금액</th><th class="num">판매가</th><th class="num">결제금액</th><th class="num">미수금</th><th>판매담당</th><th>판매메모</th><th></th></tr></thead><tbody>${R.length?R.map(r=>{const pi=pinfo({id:r.id,...r.p},D.used,D.resv,D.t),pr=+r.p.price||0,ls=+r.p.list||pr;return`<tr><td>${esc(sd(r.id))}</td><td><a href="#sales" data-open="${esc(r.p.mid)}">${esc(r.m.name||'')}</a></td><td>${esc(phone(r.m.phone))}</td><td>${esc(r.p.name)}</td><td>${esc(pi.st||'')}</td><td class="num">${won(ls)}</td><td class="num">${won(pr-ls)}</td><td class="num">${won(pr)}</td><td class="num">${won(pr-(+r.p.unpaid||0))}</td><td class="num"><b style="color:var(--bad)">${won(r.p.unpaid)}</b></td><td>${esc(sname(r.p.seller||r.p.trainer))}</td><td>${esc(r.p.memo||'')}</td><td><button class="sm" data-collect="${esc(r.id)}">미수금 결제</button></td></tr>`}).join(''):'<tr><td colspan="13" class="empty">미수금이 없어요.</td></tr>'}</tbody></table></div>`;return}
+  const[a,b,lab]=slmRange(),B=slBase().map(x=>x[1]),pos=B.filter(p=>!slIsRef(p)),neg=B.filter(slIsRef);
+  const nav=SLV.mode==='range'?`<input type="date" id="sl-ra" value="${a}"><span>부터</span><input type="date" id="sl-rb" value="${b}"><span>까지</span>`:`<button type="button" id="sl-pv">◀</button><b style="min-width:180px;text-align:center">${esc(lab)}</b><button type="button" id="sl-nx">▶</button>${SLV.mode==='day'?`<input type="date" id="sl-dd" value="${SLV.d}">`:''}<button type="button" id="sl-td">오늘</button>`;
+  const card=(l,L,amt)=>`<div class="kpi"><b>${won(amt)}</b><span>${l} · ${slCnt(L)}</span></div>`;
+  const ttl=SLM.find(x=>x[0]===SLV.mode)[1].replace(' 보고','').replace(' 조회','');
+  const st={};B.forEach(p=>{const k=SLV.by==='perf'?slPerf(p):(p.staff||'');const o=st[k]=st[k]||{pay:0,nw:0,re:0,rf:0};const v=+p.amount||0;if(slIsRef(p))o.rf+=-v;else{o.pay+=v;if(slIsNew(p))o.nw+=v;if(slIsRe(p))o.re+=v}});
+  const stRows=Object.entries(st).sort((x,y)=>y[1].pay-x[1].pay);
+  const saleAmt=slSaleAmt(a,b),payAmt=sumPay(pos),reRe=sumPay(B.filter(p=>p.type==='환불 재결제')),rfAmt=-sumPay(neg);
+  const L=slList(),np=Math.max(1,Math.ceil(L.length/SLV.ps));if(SLV.page>=np)SLV.page=np-1;const pg=L.slice(SLV.page*SLV.ps,(SLV.page+1)*SLV.ps);
+  $('#sl-main').innerHTML=`<div class="panel"><div class="tools" style="flex-wrap:wrap;align-items:center">${nav}</div></div>
+  <h2>${ttl} 매출 및 영업 현황 요약</h2><div class="kpis">${card('결제금액',pos,payAmt)}${card('신규등록',pos.filter(slIsNew),sumPay(pos.filter(slIsNew)))}${card('재등록',pos.filter(slIsRe),sumPay(pos.filter(slIsRe)))}${card('양도 수수료',pos.filter(slIsXfer),sumPay(pos.filter(slIsXfer)))}${card('환불',neg,rfAmt)}</div>
+  ${SLV.mode==='year'||SLV.mode==='q'?slMonthly(a,b):''}  <div class="panel" ${SLV.mode==='year'||SLV.mode==='q'?'hidden':''}><h2>${ttl} 매출 내역 검색</h2><div class="seg" id="sl-by"><button type="button" data-by="sale" class="${SLV.by==='sale'?'on':''}">판매 담당자 기준</button><button type="button" data-by="perf" class="${SLV.by==='perf'?'on':''}">매출실적 담당자 기준</button></div>
+  <p class="note">${SLV.by==='sale'?'판매를 진행한 담당자':'매출실적을 인정받는 담당자'} 기준으로 분류해요. 담당자를 체크하면 그 담당자의 내역만 볼 수 있어요.</p>
+  <div class="tbl"><table class="mstbl"><thead><tr><th></th><th>담당자</th><th class="num">결제금액</th><th class="num">신규</th><th class="num">재등록</th><th class="num">환불</th></tr></thead><tbody id="sl-st">${stRows.length?stRows.map(([k,o])=>`<tr><td><input type="checkbox" data-sf="${esc(k)}" ${SLV.sf.has(k)?'checked':''}></td><td>${esc(sname(k)||'미지정')}</td><td class="num">${won(o.pay)}</td><td class="num">${won(o.nw)}</td><td class="num">${won(o.re)}</td><td class="num">${won(o.rf)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">검색 결과가 없어요.</td></tr>'}</tbody></table></div>
+  <div class="tools" style="flex-wrap:wrap;margin-top:8px"><label>판매분류 <select id="sl-cat">${opt([['','전체'],['이용권 판매','이용권 판매'],['업그레이드','업그레이드'],['교체','교체'],['양도','양도']],SLV.cat)}</select></label><label>신규/재등록 <select id="sl-nr">${opt([['','전체'],['new','신규'],['re','재등록']],SLV.nr)}</select></label><label>결제수단 <select id="sl-me">${opt([['','전체'],...METHODS.map(x=>[x,x])],SLV.meth)}</select></label><button class="pri" id="sl-go">검색</button></div></div>
+  <h2>${ttl} 매출 내역 통계</h2><div class="kpis"><div class="kpi"><b>${won(saleAmt)}</b><span>판매금액 <small class="note">판매일 기준, 이용권 판매가 합계</small></span></div><div class="kpi"><b>${won(payAmt)}</b><span>결제금액 <small class="note">결제일 기준, 이용권·미수금 결제 합계</small></span></div><div class="kpi"><b>${won(reRe)}</b><span>환불 재결제 금액</span></div><div class="kpi"><b>${won(rfAmt)}</b><span>환불지급액</span></div><div class="kpi"><b>${won(payAmt+reRe-rfAmt)}</b><span>수익금액 <small class="note">결제+재결제−환불</small></span></div></div>
+  <div class="panel"><div class="seg" id="sl-lt">${[['all','결제/환불 통합내역'],['pass','이용권 별 판매내역'],['refund','이용권 별 환불내역'],['pay','결제내역']].map(([k,l])=>`<button type="button" data-lt="${k}" class="${SLV.list===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="tools" style="flex-wrap:wrap"><label><input type="checkbox" id="sl-sum" ${SLV.sum?'checked':''}> 요약보기</label><label><input type="checkbox" id="sl-cx" ${SLV.exCx?'checked':''}> 취소 제외</label><label><input type="checkbox" id="sl-up" ${SLV.onlyUp?'checked':''}> 미수금 내역만 보기</label><span class="grow"></span><span class="note">${L.length}건 · ${won(sumPay(L.map(x=>x[1])))}</span><select id="sl-ps">${opt(PSZ,String(SLV.ps))}</select></div>
+  <div class="tbl scroll"><table class="mstbl"><thead><tr><th>결제일시</th><th>회원명</th>${SLV.sum?'':'<th>연락처</th>'}<th>판매상품</th><th>판매상태</th><th>결제수단</th>${SLV.sum?'':'<th>결제방법</th>'}<th class="num">결제금액</th><th>판매수정</th><th>판매담당자</th>${SLV.sum?'':'<th>매출실적 담당자</th><th>메모</th>'}</tr></thead><tbody>${pg.length?pg.map(([k,p])=>{const m=S.members[p.mid]||{};return`<tr><td>${esc(p.date+slTime(p))}</td><td>${p.mid&&S.members[p.mid]?`<a href="#sales" data-open="${esc(p.mid)}">${esc(m.name)}</a>`:esc(p.mname||'')}</td>${SLV.sum?'':`<td>${esc(phone(m.phone))}</td>`}<td>${esc(p.item)}</td><td>${esc(slStatus(p))}</td><td>${esc(p.method||'')}</td>${SLV.sum?'':'<td>수기등록</td>'}<td class="num"><b style="${+p.amount<0?'color:var(--bad)':''}">${won(p.amount)}</b></td><td>${BOSS()||hasP('판매내역 수정')?`<button class="sm" data-payedit="${esc(k)}">수정</button>`:''}</td><td>${esc(sname(p.staff))}</td>${SLV.sum?'':`<td>${esc(sname(slPerf(p)))}</td><td>${esc(p.note||'')}</td>`}</tr>`}).join(''):'<tr><td colspan="12" class="empty">내역 정보가 없어요.</td></tr>'}</tbody></table></div><div class="mspg" id="sl-pg"></div></div>`;
+  pager($('#sl-pg'),SLV.page,np,i=>{SLV.page=i;RENDER.sales()});
+  const re=()=>{SLV.page=0;RENDER.sales()};
+  if($('#sl-mt'))$('#sl-mt').onclick=e=>{const x=e.target.closest('[data-slm]');if(!x)return;e.preventDefault();SLV.mode='month';SLV.d=x.dataset.slm+'-01';re()};
+  if($('#sl-pv'))$('#sl-pv').onclick=()=>{slmMove(-1);re()};if($('#sl-nx'))$('#sl-nx').onclick=()=>{slmMove(1);re()};if($('#sl-td'))$('#sl-td').onclick=()=>{SLV.d=today();re()};
+  if($('#sl-dd'))$('#sl-dd').onchange=()=>{SLV.d=val('sl-dd')||today();re()};
+  if($('#sl-ra'))['sl-ra','sl-rb'].forEach(k=>$('#'+k).onchange=()=>{SLV.a=val('sl-ra');SLV.b=val('sl-rb');re()});
+  $('#sl-by').onclick=e=>{const x=e.target.closest('[data-by]');if(!x)return;SLV.by=x.dataset.by;SLV.sf.clear();re()};
+  $('#sl-st').onchange=e=>{const x=e.target.closest('[data-sf]');if(!x)return;x.checked?SLV.sf.add(x.dataset.sf):SLV.sf.delete(x.dataset.sf);re()};
+  $('#sl-go').onclick=()=>{SLV.cat=val('sl-cat');SLV.nr=val('sl-nr');SLV.meth=val('sl-me');re()};
+  $('#sl-lt').onclick=e=>{const x=e.target.closest('[data-lt]');if(!x)return;SLV.list=x.dataset.lt;re()};
+  $('#sl-sum').onchange=()=>{SLV.sum=$('#sl-sum').checked;re()};$('#sl-cx').onchange=()=>{SLV.exCx=$('#sl-cx').checked;re()};$('#sl-up').onchange=()=>{SLV.onlyUp=$('#sl-up').checked;re()};
+  $('#sl-ps').onchange=()=>{SLV.ps=+val('sl-ps')||20;re()};
+};
+function payEdit(k){
+  const p=S.pays[k];
+  modal(`<form id="pe"><h2>판매 수정</h2><p class="sub">${esc(p.item)}</p><div class="grid2"><label>결제일<input type="date" id="pe-d" value="${esc(p.date)}"></label><label>금액<input type="number" id="pe-a" step="100" value="${esc(p.amount)}"></label><label>수단<select id="pe-m">${opt(METHODS,p.method)}</select></label><label>분류<select id="pe-t">${opt([...SALE_T,'업그레이드','교체','기타','미수금 수납','환불','환불 재결제'],p.type)}</select></label><label>판매 담당<select id="pe-s"><option value="">없음</option>${staffOpts(p.staff)}</select></label><label>매출실적 담당<select id="pe-pf"><option value="">판매 담당과 같음</option>${staffOpts(p.perf||'')}</select></label></div>
+  <label style="margin-top:8px">메모<input id="pe-n" value="${esc(p.note||'')}"></label>
+  <div class="row"><button type="button" class="dan" id="pe-del">삭제</button><button type="button" data-x>취소</button><button class="pri">저장</button></div></form>`,null,1);
+  if(!p.perf)$('#pe-pf').value='';
+  $('#pe-del').onclick=()=>ask('이 결제 기록을 삭제할까요?',()=>{del('pays',k);toast('삭제했어요.',()=>put('pays',k,p))});
+  $('#pe').onsubmit=e=>{e.preventDefault();put('pays',k,{...p,date:val('pe-d'),amount:num('pe-a'),method:val('pe-m'),type:val('pe-t'),staff:val('pe-s'),perf:val('pe-pf')||'',note:val('pe-n'),edited:today()+' '+(sname(meId)||'')});if(p.pid&&S.passes[p.pid])put('passes',p.pid,plog(S.passes[p.pid],`판매 기록 수정 (${p.date} ${won(p.amount)} → ${val('pe-d')} ${won(num('pe-a'))})`));if(p.mid&&S.members[p.mid]&&routeName()!=='sales')openMember(p.mid,'pay');else{close();if(RENDER[routeName()])RENDER[routeName()]()}};
+}
 
 const okR=k=>!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
