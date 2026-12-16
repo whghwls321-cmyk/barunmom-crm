@@ -371,6 +371,11 @@ button.ok{background:#2fb86e;color:#fff;border-color:#2fb86e}.mct{max-width:320p
 button.lk{background:none;border:0;color:#666}button.pv{background:#efe9ff;color:#6a4bd8;border-color:#e2d8ff}button.pg{background:#e9f8ef;color:#1a9b57;border-color:#d3f0de}
 .mcs a small{font-weight:400}
 @media(max-width:760px){.pw2{flex-direction:column}.pcl{width:auto}}
+.stjd summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center}.stjd summary::-webkit-details-marker{display:none}.stjd[open] summary{margin-bottom:8px}
+.sff h3{font-size:16px;border-bottom:2px solid #333;padding-bottom:8px;margin:18px 0 12px}.sfc{display:flex;gap:0;margin-bottom:6px}.sfc span,.sfc b{padding:8px 26px;border:1px solid #333;font-size:13px}.sfc b{background:#3d4556;color:#fff;font-weight:500}
+.sfg{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center}.sfg>span{font-size:14px;color:#333}.sfp{display:flex;align-items:center;gap:6px}.sfp input{width:80px}
+.sff .rad{display:inline-flex;align-items:center;gap:5px;margin-right:16px;font-size:14px}
+@media(max-width:600px){.sfg{grid-template-columns:1fr}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -750,8 +755,8 @@ async function drawGate(){
 /* 대표: 가입 요청 승인 */
 function joinPanel(){const el=$('#st-join');if(!el)return;if(el.contains(document.activeElement))return;if(!canAdm||mode!=='db'){el.innerHTML='';return}
   const L=Object.entries(S.joinreq).filter(([,r])=>r.st==='대기');const code=(S.staffself||{})._code;
-  const cp=`<div class="panel" style="margin-bottom:14px"><h2>직원 가입 방법</h2><p class="meta">1) 오른쪽 위 공유 버튼에서 직원 이메일을 <b>편집 가능</b>으로 추가 (직원은 claude.ai 무료 가입 필요) → 2) 직원에게 이 링크와 센터 비밀번호를 알려 주기 → 3) 직원이 첫 화면에서 센터 비밀번호·이름·내 비밀번호를 넣으면 강사로 바로 등록돼요. 직급·권한은 아래 목록에서 바꿀 수 있어요.</p>
-  <div class="fl"><b>센터 비밀번호</b> <span class="${code&&code.h?'stch':'stch off'}">${code&&code.h?'설정됨 ('+esc(new Date(code.at).toLocaleDateString('ko-KR'))+')':'미설정'}</span><input type="password" id="cc-v" placeholder="새 센터 비밀번호 (4자 이상)" style="max-width:220px" autocomplete="new-password"><button class="sm pri" id="cc-s">${code&&code.h?'변경':'만들기'}</button>${code&&code.h?'<button class="sm dan" id="cc-x">가입 닫기</button>':''}</div><p class="meta">비밀번호는 암호화해서 저장돼요. 바꾸면 이미 가입한 직원은 그대로 쓰고, 새로 가입할 사람만 새 비밀번호가 필요해요.</p></div>`;
+  const cp=`<details class="panel stjd" style="margin-bottom:14px"${code&&code.h?'':' open'}><summary><b>직원 가입 설정</b> <span class="meta">센터 비밀번호 ${code&&code.h?'설정됨':'미설정'} · 눌러서 열기</span></summary><p class="meta">${window.BM_WEB?'직원에게 이 주소와 센터 비밀번호를 알려 주세요. 직원이 첫 화면의 [임직원 등록]에서 이름·휴대폰·내 비밀번호를 넣으면 강사로 바로 들어와요. 직급·권한은 대표만 바꿀 수 있어요.':'1) 오른쪽 위 공유 버튼에서 직원 이메일을 <b>편집 가능</b>으로 추가 (직원은 claude.ai 무료 가입 필요) → 2) 직원에게 이 링크와 센터 비밀번호를 알려 주기 → 3) 직원이 첫 화면에서 센터 비밀번호·이름·내 비밀번호를 넣으면 강사로 바로 등록돼요.'}</p>
+  <div class="fl"><b>센터 비밀번호</b> <span class="${code&&code.h?'stch':'stch off'}">${code&&code.h?'설정됨 ('+esc(new Date(code.at).toLocaleDateString('ko-KR'))+')':'미설정'}</span><input type="password" id="cc-v" placeholder="새 센터 비밀번호 (4자 이상)" style="max-width:220px" autocomplete="new-password"><button class="sm pri" id="cc-s">${code&&code.h?'변경':'만들기'}</button>${code&&code.h?'<button class="sm dan" id="cc-x">가입 닫기</button>':''}</div><p class="meta">비밀번호는 암호화해서 저장돼요. 바꾸면 이미 가입한 직원은 그대로 쓰고, 새로 가입할 사람만 새 비밀번호가 필요해요.</p></details>`;
   el.innerHTML=cp+(L.length?`<div class="panel" style="margin-bottom:14px;border-color:#004fec"><h2>직원 가입 요청 ${L.length}건</h2><ul class="list">${L.map(([k,r])=>`<li><div class="grow"><b>${esc(r.name)}</b> <span class="meta">${esc(phone(r.phone))} · ${esc(r.role)}${r.msg?' · '+esc(r.msg):''}</span></div><select data-jlink="${esc(k)}" style="width:auto"><option value="">새 직원으로 등록</option>${opt(staffList(true).filter(([,s])=>!s.uid).map(([id,s])=>[id,s.name+' 기록에 연결']),(staffList(true).find(([,s])=>!s.uid&&s.name===r.name)||[''])[0])}</select><button class="sm pri" data-jok="${esc(k)}">승인</button><button class="sm dan" data-jno="${esc(k)}">거절</button></li>`).join('')}</ul></div>`:'');
   $('#cc-s').onclick=async()=>{const v=$('#cc-v').value.trim();if(v.length<4)return toast('4자 이상으로 정해 주세요.');put('staffself','_code',{h:await sha('center:'+v),at:Date.now()});toast('센터 비밀번호를 저장했어요.')};
   if($('#cc-x'))$('#cc-x').onclick=()=>ask('직원 가입을 닫을까요? 이미 가입한 직원은 계속 쓸 수 있어요.',()=>del('staffself','_code'),'닫기');
@@ -2194,18 +2199,17 @@ function goodsSell(mid){const L=Object.entries(S.goods||{}).filter(([,g])=>!g.hi
 
 /* ---------- 인사관리 ---------- */
 let stRole='',stQ='',stRet=true;
-SHELL.staff=()=>`<div class="head"><div><h1>임직원 관리</h1><div class="sub">직급에 따라 볼 수 있는 메뉴가 달라요. 대표·매니저는 전체, 데스크는 인사·통계·센터 제외, 강사는 스케줄러·입장·고객만 봐요.</div></div></div>
-<div id="st-join"></div>
+SHELL.staff=()=>`<div id="st-join"></div>
 <div class="stl"><aside class="stl-side"><h4>직급 목록</h4><div id="st-roles"></div></aside>
 <div><div class="tools"><label class="ck"><input type="checkbox" id="st-ret" checked> 퇴사자 포함</label><input id="st-q" placeholder="검색어 입력 (최소 2자 이상)" style="max-width:240px;margin-left:auto"><button class="btn-g" data-staff="">임직원 등록</button></div>
-<div class="tbl scroll"><table class="hrt"><thead><tr><th>구분</th><th>이름</th><th>성별</th><th>휴대폰번호</th><th>직급</th><th>앱 연동</th><th>입사일</th><th>기타</th></tr></thead><tbody id="st-tb"></tbody></table></div></div></div>`;
+<div class="tbl scroll"><table class="hrt"><thead><tr><th>구분</th><th>이름</th><th>성별</th><th>휴대폰번호</th><th>직급</th><th>팀/부서</th><th>앱 연동</th><th>입사일</th><th>기타</th></tr></thead><tbody id="st-tb"></tbody></table></div></div></div>`;
 BIND.staff=()=>{$('#st-ret').onchange=e=>{stRet=e.target.checked;RENDER.staff()};$('#st-q').oninput=e=>{stQ=e.target.value.trim();RENDER.staff()};
   $('#st-roles').onclick=e=>{const a=e.target.closest('[data-strole]');if(a){stRole=a.dataset.strole;RENDER.staff()}};
   $('#st-tb').onclick=e=>{const d=e.target.closest('[data-stdet]');if(d){e.stopPropagation();staffDetail(d.dataset.stdet)}const pm=e.target.closest('[data-stperm]');if(pm){e.stopPropagation();permForm(pm.dataset.stperm)}}};
 RENDER.staff=()=>{joinPanel();const all=staffList(true);const R=['대표','매니저','데스크','강사'];
   $('#st-roles').innerHTML=`<a data-strole="" class="${stRole===''?'on':''}">전체 <b>${all.length}</b></a>`+R.map(r=>`<a data-strole="${r}" class="${stRole===r?'on':''}">${r} <b>${all.filter(([,s])=>s.role===r).length}</b></a>`).join('');
-  const L=all.filter(([,s])=>(!stRole||s.role===stRole)&&(stRet||s.active!==false)&&(stQ.length<2||(s.name||'').includes(stQ)||digits(s.phone).includes(digits(stQ)||'@')));
-  $('#st-tb').innerHTML=L.length?L.map(([k,s])=>`<tr><td><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${esc(s.color)};color:#fff;font-weight:700">${esc((s.name||'?')[0])}</span></td><td><b>${esc(s.name)}</b></td><td>${s.gender?`<span class="gch ${s.gender==='여'?'f':''}">${s.gender==='여'?'여성':'남성'}</span>`:'-'}</td><td>${esc(phone(s.phone))}</td><td>${esc(s.role)}${s.role==='대표'?' <span class="meta">(기본 직급)</span>':''}</td><td>${s.uid?`<span class="badge-app ${s.role==='강사'?'t':''}">${s.role==='강사'?'강사':'관리자'}</span>`:'<span class="meta">미연결</span>'}</td><td>${esc(s.join||'-')}${s.active===false?`<div class="meta">(퇴사 : ${esc(s.out||'-')})</div>`:''}</td><td><button class="sm" data-stdet="${esc(k)}">상세</button> <button class="sm" data-staff="${esc(k)}">수정</button>${canAdm||mode!=='db'?` <button class="sm" data-stperm="${esc(k)}" style="background:#1f2a5a;color:#fff;border-color:#1f2a5a">권한</button>`:''}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">${ready?'등록된 직원이 없어요.':'불러오는 중…'}</td></tr>`};
+  const RO={대표:0,매니저:1,데스크:2,강사:3};const L=all.filter(([,s])=>(!stRole||s.role===stRole)&&(stRet||s.active!==false)&&(stQ.length<2||(s.name||'').includes(stQ)||digits(s.phone).includes(digits(stQ)||'@'))).sort((a,b)=>(RO[a[1].role]??9)-(RO[b[1].role]??9)||(a[1].name||'').localeCompare(b[1].name||'','ko'));
+  $('#st-tb').innerHTML=L.length?L.map(([k,s])=>`<tr><td><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${esc(s.color)};color:#fff;font-weight:700">${esc((s.name||'?')[0])}</span></td><td><b>${esc(s.name)}</b></td><td>${s.gender?`<span class="gch ${s.gender==='여'?'f':''}">${s.gender==='여'?'여성':'남성'}</span>`:'-'}</td><td>${esc(phone(s.phone))}</td><td>${s.role==='대표'?'대표자<div class="meta">(기본 직급)</div>':esc(s.role)}</td><td>${esc(s.team||'-')}</td><td>${s.uid?(s.role==='강사'?'<span class="badge-app t">강사</span>':'<span class="badge-app">관리자</span> <span class="badge-app t">강사</span>'):''}</td><td>${esc(s.join||'-')}${s.active===false?`<div class="meta">(퇴사${s.out?' : '+esc(s.out):''})</div>`:''}</td><td><button class="sm" data-stdet="${esc(k)}">상세</button> <button class="sm" data-staff="${esc(k)}">수정</button>${canAdm||mode!=='db'?` <button class="sm" data-stperm="${esc(k)}" style="background:#1f2a5a;color:#fff;border-color:#1f2a5a">권한</button>`:''}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">${ready?'등록된 직원이 없어요.':'불러오는 중…'}</td></tr>`};
 function staffDetail(id){const s=S.staff[id];if(!s)return;const t=today();
   const mine=Object.entries(S.members).filter(([,m])=>m.staff===id),pl=[...new Set(Object.values(S.passes).filter(p=>p.trainer===id&&passUse(p)==='lesson'&&(!p.end||p.end>=t)&&!p.refund).map(p=>p.mid))];
   const sch=[...schItems(t,'pt'),...schItems(t,'group')].filter(i=>i.staff===id&&!i.cx);
@@ -2220,22 +2224,37 @@ function staffDetail(id){const s=S.staff[id];if(!s)return;const t=today();
   $('#sd-ed').onclick=()=>staffForm(id);if($('#sd-pay'))$('#sd-pay').onclick=()=>payDetail(id);if($('#sd-perm'))$('#sd-perm').onclick=()=>permForm(id);
   $('#box').querySelectorAll('[data-sdm]').forEach(b=>b.onclick=()=>openMember(b.dataset.sdm))}
 function staffForm(id){
-  const s=id?S.staff[id]:{role:'강사',color:COLORS[Object.keys(S.staff).length%COLORS.length],join:today()};
-  modal(`<form id="sf"><h2>${id?'임직원 수정':'임직원 등록'}</h2><div class="grid2" style="margin-top:10px">
-  <label>이름 *<input id="sf-n" required value="${esc(s.name)}"></label><label>성별<select id="sf-g">${opt([['','선택 안함'],['남','남성'],['여','여성']],s.gender||'')}</select></label>
-  <label>휴대폰번호<input id="sf-p" inputmode="tel" value="${esc(phone(s.phone))}"></label><label>직급<select id="sf-r">${opt(['대표','매니저','데스크','강사'],s.role)}</select></label>
-  <label>입사일<input type="date" id="sf-j" value="${esc(s.join)}"></label><label>퇴사일<input type="date" id="sf-o" value="${esc(s.out||'')}"></label>
-  <label>캘린더 색<select id="sf-c">${opt(COLORS.map((c,i)=>[c,['하늘','주황','보라','청록','분홍','황토','파랑','갈색'][i]]),s.color)}</select></label>
-  <label>비밀번호 (선택, 숫자)<input id="sf-pin" inputmode="numeric" value="${esc(s.pin)}" autocomplete="off"></label></div>
-  <label style="margin-top:8px">소개<textarea id="sf-i" rows="2">${esc(s.intro||'')}</textarea></label>
-  <label class="ck" style="margin-top:8px"><input type="checkbox" id="sf-a" ${s.active===false?'':'checked'}> 재직 중</label>
-  <p class="note">급여·커미션·수당은 인사관리 › 급여설정에서 정해요. ${s.uid?'claude.ai 계정과 연결된 직원이에요. 본인 계정으로 열고 비밀번호를 입력해 로그인해요.':'아직 계정과 연결되지 않았어요. 직원이 링크를 열어 가입 요청을 보내면 승인할 때 연결돼요.'} 숫자 비밀번호는 대표 기기에서 이 직원으로 바꿔 쓸 때 묻는 잠금이에요.</p>
+  const s=id?S.staff[id]:{role:'강사',color:COLORS[Object.keys(S.staff).length%COLORS.length],join:today(),jobs:['sale','pt','group']};
+  const ph=digits(s.phone),p3=[ph.slice(0,3),ph.length===10?ph.slice(3,6):ph.slice(3,7),ph.length===10?ph.slice(6):ph.slice(7)];const bd=(s.birth||'--').split('-');const jobs=s.jobs||['sale','pt','group'];
+  const rad=(n,v,L)=>L.map(([k,l])=>`<label class="rad"><input type="radio" name="${n}" value="${k}" ${String(v)===k?'checked':''}> ${l}</label>`).join('');
+  modal(`<form id="sf" class="sff"><div class="sfc"><span>임직원 관리</span><b>${id?'임직원 수정':'임직원 등록'}</b></div>
+  <h3>기본 정보</h3><div class="sfg">
+  <span>이름</span><div><input id="sf-n" required value="${esc(s.name)}" style="max-width:200px"></div>
+  <span>성별</span><div>${rad('sf-g',s.gender||'',[['남','남성'],['여','여성']])}</div>
+  <span>휴대폰 번호</span><div class="sfp"><input id="sf-p1" inputmode="tel" maxlength="3" value="${esc(p3[0])}"> - <input id="sf-p2" inputmode="tel" maxlength="4" value="${esc(p3[1])}"> - <input id="sf-p3" inputmode="tel" maxlength="4" value="${esc(p3[2])}"></div>
+  <span>이메일</span><div><input id="sf-e" type="email" value="${esc(s.email||'')}" style="max-width:260px"></div>
+  <span>생년월일</span><div class="sfp"><input id="sf-by" inputmode="numeric" maxlength="4" value="${esc(bd[0]||'')}"> 년 <input id="sf-bm" inputmode="numeric" maxlength="2" value="${esc(bd[1]||'')}"> 월 <input id="sf-bd" inputmode="numeric" maxlength="2" value="${esc(bd[2]||'')}"> 일</div>
+  <span>임직원 소개</span><div><textarea id="sf-i" rows="3">${esc(s.intro||'')}</textarea></div>
+  <span>강사님 한마디</span><div><textarea id="sf-w" rows="2" placeholder="회원에게 보여 줄 한마디">${esc(s.word||'')}</textarea></div>
+  <span>수업 준비 시간</span><div class="sfp"><input id="sf-prep" type="number" min="0" value="${esc(s.prep||0)}"> 분</div></div>
+  <h3>인사 정보</h3><div class="sfg">
+  <span>직급</span><div><select id="sf-r" style="max-width:200px">${opt([['대표','대표'],['매니저','매니저'],['데스크','데스크 (기본 관리자)'],['강사','강사 (기본 직급)']],s.role)}</select></div>
+  <span>팀/부서</span><div><input id="sf-t" value="${esc(s.team||'')}" placeholder="미선택" style="max-width:200px"></div>
+  <span>매출 보기</span><div>${rad('sf-sv',s.salesView===false?'0':'1',[['1','허용'],['0','숨김']])}</div>
+  <span>직무</span><div>${[['sale','결제와 세일즈'],['pt','개인레슨'],['group','그룹수업']].map(([k,l])=>`<label class="rad"><input type="checkbox" data-job="${k}" ${jobs.includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
+  <span>재직구분</span><div>${rad('sf-a',s.active===false?'0':'1',[['1','재직중'],['0','퇴사']])}</div>
+  <span>입사일</span><div><input type="date" id="sf-j" value="${esc(s.join||'')}" style="width:auto"></div>
+  <span>퇴사일</span><div><input type="date" id="sf-o" value="${esc(s.out||'')}" style="width:auto"></div>
+  <span>캘린더 색</span><div><select id="sf-c" style="max-width:200px">${opt(COLORS.map((c,i)=>[c,['하늘','주황','보라','청록','분홍','황토','파랑','갈색'][i]]),s.color)}</select></div>
+  <span>잠금 번호</span><div><input id="sf-pin" inputmode="numeric" value="${esc(s.pin||'')}" autocomplete="off" style="max-width:200px" placeholder="선택"><div class="meta">급여·커미션·수당은 인사관리 › 급여설정에서 정해요.</div></div></div>
   ${s.uid&&canAdm?'<div class="row" style="justify-content:flex-start"><button type="button" id="sf-pwr">로그인 비밀번호 초기화</button><button type="button" class="dan" id="sf-unl">계정 연결 해제</button></div>':''}
-  <div class="row"><button type="button" data-x>취소</button><button class="pri">저장</button></div></form>`,null,1);
+  <div class="row" style="justify-content:center;border-top:1px solid #e3e6ec;padding-top:14px"><button type="button" data-x>목록으로</button><button class="pri">저장하기</button></div></form>`);
   if($('#sf-pwr'))$('#sf-pwr').onclick=window.SB?()=>{modal(`<form id="tpw"><h2>${esc(s.name)}님 임시 비밀번호</h2><p class="note">새 비밀번호를 정해서 직원에게 알려 주세요. 로그인 아이디는 휴대폰 번호예요.</p><label>임시 비밀번호 (6자 이상)<input id="tpw-v" minlength="6" required autocomplete="off"></label><div class="row"><button type="button" data-x>취소</button><button class="pri">바꾸기</button></div></form>`);$('#tpw').onsubmit=async e=>{e.preventDefault();const r=await SB.rpc('admin_set_password',{p_uid:s.uid,p_pw:$('#tpw-v').value});if(r.error)toast(r.error.message);else{toast('비밀번호를 바꿨어요.');close()}}}:()=>ask(s.name+'님의 로그인 비밀번호를 초기화할까요? 다음 접속 때 새로 만들어요.',async()=>{try{await db.collection('pw').doc(s.uid).delete();toast('비밀번호를 초기화했어요.')}catch(e){toast('초기화하지 못했어요.')}},'초기화');
   if($('#sf-unl'))$('#sf-unl').onclick=()=>ask(s.name+'님의 계정 연결을 해제할까요? 그 계정으로는 더 이상 들어올 수 없어요.',()=>{const o={...s};delete o.uid;put('staff',id,o);toast('연결을 해제했어요.')},'해제');
-  $('#sf-o').onchange=e=>{if(e.target.value)$('#sf-a').checked=false};
-  $('#sf').onsubmit=e=>{e.preventDefault();const nid=id||uid();const o={...s,name:val('sf-n'),gender:val('sf-g'),role:val('sf-r'),phone:digits(val('sf-p')),join:val('sf-j'),out:val('sf-o'),color:val('sf-c'),pin:val('sf-pin'),intro:val('sf-i'),active:$('#sf-a').checked};delete o.base;delete o.rate;delete o.fee;put('staff',nid,o);close()};
+  $('#sf-o').onchange=e=>{if(e.target.value)$$('[name=sf-a]').forEach(r=>r.checked=r.value==='0')};
+  $('#sf').onsubmit=e=>{e.preventDefault();const nid=id||uid();const rv=n=>{const r=$(`[name=${n}]:checked`);return r?r.value:''};const by=val('sf-by'),bm=val('sf-bm'),bdd=val('sf-bd');
+    const o={...s,name:val('sf-n'),gender:rv('sf-g'),role:val('sf-r'),phone:digits(val('sf-p1')+val('sf-p2')+val('sf-p3')),email:val('sf-e'),birth:by&&bm&&bdd?`${by}-${pad(+bm)}-${pad(+bdd)}`:'',intro:val('sf-i'),word:val('sf-w'),prep:num('sf-prep')||0,team:val('sf-t'),salesView:rv('sf-sv')!=='0',jobs:$$('[data-job]').filter(x=>x.checked).map(x=>x.dataset.job),active:rv('sf-a')!=='0',join:val('sf-j'),out:val('sf-o'),color:val('sf-c'),pin:val('sf-pin')};
+    delete o.base;delete o.rate;delete o.fee;if(!o.name)return toast('이름을 적어 주세요.');put('staff',nid,o);close();toast('저장했어요.')};
 }
 
 function payCalc(sid,ym){const sales=sumPay(paysIn(ym).map(x=>x[1]).filter(p=>p.staff===sid));
