@@ -398,6 +398,15 @@ button.lk{background:none;border:0;color:#666}button.pv{background:#efe9ff;color
 .sfg{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center}.sfg>span{font-size:14px;color:#333}.sfp{display:flex;align-items:center;gap:6px}.sfp input{width:80px}
 .sff .rad{display:inline-flex;align-items:center;gap:5px;margin-right:16px;font-size:14px}
 @media(max-width:600px){.sfg{grid-template-columns:1fr}}
+.vbars{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:6px}.vbars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mut)}.vbars i{display:block;width:70%;max-width:38px;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}.vbars b{font-size:12px;color:var(--ink,#1d2433)}.vbars span{margin-top:4px;white-space:nowrap}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px}
+.seg.qr button.on,.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sidecols{display:grid;grid-template-columns:280px 1fr;gap:14px}@media(max-width:800px){.sidecols{grid-template-columns:1fr}}
+.list li.click{cursor:pointer;padding-left:6px;padding-right:6px;border-radius:8px}.list li.on{background:#eaf1ff}
+.pmwrap{display:grid;grid-template-columns:280px 1fr;gap:14px}@media(max-width:800px){.pmwrap{grid-template-columns:1fr}}.pml{max-height:75vh;overflow:auto}.pmh{font-size:12px;color:var(--mut);font-weight:700;margin:12px 0 4px}.pmi{display:block;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none}.pmi.on{background:#eaf1ff}.pmi:hover{background:#f3f6fd}
+.pmc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.pmct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
+.optbl th{width:40px;text-align:left}.optbl td{padding:4px 6px}.optbl input[type=time]{width:120px}
+.opcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}.opcal b{text-align:center;font-size:12px;color:var(--mut)}.opcal button{min-height:34px;padding:0}.opcal button.on{background:#e0322b;color:#fff;border-color:#e0322b}.opcal button.td{outline:2px solid var(--blue)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -695,7 +704,7 @@ const myPerm=()=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn))return nu
 const can=k=>{const p=myPerm();return!p||p.acts[k]!==false};
 const PERM_SEL={mdel:'#mm-del',sell:'#mm-sell,#mm-goods,[data-sell]',refund:'#mm-pay',excel:'#m-csv,#bk-csv,#bf-xl',medit:'#mm-edit',close:'#cl-save,#ex-add'};
 new MutationObserver(()=>{const p=myPerm();if(!p)return;Object.entries(PERM_SEL).forEach(([k,sel])=>{if(p.acts[k]===false)document.querySelectorAll(sel).forEach(el=>{if(el.style.display!=='none')el.style.display='none'})})}).observe(document.body,{childList:true,subtree:true});
-function permForm(id){const s=S.staff[id];if(!s)return;const cur=s.perm?{menus:{...defPerm(s.role).menus,...s.perm.menus},acts:{...defPerm(s.role).acts,...s.perm.acts}}:defPerm(s.role);
+function permForm(id){if(BOSS()){pmSel=id;close();location.hash='#perm';return}const s=S.staff[id];if(!s)return;const cur=s.perm?{menus:{...defPerm(s.role).menus,...s.perm.menus},acts:{...defPerm(s.role).acts,...s.perm.acts}}:defPerm(s.role);
   if(s.role==='대표')return toast('대표는 모든 권한을 가져요.');
   const row=(g,k,l,v)=>`<label class="ck pmr"><input type="checkbox" data-pg="${g}" data-pk="${k}" ${v?'checked':''}> ${esc(l)}</label>`;
   modal(`<div class="bcm"><div class="bcm-h">권한 설정 · ${esc(s.name)} (${esc(s.role)})<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b">
@@ -767,16 +776,16 @@ const MENU=[
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출']]],
- ['stats','통계분석',[['dash','경영 대시보드'],['stats','통계']]],
- ['center','센터관리',[['openclose','오픈·마감 체크'],['notify','SMS/알림톡'],['center','센터 설정'],['goods','일반 상품 관리']]]];
+ ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
+ ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
 let cur='';
 function routeName(){const h=location.hash.slice(1);return R2M[h]?h:'home'}
 function route(){
-  let r=routeName();if(r!=='openclose'&&!canMenu(R2M[r]))r='home';
+  let r=routeName();if(r!=='openclose'&&!canMenu(R2M[r]))r='home';if(!okR(r))r='home';
   const mk=R2M[r];
-  $('#menu').innerHTML=MENU.filter(([k])=>k!=='home'&&canMenu(k)).map(([k,l,s])=>`<div class="mi${k===mk?' on':''}"><a href="#${s[0][0]}" aria-haspopup="true">${l}${s.length>1?' <i class="car"></i>':''}</a>${s.length>1?`<div class="dd">${s.map(([k2,l2])=>`<a href="#${k2}" class="${k2===r?'on':''}">${l2}</a>`).join('')}</div>`:''}</div>`).join('');
-  {const sec=MENU.find(x=>x[0]===mk);$('#subs').innerHTML=sec&&mk!=='home'&&sec[2].length>1?sec[2].map(([k2,l2])=>`<a href="#${k2}" class="${k2===r?'on':''}">${l2}</a>`).join(''):''}
+  $('#menu').innerHTML=MENU.filter(([k])=>k!=='home'&&canMenu(k)).map(([k,l,s])=>`<div class="mi${k===mk?' on':''}"><a href="#${s[0][0]}" aria-haspopup="true">${l}${s.length>1?' <i class="car"></i>':''}</a>${s.length>1?`<div class="dd">${s.filter(([k2])=>okR(k2)).map(([k2,l2])=>`<a href="#${k2}" class="${k2===r?'on':''}">${l2}</a>`).join('')}</div>`:''}</div>`).join('');
+  {const sec=MENU.find(x=>x[0]===mk);$('#subs').innerHTML=sec&&mk!=='home'&&sec[2].length>1?sec[2].filter(([k2])=>okR(k2)).map(([k2,l2])=>`<a href="#${k2}" class="${k2===r?'on':''}">${l2}</a>`).join(''):''}
   if(r!==cur){cur=r;$('#main').innerHTML=(SHELL[r]||(()=>''))();const b=BIND[r];if(b)b()}
   render();
 }
@@ -1598,7 +1607,7 @@ function ptBook(date,time,mid0,staff0){
   const save=()=>{const d=val('pb-d'),s=hv('pb-s'),dur=Math.max(5,tm(hv('pb-e'))-tm(s));if(!d)return;
     const w=t=>{$('#pb-w').textContent=t};
     {const sid=$('#pb-st')?val('pb-st'):'';const k=[d,s,sid].join('|');let msg=sid?staffOffMsg(sid,d,s,dur):'';
-      if(sid){const R=staffResv(sid),st=new Date(d+'T'+s+':00').getTime(),now=Date.now();if(st>now&&st-now<R.bookBefore*60e3)msg=(msg?msg+' ':'')+`예약 마감(수업 ${R.bookBefore}분 전)이 지났어요.`;if(diff(today(),d)>R.openDays)msg=(msg?msg+' ':'')+`예약 가능 기간(${R.openDays}일)보다 먼 날짜예요.`}
+      if(sid){const R=staffResv(sid),st=new Date(d+'T'+s+':00').getTime(),now=Date.now();if(st>now&&st-now<R.bookBefore*60e3)msg=(msg?msg+' ':'')+`예약 마감(수업 ${R.bookBefore}분 전)이 지났어요.`;if(R.openDays&&diff(today(),d)>R.openDays)msg=(msg?msg+' ':'')+`예약 가능 기간(${R.openDays}일)보다 먼 날짜예요.`}
       if(msg&&save.ok!==k){save.ok=k;return w(msg+' 그래도 넣으려면 [예약하기]를 한 번 더 눌러 주세요.')}}
     if(who==='new'){const nn=val('pb-nn').trim();if(!nn)return w('이름을 적어 주세요.');
       saveItem(d,{id:uid(),type:'pt',name:nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),guest:1,time:s,dur,staff:val('pb-st'),room:'',cap:1,memo:val('pb-memo'),bk:[]});close();toast('미등록 회원 예약을 넣었어요.');return}
@@ -2658,7 +2667,7 @@ RENDER.staff=()=>{joinPanel();const all=staffList(true);const R=['대표','매�
 const SD_DAYS=['월','화','수','목','금','토','일'];
 const sdDow=d=>(new Date(d+'T00:00:00').getDay()+6)%7;
 /* 강사 근무 확인: 휴일·수업 시간 밖이면 안내 문구, 아니면 '' */
-function staffOffMsg(sid,d,s,dur){const st=S.staff[sid];if(!st||!d)return'';
+function staffOffMsg(sid,d,s,dur){{const cm=d?centerOffMsg(d,s,dur):'';if(cm)return cm}const st=S.staff[sid];if(!st||!d)return'';
   if((st.holidays||[]).includes(d))return`이날(${d})은 ${st.name} 선생님의 휴일이에요.`;
   const H=st.hours;if(!H||!Object.values(H).some(a=>a&&a.length))return'';
   const L=H[sdDow(d)]||[];const t=x=>{const[a,b]=String(x).split(':').map(Number);return a*60+(b||0)};const s0=t(s),e0=s0+(+dur||50)+(+st.prep||0);
@@ -3135,8 +3144,8 @@ RENDER.stats=()=>{const t=today(),months=[...Array(12)].map((_,i)=>ds(new Date(p
 
 /* ---------- 센터관리 ---------- */
 SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(canAdm||mode!=='db')&&!window.BM_WEB?'<div class="panel" style="margin-bottom:14px;border-color:#004fec"><h2>새 서버로 옮기기</h2><p class="meta">직원이 claude.ai 계정 없이 쓰는 새 주소로 옮길 때, 지금 데이터를 한 파일로 내려받아요. 회원 개인정보가 들어 있으니 새 서버에 올린 뒤 파일은 지워 주세요.</p><button class="pri" id="exp-go">새 서버로 옮길 파일 내려받기</button></div>':''}
-<div class="cols"><form class="panel" id="cf2"><h2>기본 정보</h2><div class="grid2"><label>센터 이름<input id="ce-n"></label><label>운영 시작(시)<input type="number" id="ce-o" min="0" max="23"></label><label>운영 종료(시)<input type="number" id="ce-c" min="1" max="24"></label><label>락커 수<input type="number" id="ce-l" min="0" max="999"></label><label>센터 전화번호<input id="ce-tel" inputmode="tel" placeholder="02-000-0000"></label><label>센터 주소<input id="ce-addr"></label></div>
-<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><label style="margin-top:8px">그룹수업 자동 폐강 (최소 인원 미달 시)<select id="ce-ax"><option value="0">사용 안 함</option><option value="1">수업 1시간 전</option><option value="2">수업 2시간 전</option><option value="3">수업 3시간 전</option><option value="6">수업 6시간 전</option><option value="12">수업 12시간 전</option></select></label><h3 style="margin-top:14px">개인레슨 예약 설정 (센터 통합)</h3><div class="grid2"><label>수업 시간 단위(분)<select id="ce-ru"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>60</option></select></label><label>예약 가능 기간(일 뒤까지)<input type="number" id="ce-ro" min="0"></label><label>예약 마감(수업 몇 분 전)<input type="number" id="ce-rb" min="0"></label><label>취소 마감(수업 몇 분 전)<input type="number" id="ce-rc" min="0"></label></div><label style="margin-top:8px">결석 시 이용권 차감<select id="ce-ad"><option value="1">이용권 차감 (결석도 1회 사용)</option><option value="0">이용권 미차감</option></select></label><p class="note">강사별로 다르게 하려면 인사관리 › 임직원 상세 › 예약 설정에서 바꿔요.</p><div class="row"><button class="pri">저장</button></div></form>
+<div class="cols"><form class="panel" id="cf2"><h2>기본 정보</h2><div class="grid2"><label>센터 이름<input id="ce-n"></label><label>센터 전화번호<input id="ce-tel" inputmode="tel" placeholder="02-000-0000"></label><label>센터 주소<input id="ce-addr"></label></div>
+<p class="note">장소·운영 시간·휴일은 아래 「운영 관리」에서, 예약 규칙은 센터관리 › 예약정책에서 정해요.</p><div class="row"><button class="pri">저장</button></div></form>${opsHtml()}
 ${window.BM_WEB&&BOSS()?'<div class="panel"><h2>자동 백업 연결 키</h2><p>매일 밤 구글 시트 백업과 구글 폼 설문 가져오기를 Claude가 대신 하려면 이 키가 필요해요. 키 원문은 서버에 저장되지 않아요(지문만 저장).</p><p class="note" id="bot-st">확인 중…</p><button class="pri" id="bot-new">새 키 만들기</button></div>':''}${window.BM_WEB&&BOSS()?`<div class="panel" id="mbx"><h2>회원용 화면</h2><p>회원이 같은 주소에서 <b>회원</b>을 고르고 이름+휴대폰 번호를 넣으면 자기 정보만 봐요. 다른 회원 정보는 서버에서 막혀요.</p>
 <label class="ck"><input type="checkbox" id="mb-on"> 회원 조회 켜기</label><label class="ck"><input type="checkbox" id="mb-pin"> 비밀번호(PIN) 추가로 받기 <span class="meta">(처음 들어올 때 회원이 직접 정함)</span></label>
 <h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
@@ -3144,8 +3153,8 @@ ${window.BM_WEB&&BOSS()?'<div class="panel"><h2>자동 백업 연결 키</h2><p>
 <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="pri" type="button" id="mb-sv">저장</button><button type="button" id="mb-ln">회원용 링크 복사</button><button type="button" id="mb-lg">접속 기록</button><button type="button" id="mb-pl">PIN 초기화</button></div><p class="note">회원용 링크: 로그인 화면이 <b>회원</b> 탭으로 열려요. 공지를 회원에게 보이려면 공지 등록 때 "회원 화면에도 보이기"를 체크하세요.</p></div>`:''}<div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원이 직접 예약·홀딩 신청 (회원 화면은 조회만)</li></ul></div></div>`;
 BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:Date.now(),cols:{}};COLS.forEach(c=>{if(!['pw','joinreq','staffself'].includes(c))o.cols[c]=S[c]});let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
-  const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;$('#ce-o').value=c.open;$('#ce-c').value=c.closeH;$('#ce-l').value=c.lockers;$('#ce-r').value=c.rooms;$('#ce-tel').value=c.tel||'';$('#ce-addr').value=c.addr||'';
-  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r'),tel:val('ce-tel'),addr:val('ce-addr'),autoCx:+val('ce-ax')||0,resv:{unit:+val('ce-ru')||30,openDays:num('ce-ro'),bookBefore:num('ce-rb'),cxBefore:num('ce-rc')},absDeduct:val('ce-ad')!=='0'});toast('저장했어요.')};$('#ce-ad').value=cfg().absDeduct===false?'0':'1';$('#ce-ax').value=String(cfg().autoCx||0);{const r=staffResv('');$('#ce-ru').value=String(r.unit);$('#ce-ro').value=r.openDays;$('#ce-rb').value=r.bookBefore;$('#ce-rc').value=r.cxBefore}
+  const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;opsBind();$('#ce-tel').value=c.tel||'';$('#ce-addr').value=c.addr||'';
+  $('#cf2').onsubmit=e=>{e.preventDefault();put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,tel:val('ce-tel'),addr:val('ce-addr')});toast('저장했어요.')};
   if($('#mbx')){const mc=S.settings.member||{},sh=mc.show||{};$('#mb-on').checked=!!mc.on;$('#mb-pin').checked=!!mc.pin;$('#mb-nt').value=mc.notice||'';$$('[data-mbs]').forEach(x=>x.checked=sh[x.dataset.mbs]!==false);
     $('#mb-sv').onclick=()=>{const show={};$$('[data-mbs]').forEach(x=>show[x.dataset.mbs]=x.checked);put('settings','member',{...(S.settings.member||{}),on:$('#mb-on').checked,pin:$('#mb-pin').checked,show,notice:$('#mb-nt').value.trim(),at:Date.now()});toast($('#mb-on').checked?'저장했어요. 회원 조회가 켜져 있어요.':'저장했어요. 회원 조회는 꺼져 있어요.')};
     $('#mb-ln').onclick=()=>copy(location.origin+location.pathname+'?m','회원용 링크를 복사했어요.');
@@ -3163,6 +3172,262 @@ BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:
       $('#bot-cp').onclick=()=>copy(t,'키를 복사했어요.');$('#bot-st').textContent='키 있음 · 방금 만듦'},'만들기')}};
 RENDER.center=()=>{if($('#bot-st')&&window.SB&&!RENDER.center.bq){RENDER.center.bq=1;window.SB.rpc('bot_status').then(r=>{RENDER.center.bq=0;const e=$('#bot-st');if(e)e.textContent=r.data?'키 있음 · 만든 때 '+new Date(r.data).toLocaleString('ko-KR'):'아직 키가 없어요.'})}$('#ce-cnt').textContent=`회원 ${Object.keys(S.members).length}명 · 이용권 ${Object.keys(S.passes).length}건 · 결제 ${Object.keys(S.pays).length}건 · 상품 ${Object.keys(S.products).length}개 · 직원 ${Object.keys(S.staff).length}명`};
 
+/* ===== v3 ===== */
+/* ===== v3: 공통 도구 (기간 버튼·페이지·CSV·문자) ===== */
+const QR=[['year','당해'],['m3','3개월'],['month','당월'],['prev','전월'],['today','오늘'],['yday','어제'],['w1','1주'],['w2','2주']];
+function qrRange(k){const t=today(),m=t.slice(0,7);if(k==='today')return[t,t];if(k==='yday'){const y=addD(t,-1);return[y,y]}if(k==='w1')return[addD(t,-6),t];if(k==='w2')return[addD(t,-13),t];
+  if(k==='year')return[t.slice(0,4)+'-01-01',t];if(k==='m3')return[addM(t,-3),t];if(k==='prev'){const d=new Date(+m.slice(0,4),+m.slice(5)-2,1),pm=d.getFullYear()+'-'+pad(d.getMonth()+1);return[pm+'-01',ds(new Date(d.getFullYear(),d.getMonth()+1,0))]}
+  return[m+'-01',ds(new Date(+m.slice(0,4),+m.slice(5),0))]}
+const qrBar=(p,sel)=>`<div class="seg qr" id="${p}-qr">${QR.map(([k,l])=>`<button type="button" data-qr="${k}" class="${k===sel?'on':''}">${l}</button>`).join('')}</div>`;
+function qrBind(p,cb){$('#'+p+'-qr').onclick=e=>{const b=e.target.closest('[data-qr]');if(!b)return;const[a,z]=qrRange(b.dataset.qr);$('#'+p+'-a').value=a;$('#'+p+'-b').value=z;$$('#'+p+'-qr [data-qr]').forEach(x=>x.classList.toggle('on',x===b));cb()}}
+function pager(el,page,np,cb){el.innerHTML=np>1?[...new Set([0,...[...Array(11).keys()].map(i=>page-5+i),np-1])].filter(i=>i>=0&&i<np).map(i=>`<button class="${i===page?'on':''}" data-pg="${i}">${i+1}</button>`).join(''):'';el.onclick=e=>{const b=e.target.closest('[data-pg]');if(b)cb(+b.dataset.pg)}}
+const PSZ=[['10','10개'],['20','20개'],['30','30개'],['40','40개'],['50','50개'],['100','100개']];
+function dlCsv(name,H,rows){if(!can('excel'))return toast('엑셀 권한이 없어요.');const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const csv='﻿'+[H,...rows].map(a=>a.map(q).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(`${rows.length}건을 엑셀 파일로 내려받았어요.`)}
+function smsTo(ids,title){const ms=[...new Set(ids)].map(id=>[id,S.members[id]]).filter(([,m])=>m),ok=ms.filter(([,m])=>!m.smsOff&&digits(m.phone).length>=10),no=ms.length-ok.length,nums=ok.map(([,m])=>digits(m.phone));
+  if(!ms.length)return toast('문자 보낼 회원이 없어요.');const sep=/iPhone|iPad/.test(navigator.userAgent)?'&':'?';
+  modal(`<div class="bcm"><div class="bcm-h">${esc(title||'회원 문자 전송')}<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b">
+  <p class="sub">받는 사람 ${ok.length}명${no?` (문자 미동의·번호 없음 ${no}명 제외)`:''}. 실제 발송은 휴대폰 문자앱에서 직접 보내요.</p>
+  <label>보낼 내용<textarea id="sx-txt" style="min-height:120px" placeholder="[바른몸] 안녕하세요, #{이름}님."></textarea></label><div class="note">#{이름}은 한 명씩 보낼 때 이름으로 바뀌어요.</div>
+  <div class="row"><button type="button" id="sx-cpn">번호 복사</button><button type="button" id="sx-cpt">내용 복사</button><a class="btnlink pri" id="sx-open" href="#">문자앱 열기 (단체)</a></div>
+  <div style="max-height:220px;overflow:auto">${ok.map(([id,m])=>`<div class="row" style="justify-content:space-between"><span>${esc(m.name)} ${esc(phone(m.phone))}</span><a class="btnlink" data-sx1="${esc(id)}" href="#">문자앱</a></div>`).join('')}</div></div></div>`);
+  const body=n=>val('sx-txt').replace(/#\{이름\}/g,n||'회원');
+  $('#sx-cpn').onclick=()=>copy(nums.join(','),`${nums.length}개 번호를 복사했어요.`);$('#sx-cpt').onclick=()=>copy(body(''),'내용을 복사했어요.');
+  $('#sx-open').onclick=e=>{e.preventDefault();location.href=`sms:${nums.join(',')}${sep}body=${encodeURIComponent(body(''))}`};
+  $$('[data-sx1]').forEach(a=>a.onclick=e=>{e.preventDefault();const m=S.members[a.dataset.sx1];location.href=`sms:${digits(m.phone)}${sep}body=${encodeURIComponent(body(m.name))}`})}
+const hbars=(arr,labels,unit)=>{const mx=Math.max(1,...arr);return `<div class="vbars">${arr.map((v,i)=>`<div title="${esc(labels[i])} ${v}${unit||'건'}"><b>${v||''}</b><i style="height:${v/mx*80}%"></i><span>${esc(labels[i])}</span></div>`).join('')}</div>`};
+const HB8=['00-03','03-06','06-09','09-12','12-15','15-18','18-21','21-24'];const WD7=['월','화','수','목','금','토','일'];
+const wdIdx=d=>(pd(d).getDay()+6)%7;
+const isOT=it=>it.type==='ot'||it.type==='consult'||/상담|OT|체험/i.test(it.name||'');
+
+/* ===== 통계분석 › 개인레슨 통계 ===== */
+let slPage=0;
+SHELL.stlesson=()=>{const[a,b]=qrRange('month');return `<div class="head"><div><h1>개인레슨 통계</h1></div></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="date" id="sl-a" value="${a}"><span>부터</span><input type="date" id="sl-b" value="${b}"><span>까지</span>${qrBar('sl','month')}</div>
+<div class="tools" style="flex-wrap:wrap"><select id="sl-ot">${opt([['','예약 전체'],['x','상담/OT 제외']])}</select><select id="sl-sf"></select><select id="sl-cat"></select><button class="pri" id="sl-go">조회</button></div></div>
+<div class="kpis" id="sl-k"></div><div class="cols3"><div class="panel"><h2>요일별 통계</h2><div id="sl-wd"></div></div><div class="panel"><h2>시간대별 통계</h2><div id="sl-hr"></div></div><div class="panel"><h2>성별 통계</h2><div id="sl-gd"></div></div></div>
+<div class="panel"><div class="tools"><input type="search" id="sl-q" placeholder="회원·강사·이용권 검색"><button id="sl-dl">다운로드</button><button id="sl-sms">문자 보내기</button><span class="grow"></span><select id="sl-ps">${opt(PSZ,'20')}</select></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th>문자수신</th><th>날짜</th><th>수업시간</th><th>이용 정보</th><th>담당강사</th><th>회원 정보</th><th>상태</th><th>메모</th></tr></thead><tbody id="sl-tb"></tbody></table></div><div class="mspg" id="sl-pg"></div></div>`};
+function slRows(){const a=val('sl-a'),b=val('sl-b'),sf=val('sl-sf'),cat=val('sl-cat'),ot=val('sl-ot'),q=val('sl-q'),R=[];
+  for(const[day,doc]of Object.entries(S.sched)){if(day<a||day>b)continue;for(const it of(doc.items||[])){if(it.type==='group'||it.cx)continue;if(sf&&it.staff!==sf)continue;if(ot&&isOT(it))continue;
+    for(const bk of(it.bk||[])){const st=bst(bk,day,it);if(st==='취소'||st==='대기')continue;const p=S.passes[bk.p]||{};if(cat&&(p.cat||'')!==cat)continue;const m=S.members[bk.m]||{};
+      const r={day,it,bk,st,p,m};if(q&&![m.name,digits(m.phone),p.name,p.cat,sname(it.staff)].some(x=>String(x||'').includes(q)))continue;R.push(r)}}}
+  return R.sort((x,y)=>(y.day+y.it.time).localeCompare(x.day+x.it.time))}
+BIND.stlesson=()=>{qrBind('sl',()=>{slPage=0;RENDER.stlesson()});$('#sl-go').onclick=()=>{slPage=0;RENDER.stlesson()};['sl-a','sl-b','sl-ot','sl-sf','sl-cat','sl-ps'].forEach(k=>$('#'+k).onchange=()=>{slPage=0;RENDER.stlesson()});$('#sl-q').oninput=()=>{slPage=0;RENDER.stlesson()};
+  $('#sl-dl').onclick=()=>{const R=slRows();dlCsv(`개인레슨통계_${val('sl-a')}_${val('sl-b')}`,['문자수신','날짜','수업시간','이용권 종류','이용권','담당강사','회원','성별','전화번호','상태','메모'],R.map(r=>[r.m.smsOff?'거부':'동의',r.day,r.it.time+' - '+mt(tmin(r.it.time)+(+r.it.dur||50)),r.p.cat||'',r.p.name||'',sname(r.it.staff),r.m.name||'',r.m.gender||'',phone(r.m.phone),r.st,r.bk.memo||r.it.memo||'']))};
+  $('#sl-sms').onclick=()=>smsTo(slRows().map(r=>r.bk.m),'개인레슨 통계 회원 문자')};
+RENDER.stlesson=()=>{const s1=$('#sl-sf'),v1=s1.value;s1.innerHTML='<option value="">강사 전체</option>'+opt(staffList(true).map(([k,s])=>[k,s.name]),v1);
+  const s2=$('#sl-cat'),v2=s2.value,cats=[...new Set(Object.values(S.products).filter(p=>passUse(p)==='lesson').map(p=>p.cat).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko'));s2.innerHTML='<option value="">개인레슨 이용권 전체</option>'+opt(cats,v2);
+  const R=slRows(),att=R.filter(r=>r.st==='출석'),abs=R.filter(r=>/결석/.test(r.st)),am=[...new Set(att.map(r=>r.bk.m))],g=k=>am.filter(id=>(S.members[id]||{}).gender===k).length;
+  $('#sl-k').innerHTML=[['전체 건수',R.length+'건'],['출석 건수',att.length+'건'],['결석 건수',abs.length+'건'],['출석 회원수',am.length+'명'],['남성 출석 회원수',g('남')+'명'],['여성 출석 회원수',g('여')+'명']].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+  const w=Array(7).fill(0),h=Array(8).fill(0);att.forEach(r=>{w[wdIdx(r.day)]++;h[Math.min(7,Math.floor(tmin(r.it.time)/180))]++});
+  $('#sl-wd').innerHTML=hbars(w,WD7);$('#sl-hr').innerHTML=hbars(h,HB8);$('#sl-gd').innerHTML=hbars([g('남'),g('여')],['남성','여성'],'명');
+  const cnt={};R.forEach(r=>{const c=cnt[r.bk.m]=cnt[r.bk.m]||{a:0,b:0};if(r.st==='출석')c.a++;else if(/결석/.test(r.st))c.b++});
+  const ps=+val('sl-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(slPage>=np)slPage=np-1;
+  $('#sl-tb').innerHTML=R.length?R.slice(slPage*ps,slPage*ps+ps).map(r=>`<tr><td>${r.m.smsOff?'거부':'동의'}</td><td>${esc(r.day)}</td><td>${esc(r.it.time)} - ${mt(tmin(r.it.time)+(+r.it.dur||50))}</td><td>${esc(r.p.cat||'')}${r.p.name?' / '+esc(r.p.name):''}</td><td>${esc(sname(r.it.staff))}</td><td><a href="#stlesson" data-open="${esc(r.bk.m)}">${esc(r.m.name||'')}</a> / ${r.m.gender==='남'?'남자':r.m.gender==='여'?'여자':'-'} / ${esc(phone(r.m.phone))}<div class="meta">출석 ${cnt[r.bk.m].a} · 결석 ${cnt[r.bk.m].b}</div></td><td>${chip(r.st)}</td><td>${esc(r.bk.memo||r.it.memo||'')}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">검색 결과가 없어요.</td></tr>';
+  pager($('#sl-pg'),slPage,np,i=>{slPage=i;RENDER.stlesson()})};
+
+/* ===== 통계분석 › 그룹수업 통계 ===== */
+let scPage=0;
+SHELL.stclass=()=>{const[a,b]=qrRange('month');return `<div class="head"><div><h1>그룹수업 통계</h1></div></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="date" id="sc-a" value="${a}"><span>부터</span><input type="date" id="sc-b" value="${b}"><span>까지</span>${qrBar('sc','month')}</div>
+<div class="tools" style="flex-wrap:wrap"><select id="sc-so">${opt([['new','최근 날짜 순'],['old','지난 날짜 순'],['cnt','참석인원 순']])}</select><select id="sc-k">${opt([['staff','강사명'],['name','수업명']])}</select><input type="search" id="sc-q" placeholder="검색어"><button class="pri" id="sc-go">조회</button></div></div>
+<div class="kpis" id="sc-kp"></div><div class="cols"><div class="panel"><h2>출석회원 요일별 통계</h2><div id="sc-wd"></div></div><div class="panel"><h2>출석회원 시간대별 통계</h2><div id="sc-hr"></div></div></div>
+<div class="panel"><p class="note">목록에서 '출석 + 결석' 숫자를 누르면 참석한 회원을 보고 문자를 보낼 수 있어요.</p><div class="tools"><button id="sc-dl">다운로드</button><span class="grow"></span><select id="sc-ps">${opt(PSZ,'20')}</select></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th>수업일시</th><th>강사명</th><th>수업명</th><th>출석 + 결석</th><th>출석</th><th>결석</th><th>예약</th><th>정원</th></tr></thead><tbody id="sc-tb"></tbody></table></div><div class="mspg" id="sc-pg"></div></div>`};
+function scRows(){const a=val('sc-a'),b=val('sc-b'),k=val('sc-k'),q=val('sc-q'),R=[];
+  for(const[day,doc]of Object.entries(S.sched)){if(day<a||day>b)continue;for(const it of(doc.items||[])){if(it.type!=='group'||it.cx)continue;
+    if(q&&!String(k==='staff'?sname(it.staff):it.name||'').includes(q))continue;const bs=(it.bk||[]).map(x=>[x,bst(x,day,it)]);
+    R.push({day,it,att:bs.filter(x=>x[1]==='출석'),abs:bs.filter(x=>/결석/.test(x[1])),res:bs.filter(x=>x[1]==='예약')})}}
+  const so=val('sc-so');return R.sort((x,y)=>so==='cnt'?(y.att.length+y.abs.length)-(x.att.length+x.abs.length):so==='old'?(x.day+x.it.time).localeCompare(y.day+y.it.time):(y.day+y.it.time).localeCompare(x.day+x.it.time))}
+BIND.stclass=()=>{qrBind('sc',()=>{scPage=0;RENDER.stclass()});$('#sc-go').onclick=()=>{scPage=0;RENDER.stclass()};['sc-a','sc-b','sc-so','sc-k','sc-ps'].forEach(k=>$('#'+k).onchange=()=>{scPage=0;RENDER.stclass()});$('#sc-q').oninput=()=>{scPage=0;RENDER.stclass()};
+  $('#sc-dl').onclick=()=>{const R=scRows();dlCsv(`그룹수업통계_${val('sc-a')}_${val('sc-b')}`,['수업일시','강사명','수업명','출석+결석','출석','결석','예약','정원'],R.map(r=>[r.day+' '+r.it.time,sname(r.it.staff),r.it.name||'',r.att.length+r.abs.length,r.att.length,r.abs.length,r.res.length,r.it.cap||'']))};
+  $('#sc-tb').onclick=e=>{const b=e.target.closest('[data-scm]');if(!b)return;const r=scRows()[+b.dataset.scm];if(!r)return;const L=[...r.att,...r.abs];
+    modal(`<h2>${esc(r.day)} ${esc(r.it.time)} ${esc(r.it.name||'')}</h2><ul class="list">${L.map(([x,st])=>`<li><div class="grow">${esc(mname(x.m))}<div class="meta">${esc(phone((S.members[x.m]||{}).phone))}</div></div>${chip(st)}</li>`).join('')||'<li class="empty">참석 회원이 없어요.</li>'}</ul><div class="row"><button type="button" id="sc-ms">문자 보내기</button><button class="pri" data-x>닫기</button></div>`);
+    $('#sc-ms').onclick=()=>smsTo(L.map(([x])=>x.m),'그룹수업 참석 회원 문자')}};
+RENDER.stclass=()=>{const R=scRows(),A=R.reduce((s,r)=>s+r.att.length,0),B=R.reduce((s,r)=>s+r.abs.length,0),n=R.length||1;
+  $('#sc-kp').innerHTML=[['수업 진행 횟수',R.length+'회'],['전체 수업 출석 횟수',A+'건'],['전체 수업 결석 횟수',B+'건'],['평균 수업별 출석 + 결석 인원 수',(R.length?Math.round((A+B)/n*10)/10:0)+'명'],['평균 수업별 출석 인원 수',(R.length?Math.round(A/n*10)/10:0)+'명']].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+  const w=Array(7).fill(0),h=Array(8).fill(0);R.forEach(r=>{w[wdIdx(r.day)]+=r.att.length;h[Math.min(7,Math.floor(tmin(r.it.time)/180))]+=r.att.length});$('#sc-wd').innerHTML=hbars(w,WD7,'명');$('#sc-hr').innerHTML=hbars(h,HB8,'명');
+  const ps=+val('sc-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(scPage>=np)scPage=np-1;
+  $('#sc-tb').innerHTML=R.length?R.slice(scPage*ps,scPage*ps+ps).map((r,i)=>`<tr><td>${esc(r.day)} (${wd(r.day)}) ${esc(r.it.time)}</td><td>${esc(sname(r.it.staff))}</td><td>${esc(r.it.name||'')}</td><td><button class="sm" data-scm="${scPage*ps+i}">${r.att.length+r.abs.length}명</button></td><td>${r.att.length}</td><td>${r.abs.length}</td><td>${r.res.length}</td><td>${esc(r.it.cap||'')}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">검색 결과가 없어요.</td></tr>';
+  pager($('#sc-pg'),scPage,np,i=>{scPage=i;RENDER.stclass()})};
+
+/* ===== 통계분석 › 유입경로 통계 ===== */
+SHELL.stsrc=()=>{const y=+today().slice(0,4),ys=[...Array(10).keys()].map(i=>y-i),ms=[...Array(12).keys()].map(i=>[i+1,(i+1)+'월']);return `<div class="head"><div><h1>유입경로 통계</h1><div class="sub">회원 정보의 등록일을 기준으로 월별 유입경로를 집계해요.</div></div></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><div class="seg" id="ss-base"><button type="button" data-b="m" class="on">회원 기준</button><button type="button" data-b="ot">OT 상담 기준</button></div>
+<span>기간</span><select id="ss-y1">${opt(ys,y)}</select><select id="ss-m1">${opt(ms,1)}</select><span>~</span><select id="ss-y2">${opt(ys,y)}</select><select id="ss-m2">${opt(ms,12)}</select><button class="pri" id="ss-go">조회</button><button id="ss-dl">엑셀 다운로드</button></div></div>
+<div class="panel"><h2>월별 유입경로</h2><p class="note">유입경로를 입력한 회원만 표시해요. 비율은 그 달에 유입경로를 입력한 회원 중 비율이에요.</p><div id="ss-ch"></div><div class="tbl scroll"><table class="mstbl" id="ss-t"></table></div>
+<p class="note">회원 정보의 「등록일」이 속한 달로 집계해요. 삭제된 회원은 빼요. 입력률은 등록 회원 중 유입경로를 입력한 회원의 비율이에요.</p></div>`};
+let ssBase='m';
+function ssData(){const a=val('ss-y1')+'-'+pad(val('ss-m1')),b=val('ss-y2')+'-'+pad(val('ss-m2'));const months=[];{let d=new Date(+a.slice(0,4),+a.slice(5)-1,1);const e=new Date(+b.slice(0,4),+b.slice(5)-1,1);while(d<=e&&months.length<120){months.push(d.getFullYear()+'-'+pad(d.getMonth()+1));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  const items=ssBase==='m'?Object.values(S.members).filter(m=>!m.deleted).map(m=>[(m.joined||'').slice(0,7),m.source||'']):Object.values(S.members).flatMap(m=>(m.consults||[]).filter(c=>c.k!=='레슨 일지').map(c=>[(c.d||'').slice(0,7),m.source||''])).concat(Object.values(S.leads||{}).map(l=>[(l.d||l.date||ds(new Date(l.at||0))).slice(0,7),l.source||'']));
+  const srcs=[...new Set(items.filter(x=>x[1]).map(x=>x[1]))];const T={};srcs.forEach(s=>T[s]=months.map(()=>0));const inp=months.map(()=>0),all=months.map(()=>0);
+  items.forEach(([m,s])=>{const i=months.indexOf(m);if(i<0)return;all[i]++;if(s){inp[i]++;T[s][i]++}});const sv=srcs.filter(x=>T[x].some(v=>v>0)).sort((x,y)=>T[y].reduce((a,b)=>a+b,0)-T[x].reduce((a,b)=>a+b,0));return{months,srcs:sv,T,inp,all}}
+BIND.stsrc=()=>{$('#ss-base').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;ssBase=b.dataset.b;$$('#ss-base [data-b]').forEach(x=>x.classList.toggle('on',x===b));RENDER.stsrc()};$('#ss-go').onclick=()=>RENDER.stsrc();['ss-y1','ss-m1','ss-y2','ss-m2'].forEach(k=>$('#'+k).onchange=()=>RENDER.stsrc());
+  $('#ss-dl').onclick=()=>{const d=ssData(),sum=a=>a.reduce((x,y)=>x+y,0);dlCsv(`유입경로통계_${d.months[0]}_${d.months[d.months.length-1]}`,['유입경로',...d.months,'합계'],[...d.srcs.map(s=>[s,...d.T[s],sum(d.T[s])]),['입력 회원',...d.inp,sum(d.inp)],['미입력',...d.all.map((v,i)=>v-d.inp[i]),sum(d.all)-sum(d.inp)],['등록 회원',...d.all,sum(d.all)]])}};
+RENDER.stsrc=()=>{const d=ssData(),sum=a=>a.reduce((x,y)=>x+y,0),pc=(v,t)=>t?(Math.round(v/t*1000)/10).toFixed(1)+'%':'-';const ti=sum(d.inp),ta=sum(d.all);
+  $('#ss-t').innerHTML=`<thead><tr><th>유입경로</th>${d.months.map(m=>`<th class="num">${m.replace('-','.')}</th>`).join('')}<th class="num">합계</th></tr></thead><tbody>${d.srcs.map(s=>`<tr><td><b>${esc(s)}</b></td>${d.T[s].map((v,i)=>`<td class="num">${v}명<div class="meta">${pc(v,d.inp[i])}</div></td>`).join('')}<td class="num"><b>${sum(d.T[s])}명</b><div class="meta">${pc(sum(d.T[s]),ti)}</div></td></tr>`).join('')||`<tr><td colspan="${d.months.length+2}" class="empty">유입경로를 입력한 회원이 없어요.</td></tr>`}
+  <tr><td>입력 회원</td>${d.inp.map(v=>`<td class="num">${v}명</td>`).join('')}<td class="num">${ti}명</td></tr><tr><td>미입력</td>${d.all.map((v,i)=>`<td class="num">${v-d.inp[i]}명</td>`).join('')}<td class="num">${ta-ti}명</td></tr>
+  <tr><td>등록 ${ssBase==='m'?'회원':'상담'}</td>${d.all.map(v=>`<td class="num">${v}명</td>`).join('')}<td class="num">${ta}명</td></tr><tr><td>입력률</td>${d.all.map((v,i)=>`<td class="num">${pc(d.inp[i],v)==='-'?'0.0%':pc(d.inp[i],v)}</td>`).join('')}<td class="num">${pc(ti,ta)==='-'?'0.0%':pc(ti,ta)}</td></tr></tbody>`;
+  $('#ss-ch').innerHTML=d.srcs.length?hbars(d.srcs.map(s=>sum(d.T[s])),d.srcs,'명'):''};
+/* ===== 센터관리 › 권한 관리 (바디코디식 75항목) ===== */
+const BCP=[['판매권한',['이용권 및 일반상품 판매','이용권 업그레이드','이용권 교체','미수금 결제','판매내역 수정','당일 등록 판매만 수정','판매취소(일반/업그레이드/교체)','이용권 환불','환불수정/취소','자율지정 판매','판매 중 가격정책 수정','할인금액 자율설정','포인트 적립 자율설정','판매분류 변경','판매일 변경']],
+ ['회원관리 권한',['회원등록 및 앱연동신청 관리','회원정보 수정','회원삭제','이용권 기간 변경','이용권 횟수 변경','이용권 홀딩','이용권 양도','선택회원 SMS 발송','자동 SMS 발송 설정','락커 배정 및 설정','상담내역 수정 및 삭제','다른 임직원 상담내역 조회','엑셀자료 다운로드','만료일 일괄연장','회원의 이용권 옵션 변경','커뮤니티 관리','회원별 판매이력 조회 및 관리','회원별 포인트 적립/사용내역 조회','회원별 포인트 직접 적립 및 사용','OT/상담 관리','데일리브리핑 설정','강사앱 회원 연락처 조회/전화/문자']],
+ ['예약 및 스케줄 관리 권한',['다른 강사 개인레슨 예약 등록','개인레슨 예약 출석/결석 변경','과거 개인레슨 출석/결석 추가 (과거수업)','개인레슨 예약 내역 취소','개인레슨 예약 내역 시간 변경','그룹수업 등록','그룹수업 취소 (당일/일괄)','그룹수업 예약 내역 취소','그룹수업 수당 조회','네이버 연동 기능']],
+ ['회계 및 임직원 관리 권한',['매출내역 조회','지출내역 조회','지출 등록','회계관리 메뉴 접근','임직원 급여설정','임직원 정산','임직원 관리 접근','임직원 삭제','전자계약서 조회']],
+ ['기타설정 권한',['휴일설정','장소추가','포인트 조회 및 관리','예약정책 설정','출입 PIN 등록/삭제','출입문 열기']],
+ ['이용권 관리 권한',['이용권 종류 생성','이용권 종류 수정','이용권 관리 접근','이용권 상품 등록','이용권 상품 수정','일반상품 등록/수정','할인권 등록','할인권 수정/삭제','플러스 프로그램 생성/수정','플러스 팀 생성/수정']],
+ ['통계조회 권한',['개인레슨 통계','그룹수업 통계','경영 대시보드']],
+ ['바른몸 추가 권한',['다른 강사 담당 회원도 보기·관리']]];
+const BCP_ALL=BCP.flatMap(x=>x[1]);
+const BCP_DEF={강사:['이용권 및 일반상품 판매','미수금 결제','회원등록 및 앱연동신청 관리','회원정보 수정','선택회원 SMS 발송','커뮤니티 관리','회원별 판매이력 조회 및 관리','OT/상담 관리','강사앱 회원 연락처 조회/전화/문자','개인레슨 예약 출석/결석 변경','개인레슨 예약 내역 시간 변경','그룹수업 예약 내역 취소','전자계약서 조회','휴일설정'],
+ 데스크:['이용권 및 일반상품 판매','이용권 업그레이드','이용권 교체','미수금 결제','판매내역 수정','회원등록 및 앱연동신청 관리','회원정보 수정','이용권 홀딩','선택회원 SMS 발송','상담내역 수정 및 삭제','다른 임직원 상담내역 조회','커뮤니티 관리','회원별 판매이력 조회 및 관리','OT/상담 관리','강사앱 회원 연락처 조회/전화/문자','다른 강사 개인레슨 예약 등록','개인레슨 예약 출석/결석 변경','개인레슨 예약 내역 취소','개인레슨 예약 내역 시간 변경','그룹수업 예약 내역 취소','매출내역 조회','회계관리 메뉴 접근','전자계약서 조회','휴일설정','이용권 관리 접근','다른 강사 담당 회원도 보기·관리'],
+ 매니저:BCP_ALL.filter(x=>!['임직원 삭제'].includes(x))};
+function bcpToPerm(P){const h=k=>!!P[k];
+  return{p:P,menus:{sched:true,cust:true,pass:h('이용권 관리 접근'),hr:h('임직원 관리 접근')||h('임직원 급여설정')||h('임직원 정산'),acct:h('회계관리 메뉴 접근')||h('매출내역 조회')||h('지출내역 조회')||h('전자계약서 조회'),stats:h('개인레슨 통계')||h('그룹수업 통계')||h('경영 대시보드'),center:h('휴일설정')||h('장소추가')||h('예약정책 설정')||h('일반상품 등록/수정')},
+    acts:{allm:h('다른 강사 담당 회원도 보기·관리'),medit:h('회원정보 수정'),mdel:h('회원삭제'),sell:h('이용권 및 일반상품 판매'),refund:h('판매내역 수정')||h('이용권 환불'),excel:h('엑셀자료 다운로드'),close:h('지출 등록')}}}
+function bcpOf(s){if(!s)return{};if(s.perm&&s.perm.p)return{...s.perm.p};const L=BCP_DEF[s.role]||BCP_DEF['강사'];const o={};BCP_ALL.forEach(k=>o[k]=L.includes(k));if(s.perm&&s.perm.acts){const a=s.perm.acts;if(a.allm!==undefined)o['다른 강사 담당 회원도 보기·관리']=a.allm;if(a.medit!==undefined)o['회원정보 수정']=a.medit;if(a.mdel!==undefined)o['회원삭제']=a.mdel;if(a.excel!==undefined)o['엑셀자료 다운로드']=a.excel}return o}
+const hasP=k=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn))return true;const s=me();return!!bcpOf(s)[k]};
+const ROUTE_P={paysetting:'임직원 급여설정',payroll:'임직원 정산',contracts:'전자계약서 조회',sales:'매출내역 조회',goodsales:'매출내역 조회',expense:'지출내역 조회',stlesson:'개인레슨 통계',stclass:'그룹수업 통계',dash:'경영 대시보드',consults:'OT/상담 관리',notice:'커뮤니티 관리',products:'이용권 관리 접근',resvpol:'예약정책 설정',staff:'임직원 관리 접근',goods:'일반상품 등록/수정',salescat:'판매분류 변경'};
+const OWNER_ONLY=['perm','history'];
+let pmSel='';
+SHELL.perm=()=>`<div class="head"><div><h1>권한 관리</h1><div class="sub">임직원을 고르고 항목을 체크한 뒤 「변경 내용 적용」을 눌러요. 대표만 바꿀 수 있어요.</div></div><div class="seg"><button id="pm-reset">초기화</button>${window.BM_WEB?'<button id="pm-pw">비밀번호 설정</button>':''}<button class="pri" id="pm-apply">변경 내용 적용</button></div></div>
+<div class="pmwrap"><div class="panel pml"><input type="search" id="pm-q" placeholder="검색어 입력 (최소 2자 이상)"><div id="pm-list"></div></div><div class="panel pmr2" id="pm-body"></div></div>`;
+BIND.perm=()=>{$('#pm-q').oninput=()=>RENDER.perm();
+  $('#pm-list').onclick=e=>{const a=e.target.closest('[data-pms]');if(!a)return;pmSel=a.dataset.pms;RENDER.perm()};
+  $('#pm-body').onclick=e=>{const b=e.target.closest('[data-pmall]');if(!b)return;const on=b.dataset.v==='1';$$(`#pm-body [data-pmg="${b.dataset.pmall}"]`).forEach(i=>i.checked=on)};
+  $('#pm-reset').onclick=()=>{const s=S.staff[pmSel];if(!s)return toast('임직원을 먼저 골라 주세요.');const L=BCP_DEF[s.role]||BCP_DEF['강사'];$$('#pm-body [data-pmk]').forEach(i=>i.checked=L.includes(i.dataset.pmk));toast('직급 기본값으로 바꿨어요. 「변경 내용 적용」을 눌러야 저장돼요.')};
+  $('#pm-apply').onclick=()=>{const s=S.staff[pmSel];if(!s)return toast('임직원을 먼저 골라 주세요.');if(s.role==='대표')return toast('대표는 모든 권한을 가져요.');const P={};$$('#pm-body [data-pmk]').forEach(i=>P[i.dataset.pmk]=i.checked);put('staff',pmSel,{...s,perm:bcpToPerm(P)});toast(s.name+'님 권한을 적용했어요.')};
+  if($('#pm-pw'))$('#pm-pw').onclick=()=>{const s=S.staff[pmSel];if(!s)return toast('임직원을 먼저 골라 주세요.');if(!s.uid)return toast(s.name+'님은 아직 새 주소에 등록하지 않았어요. 직원이 직접 등록하면 비밀번호를 정할 수 있어요.');staffDetail(pmSel)}};
+RENDER.perm=()=>{if(!BOSS()){$('#pm-body').innerHTML='<div class="empty">대표만 볼 수 있어요.</div>';return}const q=val('pm-q');const L=staffList(true).filter(([,s])=>q.length<2||(s.name||'').includes(q)||digits(s.phone).includes(q));
+  if(!pmSel||!S.staff[pmSel])pmSel=(L.find(([,s])=>s.role!=='대표')||L[0]||[''])[0];
+  const grp=(t,arr)=>arr.length?`<div class="pmh">${t}</div>`+arr.map(([k,s])=>`<a href="#perm" data-pms="${esc(k)}" class="pmi${k===pmSel?' on':''}"><b>${esc(s.name)}</b>${s.active===false?' <span class="chip st-만료">퇴사</span>':''}<div class="meta">${s.gender==='여'?'여성':s.gender==='남'?'남성':''}${s.gender?' / ':''}${esc(phone(s.phone)||'-')}</div></a>`).join(''):'';
+  $('#pm-list').innerHTML=grp('대표 관리자 및 기본 관리자',L.filter(([,s])=>['대표','매니저'].includes(s.role)))+grp('기본 직급',L.filter(([,s])=>!['대표','매니저'].includes(s.role)));
+  const s=S.staff[pmSel];if(!s){$('#pm-body').innerHTML='<div class="empty">임직원이 없어요.</div>';return}
+  if(s.role==='대표'){$('#pm-body').innerHTML=`<h2>${esc(s.name)} (대표)</h2><p class="note">대표는 모든 권한을 가져요. 바꿀 수 없어요.</p>`;return}
+  const P=bcpOf(s);$('#pm-body').innerHTML=`<h2>${esc(s.name)} <span class="meta">${esc(s.role)}</span></h2>${s.perm&&s.perm.p?'':'<p class="note">아직 따로 정한 적이 없어 직급 기본값을 보여 줘요.</p>'}`+BCP.map(([g,arr],gi)=>`<div class="pmc"><div class="pmct"><b>${esc(g)}</b><span><button type="button" class="sm" data-pmall="${gi}" data-v="1">전체 선택</button> <button type="button" class="sm" data-pmall="${gi}" data-v="0">전체 선택 해제</button></span></div><div class="pmgrid">${arr.map(k=>`<label class="ck"><input type="checkbox" data-pmg="${gi}" data-pmk="${esc(k)}" ${P[k]?'checked':''}> ${esc(k)}</label>`).join('')}</div></div>`).join('')};
+
+/* ===== 센터관리 › 히스토리 (서버 기록) ===== */
+const HC=[['','전체'],['member','회원'],['class','그룹수업 관리'],['pass','이용권 관리와 상품'],['resv','예약과 출석 결석'],['auto','그룹수업 자동 공개 및 폐강'],['cx','폐강 수업'],['etc','기타']];
+const HKEY={name:'이름',phone:'전화번호',gender:'성별',birth:'생년월일',staff:'담당자',memo:'메모',group:'그룹',source:'유입경로',smsOff:'문자 수신',addr:'주소',email:'이메일',points:'포인트',consults:'상담내역',survey:'설문',joined:'등록일',photo:'사진',deleted:'삭제',
+  start:'시작일',end:'종료일',total:'총 횟수',pre:'이전 사용 횟수',holds:'홀딩',price:'판매가',refunded:'환불',trainer:'담당 강사',unpaid:'미수금',amount:'금액',method:'결제 수단',date:'날짜',type:'구분',cat:'종류',count:'횟수',days:'기간',hidden:'숨김',cap:'정원',time:'시간',dur:'수업 시간',ded:'차감 횟수',wait:'대기 인원',allow:'예약 가능 이용권',role:'직급',active:'재직',perm:'권한',hours:'수업 시간',holidays:'휴일',resv:'예약 설정',pay:'급여',sign:'서명'};
+const HCOL={members:'member',contracts:'member',classes:'class',passes:'pass',pays:'pass',products:'pass',goods:'pass'};
+function histRows(raw){const R=[];raw.forEach(h=>{const t=new Date(h.at),d=ds(t),tm=pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds()),who=h.who||'시스템',inf=h.info||{};
+  if(h.col==='sched'){(Array.isArray(inf)?inf:[]).forEach(x=>{const cls=(x.nm||'')+(x.sf?' · '+sname(x.sf):'');
+      if(x.ev){R.push({d,tm,who,cat:x.ev==='폐강'?(h.who?'cx':'auto'):'class',txt:`${h.did} ${x.t||''} ${cls} — ${x.ev==='폐강'?'수업 폐강':'수업 추가'}`});return}
+      const mn=mname(x.m)||'(삭제된 회원)',a=x.a||'',b=x.b||'';R.push({d,tm,who,cat:'resv',m:x.m,txt:`${mn} · ${h.did} ${x.t||''} ${x.ty==='group'?'그룹수업 '+(x.nm||''):'개인레슨'}${x.sf?' ('+sname(x.sf)+')':''} — ${!a?'예약 등록 ('+b+')':b==='삭제'?'예약 삭제 ('+a+')':a+' → '+b}`})});return}
+  const cat=HCOL[h.col]||'etc',op=h.op==='INSERT'?'등록':h.op==='DELETE'?'삭제':'수정',ks=(inf.k||[]).map(k=>HKEY[k]||k).filter((v,i,a)=>a.indexOf(v)===i);
+  const what={members:'회원',contracts:'전자계약서',classes:'그룹수업',passes:'이용권',pays:'결제',products:'이용권 상품',goods:'일반 상품',staff:'임직원',settings:'설정',notices:'공지',leads:'잠재고객'}[h.col]||h.col;
+  const mn=inf.m?mname(inf.m):'';R.push({d,tm,who,cat,m:inf.m||(h.col==='members'?h.did:''),txt:`${what} ${op}: ${mn&&mn!==h.label?mn+' · ':''}${h.label||h.did}${inf.amt!=null?' · '+won(inf.amt):''}${h.op==='UPDATE'&&ks.length?' (바뀐 항목: '+ks.join(', ')+')':''}`})});return R}
+let hsPage=0,hsRaw=[],hsKey='';
+SHELL.history=()=>{const[a,b]=qrRange('month');return `<div class="head"><div><h1>히스토리</h1><div class="sub">누가 언제 무엇을 바꿨는지 서버에 자동으로 남아요.</div></div></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="date" id="hs-a" value="${a}"><span>부터</span><input type="date" id="hs-b" value="${b}"><span>까지</span><div class="seg qr" id="hs-qr">${[['month','당월'],['prev','전월'],['w1','이번주'],['lw','지난주'],['today','오늘'],['yday','어제']].map(([k,l])=>`<button type="button" data-qr="${k}" class="${k==='month'?'on':''}">${l}</button>`).join('')}</div><button class="pri" id="hs-go">조회</button></div>
+<div class="seg" id="hs-cat" style="margin-top:8px">${HC.map(([k,l])=>`<button type="button" data-hc="${k}" class="${k===''?'on':''}">${l}</button>`).join('')}</div>
+<div class="tools" style="margin-top:8px"><input type="search" id="hs-q" placeholder="회원·사용자·내용 검색"><button id="hs-dl">다운로드</button><span class="grow"></span><select id="hs-ps">${opt(PSZ,'20')}</select></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th>날짜</th><th>시간</th><th>사용자</th><th>카테고리</th><th>이용내역</th></tr></thead><tbody id="hs-tb"></tbody></table></div><div class="mspg" id="hs-pg"></div></div>`};
+let hsCat='';
+async function hsLoad(){const a=val('hs-a'),b=val('hs-b'),k=a+'|'+b;if(!window.SB){hsRaw=[];hsKey=k;return}if(hsKey===k)return;$('#hs-tb').innerHTML='<tr><td colspan="5" class="empty">불러오는 중…</td></tr>';
+  const out=[];for(let i=0;i<20;i++){const r=await window.SB.from('hist').select('at,who,col,did,op,label,info').gte('at',a+'T00:00:00+09:00').lte('at',b+'T23:59:59+09:00').order('at',{ascending:false}).range(i*1000,i*1000+999);if(r.error){$('#hs-tb').innerHTML=`<tr><td colspan="5" class="empty">불러오지 못했어요: ${esc(r.error.message)}</td></tr>`;return}out.push(...r.data);if(r.data.length<1000)break}
+  hsRaw=out;hsKey=k}
+function hsRows(){const q=val('hs-q');return histRows(hsRaw).filter(r=>(!hsCat||r.cat===hsCat)&&(!q||[r.who,r.txt].some(x=>String(x).includes(q))))}
+BIND.history=()=>{$('#hs-qr').onclick=e=>{const b=e.target.closest('[data-qr]');if(!b)return;const t=today(),k=b.dataset.qr;let r;if(k==='w1'){const s=addD(t,-wdIdx(t));r=[s,t]}else if(k==='lw'){const s=addD(t,-wdIdx(t)-7);r=[s,addD(s,6)]}else r=qrRange(k);$('#hs-a').value=r[0];$('#hs-b').value=r[1];$$('#hs-qr [data-qr]').forEach(x=>x.classList.toggle('on',x===b));hsPage=0;RENDER.history()};
+  $('#hs-go').onclick=()=>{hsKey='';hsPage=0;RENDER.history()};['hs-a','hs-b','hs-ps'].forEach(k=>$('#'+k).onchange=()=>{hsPage=0;RENDER.history()});$('#hs-q').oninput=()=>{hsPage=0;RENDER.history()};
+  $('#hs-cat').onclick=e=>{const b=e.target.closest('[data-hc]');if(!b)return;hsCat=b.dataset.hc;$$('#hs-cat [data-hc]').forEach(x=>x.classList.toggle('on',x===b));hsPage=0;RENDER.history()};
+  $('#hs-dl').onclick=()=>{const R=hsRows();dlCsv(`히스토리_${val('hs-a')}_${val('hs-b')}`,['날짜','시간','사용자','카테고리','이용내역'],R.map(r=>[r.d,r.tm,r.who,(HC.find(x=>x[0]===r.cat)||['',''])[1],r.txt]))};
+  $('#hs-tb').onclick=e=>{const a=e.target.closest('[data-open]');if(a){e.preventDefault();openMember(a.dataset.open)}}};
+RENDER.history=async()=>{if(!BOSS()){$('#hs-tb').innerHTML='<tr><td colspan="5" class="empty">대표만 볼 수 있어요.</td></tr>';return}if(!window.SB){$('#hs-tb').innerHTML='<tr><td colspan="5" class="empty">히스토리는 새 서버 주소에서만 볼 수 있어요.</td></tr>';return}
+  await hsLoad();const R=hsRows(),ps=+val('hs-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(hsPage>=np)hsPage=np-1;
+  $('#hs-tb').innerHTML=R.length?R.slice(hsPage*ps,hsPage*ps+ps).map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.tm)}</td><td>${esc(r.who)}</td><td>${esc((HC.find(x=>x[0]===r.cat)||['',''])[1])}</td><td>${r.m&&S.members[r.m]?`<a href="#history" data-open="${esc(r.m)}">${esc(r.txt)}</a>`:esc(r.txt)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">검색 결과가 없어요.</td></tr>';
+  pager($('#hs-pg'),hsPage,np,i=>{hsPage=i;RENDER.history()})};
+
+/* ===== 센터관리 › 판매 분류 설정 ===== */
+const PUSE=[['','전체'],['lesson','PT'],['group','그룹수업'],['entry','시설이용'],['option','옵션']];
+const scat=()=>S.settings.salescat||{cats:[],map:{}};
+const saleCatOf=p=>{const c=scat();const pid=p&&(S.products[p.pid]?p.pid:prodOfPass(p));return(pid&&c.map[pid])||''};
+let scUse='',scOnly=false,scSel=null;
+SHELL.salescat=()=>`<div class="head"><div><h1>판매 분류 설정</h1><div class="sub">이용권 판매 분류를 직접 만들고 이용권마다 정해요. 이용권 매출조회에서 판매분류로 모아 볼 수 있어요.</div></div></div>
+<div class="sidecols"><div class="panel"><h2>판매분류</h2><div class="sub" id="sx-sum"></div><div id="sx-cats"></div><form id="sx-add" class="row" style="justify-content:flex-start"><input id="sx-new" placeholder="새 분류 이름" maxlength="30" style="flex:1"><button class="pri">추가</button></form></div>
+<div class="panel"><h2>이용권을 판매분류에 매핑하세요</h2><div class="tools"><div class="seg" id="sx-use">${PUSE.map(([k,l])=>`<button type="button" data-u="${k}" class="${k===''?'on':''}">${l}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="sx-only"> 미매핑만 보기</label></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th>이용권명</th><th>이용권 종류</th><th>결제방식</th><th class="num">가격</th><th>판매분류</th></tr></thead><tbody id="sx-tb"></tbody></table></div></div></div>`;
+BIND.salescat=()=>{$('#sx-add').onsubmit=e=>{e.preventDefault();const n=val('sx-new');if(!n)return;const c=scat();if(c.cats.includes(n))return toast('이미 있는 분류예요.');put('settings','salescat',{...c,cats:[...c.cats,n]});$('#sx-new').value=''};
+  $('#sx-use').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;scUse=b.dataset.u;$$('#sx-use [data-u]').forEach(x=>x.classList.toggle('on',x===b));RENDER.salescat()};$('#sx-only').onchange=()=>{scOnly=$('#sx-only').checked;RENDER.salescat()};
+  $('#sx-cats').onclick=e=>{const d=e.target.closest('[data-sxd]');if(d){const n=d.dataset.sxd;ask(`'${n}' 분류를 지울까요? 이 분류에 넣은 이용권은 미분류가 돼요.`,()=>{const c=scat();const map={...c.map};Object.keys(map).forEach(k=>{if(map[k]===n)delete map[k]});put('settings','salescat',{cats:c.cats.filter(x=>x!==n),map})});return}const s=e.target.closest('[data-sxs]');if(s){scSel=s.dataset.sxs===scSel?null:s.dataset.sxs;RENDER.salescat()}};
+  $('#sx-tb').onchange=e=>{const s=e.target.closest('[data-sxp]');if(!s)return;const c=scat();const map={...c.map};if(s.value)map[s.dataset.sxp]=s.value;else delete map[s.dataset.sxp];put('settings','salescat',{...c,map});toast('판매분류를 저장했어요.')}};
+RENDER.salescat=()=>{const c=scat(),P=Object.entries(S.products).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'','ko')),cnt=n=>P.filter(([k])=>(c.map[k]||'')===n).length;
+  $('#sx-sum').textContent=`총 ${c.cats.length}개 분류 · ${P.length}개 이용권`;
+  $('#sx-cats').innerHTML=`<ul class="list"><li class="click${scSel===null?' on':''}" data-sxs=""><div class="grow">전체 이용권</div><b>${P.length}</b></li><li class="click${scSel==='__'?' on':''}" data-sxs="__"><div class="grow">미분류</div><b>${cnt('')}</b></li>${c.cats.map(n=>`<li class="click${scSel===n?' on':''}" data-sxs="${esc(n)}"><div class="grow">${esc(n)}</div><b>${cnt(n)}</b> <button type="button" class="sm dan" data-sxd="${esc(n)}">삭제</button></li>`).join('')}</ul>`;
+  const L=P.filter(([k,p])=>(!scUse||passUse(p)===scUse)&&(!scOnly||!c.map[k])&&(scSel===null||scSel===''||(scSel==='__'?!c.map[k]:c.map[k]===scSel)));
+  $('#sx-tb').innerHTML=L.length?L.map(([k,p])=>`<tr><td>${esc(p.name)}</td><td>${esc((PUSE.find(x=>x[0]===passUse(p))||['','기타'])[1])}</td><td>${p.kind==='count'?'횟수제':'기간제'}</td><td class="num">${won(p.price)}</td><td><select data-sxp="${esc(k)}"><option value="">분류 선택</option>${opt(c.cats,c.map[k]||'')}</select></td></tr>`).join(''):'<tr><td colspan="5" class="empty">이용권이 없어요.</td></tr>'};
+
+/* ===== 센터관리 › 그룹 관리 ===== */
+const mgroups=()=>{const s=(S.settings.mgroups||{}).list||[];const fromM=Object.values(S.members).map(m=>m.group).filter(Boolean);return[...new Set([...s,...fromM])]};
+let mgSel='',mgStaff='';
+SHELL.mgroup=()=>`<div class="head"><div><h1>그룹 관리</h1><div class="sub">회원을 그룹으로 묶어 두고 한꺼번에 문자를 보낼 수 있어요.</div></div><div class="seg"><select id="mg-sf"></select><button id="mg-sms">일괄 문자 발송</button><button class="pri" id="mg-add">그룹 회원 추가</button></div></div>
+<div class="sidecols"><div class="panel"><h2>그룹 목록</h2><div id="mg-list"></div><button id="mg-new" style="width:100%;margin-top:8px">새로운 그룹 등록</button></div>
+<div class="panel"><h2 id="mg-h">회원</h2><div class="tbl scroll"><table class="mstbl"><thead><tr><th>회원명</th><th>휴대폰 번호</th><th>성별</th><th>나이</th><th>기타</th><th></th></tr></thead><tbody id="mg-tb"></tbody></table></div></div></div>`;
+const mgMembers=()=>Object.entries(S.members).filter(([,m])=>!m.deleted&&mgSel&&m.group===mgSel&&(!mgStaff||m.staff===mgStaff));
+BIND.mgroup=()=>{$('#mg-sf').onchange=()=>{mgStaff=val('mg-sf');RENDER.mgroup()};
+  $('#mg-new').onclick=()=>{modal(`<form id="mgf"><h2>새로운 그룹 등록</h2><label>그룹 이름<input id="mg-n" maxlength="30" required></label><div class="row"><button type="button" data-x>취소</button><button class="pri">등록</button></div></form>`,null,1);
+    $('#mgf').onsubmit=e=>{e.preventDefault();const n=val('mg-n');const L=(S.settings.mgroups||{}).list||[];if(mgroups().includes(n))return toast('이미 있는 그룹이에요.');put('settings','mgroups',{list:[...L,n]});mgSel=n;close()}};
+  $('#mg-list').onclick=e=>{const d=e.target.closest('[data-mgd]');if(d){const n=d.dataset.mgd;ask(`'${n}' 그룹을 지울까요? 회원은 그대로 있고 그룹만 빠져요.`,()=>{Object.entries(S.members).filter(([,m])=>m.group===n).forEach(([id,m])=>put('members',id,{...m,group:''}));put('settings','mgroups',{list:((S.settings.mgroups||{}).list||[]).filter(x=>x!==n)});if(mgSel===n)mgSel=''});return}const s=e.target.closest('[data-mgs]');if(s){mgSel=s.dataset.mgs;RENDER.mgroup()}};
+  $('#mg-tb').onclick=e=>{const r=e.target.closest('[data-mgr]');if(r){const m=S.members[r.dataset.mgr];put('members',r.dataset.mgr,{...m,group:''});toast(m.name+'님을 그룹에서 뺐어요.');return}const a=e.target.closest('[data-open]');if(a){e.preventDefault();openMember(a.dataset.open)}};
+  $('#mg-sms').onclick=()=>{if(!mgSel)return toast('그룹을 먼저 골라 주세요.');smsTo(mgMembers().map(([id])=>id),`'${mgSel}' 그룹 문자`)};
+  $('#mg-add').onclick=()=>{if(!mgSel)return toast('그룹을 먼저 골라 주세요.');
+    modal(`<div class="bcm"><div class="bcm-h">'${esc(mgSel)}' 그룹에 회원 추가<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b"><input type="search" id="mga-q" placeholder="회원 이름 또는 전화번호 (2자 이상)"><div id="mga-l" style="max-height:320px;overflow:auto;margin-top:8px"></div><div class="row"><button type="button" data-x>닫기</button><button class="pri" id="mga-ok">선택한 회원 추가</button></div></div></div>`);
+    const draw=()=>{const q=val('mga-q');const L=q.length<2?[]:Object.entries(S.members).filter(([,m])=>!m.deleted&&((m.name||'').includes(q)||digits(m.phone).includes(q))).slice(0,50);$('#mga-l').innerHTML=L.map(([id,m])=>`<label class="ck"><input type="checkbox" data-mga="${esc(id)}" ${m.group===mgSel?'checked disabled':''}> ${esc(m.name)} <span class="meta">${esc(phone(m.phone))}${m.group&&m.group!==mgSel?' · 지금 그룹: '+esc(m.group):''}</span></label>`).join('')||'<div class="note">이름이나 번호를 2자 이상 넣어 주세요.</div>'};
+    $('#mga-q').oninput=draw;draw();$('#mga-ok').onclick=()=>{const ids=$$('[data-mga]:checked:not(:disabled)').map(i=>i.dataset.mga);ids.forEach(id=>put('members',id,{...S.members[id],group:mgSel}));close();toast(`${ids.length}명을 '${mgSel}' 그룹에 넣었어요.`)}}};
+RENDER.mgroup=()=>{const s=$('#mg-sf');s.innerHTML='<option value="">담당강사 전체</option>'+staffOpts(mgStaff);const G=mgroups();if(mgSel&&!G.includes(mgSel))mgSel='';if(!mgSel&&G.length)mgSel=G[0];
+  $('#mg-list').innerHTML=G.length?`<ul class="list">${G.map(n=>`<li class="click${n===mgSel?' on':''}" data-mgs="${esc(n)}"><div class="grow">${esc(n)}</div><b>${Object.values(S.members).filter(m=>m.group===n&&!m.deleted).length}명</b> <button type="button" class="sm dan" data-mgd="${esc(n)}">삭제</button></li>`).join('')}</ul>`:'<div class="empty">그룹이 없어요.</div>';
+  $('#mg-h').textContent=mgSel?`'${mgSel}' 그룹 회원`:'회원';const L=mgMembers();
+  $('#mg-tb').innerHTML=L.length?L.map(([id,m])=>{const p=mstat(id);return `<tr><td><a href="#mgroup" data-open="${esc(id)}">${esc(m.name)}</a></td><td>${esc(phone(m.phone))}</td><td>${esc(m.gender||'')}</td><td>${age(m.birth)}</td><td>${p?esc(p.name)+' · '+esc(p.info.st):'이용권 없음'}${m.staff?' · '+esc(sname(m.staff)):''}</td><td><button class="sm" data-mgr="${esc(id)}">빼기</button></td></tr>`}).join(''):`<tr><td colspan="6" class="empty">${mgSel?'이 그룹에 회원이 없어요. 「그룹 회원 추가」를 눌러 넣어요.':'왼쪽에서 그룹을 만들거나 골라 주세요.'}</td></tr>`};
+
+/* ===== 센터관리 › 예약정책 ===== */
+SHELL.resvpol=()=>`<div class="head"><div><h1>예약정책</h1><div class="sub">개인레슨·그룹수업 예약 규칙을 정해요. 강사별로 다르게 하려면 임직원 상세 › 예약 설정에서 바꿔요.</div></div></div>
+<form id="rp" class="cols"><div class="panel"><h2>개인레슨 예약시간 설정</h2>
+<label>예약 가능 시간<select id="rp-bm">${opt([['0','수업 시작 전 항상 가능'],['1','수업 예약 가능한 시간 설정']])}</select></label><label id="rp-bbw">수업 몇 분 전까지 예약 가능<input type="number" id="rp-bb" min="0"></label>
+<label>예약 변경/취소 가능 시간<select id="rp-cm">${opt([['0','수업 시작 전 항상 가능'],['no','예약 후 변경 및 취소 불가'],['day','당일 취소 및 변경 불가'],['1','수업 취소/변경 가능한 시간 설정']])}</select></label><label id="rp-cbw">수업 몇 분 전까지 취소·변경 가능<input type="number" id="rp-cb" min="0"></label>
+<label>예약 가능 기간 (오늘부터 며칠 뒤까지, 0=제한 없음)<input type="number" id="rp-od" min="0"></label>
+<label>시간 표시 단위<select id="rp-u">${opt([['10','10분'],['15','15분'],['20','20분'],['30','30분'],['60','60분']])}</select></label>
+<h3 style="margin-top:12px">출결 처리 기준</h3><p class="note">수업 시간이 지나면 <b>자동으로 출석</b> 처리돼요. 안 온 회원만 직원이 결석으로 바꿔요. (대표 결정)</p>
+<h3>결석 시 이용권 차감 유무</h3><select id="rp-ad">${opt([['1','이용권 차감'],['0','이용권 미차감']])}</select><p class="note">차감으로 정하면 회원에게 "예약하고 결석하면 남은 횟수가 줄어요"라고 미리 알려 주세요.</p></div>
+<div class="panel"><h2>그룹수업</h2><label>최소 인원 미달 시 자동 폐강<select id="rp-ax">${opt([['0','사용 안 함'],['1','수업 1시간 전'],['2','수업 2시간 전'],['3','수업 3시간 전'],['6','수업 6시간 전'],['12','수업 12시간 전']])}</select></label><p class="note">수업별 정원·대기 인원·차감 횟수·예약 가능 이용권은 스케줄러 › 그룹수업 관리에서 정해요.</p>
+<h3 style="margin-top:12px">회원앱 예약</h3><p class="note">회원 화면은 조회만 돼요. 회원이 직접 예약·취소하는 기능은 없어요(센터에서 예약).</p><div class="row"><button class="pri">저장</button></div></div></form>`;
+BIND.resvpol=()=>{const c=cfg(),r=staffResv('');$('#rp-bm').value=r.bookBefore?'1':'0';$('#rp-bb').value=r.bookBefore||60;$('#rp-cm').value=c.cxMode||(r.cxBefore?'1':'0');$('#rp-cb').value=r.cxBefore||1440;$('#rp-od').value=r.openDays||0;$('#rp-u').value=String(r.unit||30);$('#rp-ad').value=c.absDeduct===false?'0':'1';$('#rp-ax').value=String(c.autoCx||0);
+  const tg=()=>{$('#rp-bbw').style.display=val('rp-bm')==='1'?'':'none';$('#rp-cbw').style.display=val('rp-cm')==='1'?'':'none'};$('#rp-bm').onchange=tg;$('#rp-cm').onchange=tg;tg();
+  if(!hasP('예약정책 설정'))$$('#rp input,#rp select,#rp button').forEach(x=>x.disabled=true);
+  $('#rp').onsubmit=e=>{e.preventDefault();const cm=val('rp-cm');put('settings','center',{...(S.settings.center||{}),resv:{...((S.settings.center||{}).resv||{}),unit:+val('rp-u')||30,openDays:num('rp-od'),bookBefore:val('rp-bm')==='1'?num('rp-bb'):0,cxBefore:cm==='1'?num('rp-cb'):0},cxMode:cm,absDeduct:val('rp-ad')!=='0',autoCx:+val('rp-ax')||0});toast('예약정책을 저장했어요.')}};
+/* ===== 센터 설정 › 운영 관리 (요일별 운영 시간·휴일·장소·계좌·만기 예정) ===== */
+const BANKS=['NH농협','국민은행','신한은행','우리은행','기업은행','SC은행','부산은행','경남은행','수협은행','우체국','대구은행','광주은행','전북은행','제주은행','새마을금고','KEB하나은행','신협','케이뱅크','카카오뱅크','KDB산업은행','HSBC','토스뱅크','씨티'];
+const cHours=()=>{const c=cfg(),H=c.hours||{};const o={};for(let i=0;i<7;i++)o[i]=H[i]||{off:false,s:pad(c.open??6)+':00',e:(c.closeH>=24?'24':pad(c.closeH??23))+':00'};return o};
+let opMon='';
+const opsHtml=()=>`<form class="panel" id="cf3"><h2>운영 관리</h2>
+<h3>센터 운영 시간</h3><p class="note">운영 시간에 따라 스케줄러 시간대가 보이고, 회원 화면에도 안내돼요.</p><table class="optbl">${[1,2,3,4,5,6,0].map(i=>`<tr><th>${WD[i]}</th><td><label class="ck"><input type="checkbox" data-opoff="${i}"> 휴무</label></td><td><input type="time" data-ops="${i}" step="60"> 부터 <input type="time" data-ope="${i}" step="60"> 까지</td></tr>`).join('')}</table>
+<h3 style="margin-top:12px">휴일 설정 <span class="note" id="op-hn"></span></h3><div class="row" style="justify-content:space-between;margin:0"><button type="button" class="sm" id="op-pv">‹</button><b id="op-ml"></b><button type="button" class="sm" id="op-nx">›</button></div><div class="opcal" id="op-cal"></div><p class="note">날짜를 누르면 휴일로 정하거나 풀어요. 휴일에 예약하면 경고가 떠요.</p>
+<h3 style="margin-top:12px">장소 정보 설정</h3><div id="op-rooms"></div><div class="row" style="justify-content:flex-start"><input id="op-rn" placeholder="장소 이름 (예: PT룸)" style="flex:1"><input type="number" id="op-rc" placeholder="인원" min="1" style="width:90px"><button type="button" id="op-radd">장소 추가</button></div>
+<h3 style="margin-top:12px">계좌번호 설정</h3><div id="op-acc"></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><select id="op-bk"><option value="">은행 선택</option>${opt(BANKS)}</select><input id="op-an" placeholder="계좌번호" inputmode="numeric"><input id="op-ah" placeholder="예금주"><button type="button" id="op-aadd">계좌 추가</button></div>
+<h3 style="margin-top:12px">만기 예정 회원 검색 설정</h3><div class="row" style="justify-content:flex-start">만기 <input type="number" id="op-x1" min="1" style="width:70px"> 일 전 · 만기 <input type="number" id="op-x2" min="1" style="width:70px"> 일 전</div>
+<div class="row"><button class="pri">변경 내용 저장</button></div></form>`;
+function opsBind(){const c=cfg(),H=cHours();let rooms=(c.roomList&&c.roomList.length?c.roomList:(c.rooms||'').split(',').map(s=>s.trim()).filter(Boolean).map(n=>({n,cap:''}))).map(x=>({...x})),acc=(c.accounts||[]).map(x=>({...x})),hol=[...(c.holidays||[])];
+  for(let i=0;i<7;i++){$(`[data-opoff="${i}"]`).checked=!!H[i].off;$(`[data-ops="${i}"]`).value=H[i].s;$(`[data-ope="${i}"]`).value=H[i].e==='24:00'?'23:59':H[i].e}
+  $('#op-x1').value=(c.expSoon||[3,7])[0];$('#op-x2').value=(c.expSoon||[3,7])[1];if(!opMon)opMon=today().slice(0,7);
+  const drawR=()=>{$('#op-rooms').innerHTML=rooms.length?`<ul class="list">${rooms.map((r,i)=>`<li><div class="grow">${esc(r.n)}</div><span class="meta">${r.cap?esc(r.cap)+'명':''}</span> <button type="button" class="sm dan" data-oprd="${i}">삭제</button></li>`).join('')}</ul>`:'<div class="note">등록된 장소가 없어요.</div>'};
+  const drawA=()=>{$('#op-acc').innerHTML=acc.length?`<ul class="list">${acc.map((a,i)=>`<li><div class="grow">${esc(a.bank)} ${esc(a.no)} <span class="meta">${esc(a.holder||'')}</span></div><button type="button" class="sm dan" data-opad="${i}">삭제</button></li>`).join('')}</ul>`:'<div class="note">등록된 입금 계좌번호가 없어요.</div>'};
+  const drawC=()=>{const y=+opMon.slice(0,4),m=+opMon.slice(5),f=new Date(y,m-1,1),st=(f.getDay()+6)%7,n=new Date(y,m,0).getDate();$('#op-ml').textContent=`${y}년 ${m}월`;
+    $('#op-cal').innerHTML=WD7.map(w=>`<b>${w}</b>`).join('')+Array(st).fill('<span></span>').join('')+[...Array(n).keys()].map(i=>{const d=`${opMon}-${pad(i+1)}`;return `<button type="button" data-opd="${d}" class="${hol.includes(d)?'on':''}${d===today()?' td':''}">${i+1}</button>`}).join('');
+    $('#op-hn').textContent=`지정된 휴일 ${hol.filter(d=>d>=today()).length}일`};
+  drawR();drawA();drawC();
+  $('#op-pv').onclick=()=>{const d=new Date(+opMon.slice(0,4),+opMon.slice(5)-2,1);opMon=d.getFullYear()+'-'+pad(d.getMonth()+1);drawC()};$('#op-nx').onclick=()=>{const d=new Date(+opMon.slice(0,4),+opMon.slice(5),1);opMon=d.getFullYear()+'-'+pad(d.getMonth()+1);drawC()};
+  $('#op-cal').onclick=e=>{const b=e.target.closest('[data-opd]');if(!b)return;if(!hasP('휴일설정'))return toast('휴일 설정 권한이 없어요.');const d=b.dataset.opd;hol=hol.includes(d)?hol.filter(x=>x!==d):[...hol,d].sort();drawC()};
+  $('#op-radd').onclick=()=>{if(!hasP('장소추가'))return toast('장소 추가 권한이 없어요.');const n=val('op-rn');if(!n)return;rooms.push({n,cap:num('op-rc')||''});$('#op-rn').value='';$('#op-rc').value='';drawR()};
+  $('#op-rooms').onclick=e=>{const b=e.target.closest('[data-oprd]');if(b){rooms.splice(+b.dataset.oprd,1);drawR()}};
+  $('#op-aadd').onclick=()=>{const bank=val('op-bk'),no=val('op-an');if(!bank||!no)return toast('은행과 계좌번호를 넣어 주세요.');acc.push({bank,no,holder:val('op-ah')});$('#op-an').value='';$('#op-ah').value='';drawA()};
+  $('#op-acc').onclick=e=>{const b=e.target.closest('[data-opad]');if(b){acc.splice(+b.dataset.opad,1);drawA()}};
+  $('#cf3').onsubmit=e=>{e.preventDefault();const hours={};let mn=24,mx=0;for(let i=0;i<7;i++){const off=$(`[data-opoff="${i}"]`).checked,s=$(`[data-ops="${i}"]`).value||'06:00';let en=$(`[data-ope="${i}"]`).value||'23:00';if(en==='23:59')en='24:00';hours[i]={off,s,e:en};if(!off){mn=Math.min(mn,+s.slice(0,2));mx=Math.max(mx,Math.ceil(tmin(en)/60))}}
+    if(mn>mx){mn=6;mx=23}put('settings','center',{...(S.settings.center||{}),hours,open:mn,closeH:Math.min(24,Math.max(mn+1,mx)),holidays:hol,roomList:rooms,rooms:rooms.map(r=>r.n).join(', '),accounts:acc,expSoon:[num('op-x1')||3,num('op-x2')||7]});toast('운영 관리를 저장했어요.')}}
+function centerOffMsg(d,s,dur){const c=cfg();if((c.holidays||[]).includes(d))return`이날(${d})은 센터 휴일이에요.`;const H=c.hours;if(!H)return'';const h=H[pd(d).getDay()];if(!h)return'';if(h.off)return`${WD[pd(d).getDay()]}요일은 센터 휴무예요.`;
+  if(s){const a=tmin(s),b=a+(+dur||50);if(a<tmin(h.s)||b>tmin(h.e))return`센터 운영 시간(${h.s}~${h.e}) 밖이에요.`}return''}
+
+const okR=k=>!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();
 }
