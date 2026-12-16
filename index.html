@@ -775,7 +775,7 @@ const MENU=[
  ['cust','고객관리',[['members','회원 검색'],['mcare','회원 관리'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
- ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출']]],
+ ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -3521,6 +3521,71 @@ function payEdit(k){
   $('#pe-del').onclick=()=>ask('이 결제 기록을 삭제할까요?',()=>{del('pays',k);toast('삭제했어요.',()=>put('pays',k,p))});
   $('#pe').onsubmit=e=>{e.preventDefault();put('pays',k,{...p,date:val('pe-d'),amount:num('pe-a'),method:val('pe-m'),type:val('pe-t'),staff:val('pe-s'),perf:val('pe-pf')||'',note:val('pe-n'),edited:today()+' '+(sname(meId)||'')});if(p.pid&&S.passes[p.pid])put('passes',p.pid,plog(S.passes[p.pid],`판매 기록 수정 (${p.date} ${won(p.amount)} → ${val('pe-d')} ${won(num('pe-a'))})`));if(p.mid&&S.members[p.mid]&&routeName()!=='sales')openMember(p.mid,'pay');else{close();if(RENDER[routeName()])RENDER[routeName()]()}};
 }
+/* ===== v4: 회계관리 › 지출등록 / 지출조회 (바디코디식) ===== */
+const EXK=[['buy','매입지출'],['gen','일반지출']];
+const exCats=()=>{const c=(S.settings.expcat||{}).list;return Array.isArray(c)&&c.length?c:[{k:'buy',n:'매입지출'},{k:'gen',n:'일반지출'},...XCAT.map((n,i)=>({k:'c'+i,n,kind:'gen'}))]};
+const exPay=x=>x.pay&&typeof x.pay==='object'?x.pay:{card:x.method==='카드'?+x.amount||0:0,bank:x.method==='계좌이체'||x.method==='이체'?+x.amount||0:0,cash:x.method==='현금'?+x.amount||0:0,etc:['카드','계좌이체','이체','현금'].includes(x.method)?0:+x.amount||0};
+const exAmt=x=>+x.amount||0;
+const exKind=x=>x.kind||(x.cat==='매입지출'?'buy':'gen');
+const exMeth=x=>{const p=exPay(x);return[p.card?'카드':'',p.bank?'이체':'',p.cash?'현금':'',p.etc?'기타':'',+x.unpaid?'미수금':''].filter(Boolean).join('+')||(x.method||'')};
+let exSel='buy';
+SHELL.expense=()=>`<div class="head"><div><h1>지출등록</h1><div class="sub">매입·일반 지출을 기록해요. 조회는 지출조회에서.</div></div></div>
+<div class="sidecols"><div class="panel"><input type="search" id="ex-q" placeholder="분류 검색"><h2 style="margin-top:8px">지출 분류 목록</h2><ul class="list" id="ex-cl"></ul><button id="ex-cadd" style="margin-top:8px;width:100%">+ 새로운 지출 분류 등록</button></div>
+<div class="panel"><form id="ex-f"><div class="cols"><div><h2>주문 정보 입력</h2><div class="grid2">
+<label>거래처<input id="ex-v" list="ex-vl" placeholder="거래처 입력·선택"><datalist id="ex-vl"></datalist></label><label>지출 분류<select id="ex-c"></select></label>
+<label>지출명(품명) *<input id="ex-n" required></label><label>규격<input id="ex-sp"></label><label>수량<input type="number" id="ex-qt" min="0" value="1"></label><label>정가(총액)<input type="number" id="ex-ls" min="0" step="100"></label></div></div>
+<div><h2>결제 정보 입력</h2><div class="grid2"><label>결제 담당자<select id="ex-s"></select></label><label>결제 일자<input type="date" id="ex-d"></label><label>결제 시간<input type="time" id="ex-t"></label><span></span>
+<label>카드<input type="number" id="ex-pc" min="0" step="100" value="0"></label><label>이체<input type="number" id="ex-pb" min="0" step="100" value="0"></label><label>현금<input type="number" id="ex-ph" min="0" step="100" value="0"></label><label>미수금(미지급)<input type="number" id="ex-pu" min="0" step="100" value="0"></label></div>
+<label style="margin-top:8px">결제 메모<input id="ex-m"></label></div></div>
+<div class="panel" style="background:var(--bg2,#f6f8fb);margin-top:10px" id="ex-sum"></div>
+<div class="row"><button type="reset" id="ex-rs">취소</button><button class="pri">등록</button></div></form></div></div>
+<div class="panel"><h2>오늘 지출 내역</h2><div class="tbl scroll"><table class="mstbl"><thead><tr><th>지출일시</th><th>거래처</th><th>지출분류</th><th>지출명</th><th>규격</th><th class="num">수량</th><th class="num">정가</th><th class="num">지출금액</th><th class="num">미수금액</th><th>결제</th><th>담당자</th><th>메모</th><th>기타</th></tr></thead><tbody id="ex-tb"></tbody></table></div></div>`;
+function exRow(k,x,full){const p=exPay(x);return`<tr><td>${esc(x.date)} ${esc(x.time||'')}</td><td>${esc(x.vendor||'')}</td><td>${esc(x.cat||'')}</td><td>${esc(x.name||x.memo||'')}</td><td>${esc(x.spec||'')}</td><td class="num">${esc(x.qty||'')}</td><td class="num">${won(+x.list||exAmt(x)+(+x.unpaid||0))}</td>${full?`<td>${esc(exKind(x)==='buy'?'매입':'일반')}</td><td>${esc(exMeth(x))}</td>`:''}<td class="num"><b>${won(exAmt(x))}</b></td><td class="num">${+x.unpaid?`<b style="color:var(--bad)">${won(x.unpaid)}</b>`:'0원'}</td>${full?'':`<td>${esc(exMeth(x))}</td>`}<td>${esc(sname(x.staff)||x.by||'')}</td><td>${esc(x.name?x.memo||'':'')}</td><td>${+x.unpaid?`<button class="sm" data-expay="${esc(k)}">미지급 결제</button> `:''}<button class="sm dan" data-expdel="${esc(k)}">삭제</button></td></tr>`}
+function exSum(){const pc=num('ex-pc'),pb=num('ex-pb'),ph=num('ex-ph'),pu=num('ex-pu'),ls=num('ex-ls')||pc+pb+ph+pu;$('#ex-sum').innerHTML=`<div class="kpis">${[['카드',pc],['이체',pb],['현금',ph],['정가',ls],['결제금액',pc+pb+ph],['미수금액',pu]].map(([a,b])=>`<div class="kpi"><b>${won(b)}</b><span>${a}</span></div>`).join('')}</div>${ls!==pc+pb+ph+pu?`<p class="note" style="color:var(--bad)">정가(${won(ls)})와 결제+미수금(${won(pc+pb+ph+pu)})이 달라요.</p>`:''}`}
+BIND.expense=()=>{const f=()=>{$('#ex-d').value=today();const n=new Date();$('#ex-t').value=pad(n.getHours())+':'+pad(n.getMinutes())};f();
+  $('#ex-s').innerHTML=staffOpts(meId);$('#ex-q').oninput=()=>RENDER.expense();
+  ['ex-pc','ex-pb','ex-ph','ex-pu','ex-ls'].forEach(k=>$('#'+k).oninput=exSum);$('#ex-rs').onclick=()=>setTimeout(()=>{f();exSum()},0);
+  $('#ex-cl').onclick=e=>{const b=e.target.closest('[data-exc]');if(!b)return;if(e.target.closest('[data-excdel]')){const k=b.dataset.exc;ask('이 지출 분류를 지울까요? (기존 지출 기록은 그대로)',()=>{put('settings','expcat',{list:exCats().filter(c=>c.k!==k)});if(exSel===k)exSel='buy'});return}exSel=b.dataset.exc;RENDER.expense()};
+  $('#ex-cadd').onclick=()=>{modal(`<form id="exc"><h2>새로운 지출 분류 등록</h2><div class="grid2"><label>분류 이름 *<input id="exc-n" required></label><label>종류<select id="exc-k">${opt(EXK)}</select></label></div><div class="row"><button type="button" data-x>취소</button><button class="pri">등록</button></div></form>`,null,1);
+    $('#exc').onsubmit=e=>{e.preventDefault();const n=val('exc-n').trim();if(exCats().some(c=>c.n===n))return toast('이미 있는 분류예요.');put('settings','expcat',{list:[...exCats(),{k:'u'+Date.now().toString(36),n,kind:val('exc-k')}]});close();toast('분류를 등록했어요.')}};
+  $('#ex-f').onsubmit=e=>{e.preventDefault();const pc=num('ex-pc'),pb=num('ex-pb'),ph=num('ex-ph'),pu=num('ex-pu');if(pc+pb+ph+pu<=0)return toast('결제 금액을 입력해 주세요.');
+    const c=exCats().find(x=>x.k===val('ex-c'))||{n:val('ex-c'),kind:'gen'};const kind=c.k==='buy'||c.kind==='buy'?'buy':'gen';
+    const meth=[pc?'카드':'',pb?'계좌이체':'',ph?'현금':''].filter(Boolean);
+    put('exp',uid(),{date:val('ex-d')||today(),time:val('ex-t'),kind,cat:c.n,vendor:val('ex-v').trim(),name:val('ex-n').trim(),spec:val('ex-sp'),qty:num('ex-qt')||'',list:num('ex-ls')||pc+pb+ph+pu,pay:{card:pc,bank:pb,cash:ph,etc:0},unpaid:pu,amount:pc+pb+ph,method:meth.length===1?meth[0]:meth.length?'복합':'미수금',staff:val('ex-s'),memo:val('ex-m'),by:sname(meId),at:Date.now()});
+    toast('지출을 등록했어요.');$('#ex-f').reset();setTimeout(()=>{f();exSum();$('#ex-s').value=meId},0)};
+  exSum()};
+RENDER.expense=()=>{if(!$('#ex-cl'))return;const q=val('ex-q'),C=exCats();
+  $('#ex-cl').innerHTML=C.filter(c=>!q||c.n.includes(q)).map(c=>`<li class="click ${c.k===exSel?'on':''}" data-exc="${esc(c.k)}"><div class="grow">${esc(c.n)}</div>${c.k!=='buy'&&c.k!=='gen'?'<button type="button" class="sm" data-excdel title="분류 지우기">×</button>':''}<span>›</span></li>`).join('');
+  const sel=$('#ex-c'),v=sel.value;sel.innerHTML=opt(C.map(c=>[c.k,c.n]),C.some(c=>c.k===v)?v:exSel);if(!v||v!==exSel)sel.value=exSel;
+  $('#ex-vl').innerHTML=[...new Set(Object.values(S.exp).map(x=>x.vendor).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+  const t=today(),L=Object.entries(S.exp).filter(([,x])=>x.date===t).sort((a,b)=>(+b[1].at||0)-(+a[1].at||0));
+  $('#ex-tb').innerHTML=L.length?L.map(([k,x])=>exRow(k,x)).join(''):'<tr><td colspan="13" class="empty">금일 지출 내역이 없어요.</td></tr>'};
+/* 지출조회 */
+let eqPage=0;
+SHELL.expquery=()=>{const[a,b]=qrRange('month');return`<div class="head"><div><h1>지출조회</h1></div><div class="seg"><a class="btn" href="#expense">지출등록</a></div></div>
+<div class="panel"><div class="tools" style="flex-wrap:wrap"><input type="date" id="eq-a" value="${a}"><span>부터</span><input type="date" id="eq-b" value="${b}"><span>까지</span>${qrBar('eq','month')}</div>
+<div class="tools" style="flex-wrap:wrap"><select id="eq-c"></select><select id="eq-s"></select><select id="eq-m">${opt([['','결제 수단 전체'],['card','카드'],['bank','이체'],['cash','현금'],['unpaid','미수금']])}</select><button class="pri" id="eq-go">조회</button></div></div>
+<div class="kpis" id="eq-k"></div>
+<div class="panel"><div class="tools"><input type="search" id="eq-q" placeholder="거래처·지출명·메모 검색"><button id="eq-dl">다운로드</button><span class="grow"></span><select id="eq-ps">${opt(PSZ,'20')}</select></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th>지출일시</th><th>거래처</th><th>지출분류</th><th>지출명</th><th>규격</th><th class="num">수량</th><th class="num">정가</th><th>결제분류</th><th>결제수단</th><th class="num">지출금액</th><th class="num">미수금액</th><th>담당자</th><th>메모</th><th>기타</th></tr></thead><tbody id="eq-tb"></tbody></table></div><div class="mspg" id="eq-pg"></div></div>`};
+function eqRows(){const a=val('eq-a'),b=val('eq-b'),c=val('eq-c'),s=val('eq-s'),m=val('eq-m'),q=val('eq-q');
+  return Object.entries(S.exp).filter(([,x])=>{if((x.date||'')<a||(x.date||'')>b)return false;if(c&&x.cat!==c)return false;if(s&&(x.staff||'')!==s)return false;
+    if(m){if(m==='unpaid'){if(!(+x.unpaid>0))return false}else if(!(+exPay(x)[m]>0))return false}
+    if(q&&![x.vendor,x.name,x.memo,x.cat].some(v=>String(v||'').includes(q)))return false;return true}).sort((x,y)=>((y[1].date||'')+(y[1].time||'')).localeCompare((x[1].date||'')+(x[1].time||''))||(+y[1].at||0)-(+x[1].at||0))}
+BIND.expquery=()=>{const re=()=>{eqPage=0;RENDER.expquery()};qrBind('eq',re);$('#eq-go').onclick=re;['eq-a','eq-b','eq-c','eq-s','eq-m','eq-ps'].forEach(k=>$('#'+k).onchange=re);$('#eq-q').oninput=re;
+  $('#eq-dl').onclick=()=>{const R=eqRows();dlCsv(`지출조회_${val('eq-a')}_${val('eq-b')}`,['지출일시','거래처','지출분류','지출명','규격','수량','정가','결제분류','결제수단','카드','이체','현금','지출금액','미수금액','담당자','메모'],R.map(([,x])=>{const p=exPay(x);return[(x.date||'')+' '+(x.time||''),x.vendor||'',x.cat||'',x.name||x.memo||'',x.spec||'',x.qty||'',+x.list||exAmt(x)+(+x.unpaid||0),exKind(x)==='buy'?'매입':'일반',exMeth(x),p.card,p.bank,p.cash,exAmt(x),+x.unpaid||0,sname(x.staff)||x.by||'',x.name?x.memo||'':'']}))}};
+RENDER.expquery=()=>{if(!$('#eq-c'))return;const c1=$('#eq-c'),v1=c1.value;c1.innerHTML='<option value="">지출 분류 전체</option>'+opt([...new Set([...exCats().map(c=>c.n),...Object.values(S.exp).map(x=>x.cat).filter(Boolean)])],v1);
+  const s1=$('#eq-s'),v2=s1.value;s1.innerHTML='<option value="">담당자 전체</option>'+opt(staffList(true).map(([k,s])=>[k,s.name]),v2);
+  const R=eqRows(),X=R.map(x=>x[1]),sm=f=>X.reduce((a,x)=>a+(+f(x)||0),0),up=X.filter(x=>+x.unpaid>0);
+  $('#eq-k').innerHTML=[['총 지출금액',won(sm(exAmt))],['미지급 잔액',`${won(sm(x=>x.unpaid))} / ${up.length}건`],['매입지출 합계',won(sm(x=>exKind(x)==='buy'?exAmt(x):0))],['기타지출 합계',won(sm(x=>exKind(x)!=='buy'?exAmt(x):0))],['카드 합계',won(sm(x=>exPay(x).card))],['이체 합계',won(sm(x=>exPay(x).bank))],['현금 합계',won(sm(x=>exPay(x).cash))]].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+  const ps=+val('eq-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(eqPage>=np)eqPage=np-1;
+  $('#eq-tb').innerHTML=R.length?R.slice(eqPage*ps,(eqPage+1)*ps).map(([k,x])=>exRow(k,x,1)).join(''):'<tr><td colspan="14" class="empty">검색 결과가 없어요.</td></tr>';
+  pager($('#eq-pg'),eqPage,np,i=>{eqPage=i;RENDER.expquery()})};
+function exPayForm(k){const x=S.exp[k];if(!x)return;modal(`<form id="exp2"><h2>미지급 결제</h2><p class="sub">${esc(x.vendor||'')} ${esc(x.name||'')} · 미지급 ${won(x.unpaid)}</p><div class="grid2"><label>결제 금액<input type="number" id="ep-a" min="1" max="${+x.unpaid}" value="${+x.unpaid}"></label><label>수단<select id="ep-m">${opt([['card','카드'],['bank','이체'],['cash','현금']])}</select></label></div><div class="row"><button type="button" data-x>취소</button><button class="pri">결제</button></div></form>`,null,1);
+  $('#exp2').onsubmit=e=>{e.preventDefault();const a=Math.min(num('ep-a'),+x.unpaid);if(!(a>0))return;const p={...exPay(x)};p[val('ep-m')]=(+p[val('ep-m')]||0)+a;put('exp',k,{...x,pay:p,unpaid:(+x.unpaid)-a,amount:exAmt(x)+a,log:[...(x.log||[]),{t:`미지급 ${won(a)} 결제`,at:today(),by:sname(meId)}]});close();toast('결제했어요.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-expay]');if(b)exPayForm(b.dataset.expay)});
+
+ROUTE_P.expquery='지출내역 조회';
 
 const okR=k=>!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
