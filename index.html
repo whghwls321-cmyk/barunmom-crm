@@ -662,6 +662,7 @@ function render(){
   derive();authCheck();drawGate();rMe();
   const f=RENDER[cur];if(f)f();
   if(ready&&S.settings.gcal&&S.settings.gcal.on)gcQueue();
+  if(ready&&!autoCancel.t){autoCancel.t=setInterval(autoCancel,6e5);setTimeout(autoCancel,3000)}
   if(ready&&!payMigrate.done&&(mode!=='db'||authOK))setTimeout(payMigrate,800);
   if(ready&&!notifyDaily.done){notifyDaily.done=1;setTimeout(notifyDaily,1500)}
   if(ready&&cur==='home'&&!briefAuto.done){briefAuto.done=1;setTimeout(briefAuto,300)}
@@ -1149,7 +1150,7 @@ let schView='week',schDay=null;const schOff=new Set();
 const schShell=(ty)=>()=>`<div class="head"><div><h1>${ty==='pt'?'개인레슨 스케줄':'그룹수업 스케줄'}</h1><div class="sub" id="sc-t"></div></div>
 <div class="seg"><button id="sc-prev" aria-label="이전">‹</button><button id="sc-now">오늘</button><button id="sc-next" aria-label="다음">›</button>
 <span class="seg" id="sc-view">${[['month','월'],['week','주'],['day','일']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${schView===k}">${l}</button>`).join('')}</span>
-${ty==='pt'?'<button id="sc-gc">'+gcBtn()+'</button>':''}${ty==='group'?'<button id="sc-copy">이번 주 시간표 다음 주로 복사</button>':''}<button class="pri" id="sc-new">${ty==='pt'?'레슨 예약':'수업 등록'}</button></div></div>
+${ty==='pt'?'<button id="sc-gc">'+gcBtn()+'</button>':''}${ty==='group'?'<button id="sc-bulk">일괄 변경</button>':''}${ty==='group'?'<button id="sc-copy">이번 주 시간표 다음 주로 복사</button>':''}<button class="pri" id="sc-new">${ty==='pt'?'레슨 예약':'수업 등록'}</button></div></div>
 <div class="schwrap"><aside class="schside"><h3>강사</h3><div id="sc-staff"></div><h3 style="margin-top:14px">집계</h3><div id="sc-sum" class="schsum"></div></aside>
 <div class="scroll" style="flex:1"><div id="cal"></div></div></div>`;
 const schBind=(ty)=>()=>{
@@ -1159,7 +1160,7 @@ const schBind=(ty)=>()=>{
   $('#sc-view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;schView=b.dataset.v;$$('#sc-view button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
   $('#sc-staff').onchange=e=>{const c=e.target.closest('input[data-sf]');if(!c)return;c.checked?schOff.delete(c.dataset.sf):schOff.add(c.dataset.sf);render()};
   $('#sc-new').onclick=()=>itemForm(null,schView==='day'?schDay:today(),'10:00',null,ty);
-  if($('#sc-copy'))$('#sc-copy').onclick=copyWeek;
+  if($('#sc-copy'))$('#sc-copy').onclick=copyWeek;if($('#sc-bulk'))$('#sc-bulk').onclick=grpBulk;
   if($('#sc-gc'))$('#sc-gc').onclick=gcPanel;
   $('#cal').addEventListener('click',e=>{if(e.target.closest('[data-item]'))return;
     const md2=e.target.closest('[data-mday]');if(md2){schDay=md2.dataset.mday;schView='day';$$('#sc-view button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='day'));render();return}
@@ -1259,6 +1260,32 @@ function gcPanel(){
 SHELL.sched=schShell('pt');BIND.sched=schBind('pt');RENDER.sched=schRender('pt');
 SHELL.gsched=schShell('group');BIND.gsched=schBind('group');RENDER.gsched=schRender('group');
 function findItem(key){const[d,id]=key.split('|');const doc=S.sched[d];return{d,id,it:doc&&(doc.items||[]).find(i=>i.id===id)}}
+/* ---------- 그룹수업 일괄 변경 (강사 일괄 변경 · 일괄 폐강) ---------- */
+function grpBulk(){const t=today();
+  const names=[...new Set(Object.values(S.sched).flatMap(d=>(d.items||[]).filter(i=>i.type==='group').map(i=>i.name||'그룹수업')))].sort();
+  modal(`<form id="gbf"><h2>그룹수업 일괄 변경</h2><div class="grid2">
+  <label>시작일<input type="date" id="gb-a" value="${t}"></label><label>종료일<input type="date" id="gb-b" value="${addD(t,27)}"></label>
+  <label>수업<select id="gb-n"><option value="">전체 수업</option>${opt(names)}</select></label><label>현재 강사<select id="gb-s"><option value="*">전체</option>${staffOpts('')}</select></label>
+  <label>요일<select id="gb-w"><option value="">전체 요일</option>${opt([...'일월화수목금토'].map((w,i)=>[String(i),w+'요일']))}</select></label>
+  <label>할 일<select id="gb-act">${opt([['staff','담당 강사 바꾸기'],['cx','폐강(일괄 취소)'],['open','폐강 취소(다시 열기)']])}</select></label>
+  <label id="gb-tl">바꿀 강사<select id="gb-t">${staffOpts('')}</select></label></div>
+  <div class="note" id="gb-c"></div><div class="row"><button type="button" data-x>취소</button><button class="pri">적용</button></div></form>`);
+  const pick=()=>{const a=val('gb-a'),b=val('gb-b'),n=val('gb-n'),s=val('gb-s'),w=val('gb-w'),R=[];
+    for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;if(w!==''&&String(pd(d).getDay())!==w)continue;
+      for(const it of(doc.items||[]))if(it.type==='group'&&(!n||(it.name||'그룹수업')===n)&&(s==='*'||it.staff===s))R.push([d,it])}return R};
+  const cnt=()=>{$('#gb-tl').hidden=val('gb-act')!=='staff';const R=pick();$('#gb-c').textContent=`대상 수업 ${R.length}개 · 예약 회원 ${R.reduce((x,[,i])=>x+(i.bk||[]).filter(b=>b.st!=='취소').length,0)}명`};
+  $('#gbf').oninput=cnt;$('#gbf').onchange=cnt;cnt();
+  $('#gbf').onsubmit=e=>{e.preventDefault();const R=pick();if(!R.length)return toast('대상 수업이 없어요.');const act=val('gb-act'),to=val('gb-t');
+    const go=()=>{const byD={};R.forEach(([d,it])=>{(byD[d]=byD[d]||[]).push(it.id)});
+      for(const[d,ids]of Object.entries(byD)){const doc=S.sched[d];put('sched',d,{items:(doc.items||[]).map(x=>ids.includes(x.id)?(act==='staff'?{...x,staff:to}:{...x,cx:act==='cx'}):x)})}
+      close();toast(`수업 ${R.length}개를 ${act==='staff'?sname(to)+' 강사로 바꿨어요':act==='cx'?'폐강했어요':'다시 열었어요'}.`)};
+    if(act==='cx')ask(`수업 ${R.length}개를 폐강할까요? 예약한 회원의 횟수는 묶이지 않아요.`,go,'폐강');else go()}}
+/* 자동 폐강: 센터 설정의 시간(기본 끔) 전에 최소 인원이 안 되면 폐강 */
+function autoCancel(){const c=cfg();const h=+c.autoCx||0;if(!h||!BOSS())return;const now=Date.now();
+  for(const d of[today(),addD(today(),1)]){const doc=S.sched[d];if(!doc)continue;let ch=false;
+    const items=(doc.items||[]).map(it=>{if(it.type!=='group'||it.cx||!it.min)return it;const st=pd(d);const[H,M]=it.time.split(':').map(Number);st.setHours(H,M);
+      const left=(st.getTime()-now)/36e5;const n=(it.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기').length;if(left<=h&&left>0&&n<it.min){ch=true;return{...it,cx:true,autoCx:Date.now()}}return it});
+    if(ch)put('sched',d,{items})}}
 function saveItem(d,it){const doc=S.sched[d]||{items:[]};put('sched',d,{items:[...(doc.items||[]).filter(x=>x.id!==it.id),it]})}
 function removeItem(d,id){const doc=S.sched[d];if(doc)put('sched',d,{items:doc.items.filter(x=>x.id!==id)})}
 const memberOpts=sel=>opt(Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,m])=>[k,m.name+' '+digits(m.phone).slice(-4)]),sel);
@@ -2497,12 +2524,12 @@ RENDER.stats=()=>{const t=today(),months=[...Array(12)].map((_,i)=>ds(new Date(p
 /* ---------- 센터관리 ---------- */
 SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(canAdm||mode!=='db')&&!window.BM_WEB?'<div class="panel" style="margin-bottom:14px;border-color:#004fec"><h2>새 서버로 옮기기</h2><p class="meta">직원이 claude.ai 계정 없이 쓰는 새 주소로 옮길 때, 지금 데이터를 한 파일로 내려받아요. 회원 개인정보가 들어 있으니 새 서버에 올린 뒤 파일은 지워 주세요.</p><button class="pri" id="exp-go">새 서버로 옮길 파일 내려받기</button></div>':''}
 <div class="cols"><form class="panel" id="cf2"><h2>기본 정보</h2><div class="grid2"><label>센터 이름<input id="ce-n"></label><label>운영 시작(시)<input type="number" id="ce-o" min="0" max="23"></label><label>운영 종료(시)<input type="number" id="ce-c" min="1" max="24"></label><label>락커 수<input type="number" id="ce-l" min="0" max="999"></label></div>
-<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><div class="row"><button class="pri">저장</button></div></form>
+<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><label style="margin-top:8px">그룹수업 자동 폐강 (최소 인원 미달 시)<select id="ce-ax"><option value="0">사용 안 함</option><option value="1">수업 1시간 전</option><option value="2">수업 2시간 전</option><option value="3">수업 3시간 전</option><option value="6">수업 6시간 전</option><option value="12">수업 12시간 전</option></select></label><div class="row"><button class="pri">저장</button></div></form>
 <div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원용 앱 (회원이 직접 예약·홀딩 신청)</li></ul></div></div>`;
 BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:Date.now(),cols:{}};COLS.forEach(c=>{if(!['pw','joinreq','staffself'].includes(c))o.cols[c]=S[c]});let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
   const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;$('#ce-o').value=c.open;$('#ce-c').value=c.closeH;$('#ce-l').value=c.lockers;$('#ce-r').value=c.rooms;
-  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r')});toast('저장했어요.')};
+  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r'),autoCx:+val('ce-ax')||0});toast('저장했어요.')};$('#ce-ax').value=String(cfg().autoCx||0);
   $('#ce-json').onclick=()=>copy(JSON.stringify(S),'전체 데이터를 복사했어요.')};
 RENDER.center=()=>{$('#ce-cnt').textContent=`회원 ${Object.keys(S.members).length}명 · 이용권 ${Object.keys(S.passes).length}건 · 결제 ${Object.keys(S.pays).length}건 · 상품 ${Object.keys(S.products).length}개 · 직원 ${Object.keys(S.staff).length}명`};
 
