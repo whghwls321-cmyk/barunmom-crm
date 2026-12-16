@@ -1649,25 +1649,34 @@ function checkin(mid){
 }
 function uncheck(cid,day){day=day||Object.keys(S.days).find(d=>(S.days[d].list||[]).some(c=>c.id===cid));if(!day)return;const doc=S.days[day];put('days',day,{list:doc.list.filter(c=>c.id!==cid)})}
 SHELL.bookings=()=>`<div class="head"><div><h1>예약 내역</h1><div class="sub" id="bk-s"></div></div><div class="seg"><button id="bk-csv">내역 복사</button></div></div>
-<div class="tools"><select id="bk-r" aria-label="기간">${opt([['month','이번 달'],['prev','지난 달'],['today','오늘'],['yday','어제'],['week','최근 1주'],['custom','직접 지정']])}</select><input type="date" id="bk-a" aria-label="시작일"><input type="date" id="bk-b" aria-label="종료일"><select id="bk-st" aria-label="상태">${opt([['','모든 상태'],'예약','출석','결석','자동결석','취소','대기'])}</select><select id="bk-sf" aria-label="강사"></select><input type="search" id="bk-q" placeholder="회원 이름" autocomplete="off"></div>
-<div class="tbl scroll"><table class="stack"><thead><tr><th>날짜</th><th>시간</th><th>회원</th><th>연락처</th><th>강사</th><th>수업·이용권</th><th>회차</th><th>잔여</th><th>상태</th></tr></thead><tbody id="bk-tb"></tbody></table></div>`;
+<div class="tools"><select id="bk-r" aria-label="기간">${opt([['today','오늘'],['yday','어제'],['week','최근 1주'],['month','이번 달(당월)'],['prev','지난 달(전월)'],['custom','직접 지정']])}</select><input type="date" id="bk-a" aria-label="시작일"><input type="date" id="bk-b" aria-label="종료일"><select id="bk-st" aria-label="상태">${opt([['','모든 상태'],'예약','출석','결석','자동결석','취소','대기'])}</select><select id="bk-sf" aria-label="강사"></select><input type="search" id="bk-q" placeholder="회원 이름·전화·수업·강사 검색" autocomplete="off"><select id="bk-ps" aria-label="페이지 당" style="width:auto">${opt([['20','20개씩'],['50','50개씩'],['100','100개씩']])}</select></div>
+<div class="tbl scroll"><table class="stack mstbl"><thead><tr>${BK_COLS.map(([k,l])=>`<th data-bks="${k}" class="sortable">${l}<i></i></th>`).join('')}</tr></thead><tbody id="bk-tb"></tbody></table></div><div class="mspg" id="bk-pg"></div>`;
+const BK_COLS=[['day','예약 날짜'],['time','예약 시간'],['m','예약 회원'],['ph','전화번호'],['sf','예약한 수업 또는 강사'],['pd','이용권 내역'],['seq','회차'],['rem','잔여횟수'],['pn','가격 정책'],['st','이용 상태'],['price','판매가']];
+let bkSort={k:'day',d:-1},bkPage=0;
 function bkRange(){const r=val('bk-r'),t=today(),m=t.slice(0,7);
   if(r==='today')return[t,t];if(r==='yday'){const y=addD(t,-1);return[y,y]}if(r==='week')return[addD(t,-6),t];
   if(r==='prev'){const d=new Date(+m.slice(0,4),+m.slice(5)-2,1),pm=d.getFullYear()+'-'+pad(d.getMonth()+1);return[pm+'-01',pm+'-31']}
   if(r==='custom')return[val('bk-a')||t,val('bk-b')||t];return[m+'-01',m+'-31']}
 function bkRows(){const[a,b]=bkRange(),st=val('bk-st'),sf=val('bk-sf'),q=val('bk-q').trim(),R=[];
   for(const[day,doc]of Object.entries(S.sched)){if(day<a||day>b)continue;for(const it of(doc.items||[])){if(sf&&it.staff!==sf)continue;
-    for(const bk of(it.bk||[])){const s2=it.cx?'취소':bst(bk,day);if(st&&s2!==st)continue;if(q&&!mname(bk.m).includes(q))continue;
-      const p=S.passes[bk.p],inf=p&&(D.byM[p.mid]||[]).find(x=>x.id===bk.p);
-      R.push({day,it,bk,st:s2,p,seq:D.seq[bk.id]||'',rem:inf&&inf.info.rem!==null?inf.info.rem:''})}}}
-  return R.sort((x,y)=>(y.day+y.it.time).localeCompare(x.day+x.it.time))}
-BIND.bookings=()=>{['bk-r','bk-a','bk-b','bk-st','bk-sf'].forEach(k=>$('#'+k).onchange=()=>RENDER.bookings());$('#bk-q').oninput=()=>RENDER.bookings();
-  $('#bk-csv').onclick=()=>{const R=bkRows();copy(['날짜\t시간\t회원\t연락처\t강사\t수업·이용권\t회차\t잔여\t상태',...R.map(r=>[r.day,r.it.time,mname(r.bk.m),phone(S.members[r.bk.m]&&S.members[r.bk.m].phone),sname(r.it.staff),r.p?r.p.name:(r.it.name||''),r.seq,r.rem,r.st].join('\t'))].join('\n'),`${R.length}건을 복사했어요. 엑셀에 붙여넣으세요.`)}};
+    for(const bk of(it.bk||[])){const s2=it.cx?'취소':bst(bk,day);if(st&&s2!==st)continue;const p=S.passes[bk.p],inf=p&&(D.byM[p.mid]||[]).find(x=>x.id===bk.p),mm=S.members[bk.m]||{};
+      const pr=p&&S.products[prodOfPass(p)],dd=pr&&pr.days?pr.days:(p&&p.start&&p.end?diff(p.start,p.end)+1:0);
+      const r={day,it,bk,st:s2,p,seq:D.seq[bk.id]||'',rem:inf&&inf.info.rem!==null?inf.info.rem:'',m:mname(bk.m),ph:phone(mm.phone),sf:it.type==='group'?(it.name||'')+' · '+sname(it.staff):sname(it.staff),
+        pd:p?`${p.cat||(pr&&pr.cat)||p.name}${dd?' '+dd+'일':''}${p.kind==='count'?' '+p.total+'회':''}`:(it.name||''),pn:p?p.name:'',price:p?(+p.price||0):'',time:it.time};
+      if(q&&![r.m,digits(mm.phone),r.sf,r.pd,r.pn].some(x=>String(x).includes(q)))continue;R.push(r)}}}
+  const{k,d}=bkSort;return R.sort((x,y)=>{const a=k==='day'?x.day+x.time:x[k],b=k==='day'?y.day+y.time:y[k];return(typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'ko'))*d||(y.day+y.time).localeCompare(x.day+x.time)})}
+BIND.bookings=()=>{if(!BIND.bookings.v){BIND.bookings.v=1;$('#bk-r').value='today'}['bk-r','bk-a','bk-b','bk-st','bk-sf','bk-ps'].forEach(k=>$('#'+k).onchange=()=>{bkPage=0;RENDER.bookings()});$('#bk-q').oninput=()=>{bkPage=0;RENDER.bookings()};
+  $$('[data-bks]').forEach(th=>th.onclick=()=>{const k=th.dataset.bks;bkSort=bkSort.k===k?{k,d:-bkSort.d}:{k,d:1};RENDER.bookings()});
+  $('#bk-pg').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){bkPage=+b.dataset.pg;RENDER.bookings()}};
+  $('#bk-csv').onclick=()=>{const R=bkRows();copy([BK_COLS.map(c=>c[1]).join('\t'),...R.map(r=>[r.day,r.time,r.m,r.ph,r.sf,r.pd,r.seq,r.rem,r.pn,r.st,r.price].join('\t'))].join('\n'),`${R.length}건을 복사했어요. 엑셀에 붙여넣으세요.`)}};
 RENDER.bookings=()=>{const c=val('bk-r')==='custom';$('#bk-a').style.display=$('#bk-b').style.display=c?'':'none';
   const sel=$('#bk-sf'),v=sel.value;sel.innerHTML='<option value="">모든 강사</option>'+staffOpts(v);
   const R=bkRows(),cnt=k=>R.filter(r=>r.st===k).length;
   $('#bk-s').textContent=`${R.length}건 · 예약 ${cnt('예약')} · 출석 ${cnt('출석')} · 결석 ${cnt('결석')+cnt('자동결석')} · 취소 ${cnt('취소')}`;
-  $('#bk-tb').innerHTML=R.length?R.slice(0,500).map(r=>`<tr><td>${esc(r.day)} (${wd(r.day)})</td><td>${esc(r.it.time)}</td><td><a href="#bookings" data-open="${esc(r.bk.m)}">${esc(mname(r.bk.m))}</a></td><td>${esc(phone(S.members[r.bk.m]&&S.members[r.bk.m].phone))}</td><td>${esc(sname(r.it.staff))}</td><td>${esc(r.p?r.p.name:(r.it.name||''))}</td><td>${r.seq&&r.p?esc(r.seq+'/'+r.p.total):''}</td><td>${esc(r.rem)}</td><td>${chip(r.st)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">예약 내역이 없어요.</td></tr>'};
+  const ps=+val('bk-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(bkPage>=np)bkPage=np-1;
+  $$('[data-bks]').forEach(th=>{th.querySelector('i').textContent=bkSort.k===th.dataset.bks?(bkSort.d>0?' ▲':' ▼'):''});
+  $('#bk-tb').innerHTML=R.length?R.slice(bkPage*ps,bkPage*ps+ps).map(r=>`<tr><td>${esc(r.day)} (${wd(r.day)})</td><td>${esc(r.time)}</td><td><a href="#bookings" data-open="${esc(r.bk.m)}">${esc(r.m)}</a></td><td>${esc(r.ph)}</td><td>${esc(r.sf)}</td><td>${esc(r.pd)}</td><td>${r.seq&&r.p?esc(r.seq+'/'+r.p.total):''}</td><td>${r.rem!==''?esc(r.rem)+'회':''}</td><td>${esc(r.pn)}</td><td>${chip(r.st)}</td><td>${r.price!==''?won(r.price):''}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">예약 내역이 없어요.</td></tr>';
+  $('#bk-pg').innerHTML=np>1?[...new Set([0,...[...Array(11).keys()].map(i=>bkPage-5+i),np-1])].filter(i=>i>=0&&i<np).map(i=>`<button class="${i===bkPage?'on':''}" data-pg="${i}">${i+1}</button>`).join(''):''};
 
 /* ---------- 고객관리: 회원검색 (바디코디 상세검색과 같은 조건·동작) ---------- */
 const SRC_BC=['전단지','간판','현수막','워크인','회원추천','지인추천','블로그','페이스북','인스타그램','홈페이지','온라인배너','인터넷 검색','키워드 광고','기업제휴','재등록','기타'];
