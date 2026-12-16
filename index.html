@@ -1598,7 +1598,7 @@ function msRows(){
     if(f.mst&&m.staff!==f.mst)continue;
     if(f.pst&&!base.some(p=>p.trainer===f.pst))continue;
     if(f.tst&&!(D.lessons[id]||[]).some(x=>x.st==='출석'&&x.it.staff===f.tst&&(!f.tA||x.day>=f.tA)&&(!f.tB||x.day<=f.tB)))continue;
-    const isV=p=>live(p.info.st)||p.info.st==='예정',spv=sp.filter(isV),spx=spv.length?spv:sp;const ends=all.map(p=>p.end).filter(Boolean).sort(),lastEnd=ends[ends.length-1]||'';
+    const isV=p=>live(p.info.st)||p.info.st==='예정',spv=sp.filter(isV),spx=spv.length?spv:sp;const ends=(valid.length?valid:all).map(p=>p.end).filter(Boolean).sort(),lastEnd=ends[ends.length-1]||'';
     if(f.exA||f.exB){if(f.exT==='each'?!sp.some(p=>msIn(p.end,f.exA,f.exB)):!msIn(lastEnd,f.exA,f.exB))continue}
     const lv=D.last[id]||'';if((f.lvA||f.lvB)&&!msIn(lv,f.lvA,f.lvB))continue;
     const pd2=pays.filter(p=>+p.amount>0).map(p=>p.date).filter(Boolean).sort();
@@ -1619,7 +1619,7 @@ function msRows(){
     const ps=pays.filter(p=>(!passF||ids.has(p.pid))&&(!pa||(p.date||'')>=pa)&&(!pb||(p.date||'')<=pb));
     const paySum=ps.length||pa||passF?ps.reduce((a,p)=>a+(+p.amount||0),0):(+m.paidTotal||0);
     if(f.payOp&&f.payN!==''&&(f.payOp==='ge'?paySum<+f.payN:paySum>+f.payN))continue;
-    const ve=spv.map(p=>p.end).sort()[0]||spx.map(p=>p.end).sort().pop()||'';
+    const ve=spx.map(p=>p.end).filter(Boolean).sort().pop()||'';
     out.push({id,m,sp,age:ag,lastEnd,spEnd:ve,rem:cp.length?rem:'',vc,paySum,fp,lp,lv,pinfo:spx.length?spx[0].name+(spx.length>1?` 외 ${spx.length-1}개`:''):''});
   }
   const K={name:r=>r.m.name||'',g:r=>r.m.gender||'',age:r=>r.age===''?-1:r.age,birth:r=>r.m.birth||'',phone:r=>digits(r.m.phone),point:r=>+r.m.points||0,fp:r=>r.fp,lp:r=>r.lp,pass:r=>r.pinfo,lastEnd:r=>r.lastEnd,spEnd:r=>r.spEnd,rem:r=>r.rem===''?-1:r.rem,lv:r=>r.lv,vc:r=>r.vc,grp:r=>r.m.group||'',sms:r=>r.m.smsOff?1:0,staff:r=>sname(r.m.staff),no:r=>+r.m.no||0,joined:r=>r.m.joined||'',pay:r=>r.paySum};
