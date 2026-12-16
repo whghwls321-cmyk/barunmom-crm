@@ -407,6 +407,7 @@ button.lk{background:none;border:0;color:#666}button.pv{background:#efe9ff;color
 .pmc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.pmct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
 .optbl th{width:40px;text-align:left}.optbl td{padding:4px 6px}.optbl input[type=time]{width:120px}
 .opcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}.opcal b{text-align:center;font-size:12px;color:var(--mut)}.opcal button{min-height:34px;padding:0}.opcal button.on{background:#e0322b;color:#fff;border-color:#e0322b}.opcal button.td{outline:2px solid var(--blue)}
+.dbx-c{display:flex;flex-direction:column;gap:6px}.dbx-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dbx-big{font-size:28px;font-weight:800;color:var(--pri,#2563eb)}.dbx-r{display:grid;grid-template-columns:1fr auto 70px;gap:8px;align-items:center;font-size:13px;border-top:1px solid var(--line,#e5e7eb);padding-top:6px}.dbx-r em{font-style:normal;text-align:right}.dbx-r em.up{color:#16a34a}.dbx-r em.dn{color:#dc2626}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1873,9 +1874,9 @@ function msRows(){
     const paySum=ps.length||pa||passF?ps.reduce((a,p)=>a+(+p.amount||0),0):(+m.paidTotal||0);
     if(f.payOp&&f.payN!==''&&(f.payOp==='ge'?paySum<+f.payN:paySum>+f.payN))continue;
     const ve=spx.map(p=>p.end).filter(Boolean).sort().pop()||'';
-    out.push({id,m,sp,age:ag,lastEnd,spEnd:ve,rem:cp.length?rem:'',vc,paySum,fp,lp,lv,pinfo:spx.length?spx[0].name+(spx.length>1?` 외 ${spx.length-1}개`:''):''});
+    out.push({id,m,sp,remVal:all.reduce((a,x)=>a+passRemVal(x),0),age:ag,lastEnd,spEnd:ve,rem:cp.length?rem:'',vc,paySum,fp,lp,lv,pinfo:spx.length?spx[0].name+(spx.length>1?` 외 ${spx.length-1}개`:''):''});
   }
-  const K={name:r=>r.m.name||'',g:r=>r.m.gender||'',age:r=>r.age===''?-1:r.age,birth:r=>r.m.birth||'',phone:r=>digits(r.m.phone),point:r=>+r.m.points||0,fp:r=>r.fp,lp:r=>r.lp,pass:r=>r.pinfo,lastEnd:r=>r.lastEnd,spEnd:r=>r.spEnd,rem:r=>r.rem===''?-1:r.rem,lv:r=>r.lv,vc:r=>r.vc,grp:r=>r.m.group||'',sms:r=>r.m.smsOff?1:0,staff:r=>sname(r.m.staff),no:r=>+r.m.no||0,joined:r=>r.m.joined||'',pay:r=>r.paySum};
+  const K={name:r=>r.m.name||'',g:r=>r.m.gender||'',age:r=>r.age===''?-1:r.age,birth:r=>r.m.birth||'',phone:r=>digits(r.m.phone),point:r=>+r.m.points||0,fp:r=>r.fp,lp:r=>r.lp,pass:r=>r.pinfo,lastEnd:r=>r.lastEnd,spEnd:r=>r.spEnd,rem:r=>r.rem===''?-1:r.rem,lv:r=>r.lv,vc:r=>r.vc,grp:r=>r.m.group||'',sms:r=>r.m.smsOff?1:0,staff:r=>sname(r.m.staff),no:r=>+r.m.no||0,joined:r=>r.m.joined||'',pay:r=>r.paySum,rv:r=>r.remVal};
   const k=K[msSortK]||K.name;
   return out.sort((a,b)=>{const x=k(a),y=k(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko'))*msSortD||(a.m.name||'').localeCompare(b.m.name||'','ko')});
 }
@@ -1933,7 +1934,7 @@ SHELL.members=()=>`<div class="head"><div><h1>회원 검색</h1><div class="sub"
 <div class="msbulk"><button type="button" id="m-csv">검색된 전체 회원 엑셀 다운로드</button><span class="sep">|</span><button type="button" id="mb-sms">회원 문자 전송</button><button type="button" id="mb-staff">담당자 일괄 변경</button><span class="sep">|</span><button type="button" id="mb-ct">전자계약서 작성</button><button type="button" id="mb-ext">만료일 연장</button><button type="button" id="mb-grp">그룹 추가</button><button type="button" id="mb-del">회원 삭제</button><span class="grow"></span><span class="note" id="ms-at"></span></div>
 <div id="ms-msg"></div>
 <div class="row" style="align-items:center"><b id="ms-cnt"></b><span class="note" id="ms-selc"></span><span class="grow"></span><select id="ms-per" aria-label="페이지당">${opt([[25,'25개'],[50,'50개'],[100,'100개']],msPer)}</select></div>
-<div class="tbl scroll"><table class="mstbl"><thead><tr><th><input type="checkbox" id="ms-all" aria-label="이 페이지 전체 선택"></th>${[['name','이름'],['g','성별'],['age','나이'],['birth','생년월일'],['phone','전화번호'],['point','포인트'],['fp','첫 결제일'],['lp','최근 결제일'],['pass','이용권 정보'],['lastEnd','최종 만료일'],['spEnd','검색한 이용권 만료일'],['rem','잔여횟수 합계'],['lv','최근 방문일'],['vc','누적 방문 수'],['grp','그룹'],['sms','SMS'],['staff','담당자'],['no','회원번호'],['joined','등록일'],['pay','총 결제금액']].map(([k,l])=>`<th data-sk="${k}">${l}${msSortK===k?(msSortD>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody id="m-tb"></tbody></table></div>
+<div class="tbl scroll"><table class="mstbl"><thead><tr><th><input type="checkbox" id="ms-all" aria-label="이 페이지 전체 선택"></th>${[['name','이름'],['g','성별'],['age','나이'],['birth','생년월일'],['phone','전화번호'],['point','포인트'],['fp','첫 결제일'],['lp','최근 결제일'],['pass','이용권 정보'],['lastEnd','최종 만료일'],['spEnd','검색한 이용권 만료일'],['rem','잔여횟수 합계'],['lv','최근 방문일'],['vc','누적 방문 수'],['grp','그룹'],['sms','SMS'],['staff','담당자'],['no','회원번호'],['joined','등록일'],['pay','총 결제금액'],['rv','이용권 잔여금액 합계']].map(([k,l])=>`<th data-sk="${k}">${l}${msSortK===k?(msSortD>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody id="m-tb"></tbody></table></div>
 <div class="mspg" id="m-more"></div>`;
 function msRun(keepPage){msLast=msRows();if(!keepPage)msPage=1;const d=new Date();msAt=`${today()} ${pad(d.getHours())}시${pad(d.getMinutes())}분`;msDraw()}
 function msTargets(){const L=msLast.filter(r=>msSel.has(r.id));return L.length?L:null}
@@ -1947,7 +1948,7 @@ function msDraw(){
   $('#ms-selc').textContent=msSel.size?` · ${msSel.size}명 선택됨`:'';
   const pages=Math.max(1,Math.ceil(R.length/msPer));if(msPage>pages)msPage=pages;
   const P=R.slice((msPage-1)*msPer,msPage*msPer);
-  $('#m-tb').innerHTML=P.length?P.map(r=>{const m=r.m;return`<tr class="click" tabindex="0" data-open="${esc(r.id)}"><td><input type="checkbox" data-sel="${esc(r.id)}" ${msSel.has(r.id)?'checked':''} aria-label="선택"></td><td><b>${esc(m.name)}</b></td><td>${esc(m.gender||'')}</td><td>${r.age}</td><td>${esc(m.birth||'')}</td><td>${esc(phone(m.phone))}</td><td>${(+m.points||0).toLocaleString()}</td><td>${esc(r.fp)}</td><td>${esc(r.lp)}</td><td>${esc(r.pinfo)}</td><td>${esc(r.lastEnd)}</td><td>${esc(r.spEnd)}</td><td>${r.rem}</td><td>${esc(r.lv)}</td><td>${r.vc}</td><td>${esc(m.group||'')}</td><td>${m.smsOff?'미동의':'동의'}</td><td>${esc(sname(m.staff))}</td><td>${esc(m.no||'')}</td><td>${esc(m.joined||'')}</td><td>${won(r.paySum)}</td></tr>`}).join(''):`<tr><td colspan="21" class="empty">${ready?'조건에 맞는 데이터가 없습니다':'불러오는 중…'}</td></tr>`;
+  $('#m-tb').innerHTML=P.length?P.map(r=>{const m=r.m;return`<tr class="click" tabindex="0" data-open="${esc(r.id)}"><td><input type="checkbox" data-sel="${esc(r.id)}" ${msSel.has(r.id)?'checked':''} aria-label="선택"></td><td><b>${esc(m.name)}</b></td><td>${esc(m.gender||'')}</td><td>${r.age}</td><td>${esc(m.birth||'')}</td><td>${esc(phone(m.phone))}</td><td>${(+m.points||0).toLocaleString()}</td><td>${esc(r.fp)}</td><td>${esc(r.lp)}</td><td>${esc(r.pinfo)}</td><td>${esc(r.lastEnd)}</td><td>${esc(r.spEnd)}</td><td>${r.rem}</td><td>${esc(r.lv)}</td><td>${r.vc}</td><td>${esc(m.group||'')}</td><td>${m.smsOff?'미동의':'동의'}</td><td>${esc(sname(m.staff))}</td><td>${esc(m.no||'')}</td><td>${esc(m.joined||'')}</td><td>${won(r.paySum)}</td><td>${won(r.remVal)}</td></tr>`}).join(''):`<tr><td colspan="22" class="empty">${ready?'조건에 맞는 데이터가 없습니다':'불러오는 중…'}</td></tr>`;
   $('#ms-all').checked=P.length>0&&P.every(r=>msSel.has(r.id));
   const nums=[];const s=Math.max(1,msPage-4),e=Math.min(pages,s+9);for(let i=s;i<=e;i++)nums.push(i);
   $('#m-more').innerHTML=`<button data-pg="1" aria-label="처음">«</button><button data-pg="${Math.max(1,msPage-1)}" aria-label="이전">‹</button>${nums.map(i=>`<button data-pg="${i}" class="${i===msPage?'on':''}">${i}</button>`).join('')}<button data-pg="${Math.min(pages,msPage+1)}" aria-label="다음">›</button><button data-pg="${pages}" aria-label="끝">»</button><span class="note">${msPage}/${pages} 페이지 · ${R.length}건</span>${R.length?` <button type="button" id="ms-selall" class="lnk">검색된 ${R.length}명 모두 선택</button>`:''}${msSel.size?` <button type="button" id="ms-selnone" class="lnk">선택 해제</button>`:''}`;
@@ -1978,9 +1979,9 @@ BIND.members=()=>{
   $('#m-tb').addEventListener('click',e=>{const c=e.target.closest('[data-sel]');if(c){e.stopPropagation();c.checked?msSel.add(c.dataset.sel):msSel.delete(c.dataset.sel);$('#ms-selc').textContent=msSel.size?` · ${msSel.size}명 선택됨`:'';return}},true);
   $('#m-new').onclick=()=>memberForm();$('#m-import').onclick=importForm;
   $('#m-csv').onclick=()=>{if(!can('excel'))return toast('엑셀 권한이 없어요.');const R=msLast;
-    const H=['이름','성별','나이','생년월일','전화번호','포인트','첫 결제일','최근 결제일','이용권 정보','최종 만료일','검색한 이용권 만료일','잔여횟수 합계','최근 방문일','누적 방문 수','그룹','SMS','담당자','회원번호','등록일','총 결제금액','유입경로'];
+    const H=['이름','성별','나이','생년월일','전화번호','포인트','첫 결제일','최근 결제일','이용권 정보','최종 만료일','검색한 이용권 만료일','잔여횟수 합계','최근 방문일','누적 방문 수','그룹','SMS','담당자','회원번호','등록일','총 결제금액','유입경로','이용권 잔여금액'];
     const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-    const csv='﻿'+[H,...R.map(r=>[r.m.name,r.m.gender,r.age,r.m.birth,phone(r.m.phone),+r.m.points||0,r.fp,r.lp,r.pinfo,r.lastEnd,r.spEnd,r.rem,r.lv,r.vc,r.m.group,r.m.smsOff?'미동의':'동의',sname(r.m.staff),r.m.no,r.m.joined,r.paySum,r.m.source])].map(a=>a.map(q).join(',')).join('\r\n');
+    const csv='﻿'+[H,...R.map(r=>[r.m.name,r.m.gender,r.age,r.m.birth,phone(r.m.phone),+r.m.points||0,r.fp,r.lp,r.pinfo,r.lastEnd,r.spEnd,r.rem,r.lv,r.vc,r.m.group,r.m.smsOff?'미동의':'동의',sname(r.m.staff),r.m.no,r.m.joined,r.paySum,r.m.source,r.remVal])].map(a=>a.map(q).join(',')).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`회원검색_${today()}_${R.length}명.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(`${R.length}명을 엑셀 파일로 내려받았어요.`)};
   const need=()=>{const T=msTargets();if(!T)toast('목록 왼쪽 네모 칸으로 회원을 먼저 선택해 주세요.');return T};
   $('#mb-sms').onclick=()=>{const T=need();if(!T)return;const ok=T.filter(r=>!r.m.smsOff&&digits(r.m.phone).length>=10),no=T.length-ok.length,nums=ok.map(r=>digits(r.m.phone));
@@ -3624,6 +3625,47 @@ function gsCancel(k){const p=S.pays[k];if(!p)return;const amt=+p.amount||0;
     if($('#gsc-st').checked&&g&&g.stock!==''&&g.stock!=null){left=+g.stock+(+p.qty||1);put('goods',p.gid,{...g,stock:left})}
     put('pays',uid(),{mid:p.mid,mname:p.mname,gid:p.gid,qty:-(+p.qty||1),unit:p.unit,list:-(+p.list||amt),item:p.item+' '+val('gsc-k'),amount:-a,method:val('gsc-m'),type:'일반 상품',gk:val('gsc-k'),ref:k,stockAfter:left,staff:meId,note:val('gsc-n'),date:today(),at:Date.now()});
     close();toast(kd+' 처리했어요.')}}
+/* ===== v4: 잔여금액 + 경영 대시보드 요약 (바디코디식) ===== */
+function passRemVal(p){const i=p.info||pinfo(p,D.used,D.resv,D.t);if(!i||i.st==='환불'||i.st==='만료')return 0;const pr=+p.price||0;if(!pr)return 0;let v;
+  if(p.kind==='count'){const T=+p.total||0;if(!T||!(i.rem>0))return 0;v=pr*i.rem/T}else{if(!p.start||!p.end)return 0;const T=diff(p.start,p.end)+1,s=D.t>p.start?D.t:p.start,R=diff(s,p.end)+1;v=T>0?pr*Math.max(0,Math.min(T,R))/T:0}
+  return Math.round(v/100)*100}
+function remSummary(){const C={place:['회원권',0,0,0],lesson:['개인레슨',0,0,0],group:['그룹수업',0,0,0],locker:['락커',0,0,0],opt:['기타 옵션',0,0,0]};
+  for(const[id,p]of Object.entries(S.passes)){const v=passRemVal({id,...p});if(!v)continue;const k=p.use==='lesson'?'lesson':p.use==='group'?'group':p.use==='locker'?'locker':p.use==='option'?'opt':'place';C[k][1]+=v;C[k][2]++;C[k][3]+=+p.unpaid||0}
+  const L=Object.values(C);return{tot:L.reduce((a,c)=>a+c[1],0),n:L.reduce((a,c)=>a+c[2],0),up:L.reduce((a,c)=>a+c[3],0),L}}
+const dbxNet=(a,b)=>Object.values(S.pays).reduce((s,p)=>!slIsGoods(p)&&(p.date||'')>=a&&(p.date||'')<=b?s+(+p.amount||0):s,0);
+const dbxKw=v=>{const a=Math.abs(v),s=v<0?'-':'';if(a>=1e8)return s+'₩'+(a/1e8).toFixed(1).replace(/\.0$/,'')+'억';if(a>=1e7)return s+'₩'+Math.floor(a/1e7)+'천'+(Math.floor(a%1e7/1e6)?Math.floor(a%1e7/1e6)+'백':'')+'만';if(a>=1e6)return s+'₩'+Math.floor(a/1e6)+'백만';if(a>=1e4)return s+'₩'+Math.floor(a/1e4)+'만';return s+'₩'+a.toLocaleString('ko-KR')};
+const dbxPct=(a,b)=>b?((a-b)/b*100):null;const dbxPctS=x=>x===null?'-':(x>=0?'+':'')+x.toFixed(1)+'%';
+let dbxShort=true;
+function dbxRender(){const el=$('#dbx');if(!el)return;const t=D.t||today(),W=k=>dbxShort?dbxKw(k):won(k);
+  const d0=pd(t),wd0=(d0.getDay()+6)%7,mon=addD(t,-wd0),D1=+t.slice(8),ym=t.slice(0,7);
+  const today_=dbxNet(t,t),yday=dbxNet(addD(t,-1),addD(t,-1));let sw=0;for(let i=1;i<=13;i++)sw+=dbxNet(addD(t,-7*i),addD(t,-7*i));const avgW=sw/13;
+  const week=dbxNet(mon,t),pweek=dbxNet(addD(mon,-7),addD(t,-7));let s3w=0;for(let i=1;i<=13;i++)s3w+=dbxNet(addD(mon,-7*i),addD(t,-7*i));const avg3w=s3w/13;
+  const mAgo=k=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1-k,1);return ds(d).slice(0,7)},mEnd=m=>ds(new Date(+m.slice(0,4),+m.slice(5),0)),mDay=(m,dd)=>{const e=mEnd(m);return m+'-'+pad(Math.min(dd,+e.slice(8)))};
+  const month=dbxNet(ym+'-01',t),pm=mAgo(1),pmonthSame=dbxNet(pm+'-01',mDay(pm,D1));let s3m=0;for(let k=1;k<=3;k++){const m=mAgo(k);s3m+=dbxNet(m+'-01',mDay(m,D1))}const avg3m=s3m/3;
+  const nd=+mEnd(ym).slice(8),proj=month/D1*nd,pmFull=dbxNet(pm+'-01',mEnd(pm));let f3=0;for(let k=1;k<=3;k++){const m=mAgo(k);f3+=dbxNet(m+'-01',mEnd(m))}const avgF3=f3/3;
+  let best=[0,''];for(let k=1;k<=12;k++){const m=mAgo(k),v=dbxNet(m+'-01',mEnd(m));if(v>best[0])best=[v,m]}
+  const R=remSummary();
+  const st=staffList(false).map(([k,s])=>[k,s.name,Object.values(S.pays).filter(p=>!slIsGoods(p)&&(p.date||'').startsWith(ym)&&(p.staff||'')===k).reduce((a,p)=>a+(+p.amount||0),0),Object.values(S.pays).filter(p=>!slIsGoods(p)&&(p.date||'').startsWith(ym)&&(p.staff||'')===k&&p.pid&&S.passes[p.pid]&&S.passes[p.pid].use==='lesson').reduce((a,p)=>a+(+p.amount||0),0)]).sort((a,b)=>b[2]-a[2]);
+  const stTot=st.reduce((a,x)=>a+x[2],0),stPT=st.reduce((a,x)=>a+x[3],0),stAvg=st.length?stTot/st.length:0,above=st.filter(x=>x[2]>=stAvg&&x[2]>0).length;
+  const cmp=(l,v,base)=>`<div class="dbx-r"><span>${l}</span><b>${W(v)}</b><em class="${base===null?'':base>=0?'up':'dn'}">${dbxPctS(base)}</em></div>`;
+  const card=(h,sub,big,rows,msg)=>`<div class="panel dbx-c"><div class="dbx-h"><b>${h}</b><span class="note">${sub}</span></div><div class="dbx-big">${big}</div>${rows}${msg?`<p class="note">${msg}</p>`:''}</div>`;
+  const msg=(lab,x)=>x===null?'':`${x>=0?'📈':'📉'} ${lab} 대비 ${dbxPctS(x)} ${x>=0?'증가':'감소'}`;
+  el.innerHTML=`<div class="head"><div><h1>${esc(cfg().name||APP)} 대시보드</h1><div class="sub">실시간 매출 현황과 주요 지표 · ${esc(t)} 기준 · 이용권 매출(일반 상품 제외, 환불 차감)</div></div><div class="seg"><label class="ck"><input type="checkbox" id="dbx-s" ${dbxShort?'checked':''}> 축약 금액</label></div></div>
+  <h2>실시간 매출</h2><div class="cols3">
+  ${card('오늘',`${t.replace(/-/g,'.')}(${wd(t)})`,W(today_),cmp('어제 총 매출액',yday,dbxPct(today_,yday))+cmp(`최근 3개월 ${wd(t)}요일 평균 매출`,avgW,dbxPct(today_,avgW)),msg(`최근 3개월 ${wd(t)}요일 평균 매출`,dbxPct(today_,avgW)))}
+  ${card('이번주',`${mon.replace(/-/g,'.')} - ${t.replace(/-/g,'.')}`,W(week),cmp(`전주 같은 기간 매출`,pweek,dbxPct(week,pweek))+cmp('최근 3개월 같은 기간 평균 매출',avg3w,dbxPct(week,avg3w)),msg('최근 3개월 같은 기간 평균 매출',dbxPct(week,avg3w)))}
+  ${card('이번달',ym.replace('-','.'),W(month),cmp(`전달 1~${D1}일 매출`,pmonthSame,dbxPct(month,pmonthSame))+cmp(`최근 3개월 1~${D1}일 평균 매출`,avg3m,dbxPct(month,avg3m)),msg(`최근 3개월 1~${D1}일 평균 매출`,dbxPct(month,avg3m)))}</div>
+  <div class="cols"><div class="panel dbx-c"><div class="dbx-h"><b>잔여금액</b><span class="note">${esc(t)} 조회 기준 · 남은 횟수(기간) × 판매가</span></div><div class="dbx-big">${W(R.tot)}</div><p class="note">잔여 이용권 ${R.n}건 · 그중 미수금 ${W(R.up)}</p>
+   <table class="mstbl"><tbody>${R.L.map(c=>`<tr><td>${c[0]}</td><td class="num">${c[2]}건</td><td class="num">${W(c[1])}${c[3]?` <small class="note">미수금 ${W(c[3])}</small>`:''}</td><td class="num">${R.tot?(c[1]/R.tot*100).toFixed(1):'0.0'}%</td></tr>`).join('')}</tbody></table><p class="note"><a href="#members">회원 검색</a>의 「이용권 잔여금액 합계」 열에서 회원별로 볼 수 있어요.</p></div>
+  <div class="panel dbx-c"><div class="dbx-h"><b>일누적 매출 추이</b></div><div class="dbx-big">${W(month)} <small class="note">${+ym.slice(5)}월 1~${D1}일 누적</small></div>
+   ${cmp('전월 동기간 대비',pmonthSame,dbxPct(month,pmonthSame))}${cmp(`3개월 평균 대비 (1~${D1}일)`,avg3m,dbxPct(month,avg3m))}<div class="dbx-r"><span>월말 예상 매출 (일평균 ${W(Math.round(month/D1))})</span><b>${W(Math.round(proj))}</b><em></em></div><div class="dbx-r"><span>전월 동기간 누적 (${pm.replace('-','년 ')}월 1~${D1}일)</span><b>${W(pmonthSame)}</b><em></em></div></div></div>
+  <div class="cols"><div class="panel dbx-c"><div class="dbx-h"><b>월 매출 추이</b></div>${cmp(`전월 매출 (${+pm.slice(5)}월)`,pmFull,dbxPct(month,pmFull))}${cmp('최근 3개월 평균',Math.round(avgF3),dbxPct(month,avgF3))}<div class="dbx-r"><span>최근 12개월 최고 월매출</span><b>${W(best[0])}</b><em>${best[1]?best[1].slice(2,4)+'년 '+(+best[1].slice(5))+'월':''}</em></div></div>
+  <div class="panel dbx-c"><div class="dbx-h"><b>임직원 성과</b><span class="note">이번 달 · 판매 담당 기준</span></div><div class="dbx-r"><span>총 임직원</span><b>${st.length}명</b><em>평균 이상 ${above}명 (${st.length?Math.round(above/st.length*100):0}%)</em></div>
+   <div class="dbx-r"><span>TOP 3 (총 매출 기준)</span><b>${st.slice(0,3).map((x,i)=>`${['🥇','🥈','🥉'][i]} ${esc(x[1])} ${W(x[2])}`).join(' · ')||'-'}</b><em></em></div>
+   <div class="dbx-r"><span>1인당 월 평균 총 매출</span><b>${W(Math.round(stAvg))}</b><em></em></div><div class="dbx-r"><span>1인당 월 평균 PT 매출</span><b>${W(st.length?Math.round(stPT/st.length):0)}</b><em>PT 비중 ${stTot?Math.round(stPT/stTot*100):0}%</em></div></div></div>
+  <h2 style="margin-top:18px">자세히 보기</h2>`;
+  $('#dbx-s').onchange=()=>{dbxShort=$('#dbx-s').checked;dbxRender()}}
+{const _s=SHELL.dash,_r=RENDER.dash;SHELL.dash=()=>`<div id="dbx"></div>`+_s();RENDER.dash=(...a)=>{try{dbxRender()}catch(e){console.error(e)}return _r(...a)}}
 
 ROUTE_P.expquery='지출내역 조회';
 
