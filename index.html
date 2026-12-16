@@ -904,7 +904,7 @@ const dbGroup=(L,f)=>{const o={};L.forEach(p=>{const k=f(p)||'기타';o[k]=(o[k]
 const dbBars=(rows,tot)=>rows.length?`<div class="dbb">${rows.map(([k,v])=>`<div class="dbr"><span class="dbl">${esc(k)}</span><span class="dbt"><i style="width:${tot?Math.max(2,Math.round(Math.abs(v)/tot*100)):0}%"></i></span><b>${won(v)}</b><small>${tot?Math.round(v/tot*100):0}%</small></div>`).join('')}</div>`:'<div class="empty">매출이 없어요.</div>';
 const dbCat=p=>{if(p.type==='일반 상품')return'일반 상품';const ps=p.pid&&S.passes[p.pid];if(!ps)return'기타';const c=catOfPass(ps);return({lesson:'개인레슨',group:'그룹수업',entry:'회원권(시설이용)',option:'옵션'})[c]||'기타'};
 const dbPct=(a,b)=>b?`${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}%`:'-';
-function dbLessons(sid,a,b){let n=0;for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;for(const it of(doc.items||[])){if(it.cx||it.type!=='pt'||(sid&&it.staff!==sid))continue;for(const bk of(it.bk||[])){const st=bst(bk,d);if(st==='출석'||st==='결석'||st==='자동결석')n++}}}return n}
+function dbLessons(sid,a,b){let n=0;for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;for(const it of(doc.items||[])){if(it.cx||it.type!=='pt'||(sid&&it.staff!==sid))continue;for(const bk of(it.bk||[])){const st=bst(bk,d,it);if(st==='출석'||st==='결석'||st==='자동결석')n++}}}return n}
 RENDER.dash=()=>{if(!$('#db-body'))return;const t=today(),ym=t.slice(0,7);
   $('#db-sub').textContent=`${cfg().name} · ${t.replace(/-/g,'.')} 기준 · 결제 금액 기준`;
   if(dbTab==='sales'){
@@ -997,7 +997,7 @@ RENDER.home=()=>{
     const items=((S.sched[hDay]&&S.sched[hDay].items)||[]).filter(i=>i.type===hTab&&!i.cx&&(!isTrainer()||hTab==='group'||i.staff===meId)).sort((a,b)=>a.time.localeCompare(b.time));
     if(hTab==='pt'){$('#hm-th').innerHTML=th([['시간','12%'],['회원',''],['이용권',''],['강사','14%'],['상태','12%']]);
       const R=[];items.forEach(i=>(i.bk||[]).filter(b=>b.st!=='취소').forEach(b=>R.push([i,b])));
-      $('#hm-tb').innerHTML=R.length?R.map(([i,b])=>`<tr class="click" data-item="${hDay}|${esc(i.id)}"><td class="c">${esc(i.time)}</td><td><b>${esc(mname(b.m))}</b>${bkSeq(b)}</td><td>${esc((S.passes[b.p]||{}).name||'')}</td><td class="c">${esc(sname(i.staff))}</td><td class="c">${chip(bst(b,hDay))}</td></tr>`).join(''):emp(5,'개인레슨 예약이 없습니다.');
+      $('#hm-tb').innerHTML=R.length?R.map(([i,b])=>`<tr class="click" data-item="${hDay}|${esc(i.id)}"><td class="c">${esc(i.time)}</td><td><b>${esc(mname(b.m))}</b>${bkSeq(b)}</td><td>${esc((S.passes[b.p]||{}).name||'')}</td><td class="c">${esc(sname(i.staff))}</td><td class="c">${chip(bst(b,hDay,i))}</td></tr>`).join(''):emp(5,'개인레슨 예약이 없습니다.');
     }else{$('#hm-th').innerHTML=th([['시간','12%'],['수업',''],['강사','16%'],['룸','14%'],['예약','14%']]);
       $('#hm-tb').innerHTML=items.length?items.map(i=>`<tr class="click" data-item="${hDay}|${esc(i.id)}"><td class="c">${esc(i.time)}</td><td><b>${esc(i.name||'그룹수업')}</b></td><td class="c">${esc(sname(i.staff))}</td><td class="c">${esc(i.room||'')}</td><td class="c">${(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기').length}/${esc(i.cap)}</td></tr>`).join(''):emp(5,'그룹수업이 없습니다.');}
   }else{
@@ -1347,7 +1347,7 @@ function schRender(ty){return()=>{
   else{const st=monday(schDay.slice(0,8)+'01');days=[...Array(42)].map((_,i)=>addD(st,i))}
   const inRange=schView==='month'?days.filter(d=>d.slice(0,7)===schDay.slice(0,7)):days;
   const tally={예약:0,출석:0,결석:0,취소:0,대기:0};let cnt=0;
-  for(const d of inRange)for(const i of schItems(d,ty)){if(i.cx)continue;cnt++;for(const b of(i.bk||[])){const s=bst(b,d);const k=s==='자동결석'?'결석':s;if(k in tally)tally[k]++}}
+  for(const d of inRange)for(const i of schItems(d,ty)){if(i.cx)continue;cnt++;for(const b of(i.bk||[])){const s=bst(b,d,i);const k=s==='자동결석'?'결석':s;if(k in tally)tally[k]++}}
   $('#sc-t').textContent=schView==='month'?`${schDay.slice(0,4)}년 ${+schDay.slice(5,7)}월`:schView==='week'?`${days[0].replace(/-/g,'.')} ~ ${md(days[6])}`:`${schDay.replace(/-/g,'.')} (${wd(schDay)})`;
   $('#sc-sum').innerHTML=`<div><span>수업</span><b>${cnt}</b></div>`+Object.entries(tally).map(([k,v])=>`<div><span>${k}</span><b class="st-${k}">${v}</b></div>`).join('');
   if(schView==='month'){
@@ -1659,7 +1659,7 @@ function bkRange(){const r=val('bk-r'),t=today(),m=t.slice(0,7);
   if(r==='custom')return[val('bk-a')||t,val('bk-b')||t];return[m+'-01',m+'-31']}
 function bkRows(){const[a,b]=bkRange(),st=val('bk-st'),sf=val('bk-sf'),q=val('bk-q').trim(),R=[];
   for(const[day,doc]of Object.entries(S.sched)){if(day<a||day>b)continue;for(const it of(doc.items||[])){if(sf&&it.staff!==sf)continue;
-    for(const bk of(it.bk||[])){const s2=it.cx?'취소':bst(bk,day);if(st&&s2!==st)continue;const p=S.passes[bk.p],inf=p&&(D.byM[p.mid]||[]).find(x=>x.id===bk.p),mm=S.members[bk.m]||{};
+    for(const bk of(it.bk||[])){const s2=it.cx?'취소':bst(bk,day,it);if(st&&s2!==st)continue;const p=S.passes[bk.p],inf=p&&(D.byM[p.mid]||[]).find(x=>x.id===bk.p),mm=S.members[bk.m]||{};
       const pr=p&&S.products[prodOfPass(p)],dd=pr&&pr.days?pr.days:(p&&p.start&&p.end?diff(p.start,p.end)+1:0);
       const r={day,it,bk,st:s2,p,seq:D.seq[bk.id]||'',rem:inf&&inf.info.rem!==null?inf.info.rem:'',m:mname(bk.m),ph:phone(mm.phone),sf:it.type==='group'?(it.name||'')+' · '+sname(it.staff):sname(it.staff),
         pd:p?`${p.cat||(pr&&pr.cat)||p.name}${dd?' '+dd+'일':''}${p.kind==='count'?' '+p.total+'회':''}`:(it.name||''),pn:p?p.name:'',price:p?(+p.price||0):'',time:it.time};
@@ -2660,7 +2660,7 @@ function staffForm(id){
 }
 
 function payCalc(sid,ym){const sales=sumPay(paysIn(ym).map(x=>x[1]).filter(p=>p.staff===sid));
-  let n=0;Object.entries(S.sched).forEach(([d,doc])=>{if(!d.startsWith(ym))return;(doc.items||[]).forEach(i=>{if(i.staff!==sid||i.cx)return;if((i.bk||[]).some(b=>['출석','결석','자동결석'].includes(bst(b,d))))n++})});return{sales,n}}
+  let n=0;Object.entries(S.sched).forEach(([d,doc])=>{if(!d.startsWith(ym))return;(doc.items||[]).forEach(i=>{if(i.staff!==sid||i.cx)return;if((i.bk||[]).some(b=>['출석','결석','자동결석'].includes(bst(b,d,i))))n++})});return{sales,n}}
 /* ================= 인사관리: 급여설정·급여정산 (바디코디 v2 방식) ================= */
 const PCAT=[['lesson','개인레슨'],['group','그룹수업'],['entry','회원권(시설이용)'],['option','옵션이용']];
 const defTier=()=>({min:0,max:'',nv:0,rv:0});
@@ -2705,7 +2705,7 @@ function payroll2(sid,ym){
       if(r.st==='출석')R.lessonN++;else R.absN++;R.lesson+=pay;R.lessonRows.push({...r,unit,rate:cf?v:null,pay,ot,isNew:(r.ps.saleType||'')==='신규'})})}
   // 그룹수업 수당
   if(h.group&&h.group.on){const g=h.group;Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='group'||i.cx||i.staff!==sid)return;
-    const att=(i.bk||[]).filter(b=>{const s=bst(b,d);return g.att==='all'?['출석','결석','자동결석'].includes(s):g.att==='att'?s==='출석':['출석','결석'].includes(s)}).length;
+    const att=(i.bk||[]).filter(b=>{const s=bst(b,d,i);return g.att==='all'?['출석','결석','자동결석'].includes(s):g.att==='att'?s==='출석':['출석','결석'].includes(s)}).length;
     const cv=(g.classes||{})[i.cls]||null,per=cv?+cv.v||0:+g.per||0,pay=g.mode==='fixed'?per:per*att;R.group+=pay;R.groupRows.push({d,i,att,pay})}))}
   R.comm=Math.round(R.comm);R.lesson=Math.round(R.lesson);R.group=Math.round(R.group);return R}
 function payFinal(sid,ym){const R=payroll2(sid,ym),sv=S.payroll[ym+'_'+sid],adj=(sv&&sv.adj)||{};const h=R.h;
