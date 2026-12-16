@@ -374,6 +374,7 @@ table.svt2{border-collapse:collapse;width:100%;font-size:13px}table.svt2 th{back
 .ctt{width:100%;border-collapse:collapse;margin:10px 0}.ctt th,.ctt td{border:1px solid #dfe3ea;padding:6px 8px;text-align:left;font-size:14px}.ctt th{background:#f3f5f8;width:18%;font-weight:600}
 .ctl{padding-left:20px;font-size:14px;line-height:1.7}.ctdoc h3{font-size:15px;margin:12px 0 4px}
 .ctbig{max-height:60vh;overflow:auto}.ctsec{border:1px solid #dfe4ec;border-radius:6px;padding:8px 12px;background:#fafbfd;font-size:13px;line-height:1.6;white-space:normal}.ctag{display:block;margin:6px 0 12px;font-weight:600;color:#1f5fd6}.ctall{display:block;margin:12px 0;padding:10px;border:1px solid #1f5fd6;border-radius:8px;background:#eef4ff;font-weight:700}.ctsg2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:12px}.ctsg2>div{display:flex;align-items:center;gap:10px}.ctsg2 img{height:70px;border-bottom:1px solid #999}.ctseal{border:2px solid #c22;color:#c22;padding:4px 6px;font-size:11px;border-radius:4px}
+.sdm{max-width:1180px}.sdt{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #cfd6e2;margin:12px 0}.sdt button{border:0;border-radius:0;background:#eef1f6;padding:10px;font-weight:600;color:#445}.sdt button.on{background:#fff;color:#111;box-shadow:inset 0 -3px 0 #004fec}.sdh{display:grid;grid-template-columns:340px 1fr;gap:14px}.sdd{display:flex;gap:4px;margin:6px 0}.sdd label{flex:1}.sdd input{display:none}.sdd span{display:block;text-align:center;padding:6px 0;border:1px solid #cfd6e2;border-radius:4px;cursor:pointer}.sdd input:checked+span{background:#004fec;color:#fff;border-color:#004fec}.sdg{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #dfe4ec;min-height:260px}.sdg>div{border-right:1px solid #dfe4ec;padding:4px;display:flex;flex-direction:column;gap:4px}.sdg>div>b{text-align:center;background:#f3f5f8;padding:4px 0;margin:-4px -4px 2px}.sdr{position:relative;background:#e8efff;border-left:3px solid #004fec;font-size:12px;padding:4px 6px}.sdr i{position:absolute;top:2px;right:4px;cursor:pointer;font-style:normal;color:#c22}.sat{color:#1f5fd6}.sun{color:#d33}.sdcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.sdcal b{text-align:center;font-size:13px}.sdcal button{padding:10px 0;border:1px solid #dfe4ec;background:#fff;border-radius:4px}.sdcal button.on{background:#ffe9e9;border-color:#d33;color:#d33;font-weight:700}.sdcal button.td{outline:2px solid #004fec}@media(max-width:800px){.sdh{grid-template-columns:1fr}}
 .sgw{margin-top:10px}.sgw canvas{display:block;width:100%;max-width:900px;height:220px;border:1px dashed #9aa6b8;border-radius:8px;background:#fff;touch-action:none;margin:6px 0}
 .ctsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e3e6ec;margin-top:12px;padding-top:12px}.ctsg img{height:80px;border:1px solid #e3e6ec;border-radius:6px}
 .dbb{display:flex;flex-direction:column;gap:8px}.dbr{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr auto 38px;gap:8px;align-items:center;font-size:13px}.dbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbt{background:#eef2f8;border-radius:4px;height:10px;overflow:hidden}.dbt i{display:block;height:100%;background:#004fec;border-radius:4px}.dbr small{color:#888;text-align:right}
@@ -1495,6 +1496,9 @@ function ptBook(date,time,mid0,staff0){
   const keep=()=>{st0={d:val('pb-d'),s:hv('pb-s'),e:hv('pb-e'),memo:val('pb-memo'),st:$('#pb-st')?val('pb-st'):''}};
   const save=()=>{const d=val('pb-d'),s=hv('pb-s'),dur=Math.max(5,tm(hv('pb-e'))-tm(s));if(!d)return;
     const w=t=>{$('#pb-w').textContent=t};
+    {const sid=$('#pb-st')?val('pb-st'):'';const k=[d,s,sid].join('|');let msg=sid?staffOffMsg(sid,d,s,dur):'';
+      if(sid){const R=staffResv(sid),st=new Date(d+'T'+s+':00').getTime(),now=Date.now();if(st>now&&st-now<R.bookBefore*60e3)msg=(msg?msg+' ':'')+`예약 마감(수업 ${R.bookBefore}분 전)이 지났어요.`;if(diff(today(),d)>R.openDays)msg=(msg?msg+' ':'')+`예약 가능 기간(${R.openDays}일)보다 먼 날짜예요.`}
+      if(msg&&save.ok!==k){save.ok=k;return w(msg+' 그래도 넣으려면 [예약하기]를 한 번 더 눌러 주세요.')}}
     if(who==='new'){const nn=val('pb-nn').trim();if(!nn)return w('이름을 적어 주세요.');
       saveItem(d,{id:uid(),type:'pt',name:nn+(val('pb-np')?' ('+val('pb-np').trim()+')':''),guest:1,time:s,dur,staff:val('pb-st'),room:'',cap:1,memo:val('pb-memo'),bk:[]});close();toast('미등록 회원 예약을 넣었어요.');return}
     if(!mid)return w('회원을 검색해서 골라 주세요.');
@@ -2536,19 +2540,82 @@ RENDER.staff=()=>{joinPanel();const all=staffList(true);const R=['대표','매�
   $('#st-roles').innerHTML=`<a data-strole="" class="${stRole===''?'on':''}">전체 <b>${all.length}</b></a>`+R.map(r=>`<a data-strole="${r}" class="${stRole===r?'on':''}">${r} <b>${all.filter(([,s])=>s.role===r).length}</b></a>`).join('');
   const RO={대표:0,매니저:1,데스크:2,강사:3};const L=all.filter(([,s])=>(!stRole||s.role===stRole)&&(stRet||s.active!==false)&&(stQ.length<2||(s.name||'').includes(stQ)||digits(s.phone).includes(digits(stQ)||'@'))).sort((a,b)=>(RO[a[1].role]??9)-(RO[b[1].role]??9)||(a[1].name||'').localeCompare(b[1].name||'','ko'));
   $('#st-tb').innerHTML=L.length?L.map(([k,s])=>`<tr><td><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${esc(s.color)};color:#fff;font-weight:700">${esc((s.name||'?')[0])}</span></td><td><b>${esc(s.name)}</b></td><td>${s.gender?`<span class="gch ${s.gender==='여'?'f':''}">${s.gender==='여'?'여성':'남성'}</span>`:'-'}</td><td>${esc(phone(s.phone))}</td><td>${s.role==='대표'?'대표자<div class="meta">(기본 직급)</div>':esc(s.role)}</td><td>${esc(s.team||'-')}</td><td>${s.uid?(s.role==='강사'?'<span class="badge-app t">강사</span>':'<span class="badge-app">관리자</span> <span class="badge-app t">강사</span>'):''}</td><td>${esc(s.join||'-')}${s.active===false?`<div class="meta">(퇴사${s.out?' : '+esc(s.out):''})</div>`:''}</td><td><button class="sm" data-stdet="${esc(k)}">상세</button> <button class="sm" data-staff="${esc(k)}">수정</button>${canAdm||mode!=='db'?` <button class="sm" data-stperm="${esc(k)}" style="background:#1f2a5a;color:#fff;border-color:#1f2a5a">권한</button>`:''}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">${ready?'등록된 직원이 없어요.':'불러오는 중…'}</td></tr>`};
-function staffDetail(id){const s=S.staff[id];if(!s)return;const t=today();
+const SD_DAYS=['월','화','수','목','금','토','일'];
+const sdDow=d=>(new Date(d+'T00:00:00').getDay()+6)%7;
+/* 강사 근무 확인: 휴일·수업 시간 밖이면 안내 문구, 아니면 '' */
+function staffOffMsg(sid,d,s,dur){const st=S.staff[sid];if(!st||!d)return'';
+  if((st.holidays||[]).includes(d))return`이날(${d})은 ${st.name} 선생님의 휴일이에요.`;
+  const H=st.hours;if(!H||!Object.values(H).some(a=>a&&a.length))return'';
+  const L=H[sdDow(d)]||[];const t=x=>{const[a,b]=String(x).split(':').map(Number);return a*60+(b||0)};const s0=t(s),e0=s0+(+dur||50)+(+st.prep||0);
+  if(!L.some(([a,b])=>t(a)<=s0&&e0<=t(b)))return`${st.name} 선생님의 개인레슨 수업 시간(${SD_DAYS[sdDow(d)]} ${L.map(r=>r.join('~')).join(', ')||'없음'}) 밖이에요${st.prep?` (준비 시간 ${st.prep}분 포함)`:''}.`;return''}
+function staffDetail(id,tab){const s=S.staff[id];if(!s)return;const t=today();tab=tab||'info';
   const mine=Object.entries(S.members).filter(([,m])=>m.staff===id),pl=[...new Set(Object.values(S.passes).filter(p=>p.trainer===id&&passUse(p)==='lesson'&&(!p.end||p.end>=t)&&!p.refund).map(p=>p.mid))];
-  const sch=[...schItems(t,'pt'),...schItems(t,'group')].filter(i=>i.staff===id&&!i.cx);
+  const sch=[...schItems(t,'pt'),...schItems(t,'group')].filter(i=>i.staff===id&&!i.cx).sort((a,b)=>a.time.localeCompare(b.time));
   const card=(t2,n,body)=>`<div class="panel" style="margin:0"><h2>${t2} <span class="meta">${n}</span></h2><div style="max-height:360px;overflow:auto">${body}</div></div>`;
-  modal(`<div class="bcm"><div class="bcm-h">임직원 상세 · ${esc(s.name)}<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b">
-  <div class="pdtop"><div><b style="font-size:18px">${esc(s.name)}</b> <span class="stch ${s.active===false?'off':''}">${s.active===false?'퇴사':'재직'}</span><div class="meta">${s.gender?(s.gender==='여'?'여성':'남성')+' / ':''}${esc(phone(s.phone))} / ${esc(s.role)} / 입사 ${esc(s.join||'-')}</div><div class="note">${esc(s.intro||'소개를 입력하지 않았습니다.')}</div></div><div class="fl"><button class="btn-g" id="sd-ed">수정</button>${canAdm||mode!=='db'?'<button id="sd-perm" style="background:#1f2a5a;color:#fff">권한 설정</button><button id="sd-pay">급여설정</button>':''}</div></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-  ${card('담당 회원 정보',mine.length+'명',mine.slice(0,200).map(([k,m])=>`<div class="list-i click" data-sdm="${esc(k)}" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(m.name)}</b> <span class="meta">${esc(phone(m.phone))}</span></div>`).join('')||'<p class="meta">없어요.</p>')}
-  ${card('개인레슨 이용권 회원 목록',pl.length+'명',pl.map(k=>`<div class="click" data-sdm="${esc(k)}" style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(mname(k))}</div>`).join('')||'<p class="meta">없어요.</p>')}
-  ${card('오늘 스케줄',sch.length+'건',sch.map(i=>`<div style="padding:6px 8px;border-left:3px solid #7a52d6;margin-bottom:6px">${esc(i.time)} ${esc((i.bk||[]).filter(b=>b.st!=='취소').map(b=>mname(b.m)).join(', ')||i.name||'빈 시간')}</div>`).join('')||'<p class="meta">없어요.</p>')}
-  </div></div></div>`);
-  $('#sd-ed').onclick=()=>staffForm(id);if($('#sd-pay'))$('#sd-pay').onclick=()=>payDetail(id);if($('#sd-perm'))$('#sd-perm').onclick=()=>permForm(id);
-  $('#box').querySelectorAll('[data-sdm]').forEach(b=>b.onclick=()=>openMember(b.dataset.sdm))}
+  const mc=k=>{const m=S.members[k]||{};const ps=(D.byM[k]||[]).filter(p=>live(p.info.st));return`<div class="click" data-sdm="${esc(k)}" style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(m.name||'')}</b> <span class="meta">${m.birth?age(m.birth)+'세 / ':''}${esc(m.gender||'-')} / ${esc(phone(m.phone))}</span>${m.group?`<div class="meta">소속그룹 ${esc(m.group)}</div>`:''}<div class="meta">${ps.map(p=>esc(p.name)).join(', ')||'이용 중인 이용권 없음'}</div></div>`};
+  const tabs=[['info','임직원 정보'],['hours','개인레슨 수업 시간 설정'],['hol','휴일 설정'],['resv','예약 설정']];
+  const adm=BOSS()||role()==='매니저',ed=adm||id===meId;
+  let body='';
+  if(tab==='info')body=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+  ${card('담당 회원 정보',mine.length+'명',mine.slice(0,300).map(([k])=>mc(k)).join('')||'<p class="meta">없어요.</p>')}
+  ${card('개인레슨 이용권 회원 목록',pl.length+'명',pl.map(mc).join('')||'<p class="meta">없어요.</p>')}
+  ${card('오늘 스케줄',sch.length+'건',sch.map(i=>`<div style="padding:6px 8px;border-left:3px solid #7a52d6;margin-bottom:6px"><b>${esc(i.time)}</b> ${esc((i.bk||[]).filter(b=>b.st!=='취소').map(b=>mname(b.m)).join(', ')||i.name||'빈 시간')}<div class="meta">${i.dur||''}분 ${esc(((i.bk||[])[0]&&S.passes[(i.bk||[])[0].p]||{}).name||i.name||'')}</div></div>`).join('')||'<p class="meta">없어요.</p>')}
+  </div>`;
+  if(tab==='hours'){const H=JSON.parse(JSON.stringify(s.hours||{}));sdDetail.H=H;
+    const hh=[...Array(24).keys()].map(pad),mm=['00','05','10','15','20','25','30','35','40','45','50','55'];
+    body=`<div class="sdh"><div class="panel" style="margin:0"><h2>수업 시간 설정 <span class="chip">필수</span></h2>
+    <p>1. 수업이 가능한 요일을 선택해 주세요.</p><div class="sdd">${SD_DAYS.map((d,i)=>`<label><input type="checkbox" data-sdd="${i}"><span>${d}</span></label>`).join('')}</div>
+    <p class="note">시간을 설정하지 않은 요일에는 개인레슨 예약 때 "수업 시간 밖"이라고 알려 줘요.</p>
+    <p>2. 강사의 수업 가능한 시간대를 설정해 주세요.</p><div class="pbtm"><select id="sdh-sh">${opt(hh,'09')}</select>:<select id="sdh-sm">${opt(mm,'00')}</select> ~ <select id="sdh-eh">${opt(hh,'18')}</select>:<select id="sdh-em">${opt(mm,'00')}</select></div>
+    <button type="button" class="btn-o" id="sdh-add" style="width:100%;margin-top:8px">개인레슨 예약 스케줄 추가 ›</button>
+    <h3 style="margin-top:16px">수업 준비 시간 설정</h3><div class="pbtm"><input type="number" id="sdh-prep" min="0" step="5" value="${esc(s.prep||0)}" style="width:90px"> 분</div>
+    <p class="note">예약된 레슨이 10:00, 레슨 50분, 준비 시간 10분이면 강사에게 필요한 시간은 60분이에요.</p></div>
+    <div class="panel" style="margin:0"><h2>개인레슨 예약 스케줄 ${ed?'<button class="pri sm" id="sdh-save">저장</button>':''}</h2>
+    <p class="note">개인레슨 예약은 센터 운영시간과 상관없이 여기 설정한 시간으로 확인해요. 겹친 시간대를 합치려면 <a class="lnk" id="sdh-merge">여기</a>를 눌러 주세요. (예: 09:00-18:00, 17:00-20:00 → 09:00-20:00)</p>
+    <div class="sdg" id="sdh-g"></div></div></div>`}
+  if(tab==='hol'){sdDetail.hol=new Set(s.holidays||[]);sdDetail.ym=sdDetail.ym||t.slice(0,7);
+    body=`<div class="panel" style="margin:0;max-width:560px"><h2><button class="sm" id="sdo-p">‹</button> <span id="sdo-ym"></span> <button class="sm" id="sdo-n">›</button></h2><div class="sdcal" id="sdo-c"></div>
+    <div class="row" style="justify-content:space-between"><span>지정된 휴일 <b id="sdo-cnt"></b>일</span>${ed?'<button class="pri" id="sdo-save">저장</button>':''}</div>
+    <p class="note">날짜를 누르면 휴일로 지정·해제돼요. 휴일에 이 강사의 개인레슨을 예약하면 경고가 떠요.</p></div>`}
+  if(tab==='resv'){const r=s.resv||{};const c=(S.settings.center||{}).resv||{};
+    body=`<div class="panel" style="margin:0;max-width:720px"><p class="note">센터의 개인레슨 예약 설정과 다를 때에는 이 강사의 수업에 아래 설정이 적용돼요.</p>
+    <h3>우선 순위 설정</h3><label class="rad"><input type="radio" name="sdr-m" value="center" ${r.mode!=='staff'?'checked':''}> 센터의 통합 설정을 적용</label> <label class="rad"><input type="radio" name="sdr-m" value="staff" ${r.mode==='staff'?'checked':''}> 강사의 개별 설정을 적용</label>
+    <div class="sfg" id="sdr-f" style="margin-top:12px">
+    <span>수업 시간 단위</span><div><select id="sdr-u">${opt([['10','10분'],['15','15분'],['20','20분'],['30','30분'],['60','60분']],String(r.unit||c.unit||30))}</select></div>
+    <span>예약 가능 기간</span><div class="pbtm">오늘부터 <input type="number" id="sdr-o" min="0" value="${esc(r.openDays??c.openDays??30)}" style="width:80px"> 일 뒤까지</div>
+    <span>예약 마감</span><div class="pbtm">수업 시작 <input type="number" id="sdr-b" min="0" value="${esc(r.bookBefore??c.bookBefore??60)}" style="width:80px"> 분 전까지</div>
+    <span>예약 취소 마감</span><div class="pbtm">수업 시작 <input type="number" id="sdr-c" min="0" value="${esc(r.cxBefore??c.cxBefore??1440)}" style="width:80px"> 분 전까지</div></div>
+    <p class="note">마감이 지난 예약·취소는 직원이 넣을 때 경고로 알려 줘요.</p>
+    ${ed?'<div class="row"><button class="pri" id="sdr-save">저장</button></div>':''}</div>`}
+  modal(`<div class="bcm sdm"><div class="bcm-h">임직원 상세 · ${esc(s.name)}<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b">
+  <div class="pdtop"><div><b style="font-size:18px">${esc(s.name)}</b> <span class="stch ${s.active===false?'off':''}">${s.active===false?'퇴사':'재직'}</span><div class="meta">${s.gender?(s.gender==='여'?'여성':'남성')+' / ':''}${esc(phone(s.phone))} / ${esc(s.role)} / 입사 ${esc(s.join||'-')} / 담당그룹 : ${new Set(mine.map(([,m])=>m.group).filter(Boolean)).size}</div><div class="note">${esc(s.intro||'소개를 입력하지 않았습니다.')}</div></div>
+  <div class="row" style="margin:0">${adm?'<button class="btn-g" id="sd-ed">수정</button>':''}${BOSS()?'<button id="sd-pay">급여설정</button><button style="background:#2d3a55;color:#fff" id="sd-perm">권한 설정</button>':''}</div></div>
+  <div class="sdt">${tabs.map(([k,l])=>`<button type="button" data-sdt="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
+  ${body}</div></div>`);
+  $$('[data-sdt]').forEach(b=>b.onclick=()=>staffDetail(id,b.dataset.sdt));
+  if($('#sd-ed'))$('#sd-ed').onclick=()=>staffForm(id);if($('#sd-pay'))$('#sd-pay').onclick=()=>payDetail(id);if($('#sd-perm'))$('#sd-perm').onclick=()=>permForm(id);
+  $('#box').querySelectorAll('[data-sdm]').forEach(b=>b.onclick=()=>openMember(b.dataset.sdm));
+  if(tab==='hours'){const H=sdDetail.H;const tt=x=>{const[a,b]=x.split(':').map(Number);return a*60+b};
+    const g=()=>{$('#sdh-g').innerHTML=SD_DAYS.map((d,i)=>`<div><b class="${i===5?'sat':i===6?'sun':''}">${d}</b>${(H[i]||[]).map((r,j)=>`<span class="sdr">${r[0]}<br>~${r[1]}${ed?`<i data-sdx="${i}_${j}" title="지우기">✕</i>`:''}</span>`).join('')}</div>`).join('')};g();
+    $('#sdh-g').onclick=e=>{const x=e.target.closest('[data-sdx]');if(!x)return;const[i,j]=x.dataset.sdx.split('_').map(Number);H[i].splice(j,1);g()};
+    $('#sdh-add').onclick=()=>{const ds=$$('[data-sdd]').filter(c=>c.checked).map(c=>+c.dataset.sdd);if(!ds.length)return toast('요일을 먼저 골라 주세요.');
+      const a=val('sdh-sh')+':'+val('sdh-sm'),b2=val('sdh-eh')+':'+val('sdh-em');if(tt(b2)<=tt(a))return toast('종료 시간이 시작 시간보다 늦어야 해요.');
+      ds.forEach(i=>{(H[i]=H[i]||[]).push([a,b2]);H[i].sort((x,y)=>x[0].localeCompare(y[0]))});g()};
+    $('#sdh-merge').onclick=()=>{for(const i in H){const L=(H[i]||[]).slice().sort((x,y)=>x[0].localeCompare(y[0])),o=[];for(const r of L){const l=o[o.length-1];if(l&&tt(r[0])<=tt(l[1])){if(tt(r[1])>tt(l[1]))l[1]=r[1]}else o.push([...r])}H[i]=o}g();toast('겹친 시간대를 합쳤어요. 저장을 눌러 주세요.')};
+    if($('#sdh-save'))$('#sdh-save').onclick=()=>{put('staff',id,{...S.staff[id],hours:H,prep:Math.max(0,num('sdh-prep')||0)});toast('개인레슨 예약 스케줄을 저장했어요.')}}
+  if(tab==='hol'){const hol=sdDetail.hol;const dr=()=>{const ym=sdDetail.ym,[y,m]=ym.split('-').map(Number),f=new Date(y,m-1,1),off=(f.getDay()+6)%7,n=new Date(y,m,0).getDate();
+      $('#sdo-ym').textContent=`${y}년 ${m}월`;let c=SD_DAYS.map((d,i)=>`<b class="${i===5?'sat':i===6?'sun':''}">${d}</b>`).join('')+'<span></span>'.repeat(off);
+      for(let d=1;d<=n;d++){const ds=`${ym}-${pad(d)}`;c+=`<button type="button" data-sdh="${ds}" class="${hol.has(ds)?'on':''} ${ds===t?'td':''}">${d}</button>`}
+      $('#sdo-c').innerHTML=c;$('#sdo-cnt').textContent=[...hol].length};dr();
+    $('#sdo-c').onclick=e=>{const b2=e.target.closest('[data-sdh]');if(!b2||!ed)return;const d=b2.dataset.sdh;hol.has(d)?hol.delete(d):hol.add(d);dr()};
+    $('#sdo-p').onclick=()=>{sdDetail.ym=addM(sdDetail.ym+'-01',-1).slice(0,7);dr()};$('#sdo-n').onclick=()=>{sdDetail.ym=addM(sdDetail.ym+'-01',1).slice(0,7);dr()};
+    if($('#sdo-save'))$('#sdo-save').onclick=()=>{put('staff',id,{...S.staff[id],holidays:[...hol].sort()});toast('휴일을 저장했어요.')}}
+  if(tab==='resv'){const sync=()=>{const on=($('[name=sdr-m]:checked')||{}).value==='staff';$$('#sdr-f input,#sdr-f select').forEach(x=>x.disabled=!on||!ed)};sync();$$('[name=sdr-m]').forEach(r=>r.onchange=sync);
+    if($('#sdr-save'))$('#sdr-save').onclick=()=>{put('staff',id,{...S.staff[id],resv:{mode:$('[name=sdr-m]:checked').value,unit:+val('sdr-u'),openDays:num('sdr-o'),bookBefore:num('sdr-b'),cxBefore:num('sdr-c')}});toast('예약 설정을 저장했어요.')}}
+}
+function sdDetail(){}
+/* 강사 예약 규칙(센터 통합 또는 강사 개별) */
+function staffResv(sid){const c=(S.settings.center||{}).resv||{},r=(S.staff[sid]||{}).resv||{};const b=r.mode==='staff'?r:c;return{unit:+b.unit||30,openDays:b.openDays??30,bookBefore:b.bookBefore??60,cxBefore:b.cxBefore??1440}}
 function staffForm(id){
   const s=id?S.staff[id]:{role:'강사',color:COLORS[Object.keys(S.staff).length%COLORS.length],join:today(),jobs:['sale','pt','group']};
   const ph=digits(s.phone),p3=[ph.slice(0,3),ph.length===10?ph.slice(3,6):ph.slice(3,7),ph.length===10?ph.slice(6):ph.slice(7)];const bd=(s.birth||'--').split('-');const jobs=s.jobs||['sale','pt','group'];
@@ -2954,12 +3021,12 @@ RENDER.stats=()=>{const t=today(),months=[...Array(12)].map((_,i)=>ds(new Date(p
 /* ---------- 센터관리 ---------- */
 SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(canAdm||mode!=='db')&&!window.BM_WEB?'<div class="panel" style="margin-bottom:14px;border-color:#004fec"><h2>새 서버로 옮기기</h2><p class="meta">직원이 claude.ai 계정 없이 쓰는 새 주소로 옮길 때, 지금 데이터를 한 파일로 내려받아요. 회원 개인정보가 들어 있으니 새 서버에 올린 뒤 파일은 지워 주세요.</p><button class="pri" id="exp-go">새 서버로 옮길 파일 내려받기</button></div>':''}
 <div class="cols"><form class="panel" id="cf2"><h2>기본 정보</h2><div class="grid2"><label>센터 이름<input id="ce-n"></label><label>운영 시작(시)<input type="number" id="ce-o" min="0" max="23"></label><label>운영 종료(시)<input type="number" id="ce-c" min="1" max="24"></label><label>락커 수<input type="number" id="ce-l" min="0" max="999"></label></div>
-<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><label style="margin-top:8px">그룹수업 자동 폐강 (최소 인원 미달 시)<select id="ce-ax"><option value="0">사용 안 함</option><option value="1">수업 1시간 전</option><option value="2">수업 2시간 전</option><option value="3">수업 3시간 전</option><option value="6">수업 6시간 전</option><option value="12">수업 12시간 전</option></select></label><div class="row"><button class="pri">저장</button></div></form>
+<label style="margin-top:8px">룸 (쉼표로 구분)<input id="ce-r" placeholder="예: 1번룸, 2번룸, 기구실"></label><label style="margin-top:8px">그룹수업 자동 폐강 (최소 인원 미달 시)<select id="ce-ax"><option value="0">사용 안 함</option><option value="1">수업 1시간 전</option><option value="2">수업 2시간 전</option><option value="3">수업 3시간 전</option><option value="6">수업 6시간 전</option><option value="12">수업 12시간 전</option></select></label><h3 style="margin-top:14px">개인레슨 예약 설정 (센터 통합)</h3><div class="grid2"><label>수업 시간 단위(분)<select id="ce-ru"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>60</option></select></label><label>예약 가능 기간(일 뒤까지)<input type="number" id="ce-ro" min="0"></label><label>예약 마감(수업 몇 분 전)<input type="number" id="ce-rb" min="0"></label><label>취소 마감(수업 몇 분 전)<input type="number" id="ce-rc" min="0"></label></div><p class="note">강사별로 다르게 하려면 인사관리 › 임직원 상세 › 예약 설정에서 바꿔요.</p><div class="row"><button class="pri">저장</button></div></form>
 <div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원용 앱 (회원이 직접 예약·홀딩 신청)</li></ul></div></div>`;
 BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:Date.now(),cols:{}};COLS.forEach(c=>{if(!['pw','joinreq','staffself'].includes(c))o.cols[c]=S[c]});let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
   const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;$('#ce-o').value=c.open;$('#ce-c').value=c.closeH;$('#ce-l').value=c.lockers;$('#ce-r').value=c.rooms;
-  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r'),autoCx:+val('ce-ax')||0});toast('저장했어요.')};$('#ce-ax').value=String(cfg().autoCx||0);
+  $('#cf2').onsubmit=e=>{e.preventDefault();const o=Math.max(0,Math.min(23,num('ce-o'))),cl=Math.max(o+1,Math.min(24,num('ce-c')||23));put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,open:o,closeH:cl,lockers:num('ce-l'),rooms:val('ce-r'),autoCx:+val('ce-ax')||0,resv:{unit:+val('ce-ru')||30,openDays:num('ce-ro'),bookBefore:num('ce-rb'),cxBefore:num('ce-rc')}});toast('저장했어요.')};$('#ce-ax').value=String(cfg().autoCx||0);{const r=staffResv('');$('#ce-ru').value=String(r.unit);$('#ce-ro').value=r.openDays;$('#ce-rb').value=r.bookBefore;$('#ce-rc').value=r.cxBefore}
   $('#ce-json').onclick=()=>copy(JSON.stringify(S),'전체 데이터를 복사했어요.')};
 RENDER.center=()=>{$('#ce-cnt').textContent=`회원 ${Object.keys(S.members).length}명 · 이용권 ${Object.keys(S.passes).length}건 · 결제 ${Object.keys(S.pays).length}건 · 상품 ${Object.keys(S.products).length}개 · 직원 ${Object.keys(S.staff).length}명`};
 
