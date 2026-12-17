@@ -186,7 +186,7 @@ function ddBind(c,el,i){const x=IK[c.k];
   if(c.t==='cmp'){const S=(x.cmp?CMP0:WB0).map(cc=>({n:cname(cc),c:CCOL[cc]||'#999',pts:series(x,cc,x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960),w:cc==='KOR'?3:1.6,dash:cc==='WEOWORLD'||cc==='OED'}));chart(ch,S,{sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),x0:x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960,x1:x.cmp?2030:TY})}}
 
 /* ---------- 화면들 ---------- */
-const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['stocks','증권'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
+const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['stocks','증권'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['net','연결망'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
 let tab='home';
 function lead(){const g=k=>valNear(IK[k],Y),w=imfv('NGDP_RPCH','WEOWORLD',Y),r=rankOf('NGDPDPC',Y),rs=rankOf('NGDPD',Y);
   const a=g('gdpg'),c=g('cpi'),u=g('unemp'),rt=g('rate'),fx=g('fx'),pc=g('gdppc');const avg10=(()=>{const p=series(IK.gdpg,'KOR',Y-10,Y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null})();
@@ -224,6 +224,20 @@ function charts(){const m=$('#m');m.innerHTML=`<h1>그래프 겹쳐 보기</h1><
   $('#chT').innerHTML=`<table class="t"><thead><tr><th>연도</th>${xs.map(x=>`<th>${esc(x.n)}</th>`).join('')}</tr></thead><tbody>${yrs.map(y=>{const v=xs.map(x=>val(x,y));if(v.every(z=>!z))return'';return`<tr class="${y===Y?'sel':''}"><td>${y}</td>${v.map((z,i)=>`<td>${z?fmt(xs[i],z.v)+(z.est||z.part?' *':''):'—'}</td>`).join('')}</tr>`}).join('')}</tbody></table>`}
 
 let WD={k:'NGDPDPC',sort:-1};
+/* ---------- 연결망: 지표끼리 실제로 같이 움직인 정도 ---------- */
+let NETK='rate';
+function net(){const m=$('#m');const ks=['gdpg','unemp','cpi','rate','fx','bond','kospi','stock','house','hdebt','debt','ca','exp','gdppc','old','tfr'].filter(k=>IK[k]);
+  const E=[];for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=IK[ks[i]],b=IK[ks[j]];const linked=(a.rel||[]).includes(b.k)||(b.rel||[]).includes(a.k);if(!linked)continue;const c=corr(a,b);if(c)E.push([ks[i],ks[j],c])}
+  const W=900,H=560,cx=W/2,cy=H/2,R0=215;const P={};ks.forEach((k,i)=>{const t=i/ks.length*2*Math.PI-Math.PI/2;P[k]=[cx+R0*1.45*Math.cos(t),cy+R0*Math.sin(t)]});
+  const sel=NETK;const es=E.filter(e=>!sel||e[0]===sel||e[1]===sel);
+  let g=E.map(e=>{const on=!sel||e[0]===sel||e[1]===sel;const[a,b,c]=e;return`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${c.r>0?'#e0322b':'#1f6bff'}" stroke-width="${1+Math.abs(c.r)*7}" opacity="${on?0.75:0.08}"/>`+(on&&sel?`<text x="${(P[a][0]+P[b][0])/2}" y="${(P[a][1]+P[b][1])/2-4}" font-size="12" text-anchor="middle" fill="#14295a" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">${c.r>0?'+':''}${c.r.toFixed(2)}</text>`:'')}).join('');
+  g+=ks.map(k=>{const[x,y]=P[k];const on=k===sel;return`<g data-nk="${k}" style="cursor:pointer"><rect x="${x-58}" y="${y-17}" width="116" height="34" rx="17" fill="${on?'#1f6bff':'#fff'}" stroke="${on?'#1f6bff':'#c7d3ea'}" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${on?'#fff':'#14295a'}">${esc(IK[k].n)}</text></g>`}).join('');
+  const x=IK[sel];
+  m.innerHTML=`<h1>연결망 <small class="meta">경제 지표는 몸처럼 서로 이어져 있어요</small></h1><div class="meta">선 굵기 = 실제 지난 자료에서 같이 움직인 정도(상관계수 r). 빨강 = 같은 방향, 파랑 = 반대 방향. 지표를 누르면 그 지표의 연결만 보여요.</div>
+  <div class="cards2" style="grid-template-columns:2fr 1fr;margin-top:10px"><div class="ch"><svg viewBox="0 0 ${W} ${H}">${g}</svg></div>
+  <div class="ins">${x?`<b class="h">${esc(x.n)}</b><div class="meta">${esc(x.d)}</div><ul>${es.sort((a,b)=>Math.abs(b[2].r)-Math.abs(a[2].r)).map(([a,b,c])=>{const o=IK[a===sel?b:a];return`<li><b>${esc(o.n)}</b>: r = ${c.r>0?'+':''}${c.r.toFixed(2)} (${c.n}년) — ${corrWord(c.r)}</li>`}).join('')||'<li class="meta">연결된 지표가 없어요.</li>'}</ul><a href="#home?y=${Y}&k=${x.k}">카드로 자세히 보기 ›</a>`:''}
+  <p class="meta" style="margin-top:10px">예: 기준금리를 올리면 대출 이자가 늘어 → 소비·집값이 식고 → 물가가 내려가는 흐름이 교과서 설명이에요. 실제 숫자는 시기마다 달라서 r로 확인해요. 같이 움직였다고 꼭 원인은 아니에요.</p></div></div>`;
+  m.querySelectorAll('[data-nk]').forEach(e=>e.onclick=()=>{NETK=NETK===e.dataset.nk?null:e.dataset.nk;net()})}
 let TW={a:1997};
 function two(){const m=$('#m');const a=TW.a,b=Y;const ys=[];for(let y=YMAX;y>=YMIN;y--)ys.push(y);
   m.innerHTML=`<h1>두 해 비교</h1><div class="row" style="margin:8px 0"><span>비교할 해</span><select id="tw-a" style="font-size:15px;padding:5px">${ys.map(y=>`<option ${y===a?'selected':''}>${y}</option>`).join('')}</select><span>↔ 고른 연도 <b>${b}년</b> (맨 위에서 바꿈)</span><span class="meta">빠른 선택:</span>${EV.map(e=>`<button class="btn" data-twa="${e[0]}">${e[0]} ${esc(e[1])}</button>`).join('')}</div>
@@ -387,7 +401,7 @@ function searchInit(){const inp=$('#eq'),box=$('#eqr');let L=[],sel=0;
 /* ---------- 연도 · 탭 ---------- */
 function setY(y){Y=Math.max(YMIN,Math.min(YMAX,y));saveHash();$('#ey').value=Y;$('#eyr').value=Y;$('#eyt').textContent=Y>=IMF_EST?'IMF 전망 포함':Y===TY-1?'잠정':'실적';$('#eyt').className='tag'+(Y>=IMF_EST?' est':'');
   if(tab==='budget'&&typeof bxSetY==='function'){try{bxSetY(Math.min(2027,Y))}catch(e){}}else render();glaRun()}
-function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,stocks,charts,two,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
+function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,stocks,charts,two,net,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
 function boot(){if(!window.ED){$('#m').innerHTML='<p>자료 파일(econ/data.js)을 못 불러왔어요.</p>';return}
   const s=$('#ey');for(let y=YMAX;y>=YMIN;y--)s.insertAdjacentHTML('beforeend',`<option value="${y}">${y}년${y>=IMF_EST?' (전망)':''}</option>`);s.onchange=()=>setY(+s.value);
   const r=$('#eyr');r.oninput=()=>setY(+r.value);document.querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>setY(Y+(+b.dataset.yd)));
