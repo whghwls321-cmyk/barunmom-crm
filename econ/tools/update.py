@@ -19,7 +19,7 @@ old = {}
 if os.path.exists(OUT):
     s = open(OUT).read(); old = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
 out = {'at': dict(old.get('at', {})), 'imf': old.get('imf', {}), 'wb': old.get('wb', {}), 'fm': old.get('fm', {}),
-       'fa': old.get('fa', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
+       'fa': old.get('fa', {}), 'wbc': old.get('wbc', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
 today = datetime.date.today().isoformat()
 
 # --- IMF WEO (DataMapper) ---
@@ -66,9 +66,22 @@ for i in WB:
     time.sleep(1.5)
 if ok: out['at']['wb'] = today
 
+# --- World Bank 나라 비교 ---
+for i in ['SP.DYN.TFRT.IN', 'SP.POP.65UP.TO.ZS', 'SP.DYN.LE00.IN', 'SH.XPD.CHEX.GD.ZS', 'GB.XPD.RSDV.GD.ZS', 'NE.EXP.GNFS.ZS', 'NV.IND.MANF.ZS', 'NV.SRV.TOTL.ZS', 'FR.INR.LEND']:
+    t = get(f'https://api.worldbank.org/v2/country/KOR;USA;JPN;CHN;DEU;GBR;FRA;ITA;CAN;AUS;IND;SGP;VNM;OED;WLD/indicator/{i}?format=json&per_page=2000&date=1960:2030')
+    try:
+        d = {}
+        for r in json.loads(t)[1] or []:
+            if r['value'] is not None: d.setdefault(r['countryiso3code'], {})[r['date']] = float('%.5g' % r['value'])
+        if d: out['wbc'][i] = d
+    except Exception as e:
+        print('WBC fail', i, e, file=sys.stderr)
+    time.sleep(2)
+
 # --- FRED (OECD MEI · BIS · IMF IFS · 연준 H.10) ---
 FRED = ['EXKOUS', 'SPASTT01KRM661N', 'IRLTLT01KRM156N', 'IR3TIB01KRM156N', 'CPALTT01KRM659N', 'LRHUTTTTKRM156S', 'QKRN628BIS', 'QKRR628BIS',
-        'INTDSRKRM193N', 'XTEXVA01KRM667S', 'XTIMVA01KRM667S', 'KORCPIALLMINMEI']
+        'INTDSRKRM193N', 'XTEXVA01KRM667S', 'XTIMVA01KRM667S', 'KORCPIALLMINMEI',
+        'QKRHAM770A', 'QKRPAM770A', 'RBKRBIS', 'LREM64TTKRM156S', 'IRSTCI01KRM156N']
 ok = 0
 for k in FRED:
     t = get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + k)
