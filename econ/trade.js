@@ -133,7 +133,7 @@ function coinShell(){const m=$('#m');m.innerHTML=`<div class="tx tc">
   m.onclick=coinClick;$('#cq').oninput=e=>{C.q=e.target.value;$('#cls').innerHTML=coinRows()}}
 function coinPaint(force){if(!$('#chd'))return;$('#chd').innerHTML=headHtml();$('#cob').innerHTML=obHtml();$('#ctr').innerHTML=trHtml();$('#cacc').innerHTML=acctBar();const al=$('#calt');if(al&&force)al.innerHTML=alHtml();const ls=$('#cls');if(ls&&(force||!ls.matches(':hover')))ls.innerHTML=coinRows();
   const ch=$('#cch');if(ch&&(force||!ch.matches(':hover'))){ch.innerHTML=candleSvg(C.cd,{w:ch.clientWidth,h:360,marks:botMarks(C.mk,C.iv,C.cd)});bindChart(ch,C.cd);const cs=$('#csub');if(cs)cs.innerHTML=subSvg(C.cd,ch.clientWidth)}
-  const od=$('#cod');if(od&&(force||!od.contains(document.activeElement))){od.innerHTML=ordHtml();ordBind()}document.title=`${PX((C.tk[C.mk]||{}).trade_price)} ${C.mk.slice(4)} · 바른몸 경제 보기`}
+  const od=$('#cod');if(od&&(force||!od.contains(document.activeElement))){od.innerHTML=ordHtml();ordBind()}document.title=`${PX((C.tk[C.mk]||{}).trade_price)} ${C.mk.slice(4)} · 경제 프로그램`}
 function ordBind(){const q=$('#oq'),px=$('#opx'),tot=$('#otot');if(!q)return;const calc=()=>{const p=C.otype==='market'?(C.tk[C.mk]||{}).trade_price:+px.value;tot.textContent=q.value&&p?N(p*q.value)+'원':'—';C._q=q.value;if(px&&C.otype==='limit')C._px=+px.value};q.oninput=calc;if(px)px.oninput=calc;calc()}
 function coinClick(e){const t=e.target.closest('[data-mk],[data-fv],[data-iv],[data-sd],[data-ot],[data-pc],[data-px],[data-so],[data-lt],[data-cx],#ogo,#arst');if(!t)return;
   if(t.dataset.fv){e.stopPropagation();const m=t.dataset.fv;C.fav=C.fav.includes(m)?C.fav.filter(x=>x!==m):[...C.fav,m];LS.set('tr-fav',C.fav);$('#cls').innerHTML=coinRows();return}
