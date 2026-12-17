@@ -225,7 +225,16 @@ function charts(){const m=$('#m');m.innerHTML=`<h1>그래프 겹쳐 보기</h1><
 
 let WD={k:'NGDPDPC',sort:-1};
 /* ---------- 연결망: 지표끼리 실제로 같이 움직인 정도 ---------- */
-let NETK='rate';
+let NETK='rate',WHAT={k:'rate',d:0.5};
+/* 만약에: X가 1년 동안 d만큼 바뀌면, 같은 해 Y의 변화는? (과거 연간 변화끼리 회귀, 기울기 ± 표준오차 → 범위) */
+function chg(x,y){const a=val(x,y),b=val(x,y-1);if(!a||!b||a.est||b.est)return null;return x.u==='%'?a.v-b.v:(a.v/b.v-1)*100}
+function slope(x,yI){const P=[];for(let y=YMIN+1;y<Math.min(TY,IMF_EST);y++){const a=chg(x,y),b=chg(yI,y);if(a!=null&&b!=null)P.push([a,b])}if(P.length<10)return null;const n=P.length,mx=P.reduce((s,q)=>s+q[0],0)/n,my=P.reduce((s,q)=>s+q[1],0)/n;let sxx=0,sxy=0;for(const[a,b]of P){sxx+=(a-mx)**2;sxy+=(a-mx)*(b-my)}const bb=sxy/sxx,aa=my-bb*mx;let sse=0;for(const[a,b]of P)sse+=(b-aa-bb*a)**2;const se=Math.sqrt(sse/(n-2)/sxx);return{b:bb,se,n}}
+function whatIf(){const x=IK[WHAT.k],d=WHAT.d,pct=x.u==='%';const L=(x.rel||[]).map(k=>IK[k]).filter(Boolean).map(t=>[t,slope(x,t)]).filter(q=>q[1]);
+  const opts=['rate','cpi','fx','gdpg','bond','kospi','house','unemp'].filter(k=>IK[k]);
+  return`<h2>만약에… <small class="meta">한 지표가 바뀌면 다른 지표는 보통 얼마나 같이 바뀌었나 (지난 자료로 계산)</small></h2>
+  <div class="ins"><div class="row"><select id="wf-k">${opts.map(k=>`<option value="${k}" ${k===WHAT.k?'selected':''}>${esc(IK[k].n)}</option>`).join('')}</select><span>이(가) 1년 동안</span><input id="wf-d" type="number" step="${pct?0.25:1}" value="${d}" style="width:90px;padding:5px;border:1.5px solid #e3e8f0;border-radius:7px"><span>${pct?'%p':'%'} 바뀌면 →</span></div>
+  <table class="t" style="margin-top:8px"><thead><tr><th>같이 바뀌는 지표</th><th>보통 변화</th><th>범위 (가능성 약 68%)</th><th>근거</th></tr></thead><tbody>${L.map(([t,s2])=>{const tp=t.u==='%';const v=s2.b*d,w=Math.abs(s2.se*d);const u=tp?'%p':'%';const f=z=>`${z>0?'+':''}${nf(z,2)}${u}`;return`<tr><td><b>${esc(t.n)}</b></td><td>${f(v)}</td><td>${f(v-w)} ~ ${f(v+w)}</td><td class="meta">${s2.n}개 연도, 1${pct?'%p':'%'}당 ${f(s2.b)}</td></tr>`}).join('')||'<tr><td colspan="4" class="meta">계산할 자료가 부족해요.</td></tr>'}</tbody></table>
+  <p class="meta">계산: 해마다의 변화끼리 직선으로 맞춘 기울기(회귀) × 바뀐 양. 범위 = 기울기의 표준오차만큼 위아래. 같은 해 함께 움직인 정도라서 원인·결과가 반대일 수도 있고, 위기 같은 큰 사건이 섞여 있어요. 예: 한국은행은 경기가 뜨거울 때 금리를 올려서, 같은 해 주가·집값이 함께 오른 기록이 많아요(금리가 주가를 올린다는 뜻은 아님). 자료가 쌓이면 범위가 좁아져요.</p></div>`}
 function net(){const m=$('#m');const ks=['gdpg','unemp','cpi','rate','fx','bond','kospi','stock','house','hdebt','debt','ca','exp','gdppc','old','tfr'].filter(k=>IK[k]);
   const E=[];for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=IK[ks[i]],b=IK[ks[j]];const linked=(a.rel||[]).includes(b.k)||(b.rel||[]).includes(a.k);if(!linked)continue;const c=corr(a,b);if(c)E.push([ks[i],ks[j],c])}
   const W=900,H=560,cx=W/2,cy=H/2,R0=215;const P={};ks.forEach((k,i)=>{const t=i/ks.length*2*Math.PI-Math.PI/2;P[k]=[cx+R0*1.45*Math.cos(t),cy+R0*Math.sin(t)]});
@@ -237,6 +246,7 @@ function net(){const m=$('#m');const ks=['gdpg','unemp','cpi','rate','fx','bond'
   <div class="cards2" style="grid-template-columns:2fr 1fr;margin-top:10px"><div class="ch"><svg viewBox="0 0 ${W} ${H}">${g}</svg></div>
   <div class="ins">${x?`<b class="h">${esc(x.n)}</b><div class="meta">${esc(x.d)}</div><ul>${es.sort((a,b)=>Math.abs(b[2].r)-Math.abs(a[2].r)).map(([a,b,c])=>{const o=IK[a===sel?b:a];return`<li><b>${esc(o.n)}</b>: r = ${c.r>0?'+':''}${c.r.toFixed(2)} (${c.n}년) — ${corrWord(c.r)}</li>`}).join('')||'<li class="meta">연결된 지표가 없어요.</li>'}</ul><a href="#home?y=${Y}&k=${x.k}">카드로 자세히 보기 ›</a>`:''}
   <p class="meta" style="margin-top:10px">예: 기준금리를 올리면 대출 이자가 늘어 → 소비·집값이 식고 → 물가가 내려가는 흐름이 교과서 설명이에요. 실제 숫자는 시기마다 달라서 r로 확인해요. 같이 움직였다고 꼭 원인은 아니에요.</p></div></div>`;
+  m.insertAdjacentHTML('beforeend',whatIf());$('#wf-k').onchange=e=>{WHAT.k=e.target.value;WHAT.d=IK[WHAT.k].u==='%'?0.5:10;net()};$('#wf-d').onchange=e=>{WHAT.d=+e.target.value||0;net()};
   m.querySelectorAll('[data-nk]').forEach(e=>e.onclick=()=>{NETK=NETK===e.dataset.nk?null:e.dataset.nk;net()})}
 let TW={a:1997};
 function two(){const m=$('#m');const a=TW.a,b=Y;const ys=[];for(let y=YMAX;y>=YMIN;y--)ys.push(y);
