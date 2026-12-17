@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797468508"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797469381"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -4229,6 +4229,37 @@ document.addEventListener('click',e=>{const dot=e.target.closest('#sc-staff .sfk
  const p=document.createElement('div');p.id='scpop';p.innerHTML=`<div class="scph">${esc(S.staff[id].name)} 선생님 색</div><div class="evsw">${EV_COLS.map(([c,n])=>`<button type="button" data-scc="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')}</div>`;
  p.style.cssText=`position:fixed;z-index:60;left:${Math.min(r.left,innerWidth-250)}px;top:${r.bottom+6}px`;document.body.append(p);
  p.onclick=ev=>{const b=ev.target.closest('[data-scc]');if(!b)return;put('staff',id,{...S.staff[id],color:b.dataset.scc});p.parentNode.removeChild(p);toast(`${S.staff[id].name} 선생님 색을 바꿨어요.`)}},true);
+
+/* ---------- 구글폼 사전설문 → CRM 1분마다 반영 (대표 컴퓨터의 구글 시트 창이 보내 줌, 시트는 읽기만) ---------- */
+const GS={last:0,n:0,err:'',w:null,guard:15,first:true};
+const GS_URL='https://docs.google.com/spreadsheets/d/10sbtBJz_zV5KOdu67rLYfR0dsaxKaDY6uUPS_w7QTdY/edit#gid=759108464';
+function gsCsv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);R.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);R.push(row)}return R}
+function gsId(name,phone){let d=String(phone||'').replace(/\D/g,'');if(d.startsWith('82'))d='0'+d.slice(2);if(d.length===10&&d[0]==='1')d='0'+d;const nm=String(name||'').replace(/\s|님/g,'');return{d,id:d.length>=10&&d.length<=11?d:(nm?'nm_'+nm:null)}}
+function gsApply(csv){if(!IS_OWN()||mode!=='db')return;const R=gsCsv(csv);if(R.length<2)return;
+  let head=R[0].map(x=>String(x).trim());while(head.length&&!head[head.length-1])head.pop();
+  const pi=head.findIndex(h=>h.includes('연락처')),ni=head.findIndex(h=>h.includes('성함'));if(pi<0||ni<0){GS.err='설문 열 이름이 바뀌었어요';return}
+  const SV=S.surveys||{},ch={};
+  for(const r0 of R.slice(1)){const r=head.map((_,i)=>String(r0[i]||'').trim());if(!r[0])continue;const{d,id}=gsId(r[ni],r[pi]);if(!id)continue;
+    const v=ch[id]||(SV[id]?JSON.parse(JSON.stringify(SV[id])):{form:'사전설문조사',q:head,name:r[ni],phone:d,list:[]});
+    if((v.list||[]).some(x=>x.ts===r[0]))continue;v.list=[...(v.list||[]),{ts:r[0],a:r}];v.q=head;v.at=Date.now();ch[id]=v}
+  const ids=Object.keys(ch);GS.last=Date.now();GS.n++;GS.err='';
+  if(!ids.length)return;
+  if(ids.length>GS.guard){GS.err=`새 응답이 ${ids.length}건이나 돼서 멈췄어요(형식 확인 필요)`;if(typeof bcLog==='function')bcLog('구글폼: '+GS.err);return}
+  const l8=x=>String(x||'').replace(/\D/g,'').slice(-8);
+  for(const id of ids){const v=ch[id];put('surveys',id,v);const ph=v.phone||'';
+    const isM=ph.length>=10&&Object.values(S.members).some(m=>!m.deleted&&l8(m.phone)===l8(ph)),isL=ph.length>=10&&Object.values(S.leads||{}).some(l=>l8(l.phone)===l8(ph));
+    if(ph.length>=10&&!isM&&!isL){put('leads','gf_'+ph,{name:v.name,phone:ph,status:'문의',source:'',ch:'온라인',interest:'',date:today(),visit:'',visitT:'',staff:'',fail:'',came:false,from:'구글폼',at:Date.now(),logs:[{d:today(),t:'구글폼 사전설문 응답 ('+v.list[v.list.length-1].ts+')',by:'구글폼'}]})}
+    if(typeof bcLog==='function')bcLog(`구글폼 새 응답: ${v.name}${isM?' (회원 설문에 붙임)':isL?' (잠재고객)':' → 새 잠재고객 등록'}`);toast(`구글폼 새 응답: ${v.name}`)}
+  if(typeof bcSave==='function')bcSave({gs:ids.length})}
+window.addEventListener('message',e=>{if(e.origin!=='https://docs.google.com')return;const d=e.data;if(!d||d.bm!=='gs-data')return;
+  if(d.err){GS.err=String(d.err);return}if(typeof d.csv==='string')try{gsApply(d.csv)}catch(x){GS.err=String(x.message||x)}gsPill()});
+function gsOpen(){GS.w=window.open(GS_URL,'bmsheet');if(!GS.w)toast('팝업이 막혔어요.')}
+function gsPill(){const p=document.getElementById('bc-pill');if(!p)return;let g=document.getElementById('gs-pill');if(!g){g=document.createElement('a');g.id='gs-pill';g.href='#';g.style.cssText='font-weight:700;margin-left:10px';p.after(g);g.onclick=e=>{e.preventDefault();if(!GS.last)gsOpen();else toast(GS.err||'구글폼 연동 정상')}}
+  g.style.color=GS.last&&!GS.err&&Date.now()-GS.last<180000?'#b9ffcf':'#ffd0d0';g.textContent=GS.last?(GS.err?'● 구글폼 확인 필요':`● 구글폼 ${new Date(GS.last).toTimeString().slice(0,5)}`):'○ 구글폼 연동 창 열기'}
+setInterval(()=>{if(window.BC&&BC.on)gsPill()},5000);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
