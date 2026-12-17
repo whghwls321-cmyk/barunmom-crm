@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797485790"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797485865"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -884,6 +884,9 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .bdbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .bdmid{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:26px;color:#1f6bff;width:120px;text-align:center}
 .bdmid small{font-size:12px;color:#334}
+.cma{margin-top:14px;background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:12px 14px}
+.cma summary{cursor:pointer;font-size:15px}.cma h4{margin:16px 0 6px;font-size:14px}
+.cmak{display:flex;flex-wrap:wrap;gap:6px}.cmak span{border-left:4px solid var(--c);background:#f6f9ff;padding:4px 10px;border-radius:6px;font-size:13px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -6261,6 +6264,45 @@ RENDER.budget=()=>{const b=document.getElementById('bd-b');if(!b)return;if(!IS_O
   <p class="meta">* 분야별 금액은 기금·회계 사이 주고받는 돈(내부거래) 처리 기준이 총지출과 달라서, 분야 합계(${f1(fs)}조)가 총지출과 딱 맞지 않아요. 비중은 분야 합계 기준. 확정 분야 금액은 보도된 6개만 있고, 나머지는 기획재정부 확정 자료가 나오면 바꿔요.</p>
   <h3 style="margin:16px 0 6px">출처</h3><ul class="ixlog">${BUD.S.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`};
 try{window.BM_PN=Object.fromEntries(LR_PARTS.map(p=>[p[0],p[1]]))}catch(e){}
+/* v5k: 센터 지도 2D 분석 — 순위·격차·거리권 경쟁·자료 채움률·할 일(근거 포함) */
+const CMA={sort:'tot',dir:-1,open:true};
+function cmaKm(a,b){if(!a||!b||!a.lat||!b.lat)return null;const R=6371,r=x=>x*Math.PI/180,dA=r(b.lat-a.lat),dO=r(b.lng-a.lng);const h=Math.sin(dA/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dO/2)**2;return +(2*R*Math.asin(Math.sqrt(h))).toFixed(1)}
+const CMA_F=[['ytSub','유튜브'],['igF','인스타'],['blog','블로그'],['cert','자격·학위'],['field','전문 분야'],['content','대표 콘텐츠'],['years','운영 연수'],['rep','평점'],['web','홈페이지'],['addr','주소']];
+function cmaFill(c){const n=CMA_F.filter(([k])=>c[k]!==''&&c[k]!=null&&c[k]!==0).length;return Math.round(n/CMA_F.length*100)}
+function cmaAge(c){const d=[c.ytAt,c.igAt].filter(Boolean).map(x=>String(x).slice(0,10)).sort().pop();if(!d)return null;return Math.round((Date.now()-new Date(d).getTime())/864e5)}
+const cmaMed=a=>{const v=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);if(!v.length)return null;const m=Math.floor(v.length/2);return v.length%2?v[m]:(v[m-1]+v[m])/2};
+function cmaHtml(){const L=cmList().map(c=>({...c,s:cmScore(c)}));if(!L.length)return '';const own=L.find(c=>c.own||/바른몸/.test(c.name||''));
+  L.forEach(c=>{c.km=own&&c!==own?cmaKm(own,c):null;c.fill=cmaFill(c)});
+  const M=[['tot','종합',c=>c.s.tot],['aw','인지도',c=>c.s.aw],['ex','전문성',c=>c.s.ex],['rp','평판',c=>c.s.rp],['yt','유튜브',c=>+c.ytSub||0],['ig','인스타',c=>+c.igF||0],['km','거리 km',c=>c.km],['fill','자료 채움',c=>c.fill]];
+  const g=(k,c)=>M.find(m=>m[0]===k)[2](c);const S2=L.slice().sort((a,b)=>{const x=g(CMA.sort,a),y=g(CMA.sort,b);if(x==null)return 1;if(y==null)return -1;return (x-y)*CMA.dir});
+  const kinds={};L.forEach(c=>{const k=c.kind||'기타';kinds[k]=(kinds[k]||0)+1});
+  const rank=(k)=>{if(!own)return null;const v=L.map(c=>g(k,c)).filter(x=>x!=null).sort((a,b)=>b-a),me=g(k,own);if(me==null)return null;return {r:v.indexOf(me)+1,n:v.length,top:Math.round((v.indexOf(me)+1)/v.length*100)}};
+  const fillAvg=Math.round(L.reduce((a,c)=>a+c.fill,0)/L.length),srcN=L.filter(c=>c.certSrc||c.ytAt||c.igAt).length;
+  const gap=['tot','aw','ex','yt','ig'].map(k=>{const vals=L.filter(c=>c!==own).map(c=>g(k,c)).filter(x=>x!=null);const med=cmaMed(vals),top=vals.length?Math.max(...vals):null,me=own?g(k,own):null;return {k,l:M.find(m=>m[0]===k)[1],me,med,top,gm:me!=null&&med?Math.round((me/med-1)*100):null,gt:me!=null&&top?Math.round((me/top-1)*100):null}});
+  const ring=[3,5,10].map(r=>{const X=L.filter(c=>c.km!=null&&c.km<=r);const by={};X.forEach(c=>{const k=c.kind||'기타';by[k]=(by[k]||0)+1});return {r,n:X.length,by,avg:X.length?Math.round(X.reduce((a,c)=>a+c.s.tot,0)/X.length):null,best:X.slice().sort((a,b)=>b.s.tot-a.s.tot)[0]}});
+  const todo=[];if(!own)todo.push(['우리 센터를 목록에 넣어 주세요','이름에 "바른몸"이 들어간 센터가 없어서 순위·거리·격차를 못 내요.']);
+  gap.forEach(x=>{if(x.gm!=null&&x.gm<-10)todo.push([`${x.l} 올리기`,`우리 ${x.me.toLocaleString()} · 다른 센터 중앙값 ${Math.round(x.med).toLocaleString()} (${x.gm}%). 1위 ${Math.round(x.top).toLocaleString()}.`])});
+  const noCert=L.filter(c=>!c.cert).length,old=L.filter(c=>{const a=cmaAge(c);return a!=null&&a>30}).length,noIg=L.filter(c=>c.ig&&!c.igF).length;
+  if(noCert)todo.push([`자격·학위 정보 ${noCert}곳 비어 있음`,`전문성 점수의 25점이 자격 칸이에요. 공개 소개 페이지 링크와 함께 채우면 비교가 정확해져요.`]);
+  if(old)todo.push([`숫자 확인한 지 30일 넘은 곳 ${old}곳`,'유튜브는 자동(7일), 인스타는 직접 확인 날짜를 새로 적어 주세요.']);
+  if(noIg)todo.push([`인스타 계정만 있고 팔로워 수 없는 곳 ${noIg}곳`,'인스타는 무료 공식 API가 없어서 직접 확인값만 써요.']);
+  const th=(k,l)=>`<th class="num cma-s" data-cmas="${k}" style="cursor:pointer">${l}${CMA.sort===k?(CMA.dir<0?' ▼':' ▲'):''}</th>`;
+  const pct=v=>v==null?'–':(v>0?'+':'')+v+'%';
+  return `<details class="cma" ${CMA.open?'open':''}><summary><b>📊 분석</b> <span class="meta">${L.length}곳 · 자료 채움 평균 ${fillAvg}% · 출처 있는 곳 ${Math.round(srcN/L.length*100)}%</span></summary>
+  <div class="prsum">${own?['tot','aw','ex','yt','ig'].map(k=>{const r=rank(k);return `<div><b>${r?r.r+'위':'–'}</b><span>${M.find(m=>m[0]===k)[1]} ${r?'/ '+r.n+'곳 · 상위 '+r.top+'%':''}</span></div>`}).join(''):'<div><b>–</b><span>우리 센터 없음</span></div>'}</div>
+  <h4>격차 (우리 vs 다른 센터)</h4><div class="tbl"><table class="hrt"><thead><tr><th>항목</th><th class="num">우리</th><th class="num">중앙값</th><th class="num">1위</th><th class="num">중앙값 대비</th><th class="num">1위 대비</th></tr></thead><tbody>${gap.map(x=>`<tr><td>${x.l}</td><td class="num"><b>${x.me==null?'–':x.me.toLocaleString()}</b></td><td class="num">${x.med==null?'–':Math.round(x.med).toLocaleString()}</td><td class="num">${x.top==null?'–':Math.round(x.top).toLocaleString()}</td><td class="num" style="color:${(x.gm||0)<0?'#d02b2b':'#0b8f5a'}">${pct(x.gm)}</td><td class="num">${pct(x.gt)}</td></tr>`).join('')}</tbody></table></div>
+  ${own?`<h4>거리권 경쟁 (우리 센터 기준 직선거리)</h4><div class="tbl"><table class="hrt"><thead><tr><th>반경</th><th class="num">센터 수</th><th>종류</th><th class="num">평균 종합</th><th>가장 강한 곳</th></tr></thead><tbody>${ring.map(x=>`<tr><td>${x.r}km 안</td><td class="num">${x.n}</td><td><small>${Object.entries(x.by).map(([k,n])=>esc(k)+' '+n).join(' · ')||'-'}</small></td><td class="num">${x.avg??'–'}</td><td>${x.best?esc(x.best.name)+' ('+x.best.s.tot+')':'-'}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <h4>종류별</h4><div class="cmak">${Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span style="--c:${(typeof CM_KC!=='undefined'&&CM_KC[k])||'#64748b'}">${esc(k)} <b>${n}</b> (${Math.round(n/L.length*100)}%)</span>`).join('')}</div>
+  <h4>순위표 <small class="meta">(제목을 누르면 정렬)</small></h4><div class="tbl scroll"><table class="hrt"><thead><tr><th>#</th><th>센터</th><th>종류</th>${M.map(([k,l])=>th(k,l)).join('')}<th>확인</th></tr></thead><tbody>${S2.map((c,i)=>`<tr ${c===own?'style="background:#eef4ff"':''}><td>${i+1}</td><td><b>${esc(c.name)}</b></td><td><small>${esc(c.kind||'')}</small></td><td class="num"><b>${c.s.tot}</b></td><td class="num">${c.s.aw}</td><td class="num">${c.s.ex}</td><td class="num">${c.s.rp??'–'}</td><td class="num">${c.ytSub?(+c.ytSub).toLocaleString():'–'}</td><td class="num">${c.igF?(+c.igF).toLocaleString():'–'}</td><td class="num">${c.km??'–'}</td><td class="num">${c.fill}%</td><td><small>${cmaAge(c)==null?'–':cmaAge(c)+'일 전'}</small></td></tr>`).join('')}</tbody></table></div>
+  <h4>할 일 (근거)</h4><ul class="ixlog">${todo.map(([t,w])=>`<li><b>${esc(t)}</b><br><small>${esc(w)}</small></li>`).join('')||'<li class="meta">지금 눈에 띄는 할 일이 없어요.</li>'}</ul>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="sm" id="cma-csv">⬇ 표 내려받기(CSV)</button></div>
+  <p class="meta">점수 계산: 인지도 = 9×log10(1+유튜브) + 9×log10(1+인스타) + 6×log10(1+블로그) (최대 100). 전문성 = 분야 25 + 콘텐츠 20 + 자격 25 + 의료 협력 15 + 연수×2(최대 15). 종합 = 평판 없으면 인지도 45% + 전문성 55%, 있으면 35/40/25%. 거리는 좌표 사이 직선거리. 자료 채움 = ${CMA_F.length}개 칸 중 채운 비율.</p></details>`}
+function cmaMount(){const b=document.getElementById('cm-body');if(!b||!IS_OWN())return;let w=document.getElementById('cma-w');if(!w){w=document.createElement('div');w.id='cma-w';b.appendChild(w)}w.innerHTML=cmaHtml();
+  const d=w.querySelector('details');if(d)d.ontoggle=()=>{CMA.open=d.open};
+  w.querySelectorAll('[data-cmas]').forEach(x=>x.onclick=()=>{const k=x.dataset.cmas;if(CMA.sort===k)CMA.dir*=-1;else{CMA.sort=k;CMA.dir=k==='km'?1:-1}cmaMount()});
+  const c=w.querySelector('#cma-csv');if(c)c.onclick=()=>{const L=cmList().map(x=>({...x,s:cmScore(x)}));const own=L.find(x=>x.own||/바른몸/.test(x.name||''));const rows=[['센터','종류','주소','종합','인지도','전문성','평판','유튜브','인스타','블로그','자격','거리km','자료채움%']].concat(L.map(x=>[x.name,x.kind,x.addr,x.s.tot,x.s.aw,x.s.ex,x.s.rp??'',x.ytSub||'',x.igF||'',x.blog||'',x.cert||'',own&&x!==own?cmaKm(own,x)??'':'',cmaFill(x)]));
+    const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='센터비교_'+today()+'.csv';a.click()}}
+setTimeout(function(){const _r=RENDER.cmap;RENDER.cmap=function(){const r=_r.apply(this,arguments);try{setTimeout(cmaMount,80)}catch(e){}return r};if(document.getElementById("cm-body"))setTimeout(cmaMount,80)},400);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
