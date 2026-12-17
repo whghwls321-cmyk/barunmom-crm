@@ -1,0 +1,4 @@
+globe.gl (MIT, Vasco Asturiano) — https://github.com/vasturiano/globe.gl (three.js 포함, MIT)
+earth-blue-marble.jpg, earth-topology.png, night-sky.png — three-globe 예제 이미지(MIT), 원본 NASA Blue Marble(공공 저작물)
+countries-110m.json — world-atlas (ISC, Mike Bostock), 원자료 Natural Earth(공공 저작물)
+topojson-client.min.js — topojson-client (ISC)
