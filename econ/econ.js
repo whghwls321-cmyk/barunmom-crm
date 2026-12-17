@@ -36,6 +36,11 @@ function pickWb(k,y,c){if(c&&c!=='KOR'){const v=wbcv(k,c,y);return v==null?null:
 const fav=(k,y)=>{const a=ED.fa[k]&&ED.fa[k][y];return a?{v:a[0],n:a[1]}:null};
 const IMF_EST=2026; /* IMF 2026년 10월판: 2026년부터 추정·전망 */
 const BOK=(ED.bok||[]).slice().sort((a,b)=>a[0]<b[0]?-1:1);
+/* 한국은행 금통위(기준금리 결정) 날짜 — 2026: 한국은행 홈페이지, 2027: 한국은행 발표(SBS Biz 2026.10.29 보도) */
+const MTG=['2026-01-15','2026-02-26','2026-04-10','2026-05-28','2026-07-16','2026-08-27','2026-10-22','2026-11-26','2027-01-14','2027-02-25','2027-04-09','2027-05-27','2027-07-15','2027-08-26','2027-10-15','2027-11-25'];
+const MTGS=['한국은행 「통화정책방향 결정회의 일정」','https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?mtgSe=A&menuNo=200755'],MTGS2=['SBS Biz 「한은, 내년 첫 금리 결정 1월 14일…금통위 일정 확정」 (2026.10.29)','https://biz.sbs.co.kr/amp/article/20000343023'];
+function nextMtg(){const t=NOW.toISOString().slice(0,10);const n=MTG.find(d=>d>=t);if(!n)return null;const dd=Math.round((new Date(n)-new Date(t))/864e5);return{d:n,dd}}
+const mtgTxt=()=>{const n=nextMtg();if(!n)return'';const[y,m,d]=n.d.split('-');return`다음 기준금리 결정 <b>${+y}년 ${+m}월 ${+d}일</b> (${n.dd===0?'오늘':'D-'+n.dd})`};
 function bokAt(dt){let v=null;for(const[d,r]of BOK){if(d<=dt)v=r;else break}return v}
 function bokYear(y){if(y<1999)return null;const end=y>=TY?NOW.toISOString().slice(0,10):y+'-12-31';return bokAt(end)}
 const G=(src,v,o)=>v==null?null:Object.assign({v,src},o||{});
@@ -161,7 +166,7 @@ function ddBody(c,i){const x=IK[c.k],nx=DD[i+1];
     ${x.cmp||x.wcmp?optBtn('나라끼리 비교','미국·일본·중국…','data-go="cmp"',has('cmp')):''}
     ${optBtn('연도별 표 (정확한 숫자)','','data-go="table"',has('table'))}
     ${x.rel?optBtn('같이 움직이는 지표','연결 '+x.rel.length+'개','data-go="rel"',has('rel')):''}
-    <div class="src">출처: ${r?srcA(r.src):'—'}</div>`}
+    ${x.k==='rate'?`<div class="meta" style="margin-top:6px">🏦 ${mtgTxt()} · <a href="${MTGS[1]}" target="_blank" rel="noopener">한국은행 일정 ↗</a></div>`:''}<div class="src">출처: ${r?srcA(r.src):'—'}</div>`}
   if(c.t==='chart'){return`<h3 style="margin-top:0">${esc(x.n)} — 한국 ${YMIN}~${YMAX}</h3><div class="ch" id="ddch${i}"></div><div class="meta">그래프를 누르면 그 해로 바뀌어요. 주황 칸 = IMF 전망.</div>${x.k==='house'?`<div class="meta">함께: 물가 뺀 실질 집값</div>`:''}`}
   if(c.t==='cmp'){const ry=valNear(x,Y)?.y||Y;const rows=(x.cmp?CMPALL:WBALL).map(cc=>[cc,x.get(ry,cc)]).filter(q=>q[1]);const mx=Math.max(...rows.map(q=>Math.abs(q[1].v)));
     return`<h3 style="margin-top:0">${esc(x.n)} — 나라끼리 (${ry}년)</h3><div class="ch" id="ddch${i}"></div>
@@ -187,8 +192,9 @@ function lead(){const g=k=>valNear(IK[k],Y),w=imfv('NGDP_RPCH','WEOWORLD',Y),r=r
   const a=g('gdpg'),c=g('cpi'),u=g('unemp'),rt=g('rate'),fx=g('fx'),pc=g('gdppc');const avg10=(()=>{const p=series(IK.gdpg,'KOR',Y-10,Y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null})();
   let verdict='';if(a&&avg10!=null){const d=a.v-avg10;verdict=d>0.7?'최근 10년 평균보다 <b>빠르게</b> 크는 해':d<-0.7?'최근 10년 평균보다 <b>느리게</b> 크는 해':'최근 10년 평균과 <b>비슷하게</b> 크는 해'}
   const mk=(()=>{if(!ED.yh)return'';const it=[['^KS11','코스피'],['^KQ11','코스닥'],['KRW=X','환율'],['^GSPC','S&P 500'],['^VIX','VIX']].map(([s,n])=>{const l=ylast(s);return l?`${n} <b>${yfmt(s,l.v)}</b> ${pchg(l.pv?(l.v/l.pv-1)*100:null)}`:''}).filter(Boolean);const l=ylast('^KS11');return it.length?`<div class="meta" style="margin-top:6px;font-size:13.5px">📈 <a href="#stocks">최근 장(${l?l.dt:''})</a>: ${it.join(' · ')}</div>`:''})();
+  const nm=mtgTxt();
   return`<div class="lead"><b>${Y}년 한국 경제</b>${Y>=IMF_EST?' <span class="tag est">IMF 전망 포함</span>':''} — ${a?`성장 <b>${nf(a.v,1)}%</b>${w!=null?` (세계 평균 ${nf(w,1)}%)`:''}`:''}${c?` · 물가 <b>${nf(c.v,1)}%</b>`:''}${u?` · 실업 <b>${nf(u.v,1)}%</b>`:''}${rt?` · 기준금리 <b>${nf(rt.v,2)}%</b>`:''}${fx?` · 환율 <b>${nf(fx.v,0)}원</b>`:''}${pc?` · 1인당 GDP <b>$${nf(pc.v,0)}</b>`:''}${r?` (세계 ${r.r}위/${r.n})`:''}${rs?` · 경제 규모 세계 <b>${rs.r}위</b>`:''}.
-  ${lights(a,c,u)}${mk}
+  ${lights(a,c,u)}${mk}${nm?`<div class="meta" style="margin-top:4px;font-size:13.5px">🏦 ${nm} · 지금 ${nf(bokAt(NOW.toISOString().slice(0,10)),2)}%</div>`:''}
   ${verdict?`<div class="meta" style="margin-top:4px">한 줄 판단: ${verdict} (10년 평균 ${nf(avg10,1)}% 대비 ${a.v-avg10>0?'+':''}${nf(a.v-avg10,1)}%p). 카드를 누르면 자세히 열려요.</div>`:''}</div>`}
 function lights(a,c,u){const av=(x,y)=>{const p=series(x,'KOR',y-10,y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null};const L=[];
   if(a){const m=av(IK.gdpg,a.y);if(m!=null){const d=a.v-m;L.push(['성장',d>=-0.3?(d>0.7?'🟢':'🟢'):d>-1.2?'🟡':'🔴',`${nf(a.v,1)}% vs 10년 평균 ${nf(m,1)}%`])}}
@@ -243,7 +249,7 @@ function month(){const m=$('#m');const F=[['EXKOUS','원/달러 환율','원',1]
   const last=k=>{const a=ED.fm[k];return a&&a.length?a[a.length-1]:null};const from=MO.span?TY-MO.span:1960;const fx=ym=>{const[y,mm]=ym.split('-').map(Number);return y+(mm-1)/12};
   const br=bokAt(NOW.toISOString().slice(0,10));const lastCh=BOK.at(-1);
   m.innerHTML=`<h1>월별 최근 흐름</h1><div class="row" style="margin:6px 0 10px"><span class="meta">기간:</span><div class="seg">${[[1,'1년'],[3,'3년'],[10,'10년'],[30,'30년'],[0,'전체']].map(([v,l])=>`<button data-ms="${v}" class="${MO.span===v?'on':''}">${l}</button>`).join('')}</div></div>
-  <div class="cards2"><div class="ins"><b class="h">기준금리 <span style="color:#0a4dff">${nf(br,2)}%</span></b><div class="meta">마지막 변경 ${lastCh?lastCh[0]:''} (${lastCh?nf(lastCh[1],2):''}%) · 1999년부터 ${BOK.length}번 바뀜</div><div class="ch" id="mBOK"></div><div class="src">출처: ${srcA('bok')}</div></div>
+  <div class="cards2"><div class="ins"><b class="h">기준금리 <span style="color:#0a4dff">${nf(br,2)}%</span></b><div class="meta">마지막 변경 ${lastCh?lastCh[0]:''} (${lastCh?nf(lastCh[1],2):''}%) · 1999년부터 ${BOK.length}번 바뀜</div><div class="meta">${mtgTxt()} · 2027년 8번: ${MTG.filter(d=>d>='2027').map(d=>+d.slice(5,7)+'/'+ +d.slice(8)).join(', ')} <a href="${MTGS2[1]}" target="_blank" rel="noopener">출처 ↗</a></div><div class="ch" id="mBOK"></div><div class="src">출처: ${srcA('bok')}</div></div>
   ${F.map(([k,n,u,dp])=>{const l=last(k);return`<div class="ins"><b class="h">${esc(n)} <span style="color:#0a4dff">${l?nf(l[1],dp)+(u==='%'?'%':u?' '+u:''):'—'}</span></b><div class="meta">최근 ${l?l[0].replace('-','년 ')+'월':'—'}${k.startsWith('Q')?' 분기':''} · ${esc((FREDO[k]||[''])[0])}</div><div class="ch" id="m_${k}"></div><div class="src">출처: ${srcA('fred:'+k)}</div></div>`}).join('')}</div>`;
   m.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{MO.span=+b.dataset.ms;month()});
   const xl=v=>{const y=Math.floor(v+1e-6),mm=Math.round((v-y)*12)+1;return`${y}년 ${mm}월`};
