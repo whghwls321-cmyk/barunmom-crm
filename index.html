@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797477411"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797477423"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -871,6 +871,7 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .snsf{display:grid;grid-template-columns:120px 1fr 110px;gap:6px;align-items:center;margin-bottom:8px}.snsf small{color:#8a97ab;font-size:11px}
 @media(max-width:760px){.snsc{flex-basis:100%}.snsf{grid-template-columns:1fr}}
 .snsup{border:2px solid #ff0033;background:#fff;color:#ff0033;font-weight:800;border-radius:10px;padding:0 14px;cursor:pointer;font-size:13px;white-space:nowrap}.snsup:hover{background:#ff0033;color:#fff}.snsup.ok{display:flex;align-items:center;border-color:#16a34a;color:#16a34a;cursor:default}
+.snsc>i.snsi-yt{border-radius:9px;background:#ff0033}.snsc>i.snsi-ig{border-radius:10px;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.snsc>i.snsi-nb{border-radius:8px;background:#03c75a}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -6121,6 +6122,7 @@ function cmGBox(){const b=document.getElementById('cm-body');if(!b||!IS_OWN()||b
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-cmgsave]'))return;const v=document.getElementById('cmg-key').value.trim();if(!v||/^•+$/.test(v))return toast('키를 붙여넣어 주세요.');const y=(S.settings||{}).yt||{};put('settings','yt',{...y,key:v});toast('저장했어요. 구독자 수를 불러올게요.');setTimeout(()=>{const g=document.querySelector('.cmg');if(g)g.remove();cmGBox();cmYtAuto=0},300)});
 setTimeout(function(){const _r=RENDER.cmap;RENDER.cmap=function(){const r=_r.apply(this,arguments);try{cmGBox()}catch(e){}return r}},300);
 /* ---------- v5h: 홈 맨 위 SNS 줄 — 유튜브(공식 API 실시간)·인스타·네이버 블로그 숫자, 클릭하면 바른몸연구소 페이지. 설정 settings/sns ---------- */
+const SNS_IC={yt:'<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#fff" d="M9.5 7.5v9l7.5-4.5z"/></svg>',ig:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg>',nb:'<b style="font:900 16px Arial">N</b>'};
 const SNS_K=[['yt','▶','유튜브','구독자','#ff0033'],['ig','◎','인스타그램','팔로워','#d62976'],['nb','N','네이버 블로그','이웃','#03c75a']];
 function snsCfg(){return(S.settings||{}).sns||{}}
 const SNSL={t:0,busy:false};
@@ -6139,7 +6141,7 @@ function snsDraw(){const el=document.getElementById('snsb');if(!el)return;const 
   el.innerHTML=SNS_K.map(([k,ic,nm,unit,col])=>{const o=c[k]||{};const live=k==='yt'&&key&&o.url;
     const sub=!o.url?'주소 넣기':live?(o.at?'실시간 · '+snsAgo(o.at):'불러오는 중…'):(o.at?'직접 입력 · '+o.at.slice(5,10).replace('-','/')+' 확인':'숫자 넣기');
     return`<a class="snsc" ${o.url?`href="${esc(o.url)}" target="_blank" rel="noopener"`:`href="#" data-snsedit="${k}"`} style="--c:${col}" title="${esc(nm)}${o.url?' 열기':''}">
-      <i>${ic}</i><span class="snsn"><b>${o.n!=null?snsFmt(o.n):'—'}</b><small>${unit}</small>${snsDelta(o)}</span><span class="snsm">${esc(nm)}<small>${esc(sub)}${k==='yt'&&o.v?' · 영상 '+o.v:''}</small></span></a>`}).join('')+
+      <i class="snsi-${k}">${SNS_IC[k]||ic}</i><span class="snsn"><b>${o.n!=null?snsFmt(o.n):'—'}</b><small>${unit}</small>${snsDelta(o)}</span><span class="snsm">${esc(nm)}<small>${esc(sub)}${k==='yt'&&o.v?' · 영상 '+o.v:''}</small></span></a>`}).join('')+
     ((typeof ytCfg==='function'&&ytCfg().on&&ytCfg().cid)?(ytTokOk()?'<span class="snsup ok">▶ 업로드 연결됨</span>':'<button class="snsup" data-ytc title="레슨 영상을 유튜브(비공개)로 올리려면 처음 한 번 구글 로그인">▶ 유튜브 업로드 연결</button>'):'')+`<button class="snse" data-snsedit="all" title="주소·숫자 고치기">✎</button>`}
 function snsEdit(){const c=snsCfg();
   modal(`<h3>SNS 숫자 줄</h3><p class="dim" style="font-size:12px;margin:0 0 10px">유튜브는 공식 API로 10분마다 자동 갱신돼요. 인스타그램·네이버 블로그는 무료 공식 API가 없어서 숫자를 직접 넣고 확인 날짜가 같이 저장돼요.</p>
