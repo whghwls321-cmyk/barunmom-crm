@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797469850"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797470024"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -443,9 +443,9 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .btop.has-done{position:relative;padding-right:150px;min-height:56px}#qe-done{position:absolute;top:0;right:0;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:linear-gradient(135deg,#1f6bff,#004fec);color:#fff;font-size:17px;font-weight:800;letter-spacing:-.2px;box-shadow:0 6px 16px rgb(0 79 236/.35);cursor:pointer}#qe-done:hover{filter:brightness(1.08)}#qe-done:active{transform:translateY(1px)}
 @media(max-width:760px){.btop.has-done{padding-right:0;padding-top:58px}#qe-done{left:0;width:100%;min-height:50px}}
 #evcol{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 10px;font-size:13px}.evcl{color:var(--mut);font-weight:700}.evsw{display:flex;flex-wrap:wrap;gap:6px}.evsw button{width:24px;height:24px;min-height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d0d5de;padding:0;cursor:pointer;color:#fff;font-size:12px;line-height:1}.evsw button[aria-pressed=true]{box-shadow:0 0 0 2px #1a1f2b}.evsc{display:flex;gap:10px;flex-wrap:wrap}.evsc label{display:flex;align-items:center;gap:4px;margin:0;font-weight:400}
-#tb-motto{display:none}#motto{flex:0 1 200px;min-width:0;max-width:210px;font-weight:800;color:#004fec;font-size:13px;line-height:1.35;letter-spacing:-.2px;word-break:keep-all}@media(max-width:1180px) and (min-width:761px){#motto{display:none}}
+#tb-motto{display:none}#motto{flex:0 1 200px;min-width:0;max-width:210px;font-weight:800;color:#004fec;font-size:13px;line-height:1.35;letter-spacing:-.2px;word-break:keep-all}#quote{flex:0 1 300px;min-width:0;max-width:320px;cursor:pointer}.mtq{display:flex;align-items:center;min-height:40px;padding:4px 14px;border-radius:12px;background:linear-gradient(135deg,#f6f9ff,#eaf1ff);box-shadow:inset 0 0 0 1px #dbe6fb}.mtt{display:block;line-height:1.4;word-break:keep-all;font-size:13.5px;letter-spacing:-.2px;background:linear-gradient(90deg,#0a3fb8,#1f6bff 60%,#4c8dff);-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .7s ease,transform .7s ease,filter .7s ease;opacity:1;transform:none;filter:none}.mtt.out{opacity:0;transform:translateY(4px);filter:blur(2px)}@media(max-width:1180px) and (min-width:761px){#motto,#quote{display:none}}
 @media(max-width:760px){
-#tb-motto{display:none}#motto{display:block;max-width:none;font-weight:800;color:#004fec;order:99;flex:1 1 100%;text-align:center;font-size:12.5px;padding:2px 0 0;white-space:normal}
+#tb-motto{display:none}#motto{display:block;max-width:none;font-weight:800;color:#004fec;order:99;flex:1 1 100%;text-align:center;font-size:12.5px;padding:2px 0 0;white-space:normal}#quote{display:block;order:100;flex:1 1 100%;max-width:none}#quote .mtq{min-height:36px;justify-content:center;text-align:center}
 .schwrap{gap:6px;align-items:stretch}.schwrap>.scroll{width:100%;max-width:100%}.schside{padding:6px 8px;border-radius:10px}.schside h3{display:none}
 #sc-staff{display:flex;gap:4px 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}#sc-staff::-webkit-scrollbar{display:none}#sc-staff .sfk{flex:none;font-size:12px;margin:0}
 #sc-sum{display:flex;gap:10px;overflow-x:auto;font-size:11px;margin-top:4px;white-space:nowrap}#sc-sum>div{flex:none;display:flex;gap:3px;padding:0;border:0}
@@ -530,6 +530,25 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
  .lrtop{flex-direction:column}.lrtopb{width:100%}.lrsave{flex:1}
  .lrtbl th:nth-child(4),.lrtbl th:nth-child(6){display:none}
 }
+/* 이벤트 */
+.evsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.evt{background:#fff;border:1px solid #e6ebf3;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgb(20 40 90/.05)}.evt span{font-size:12px;color:#6b7587}.evt b{font-size:22px;color:#1d2433;letter-spacing:-.4px}
+.evfil{margin-bottom:12px}
+.evlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.evc{position:relative;background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:16px 18px 14px;box-shadow:0 2px 10px rgb(20 40 90/.06);overflow:hidden}
+.evc:before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff))}
+.evc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.evc h3{font-size:18px;letter-spacing:-.4px;margin-top:4px}
+.evc-st{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px}.evc-st.on{background:#e7f7ef;color:#138a52}.evc-st.soon{background:#fff4e0;color:#b36b00}.evc-st.end{background:#f0f2f6;color:#7a8494}
+.evc-ben{flex:none;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);border-radius:12px;padding:6px 10px;font-size:13px;max-width:45%;text-align:center}
+.evc-desc{font-size:13px;color:#4a5568;margin:8px 0 0;white-space:pre-wrap}
+.evc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:#5b6678;margin:10px 0 8px}
+.evbar{height:6px;background:#eef1f6;border-radius:999px;overflow:hidden}.evbar i{display:block;height:100%;background:var(--c);border-radius:999px}.evbar-l{font-size:11px;color:#8a94a6;margin-top:3px}
+.evc-nums{display:flex;gap:18px;align-items:center;margin:10px 0}.evc-nums>div{display:flex;flex-direction:column}.evc-nums b{font-size:20px;letter-spacing:-.4px}.evc-nums span{font-size:11.5px;color:#8a94a6}
+.evgoal{position:relative;width:52px;height:52px;margin-left:auto}.evgoal svg{width:52px;height:52px}.evgoal b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px!important}
+.evc-act{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #f0f3f8;padding-top:10px}
+.evform h3{font-size:14px;margin:14px 0 6px}.evgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:760px){.evgrid{grid-template-columns:1fr 1fr}.evlist{grid-template-columns:1fr}}
+.pfev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:linear-gradient(90deg,#fff8e6,#fff);border:1px solid #ffe2a8;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+.pfev-i{border-left:4px solid var(--c);background:#fff;border-radius:8px;padding:3px 8px;display:inline-flex;gap:6px;align-items:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -541,6 +560,7 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
     <button class="hbtn" id="h-back" aria-label="뒤로">‹</button><button class="hbtn" id="h-re" aria-label="새로고침">↻</button>
     <div class="hsearch"><input id="hq" type="search" placeholder="회원명 또는 연락처 검색" autocomplete="off" aria-label="회원 검색"><div id="hq-r"></div></div>
     <div id="motto">실제로 좋아지는 것, 그 본질이 무엇보다 중요하다.</div>
+    <div id="quote" role="button" tabindex="0" aria-label="명언"></div>
     <nav id="menu" aria-label="메뉴"></nav>
   </div>
 </header>
@@ -796,7 +816,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -850,7 +870,7 @@ function BM_PV(){try{return!!sessionStorage.getItem('bm-pv')}catch(e){return fal
 const IS_OWN=()=>role()==='대표'||(mode==='db'&&isOwn&&!BM_PV());
 const canMenu=k=>{if(k==='home'||k==='hr')return true;const p=myPerm();if(p)return p.menus[k]!==false;const a=ACCESS[role()]||ACCESS['데스크'];return a==='*'||a.includes(k)};
 /* ---------- 직원별 권한 설정 (대표만 바꿈) ---------- */
-const PMENU=[['sched','스케줄러'],['cust','고객관리'],['pass','이용권 관리'],['hr','인사관리'],['acct','회계관리'],['stats','통계분석'],['center','센터관리']];
+const PMENU=[['sched','스케줄러'],['cust','고객관리'],['pass','이용권 관리'],['hr','인사관리'],['acct','회계관리'],['event','이벤트'],['stats','통계분석'],['center','센터관리']];
 const PACT=[['allm','다른 강사 담당 회원도 보기·관리'],['medit','회원 정보 수정'],['mdel','회원 삭제'],['sell','이용권·일반 상품 판매'],['refund','판매 수정·환불'],['excel','엑셀용 복사(회원·예약 목록)'],['close','일일 마감·지출 등록']];
 const defPerm=r=>{const a=ACCESS[r]||ACCESS['데스크'];const full=r==='대표'||r==='매니저';
   return{menus:Object.fromEntries(PMENU.map(([k])=>[k,a==='*'||a.includes(k)])),acts:Object.fromEntries(PACT.map(([k])=>[k,full||(r==='데스크'?k!=='mdel':k==='sell')]))}};
@@ -930,6 +950,7 @@ const MENU=[
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
+ ['event','이벤트',[['events','이벤트 관리']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -4501,6 +4522,84 @@ function svCompact(s){if(!s)return '<div class="lrempty sm">이 회원의 메타
   seg.insertAdjacentHTML('afterbegin',`<button type="button" class="sm svbtn" data-svbtn="1" ${s?'':'title="사전설문 없음"'}>🧠 메타인지 테스트${s?'':' 없음'}</button>`);
   seg.querySelector('[data-svbtn]').onclick=ev=>{const ex=document.getElementById('svpanel');if(ex){ex.parentNode.removeChild(ex);ev.currentTarget.setAttribute('aria-pressed','false');return}
     ev.currentTarget.setAttribute('aria-pressed','true');const top=document.querySelector('#box .btop');top.insertAdjacentHTML('afterend',`<div id="svpanel">${svCompact(s)}</div>`)}}catch(e){}}})();
+
+/* ---------- 이벤트 관리: 만들기·수정·종료, 진행 현황(자동으로 조건 맞는 결제 찾기)·참여자 ---------- */
+const EV_TG=[['all','전체 회원'],['new','신규 회원'],['re','기존 회원(재등록)'],['lead','잠재고객'],['ref','지인 소개']];
+const EV_BN=[['pct','할인(%)'],['won','할인(원)'],['count','횟수 추가(회)'],['days','기간 연장(일)'],['point','포인트 지급'],['gift','사은품'],['text','기타']];
+const EV_COL=['#1f6bff','#e0322b','#22a06b','#f0a020','#8e24aa','#039be5','#e67c73','#0b8043'];
+const evSt=e=>{const t=today();if(e.off)return'종료';if(e.s&&t<e.s)return'예정';if(e.e&&t>e.e)return'종료';return'진행 중'};
+const evBen=e=>{const b=e.bk||'text',v=e.bv;return b==='pct'?`${v}% 할인`:b==='won'?`${won(+v||0)} 할인`:b==='count'?`${v}회 추가`:b==='days'?`${v}일 연장`:b==='point'?`${(+v||0).toLocaleString()}P 지급`:b==='gift'?`사은품${e.bt?': '+e.bt:''}`:(e.bt||'혜택 미정')};
+function evMatch(e){/* 조건에 맞는 결제 자동 찾기 */const s=e.s||'0000',en=e.e||'9999',kw=(e.kw||'').split(',').map(x=>x.trim()).filter(Boolean);
+  return Object.entries(S.pays||{}).filter(([,p])=>{if(!p.date||p.date<s||p.date>en||(+p.amount||0)<=0)return false;
+    if(kw.length&&!kw.some(k=>(p.item||'').includes(k)))return false;if(e.minAmt&&(+p.amount||0)<+e.minAmt)return false;
+    if(e.tg==='new'&&!/신규/.test(p.type||''))return false;if(e.tg==='re'&&!/재등록/.test(p.type||''))return false;return true}).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''))}
+function evParts(e){const auto=e.auto===false||e.tg==='lead'||e.tg==='ref'?[]:evMatch(e).map(([pid,p])=>({mid:p.mid,d:p.date,note:p.item,amt:+p.amount||0,auto:1,pid}));
+  const man=(e.parts||[]).map(x=>({...x,auto:0}));const seen=new Set();return[...man,...auto].filter(x=>{const k=x.mid+'|'+(x.pid||x.d);if(seen.has(k))return false;seen.add(k);return true})}
+function evDays(e){if(!e.s||!e.e)return null;const tot=diff(e.s,e.e)+1,gone=Math.min(tot,Math.max(0,diff(e.s,today())+1));return{tot,gone,left:Math.max(0,diff(today(),e.e))}}
+SHELL.events=()=>`<div class="head"><div><h1>이벤트</h1><div class="sub">진행 중인 이벤트와 참여 현황을 한눈에 봐요. 조건에 맞는 결제는 자동으로 찾아 참여자로 보여 줘요.</div></div><div class="seg">${IS_OWN()?'<button class="pri" id="ev-new">＋ 새 이벤트</button>':''}</div></div>
+<div id="ev-sum" class="evsum"></div><div class="evfil seg" id="ev-fil"></div><div id="ev-list" class="evlist"></div>`;
+let evF='진행 중';
+BIND.events=()=>{const n=$('#ev-new');if(n)n.onclick=()=>evForm();
+  $('#ev-fil').onclick=e=>{const b=e.target.closest('[data-evf]');if(b){evF=b.dataset.evf;RENDER.events()}};
+  $('#ev-list').onclick=e=>{const o=e.target.closest('[data-evo]');if(o)return evView(o.dataset.evo);const ed=e.target.closest('[data-eve]');if(ed)return evForm(ed.dataset.eve);
+    const off=e.target.closest('[data-evoff]');if(off){const id=off.dataset.evoff,x=S.events[id];put('events',id,{...x,off:!x.off});toast(x.off?'이벤트를 다시 열었어요.':'이벤트를 종료했어요.')}}};
+RENDER.events=()=>{if(!$('#ev-list'))return;const L=Object.entries(S.events||{}).map(([id,e])=>({id,e,st:evSt(e),P:evParts(e)}));
+  const cnt=k=>L.filter(x=>x.st===k).length,mon=today().slice(0,7),monP=L.reduce((a,x)=>a+x.P.filter(p=>(p.d||'').startsWith(mon)).length,0),monA=L.filter(x=>x.st==='진행 중').reduce((a,x)=>a+x.P.reduce((s,p)=>s+(p.amt||0),0),0);
+  $('#ev-sum').innerHTML=`<div class="evt"><span>진행 중</span><b>${cnt('진행 중')}</b></div><div class="evt"><span>예정</span><b>${cnt('예정')}</b></div><div class="evt"><span>종료</span><b>${cnt('종료')}</b></div><div class="evt"><span>이번 달 참여</span><b>${monP}명</b></div><div class="evt"><span>진행 중 이벤트 매출</span><b>${won(monA)}</b></div>`;
+  $('#ev-fil').innerHTML=['진행 중','예정','종료','전체'].map(k=>`<button data-evf="${k}" aria-pressed="${evF===k}">${k}${k!=='전체'?' '+cnt(k):''}</button>`).join('');
+  const V=L.filter(x=>evF==='전체'||x.st===evF).sort((a,b)=>(a.e.s||'').localeCompare(b.e.s||'')*(evF==='종료'?-1:1));
+  $('#ev-list').innerHTML=V.length?V.map(({id,e,st,P})=>{const dd=evDays(e),c=e.color||EV_COL[0],goal=+e.goal||0,pc=goal?Math.min(100,Math.round(P.length/goal*100)):null,amt=P.reduce((s,p)=>s+(p.amt||0),0);
+    return `<div class="evc" style="--c:${esc(c)}"><div class="evc-top"><div><div class="evc-st ${st==='진행 중'?'on':st==='예정'?'soon':'end'}">${st}${st==='진행 중'&&dd?` · ${dd.left}일 남음`:st==='예정'&&e.s?` · ${diff(today(),e.s)}일 뒤 시작`:''}</div><h3>${esc(e.name||'이름 없는 이벤트')}</h3></div><div class="evc-ben">${esc(evBen(e))}</div></div>
+      ${e.desc?`<p class="evc-desc">${esc(e.desc)}</p>`:''}
+      <div class="evc-meta"><span>📅 ${esc(e.s||'?')} ~ ${esc(e.e||'?')}</span><span>🎯 ${esc((EV_TG.find(x=>x[0]===e.tg)||EV_TG[0])[1])}</span>${e.kw?`<span>🏷 ${esc(e.kw)}</span>`:''}${e.minAmt?`<span>💳 ${won(+e.minAmt)} 이상</span>`:''}</div>
+      ${dd?`<div class="evbar"><i style="width:${Math.round(dd.gone/dd.tot*100)}%"></i></div><div class="evbar-l"><span>기간 ${dd.gone}/${dd.tot}일</span></div>`:''}
+      <div class="evc-nums"><div><b>${P.length}</b><span>참여${goal?` / 목표 ${goal}`:''}</span></div><div><b>${won(amt)}</b><span>관련 매출</span></div>${pc!==null?`<div class="evgoal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#eef1f6" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${esc(c)}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(pc*0.942).toFixed(1)} 100" transform="rotate(-90 18 18)"/></svg><b>${pc}%</b></div>`:''}</div>
+      <div class="evc-act"><button class="sm" data-evo="${esc(id)}">참여 현황</button>${IS_OWN()?`<button class="sm" data-eve="${esc(id)}">수정</button><button class="sm" data-evoff="${esc(id)}">${e.off?'다시 열기':'종료'}</button>`:''}</div></div>`}).join('')
+   :`<div class="lrempty"><b>${evF==='전체'?'아직 만든 이벤트가 없어요.':evF+' 이벤트가 없어요.'}</b><span>${IS_OWN()?'「＋ 새 이벤트」를 눌러 기간·대상·혜택을 정하면 여기서 참여 현황을 자동으로 보여 줘요.':''}</span></div>`};
+function evForm(id){const e=id?{...S.events[id]}:{name:'',desc:'',s:today(),e:addD(today(),30),tg:'all',bk:'pct',bv:10,bt:'',kw:'',minAmt:'',goal:'',color:EV_COL[0],auto:true,parts:[],member:false};
+  modal(`<h2>${id?'이벤트 수정':'새 이벤트'}</h2><form id="evf" class="evform">
+  <label>이벤트 이름<input id="ef-n" value="${esc(e.name)}" placeholder="예: 12월 친구 소개 이벤트" required></label>
+  <label>설명<textarea id="ef-d" rows="2" placeholder="회원에게 안내할 내용">${esc(e.desc||'')}</textarea></label>
+  <div class="evgrid"><label>시작일<input type="date" id="ef-s" value="${esc(e.s||'')}"></label><label>종료일<input type="date" id="ef-e" value="${esc(e.e||'')}"></label>
+  <label>대상<select id="ef-tg">${EV_TG.map(([k,l])=>`<option value="${k}" ${e.tg===k?'selected':''}>${l}</option>`).join('')}</select></label><label>목표 인원<input type="number" id="ef-goal" value="${esc(e.goal||'')}" placeholder="예: 20"></label></div>
+  <h3>혜택</h3><div class="evgrid"><label>종류<select id="ef-bk">${EV_BN.map(([k,l])=>`<option value="${k}" ${e.bk===k?'selected':''}>${l}</option>`).join('')}</select></label><label>값<input type="number" id="ef-bv" value="${esc(e.bv??'')}"></label><label style="grid-column:span 2">혜택 설명<input id="ef-bt" value="${esc(e.bt||'')}" placeholder="예: 폼롤러 증정, 등록 시 PT 1회 추가"></label></div>
+  <h3>자동으로 참여자 찾기 <span class="note">이 기간에 아래 조건에 맞는 결제를 참여로 셀게요.</span></h3>
+  <div class="evgrid"><label style="grid-column:span 2">이용권 이름에 들어간 말<input id="ef-kw" value="${esc(e.kw||'')}" placeholder="예: 메디컬, 50회 (쉼표로 여러 개, 비우면 모든 이용권)"></label><label>최소 결제 금액<input type="number" id="ef-min" value="${esc(e.minAmt||'')}" placeholder="원"></label>
+  <label class="ck" style="align-self:end"><input type="checkbox" id="ef-auto" ${e.auto!==false?'checked':''}> 결제로 자동 찾기</label></div>
+  <h3>색</h3><div class="evsw" id="ef-col">${EV_COL.map(c=>`<button type="button" data-c="${c}" aria-pressed="${e.color===c}" style="background:${c}"></button>`).join('')}</div>
+  <label class="ck" style="margin-top:10px"><input type="checkbox" id="ef-mem" ${e.member?'checked':''}> 회원 화면에도 이벤트 안내 보이기</label>
+  <div class="row">${id?'<button type="button" class="dan" id="ef-del">삭제</button>':''}<button type="button" data-x>닫기</button><button class="pri">저장</button></div></form>`);
+  let col=e.color||EV_COL[0];$('#ef-col').onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;col=b.dataset.c;$$('#ef-col [data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  if($('#ef-del'))$('#ef-del').onclick=()=>ask('이 이벤트를 지울까요?',()=>{del('events',id);close();toast('지웠어요.')},'지우기');
+  $('#evf').onsubmit=ev=>{ev.preventDefault();const o={...e,name:val('ef-n'),desc:$('#ef-d').value.trim(),s:val('ef-s'),e:val('ef-e'),tg:val('ef-tg'),goal:val('ef-goal'),bk:val('ef-bk'),bv:val('ef-bv'),bt:val('ef-bt'),kw:val('ef-kw'),minAmt:val('ef-min'),auto:$('#ef-auto').checked,color:col,member:$('#ef-mem').checked,at:e.at||Date.now(),upd:Date.now()};
+    if(!o.name)return toast('이벤트 이름을 써 주세요.');if(o.s&&o.e&&o.e<o.s)return toast('종료일이 시작일보다 빨라요.');put('events',id||uid(),o);close();toast('이벤트를 저장했어요.')}}
+function evView(id){const e=S.events[id];if(!e)return;const P=evParts(e);
+  modal(`<div class="btop"><div><h2>${esc(e.name)}</h2><div class="sub">${esc(e.s||'')} ~ ${esc(e.e||'')} · ${esc(evBen(e))} · ${evSt(e)}</div></div><div class="seg"><button class="sm" id="evv-copy">엑셀용 복사</button><button class="sm" data-x>닫기</button></div></div>
+  ${IS_OWN()?`<div class="fi"><label for="evv-q">참여자 직접 추가</label><input id="evv-q" type="search" placeholder="회원 이름, 전화번호" autocomplete="off"><div id="evv-r"></div></div>`:''}
+  <div class="tbl scroll"><table class="stack"><thead><tr><th>날짜</th><th>회원</th><th>내용</th><th>금액</th><th>구분</th><th></th></tr></thead><tbody>${P.map(x=>`<tr><td>${esc(x.d||'')}</td><td><a href="#" data-evm="${esc(x.mid)}">${esc(mname(x.mid))}</a></td><td>${esc(x.note||'')}</td><td>${x.amt?won(x.amt):''}</td><td>${x.auto?'<span class="chip">자동</span>':'<span class="chip g">직접</span>'}</td><td>${!x.auto&&IS_OWN()?`<button class="sm dan" data-evrm="${esc(x.mid)}|${esc(x.d)}">빼기</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">아직 참여자가 없어요.</td></tr>'}</tbody></table></div>`);
+  $('#box').onclick=ev=>{const m=ev.target.closest('[data-evm]');if(m){ev.preventDefault();openMember(m.dataset.evm);return}
+    const rm=ev.target.closest('[data-evrm]');if(rm){const[mid,d]=rm.dataset.evrm.split('|');put('events',id,{...e,parts:(e.parts||[]).filter(x=>!(x.mid===mid&&x.d===d))});setTimeout(()=>evView(id),50);return}
+    const pk=ev.target.closest('[data-evpick]');if(pk){const note=prompt('메모 (선택)','')||'';put('events',id,{...e,parts:[...(e.parts||[]),{mid:pk.dataset.evpick,d:today(),note}]});setTimeout(()=>evView(id),50)}};
+  const q=$('#evv-q');if(q)q.oninput=()=>{const t=q.value.trim();$('#evv-r').innerHTML=t.length<1?'':Object.entries(S.members).filter(([,m])=>!m.deleted&&matches(m,t)).slice(0,8).map(([k,m])=>`<button type="button" class="sm" data-evpick="${esc(k)}">${esc(m.name)} ${esc(phone(m.phone).slice(-4))}</button>`).join(' ')};
+  $('#evv-copy').onclick=()=>{const tsv=['날짜\t회원\t연락처\t내용\t금액',...P.map(x=>[x.d,mname(x.mid),phone((S.members[x.mid]||{}).phone||''),x.note||'',x.amt||''].join('\t'))].join('\n');navigator.clipboard.writeText(tsv).then(()=>toast('복사했어요. 엑셀에 붙여 넣으세요.'))}}
+/* 이용권 판매 창: 진행 중 이벤트 안내 + 할인 바로 적용 */
+setInterval(()=>{const d=document.getElementById('pf-date');if(!d||document.getElementById('pf-ev'))return;const L=Object.entries(S.events||{}).filter(([,e])=>evSt(e)==='진행 중');if(!L.length)return;
+  const box=document.createElement('div');box.id='pf-ev';box.className='pfev';box.innerHTML=`<b>🎉 진행 중인 이벤트</b>${L.map(([id,e])=>`<span class="pfev-i" style="--c:${esc(e.color||EV_COL[0])}">${esc(e.name)} · ${esc(evBen(e))}${['pct','won'].includes(e.bk)?` <button type="button" class="sm" data-pfev="${esc(id)}">할인 적용</button>`:''}</span>`).join('')}`;
+  const form=d.closest('form')||d.parentElement;form.insertBefore(box,form.firstChild);
+  box.onclick=ev=>{const b=ev.target.closest('[data-pfev]');if(!b)return;const e=S.events[b.dataset.pfev];const f=document.getElementById(e.bk==='pct'?'pf-rate':'pf-disc');if(!f)return toast('할인 칸을 찾지 못했어요. 직접 넣어 주세요.');f.value=e.bv;f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}));toast(`${e.name} 할인을 넣었어요.`)}},800);
+/* 맨 위 명언: 전광판처럼 흐르고 5초 이상마다 다음 문구, 대표가 눌러서 편집 */
+const MT0=['꾸준함이 재능을 이긴다.','몸은 거짓말을 하지 않는다.','오늘의 한 걸음이 내일의 몸을 만든다.'];
+const mtList=()=>{const L=((S.settings||{}).motto||{}).list;return Array.isArray(L)&&L.filter(Boolean).length?L.filter(Boolean):MT0};
+let mtI=0,mtT=null;
+function mtShow(){const m=document.getElementById('quote');if(!m)return;const L=mtList();mtI=mtI%L.length;
+  let q=m.querySelector('.mtq');if(!q){m.innerHTML='<div class="mtq"><span class="mtt"></span></div>';q=m.querySelector('.mtq')}const sp=q.querySelector('.mtt');
+  sp.classList.add('out');clearTimeout(mtT);setTimeout(()=>{sp.textContent=L[mtI];sp.classList.remove('out')},sp.textContent?700:0);
+  mtT=setTimeout(()=>{mtI++;mtShow()},L.length>1?5000:600000)}
+function mtEdit(){if(!IS_OWN())return;modal(`<h2>맨 위 명언</h2><p class="note">한 줄에 하나씩 써 주세요. 대표·직원 화면 맨 위 명언 칸에서 5초마다 서서히 바뀌어요(회원 화면에는 안 보여요).</p>
+  <textarea id="mt-l" rows="10">${esc(mtList().join('\n'))}</textarea><div class="row"><button type="button" data-x>닫기</button><button type="button" class="pri" id="mt-ok">저장</button></div>`);
+  $('#mt-ok').onclick=()=>{const list=$('#mt-l').value.split('\n').map(s=>s.trim()).filter(Boolean);put('settings','motto',{list,at:Date.now()});close();toast('명언을 저장했어요.');mtI=0;setTimeout(mtShow,100)}}
+(function mtBoot(){const m=document.getElementById('quote');if(!m||typeof S==='undefined'||!S.settings){setTimeout(mtBoot,1500);return}
+  m.title='눌러서 명언 편집(대표)';m.onclick=mtEdit;let last='';setInterval(()=>{const k=JSON.stringify(mtList());if(k!==last){last=k;mtI=0;mtShow()}},3000);mtShow()})();
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
