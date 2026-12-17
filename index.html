@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797470024"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797470174"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -549,6 +549,24 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .evform h3{font-size:14px;margin:14px 0 6px}.evgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:760px){.evgrid{grid-template-columns:1fr 1fr}.evlist{grid-template-columns:1fr}}
 .pfev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:linear-gradient(90deg,#fff8e6,#fff);border:1px solid #ffe2a8;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:13px}
 .pfev-i{border-left:4px solid var(--c);background:#fff;border-radius:8px;padding:3px 8px;display:inline-flex;gap:6px;align-items:center}
+/* 학습 단계 */
+.lrstgw{margin:4px 0 12px;padding:12px 14px;border:1px solid #e3e9f4;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f3f7ff)}
+.lrstgh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.lrstgh b{font-size:14px;color:#1b2a44}.lrstgh span{font-size:12px;color:#6b7a90}
+.lrstgsel{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.lrstgsel button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 7px;border-radius:999px;border:1.5px solid #dfe6f2;background:#fff;color:#44536a;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
+.lrstgsel button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#eef2f8;color:#6b7a90}
+.lrstgsel button.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}
+.lrstgsel button.on i{background:var(--c);color:#fff}
+.lrstgsel button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.lrstgsel button[aria-pressed=true] i{background:#fff;color:var(--c)}
+.lrarr{color:#b6c2d4;font-size:16px}
+.lrstgcard{margin:0 0 12px;padding:12px 14px;border:1px solid #e3e9f4;border-radius:14px;background:#fff}
+.lrstg{display:flex;gap:4px}.lrsg{flex:1;min-width:0;text-align:center}
+.lrsg::before{content:"";display:block;height:8px;border-radius:6px;background:#edf1f7;margin-bottom:6px}
+.lrsg.on::before{background:var(--c)}.lrsg.cur::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.lrsg i{display:none}.lrsg span{font-size:11.5px;color:#8a97ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.lrsg.on span{color:#44536a}.lrsg.cur span{color:var(--c);font-weight:700}
+@media(max-width:760px){.lrarr{display:none}.lrstgsel button{font-size:12px;padding:6px 10px 6px 6px}.lrsg span{font-size:10px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4372,7 +4390,10 @@ const LR_MMT0=[['목','굴곡',0],['목','신전',0],['어깨','굴곡',1],['어
  ['체간','굴곡(복근)',0],['체간','신전(척추기립근)',0],['고관절','굴곡',1],['고관절','신전(둔근)',1],['고관절','외전(중둔근)',1],['고관절','내전',1],['무릎','굴곡(햄스트링)',1],['무릎','신전(대퇴사두)',1],['발목','배측굴곡',1],['발목','저측굴곡(종아리)',1]];
 const LR_FAV0=['브릿지','데드버그','버드독','클램쉘','스쿼트','런지','플랭크','사이드 플랭크','힙힌지','로우','랫풀다운','체스트 프레스','숄더 프레스','캣카우','폼롤러 이완','호흡 운동'];
 const LR_G=['0','1','2-','2','2+','3-','3','3+','4-','4','4+','5'];
-const lrCfg=()=>{const c=(S.settings&&S.settings.assess)||{};return{rom:c.rom||LR_ROM0,mmt:c.mmt||LR_MMT0,fav:c.fav||LR_FAV0}};
+const lrCfg=()=>{const c=(S.settings&&S.settings.assess)||{};return{rom:c.rom||LR_ROM0,mmt:c.mmt||LR_MMT0,fav:c.fav||LR_FAV0,stg:(c.stg&&c.stg.length)?c.stg:LR_STG0}};
+const LR_STG0=['인식','이해','액션','피드백','반복','체화','협응'];
+const LR_SC=['#90a4c8','#5b8def','#1f6bff','#7c4dff','#f08a24','#22a06b','#0b8f5a'];
+function lrStgBar(i,names,sm){const n=names.length,cur=(i===''||i==null)?-1:+i;return `<div class="lrstg${sm?' sm':''}">${names.map((nm,k)=>`<div class="lrsg${k<=cur?' on':''}${k===cur?' cur':''}" style="--c:${LR_SC[Math.round(k*(LR_SC.length-1)/Math.max(1,n-1))]}"><i>${k+1}</i><span>${esc(nm)}</span></div>`).join('')}</div>`}
 const lrK=(j,mv)=>j+'|'+mv;
 function lrOf(mid){return Object.entries(S.lrec||{}).filter(([,r])=>r.mid===mid).sort((a,b)=>((b[1].date||'')+(b[1].at||0)).localeCompare((a[1].date||'')+(a[1].at||0)))}
 const lrVc=v=>v>=7?'#e0322b':v>=4?'#f08a24':v>=1?'#f6bf26':'#9aa6b8';
@@ -4397,6 +4418,7 @@ const LR_C=['#1f6bff','#e0322b','#22a06b','#f0a020','#8e24aa','#039be5','#e67c73
 let lrView='list';
 function lrTab(mid){const L=lrOf(mid);
   const head=`<div class="lrhead"><div class="seg"><button class="sm" data-lrv="list" aria-pressed="${lrView==='list'}">기록 목록</button><button class="sm" data-lrv="chart" aria-pressed="${lrView==='chart'}">변화 그래프</button></div><button class="pri" data-lrnew="${esc(mid)}">＋ 오늘 레슨 기록</button></div>`;
+  const stN=lrCfg().stg,lastS=L.find(([,r])=>r.stg!==''&&r.stg!=null);const stHead=lastS?`<div class="lrstgcard"><div class="lrstgh"><b>학습 단계</b><span>${esc(stN[+lastS[1].stg]||'')} · ${esc((lastS[1].date||'').slice(5).replace('-','/'))} 기준</span></div>${lrStgBar(lastS[1].stg,stN)}</div>`:'';
   if(!L.length)return head+`<div class="lrempty"><b>아직 레슨 기록이 없어요.</b><span>통증(VAS), 관절 가동범위(ROM), 근력(MMT), 오늘 한 운동과 RPE를 남기면 다음 레슨 때 그대로 불러와요.</span></div>`;
   if(lrView==='chart'){const rs=[...L].reverse().map(x=>x[1]);
     const parts=[...new Set(rs.flatMap(r=>(r.vas||[]).map(v=>v.p)))].slice(0,8);
@@ -4407,19 +4429,19 @@ function lrTab(mid){const L=lrOf(mid);
     const eS=[{n:'평균 RPE',c:'#8e24aa',pts:rs.filter(r=>(r.ex||[]).some(e=>e.rpe!==''&&e.rpe!=null)).map(r=>{const a=r.ex.filter(e=>e.rpe!==''&&e.rpe!=null).map(e=>+e.rpe);return[r.date,+(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)]})}];
     const mK=[...new Set(rs.flatMap(r=>(r.mmt||[]).filter(x=>x.r||x.l).map(x=>x.k)))].slice(0,8);const gv=g=>g?parseFloat(g)+(/\+/.test(g)?.3:/-/.test(g)?-.3:0):null;
     const mS=mK.map((k,i)=>({n:k.replace('|',' '),c:LR_C[i%8],pts:rs.map(r=>{const x=(r.mmt||[]).find(y=>y.k===k);if(!x)return null;const a=[gv(x.r),gv(x.l)].filter(v=>v!==null);return a.length?[r.date,+(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)]:null}).filter(Boolean)}));
-    return head+`<div class="lrcards"><div class="lrcard"><h4>통증 VAS <span>0 없음 · 10 가장 심함</span></h4>${lrSpark(vS,10)}</div><div class="lrcard"><h4>관절 가동범위 ROM <span>정상 대비 %</span></h4>${lrSpark(rS,120,'%')}</div>
+    return head+stHead+`<div class="lrcards">${(()=>{const pts=rs.filter(r=>r.stg!==''&&r.stg!=null).map(r=>[r.date,+r.stg+1]);return pts.length?`<div class="lrcard"><h4>학습 단계 <span>1 ${esc(stN[0])} → ${stN.length} ${esc(stN[stN.length-1])}</span></h4>${lrSpark([{n:'학습 단계',c:'#0b8f5a',pts}],stN.length)}</div>`:''})()}<div class="lrcard"><h4>통증 VAS <span>0 없음 · 10 가장 심함</span></h4>${lrSpark(vS,10)}</div><div class="lrcard"><h4>관절 가동범위 ROM <span>정상 대비 %</span></h4>${lrSpark(rS,120,'%')}</div>
       <div class="lrcard"><h4>근력 MMT <span>0~5등급</span></h4>${lrSpark(mS,5)}</div><div class="lrcard"><h4>운동 강도 RPE <span>0~10</span></h4>${lrSpark(eS,10)}</div></div>`}
-  return head+`<div class="lrlist">${L.map(([rid,r])=>{const vas=(r.vas||[]).filter(v=>v.s!==''&&v.s!=null).sort((a,b)=>b.s-a.s);const low=(r.rom||[]).filter(x=>[x.rp,x.lp].some(v=>v!==''&&v!=null&&+v<80)).length;
+  return head+stHead+`<div class="lrlist">${L.map(([rid,r])=>{const vas=(r.vas||[]).filter(v=>v.s!==''&&v.s!=null).sort((a,b)=>b.s-a.s);const low=(r.rom||[]).filter(x=>[x.rp,x.lp].some(v=>v!==''&&v!=null&&+v<80)).length;
     const ex=(r.ex||[]).filter(e=>e.n),rp=ex.filter(e=>e.rpe!==''&&e.rpe!=null);
     return `<div class="lritem"><div class="lrdate"><b>${esc((r.date||'').slice(5).replace('-','/'))}</b><span>${esc(wd(r.date||today()))}요일</span></div><div class="grow">
-      <div class="lrchips">${vas.slice(0,4).map(v=>`<span class="lrchip" style="--c:${lrVc(v.s)}">${esc(LR_PN[v.p]||v.p)} ${esc(v.s)}</span>`).join('')}${low?`<span class="lrchip" style="--c:#e0322b">ROM 80% 미만 ${low}곳</span>`:''}${ex.length?`<span class="lrchip" style="--c:#1f6bff">운동 ${ex.length}개${rp.length?' · RPE '+(rp.reduce((s,e)=>s+(+e.rpe),0)/rp.length).toFixed(1):''}</span>`:''}${(r.media||[]).length?`<span class="lrchip" style="--c:#039be5">사진·영상 ${r.media.length}</span>`:''}</div>
+      <div class="lrchips">${r.stg!==''&&r.stg!=null?`<span class="lrchip" style="--c:#0b8f5a">${+r.stg+1}단계 ${esc(stN[+r.stg]||'')}</span>`:''}${vas.slice(0,4).map(v=>`<span class="lrchip" style="--c:${lrVc(v.s)}">${esc(LR_PN[v.p]||v.p)} ${esc(v.s)}</span>`).join('')}${low?`<span class="lrchip" style="--c:#e0322b">ROM 80% 미만 ${low}곳</span>`:''}${ex.length?`<span class="lrchip" style="--c:#1f6bff">운동 ${ex.length}개${rp.length?' · RPE '+(rp.reduce((s,e)=>s+(+e.rpe),0)/rp.length).toFixed(1):''}</span>`:''}${(r.media||[]).length?`<span class="lrchip" style="--c:#039be5">사진·영상 ${r.media.length}</span>`:''}</div>
       <div class="note">${esc(sname(r.staff)||'')}${r.note?' · '+esc(r.note.slice(0,80)):''}</div></div><button class="sm" data-lred="${esc(rid)}">열기</button></div>`}).join('')}</div>`}
 /* ----- 기록 창 ----- */
 let LR=null;
 function lrOpen(mid,rid,date){const cfg=lrCfg();let r;
   if(rid&&S.lrec[rid])r=JSON.parse(JSON.stringify(S.lrec[rid]));
   else{const prev=lrOf(mid).find(([,x])=>(x.date||'')<=(date||today()));const p=prev&&prev[1];
-    r={mid,date:date||today(),staff:meId||'',vas:p?JSON.parse(JSON.stringify(p.vas||[])):[],rom:p?JSON.parse(JSON.stringify(p.rom||[])):[],mmt:p?JSON.parse(JSON.stringify(p.mmt||[])):[],ex:p?(p.ex||[]).map(e=>({...e})):[],note:'',media:[],from:prev?prev[0]:null}}
+    r={mid,date:date||today(),staff:meId||'',vas:p?JSON.parse(JSON.stringify(p.vas||[])):[],rom:p?JSON.parse(JSON.stringify(p.rom||[])):[],mmt:p?JSON.parse(JSON.stringify(p.mmt||[])):[],ex:p?(p.ex||[]).map(e=>({...e})):[],stg:p&&p.stg!=null?p.stg:'',note:'',media:[],from:prev?prev[0]:null}}
   const prevRec=lrOf(mid).find(([k,x])=>k!==rid&&(x.date||'')<=(r.date||today())&&(!rid||(x.date+(x.at||0))<(r.date+(r.at||0))));
   LR={mid,rid:rid||null,r,prev:prevRec?prevRec[1]:null,cfg,tab:'vas'};
   modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');lrDraw()}
@@ -4451,6 +4473,7 @@ function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.g
     <p class="note">사진·영상은 무료 저장 공간(1GB)에 올라가요. 긴 영상은 구글 드라이브나 유튜브에 올리고 링크를 붙이는 게 좋아요.</p>`}
   w.innerHTML=`<div class="lrtop"><div><h2>${esc(m.name||'')} 레슨 기록</h2><div class="lrsub"><input type="date" id="lr-date" value="${esc(r.date)}"> <select id="lr-staff">${staffOpts(r.staff)}</select>${LR.r.from&&!LR.rid?`<span class="lrfrom">↺ 직전 기록(${esc((S.lrec[LR.r.from]||{}).date||'')})을 불러왔어요. 바뀐 것만 고치세요.</span>`:''}</div></div>
     <div class="lrtopb">${IS_OWN()?'<button type="button" class="sm" id="lr-cfg">항목 편집</button>':''}${LR.rid&&IS_OWN()?'<button type="button" class="sm dan" id="lr-del">삭제</button>':''}<button type="button" class="sm" data-x>닫기</button><button type="button" id="lr-save" class="lrsave">✔ 저장</button></div></div>
+    <div class="lrstgw"><div class="lrstgh"><b>오늘 회원의 학습 단계</b>${prev&&prev.stg!==''&&prev.stg!=null?`<span>직전 ${esc(cfg.stg[+prev.stg]||'')}</span>`:''}</div><div class="lrstgsel">${cfg.stg.map((nm,k)=>`<button type="button" data-lrsg="${k}" aria-pressed="${r.stg!==''&&r.stg!=null&&+r.stg===k}" class="${r.stg!==''&&r.stg!=null&&k<=+r.stg?'on':''}" style="--c:${LR_SC[Math.round(k*(LR_SC.length-1)/Math.max(1,cfg.stg.length-1))]}"><i>${k+1}</i>${esc(nm)}</button>`).join('<span class="lrarr">›</span>')}</div></div>
     <div class="lrtabs">${tabs.map(([k,l,n])=>`<button type="button" data-lrtab="${k}" aria-pressed="${LR.tab===k}">${l}${n?`<i>${n}</i>`:''}</button>`).join('')}</div><div class="lrbody">${body}</div>`;
   if(LR.tab==='media')lrThumbs()}
 const lrHost=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /notion/.test(h)?'노션':/drive|docs\.google/.test(h)?'구글 드라이브':/youtu/.test(h)?'유튜브':h}catch(e){return '링크'}};
@@ -4461,6 +4484,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const ed=t.closest('[data-lred]');if(ed){const r=S.lrec[ed.dataset.lred];if(r)lrOpen(r.mid,ed.dataset.lred);return}
   const vv=t.closest('[data-lrv]');if(vv){lrView=vv.dataset.lrv;drawMember();return}
   if(!LR||!t.closest('#lrw'))return;
+  const sg=t.closest('[data-lrsg]');if(sg){lrCollect();const k=+sg.dataset.lrsg;LR.r.stg=(LR.r.stg!==''&&LR.r.stg!=null&&+LR.r.stg===k)?'':k;lrDraw();return}
   const tb=t.closest('[data-lrtab]');if(tb){lrCollect();LR.tab=tb.dataset.lrtab;lrDraw();return}
   const pt=t.closest('[data-lrp]');if(pt){const k=pt.dataset.lrp,a=LR.r.vas=LR.r.vas||[];const i=a.findIndex(v=>v.p===k);if(i<0)a.push({p:k,s:5});lrDraw();return}
   const vs=t.closest('[data-lrvs]');if(vs){const[i,n]=vs.dataset.lrvs.split('|');LR.r.vas[+i].s=+n;lrDraw();return}
@@ -4498,13 +4522,14 @@ function lrCfgEdit(){const c=lrCfg();lrCollect();const keep=LR;
   modal(`<h2>평가 항목 편집</h2><p class="note">한 줄에 하나씩 써 주세요. 바꾸면 다음 기록부터 적용돼요.</p>
   <label>관절 가동범위(ROM): 관절 | 동작 | 정상 각도 | 양쪽(1) 또는 한쪽(0)<textarea id="ce-rom" rows="10">${esc(c.rom.map(x=>x.join(' | ')).join('\n'))}</textarea></label>
   <label>근력(MMT): 부위 | 동작 | 양쪽(1) 또는 한쪽(0)<textarea id="ce-mmt" rows="8">${esc(c.mmt.map(x=>x.join(' | ')).join('\n'))}</textarea></label>
+  <label>학습 단계(순서대로 한 줄에 하나)<textarea id="ce-stg" rows="7">${esc(c.stg.join('\n'))}</textarea></label>
   <label>자주 하는 운동<textarea id="ce-fav" rows="4">${esc(c.fav.join('\n'))}</textarea></label>
   <div class="row"><button type="button" id="ce-reset">기본값으로</button><button type="button" id="ce-x">취소</button><button type="button" class="pri" id="ce-ok">저장</button></div>`);
   const back=()=>{LR=keep;modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');LR.cfg=lrCfg();lrDraw()};
   const rows=(id,n)=>document.getElementById(id).value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]).map(a=>n===4?[a[0],a[1],+a[2]||0,a[3]==='0'?0:1]:[a[0],a[1],a[2]==='0'?0:1]);
   document.getElementById('ce-x').onclick=back;
   document.getElementById('ce-reset').onclick=()=>{put('settings','assess',{fav:lrCfg().fav});setTimeout(back,50)};
-  document.getElementById('ce-ok').onclick=()=>{put('settings','assess',{rom:rows('ce-rom',4),mmt:rows('ce-mmt',3),fav:document.getElementById('ce-fav').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('항목을 저장했어요.');setTimeout(back,50)}}
+  document.getElementById('ce-ok').onclick=()=>{put('settings','assess',{rom:rows('ce-rom',4),mmt:rows('ce-mmt',3),fav:document.getElementById('ce-fav').value.split('\n').map(s=>s.trim()).filter(Boolean),stg:document.getElementById('ce-stg').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('항목을 저장했어요.');setTimeout(back,50)}}
 /* 일정 세부 창에 "레슨 기록" 버튼 */
 (function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');if(!b||!S.members[b.m])return;
   const seg=document.querySelector('#box .btop .seg');if(!seg||seg.querySelector('[data-lrit]'))return;const has=lrOf(b.m).find(([,r])=>r.date===d);
