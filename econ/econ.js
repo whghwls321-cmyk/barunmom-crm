@@ -10,7 +10,7 @@ let Y=Math.min(TY,2030);const YMIN=1960,YMAX=2030;
 const $=s=>document.querySelector(s);
 const CN={KOR:'한국',USA:'미국',JPN:'일본',CHN:'중국',DEU:'독일',GBR:'영국',FRA:'프랑스',ITA:'이탈리아',CAN:'캐나다',AUS:'호주',IND:'인도',TWN:'대만',SGP:'싱가포르',VNM:'베트남',ADVEC:'선진국 평균',OED:'OECD 평균',WLD:'세계 평균',WEOWORLD:'세계 평균',OEMDC:'신흥·개도국 평균',ESP:'스페인',NLD:'네덜란드',CHE:'스위스',SWE:'스웨덴',NOR:'노르웨이',IDN:'인도네시아',BRA:'브라질',RUS:'러시아',MEX:'멕시코',SAU:'사우디아라비아',TUR:'튀르키예',POL:'폴란드',BEL:'벨기에',IRL:'아일랜드',ISR:'이스라엘',ARE:'아랍에미리트',THA:'태국',MYS:'말레이시아',PHL:'필리핀',NZL:'뉴질랜드',HKG:'홍콩',LUX:'룩셈부르크',QAT:'카타르',DNK:'덴마크',AUT:'오스트리아',FIN:'핀란드',PRT:'포르투갈',GRC:'그리스',ZAF:'남아프리카공화국',ARG:'아르헨티나',EGY:'이집트',NGA:'나이지리아',PAK:'파키스탄',BGD:'방글라데시',CHL:'칠레',COL:'콜롬비아',KAZ:'카자흐스탄',MAC:'마카오',ISL:'아이슬란드'};
 const CCOL={KOR:'#1f6bff',USA:'#e04b4b',JPN:'#7a5cff',CHN:'#f08a24',DEU:'#14a06b',GBR:'#00a3c4',FRA:'#c2410c',ITA:'#65a30d',CAN:'#db2777',AUS:'#0891b2',IND:'#a16207',TWN:'#4338ca',SGP:'#0f766e',VNM:'#be123c',ADVEC:'#64748b',OED:'#64748b',WLD:'#111827',WEOWORLD:'#111827',OEMDC:'#94a3b8'};
-const cname=c=>CN[c]||(ED.names&&ED.names[c])||c;
+const cname=c=>CN[c]||(window.CN_KO&&CN_KO[c])||(ED.names&&ED.names[c])||c;
 const CMP0=['KOR','USA','JPN','CHN','DEU','WEOWORLD'];
 const WBALL=['KOR','USA','JPN','CHN','DEU','GBR','FRA','ITA','CAN','AUS','IND','SGP','VNM','OED','WLD'],WB0=['KOR','USA','JPN','CHN','DEU','OED'];
 const CMPALL=['KOR','USA','JPN','CHN','DEU','GBR','FRA','ITA','CAN','AUS','TWN','SGP','IND','VNM','ADVEC','WEOWORLD','OEMDC'];
