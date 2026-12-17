@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""바른몸 경제 보기 자료 자동 갱신 (GitHub Actions에서 매일 실행).
+공식 기관에서 새 숫자를 받아 econ/data.js를 다시 만든다. 한 곳이라도 실패하면 그 부분은 기존 값을 그대로 둔다."""
+import json, re, os, sys, time, collections, urllib.request, datetime
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'data.js')
+UA = {'User-Agent': 'Mozilla/5.0 (economy dashboard data refresh)'}
+
+def get(url, tries=4):
+    for a in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read().decode('utf-8', 'replace')
+        except Exception as e:
+            print('retry', url, e, file=sys.stderr); time.sleep(5 * (a + 1))
+    return None
+
+old = {}
+if os.path.exists(OUT):
+    s = open(OUT).read(); old = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+out = {'at': dict(old.get('at', {})), 'imf': old.get('imf', {}), 'wb': old.get('wb', {}), 'fm': old.get('fm', {}),
+       'fa': old.get('fa', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
+today = datetime.date.today().isoformat()
+
+# --- IMF WEO (DataMapper) ---
+IMF = ['NGDP_RPCH', 'PCPIPCH', 'LUR', 'BCA_NGDPD', 'GGXWDG_NGDP', 'NGDPDPC', 'NGDPD', 'GGXCNL_NGDP', 'PPPPC', 'LP', 'PPPSH']
+ALL = {'NGDPDPC', 'NGDPD'}
+KEEP = set('KOR USA JPN CHN DEU GBR FRA ITA CAN AUS IND TWN SGP VNM ADVEC WEOWORLD OEMDC'.split())
+try:
+    meta = json.loads(get('https://www.imf.org/external/datamapper/api/v1/indicators'))['indicators']
+    names = {c: v['label'] for c, v in json.loads(get('https://www.imf.org/external/datamapper/api/v1/countries'))['countries'].items() if v.get('label')}
+    try:
+        names.update({c: v['label'] for c, v in json.loads(get('https://www.imf.org/external/datamapper/api/v1/groups'))['groups'].items() if v.get('label')})
+    except Exception: pass
+    new = {}
+    for i in IMF:
+        v = json.loads(get('https://www.imf.org/external/datamapper/api/v1/' + i))['values'][i]
+        d = {}
+        for c, ys in v.items():
+            if (i in ALL and c in names) or c in KEEP:
+                d[c] = {y: float('%.5g' % float(x)) for y, x in ys.items() if int(y) >= 1980 and x is not None}
+        m = meta.get(i, {})
+        new[i] = {'l': m.get('label'), 'u': m.get('unit'), 's': (m.get('source') or '').strip(), 'd': d}
+        time.sleep(1)
+    if len(new) == len(IMF):
+        out['imf'] = new; out['names'] = names; out['at']['imf'] = today
+except Exception as e:
+    print('IMF fail', e, file=sys.stderr)
+
+# --- World Bank WDI (한국) ---
+WB = ['NY.GDP.MKTP.KD.ZG', 'FP.CPI.TOTL.ZG', 'FR.INR.LEND', 'FR.INR.DPST', 'PA.NUS.FCRF', 'SL.UEM.TOTL.ZS', 'NY.GDP.PCAP.CD', 'BN.CAB.XOKA.GD.ZS',
+      'NE.EXP.GNFS.ZS', 'NE.IMP.GNFS.ZS', 'NE.EXP.GNFS.CD', 'NE.IMP.GNFS.CD', 'GC.DOD.TOTL.GD.ZS', 'SP.POP.TOTL', 'FI.RES.TOTL.CD', 'CM.MKT.LCAP.GD.ZS',
+      'SP.DYN.TFRT.IN', 'SP.POP.65UP.TO.ZS', 'NY.GDP.MKTP.CD', 'FR.INR.RINR', 'NY.GNS.ICTR.ZS', 'NE.CON.PRVT.ZS', 'NE.GDI.TOTL.ZS', 'NV.IND.MANF.ZS',
+      'NV.SRV.TOTL.ZS', 'NV.AGR.TOTL.ZS', 'SL.TLF.CACT.ZS', 'SP.DYN.LE00.IN', 'SI.POV.GINI', 'GB.XPD.RSDV.GD.ZS', 'SH.XPD.CHEX.GD.ZS', 'NY.GDP.DEFL.KD.ZG',
+      'FS.AST.PRVT.GD.ZS', 'SP.URB.TOTL.IN.ZS']
+ok = 0
+for i in WB:
+    t = get(f'https://api.worldbank.org/v2/country/KOR/indicator/{i}?format=json&per_page=100&date=1960:2030')
+    try:
+        j = json.loads(t); rows = j[1] or []
+        out['wb'][i] = {'n': rows[0]['indicator']['value'] if rows else i, 'lu': j[0].get('lastupdated'),
+                        'd': {r['date']: float('%.6g' % r['value']) for r in rows if r['value'] is not None}}
+        ok += 1
+    except Exception as e:
+        print('WB fail', i, e, file=sys.stderr)
+    time.sleep(1.5)
+if ok: out['at']['wb'] = today
+
+# --- FRED (OECD MEI · BIS · IMF IFS · 연준 H.10) ---
+FRED = ['EXKOUS', 'SPASTT01KRM661N', 'IRLTLT01KRM156N', 'IR3TIB01KRM156N', 'CPALTT01KRM659N', 'LRHUTTTTKRM156S', 'QKRN628BIS', 'QKRR628BIS',
+        'INTDSRKRM193N', 'XTEXVA01KRM667S', 'XTIMVA01KRM667S', 'KORCPIALLMINMEI']
+ok = 0
+for k in FRED:
+    t = get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + k)
+    if not t or ',' not in t: continue
+    m = []
+    for line in t.strip().split('\n')[1:]:
+        a = line.split(',')
+        if len(a) > 1 and a[1] not in ('', '.'):
+            m.append([a[0][:7], float(a[1])])
+    if m:
+        out['fm'][k] = m; ok += 1
+        by = collections.defaultdict(list)
+        for ym, v in m: by[ym[:4]].append(v)
+        out['fa'][k] = {y: [round(sum(a) / len(a), 4), len(a)] for y, a in by.items()}
+if ok: out['at']['fred'] = today
+
+# --- 한국은행 기준금리 변경 목록 ---
+h = get('https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643')
+if h:
+    rows = re.findall(r'<tr>\s*<td[^>]*>\s*(\d{4})\s*</td>\s*<td[^>]*>\s*(\d{2})월\s*(\d{2})일\s*</td>\s*<td[^>]*>\s*([\d.]+)\s*</td>', h)
+    if len(rows) > 30:
+        out['bok'] = [[f'{y}-{mo}-{d}', float(v)] for y, mo, d, v in rows]; out['at']['bok'] = today
+
+js = 'window.ED=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
+open(OUT, 'w').write(js)
+print('ok', len(js), out['at'])
