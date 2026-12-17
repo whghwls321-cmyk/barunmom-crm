@@ -750,14 +750,15 @@ const me=()=>S.staff[meId]||null;
 const role=()=>{if(mode==='db'&&USER&&myUid&&!isOwn){const ms=myStaff();return ms?ms[1].role:'강사'}return Object.keys(S.staff).length&&me()?me().role:'대표'};
 const BOSS=()=>['대표','매니저'].includes(role());
 const ACCESS={대표:'*',매니저:'*',데스크:['home','sched','cust','pass','acct'],강사:['home','sched','cust']};
-const IS_OWN=()=>role()==='대표'||(mode==='db'&&isOwn);
+function BM_PV(){try{return!!sessionStorage.getItem('bm-pv')}catch(e){return false}}
+const IS_OWN=()=>role()==='대표'||(mode==='db'&&isOwn&&!BM_PV());
 const canMenu=k=>{if(k==='home'||k==='hr')return true;const p=myPerm();if(p)return p.menus[k]!==false;const a=ACCESS[role()]||ACCESS['데스크'];return a==='*'||a.includes(k)};
 /* ---------- 직원별 권한 설정 (대표만 바꿈) ---------- */
 const PMENU=[['sched','스케줄러'],['cust','고객관리'],['pass','이용권 관리'],['hr','인사관리'],['acct','회계관리'],['stats','통계분석'],['center','센터관리']];
 const PACT=[['allm','다른 강사 담당 회원도 보기·관리'],['medit','회원 정보 수정'],['mdel','회원 삭제'],['sell','이용권·일반 상품 판매'],['refund','판매 수정·환불'],['excel','엑셀용 복사(회원·예약 목록)'],['close','일일 마감·지출 등록']];
 const defPerm=r=>{const a=ACCESS[r]||ACCESS['데스크'];const full=r==='대표'||r==='매니저';
   return{menus:Object.fromEntries(PMENU.map(([k])=>[k,a==='*'||a.includes(k)])),acts:Object.fromEntries(PACT.map(([k])=>[k,full||(r==='데스크'?k!=='mdel':k==='sell')]))}};
-const myPerm=()=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn))return null;const s=me();const d=defPerm(r);const p=(s&&s.perm)||{};return{menus:{...d.menus,...(p.menus||{})},acts:{...d.acts,...(p.acts||{})}}};
+const myPerm=()=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn&&!BM_PV()))return null;const s=me();const d=defPerm(r);const p=(s&&s.perm)||{};return{menus:{...d.menus,...(p.menus||{})},acts:{...d.acts,...(p.acts||{})}}};
 const can=k=>{const p=myPerm();return!p||p.acts[k]!==false};
 const PERM_SEL={mdel:'#mm-del',sell:'#mm-sell,#mm-goods,[data-sell]',refund:'#mm-pay',excel:'#m-csv,#bk-csv,#bf-xl',medit:'#mm-edit',close:'#cl-save,#ex-add'};
 new MutationObserver(()=>{const p=myPerm();if(!p)return;Object.entries(PERM_SEL).forEach(([k,sel])=>{if(p.acts[k]===false)document.querySelectorAll(sel).forEach(el=>{if(el.style.display!=='none')el.style.display='none'})})}).observe(document.body,{childList:true,subtree:true});
@@ -3373,7 +3374,7 @@ function bcpToPerm(P){const h=k=>!!P[k];
   return{p:P,menus:{sched:true,cust:true,pass:h('이용권 관리 접근'),hr:h('임직원 관리 접근')||h('임직원 급여설정')||h('임직원 정산'),acct:h('회계관리 메뉴 접근')||h('매출내역 조회')||h('지출내역 조회')||h('전자계약서 조회'),stats:h('개인레슨 통계')||h('그룹수업 통계')||h('경영 대시보드'),center:h('휴일설정')||h('장소추가')||h('예약정책 설정')||h('일반상품 등록/수정')},
     acts:{allm:h('다른 강사 담당 회원도 보기·관리'),medit:h('회원정보 수정'),mdel:h('회원삭제'),sell:h('이용권 및 일반상품 판매'),refund:h('판매내역 수정')||h('이용권 환불'),excel:h('엑셀자료 다운로드'),close:h('지출 등록')}}}
 function bcpOf(s){if(!s)return{};if(s.perm&&s.perm.p)return{...s.perm.p};const L=BCP_DEF[s.role]||BCP_DEF['강사'];const o={};BCP_ALL.forEach(k=>o[k]=L.includes(k));if(s.perm&&s.perm.acts){const a=s.perm.acts;if(a.allm!==undefined)o['다른 강사 담당 회원도 보기·관리']=a.allm;if(a.medit!==undefined)o['회원정보 수정']=a.medit;if(a.mdel!==undefined)o['회원삭제']=a.mdel;if(a.excel!==undefined)o['엑셀자료 다운로드']=a.excel}return o}
-const hasP=k=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn))return true;const s=me();return!!bcpOf(s)[k]};
+const hasP=k=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn&&!BM_PV()))return true;const s=me();return!!bcpOf(s)[k]};
 const ROUTE_P={paysetting:'임직원 급여설정',payroll:'임직원 정산',contracts:'전자계약서 조회',sales:'매출내역 조회',goodsales:'매출내역 조회',expense:'지출내역 조회',stlesson:'개인레슨 통계',stclass:'그룹수업 통계',dash:'경영 대시보드',consults:'OT/상담 관리',notice:'커뮤니티 관리',products:'이용권 관리 접근',resvpol:'예약정책 설정',staff:'임직원 관리 접근',goods:'일반상품 등록/수정',salescat:'판매분류 변경'};
 const OWNER_ONLY=['perm','history'];
 let pmSel='';
