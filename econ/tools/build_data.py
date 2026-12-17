@@ -30,7 +30,8 @@ if fred:
         out['fa'][k] = {y: [round(sum(a)/len(a), 4), len(a)] for y, a in by.items()}
 if wbc: out['wbc'] = wbc['v']
 if yh:
-    out['yh'] = yh['v']; out['at']['yh'] = yh['at'][:10]
+    out['at']['yh'] = yh['at'][:10]
+    open(os.path.join(os.path.dirname(OUT), 'yh.js'), 'w').write('window.ED.yh=' + json.dumps(yh['v'], ensure_ascii=False, separators=(',', ':')) + ';\n')
 js = 'window.ED=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(OUT, 'w').write(js)
 print(len(js), {k: len(v) for k, v in out.items() if isinstance(v, (dict, list))})
