@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797470174"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797470234"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -4391,7 +4391,7 @@ const LR_MMT0=[['목','굴곡',0],['목','신전',0],['어깨','굴곡',1],['어
 const LR_FAV0=['브릿지','데드버그','버드독','클램쉘','스쿼트','런지','플랭크','사이드 플랭크','힙힌지','로우','랫풀다운','체스트 프레스','숄더 프레스','캣카우','폼롤러 이완','호흡 운동'];
 const LR_G=['0','1','2-','2','2+','3-','3','3+','4-','4','4+','5'];
 const lrCfg=()=>{const c=(S.settings&&S.settings.assess)||{};return{rom:c.rom||LR_ROM0,mmt:c.mmt||LR_MMT0,fav:c.fav||LR_FAV0,stg:(c.stg&&c.stg.length)?c.stg:LR_STG0}};
-const LR_STG0=['인식','이해','액션','피드백','반복','체화','협응'];
+const LR_STG0=['인식','이해','액션','피드백','반복','체화','자연스러움','협응'];
 const LR_SC=['#90a4c8','#5b8def','#1f6bff','#7c4dff','#f08a24','#22a06b','#0b8f5a'];
 function lrStgBar(i,names,sm){const n=names.length,cur=(i===''||i==null)?-1:+i;return `<div class="lrstg${sm?' sm':''}">${names.map((nm,k)=>`<div class="lrsg${k<=cur?' on':''}${k===cur?' cur':''}" style="--c:${LR_SC[Math.round(k*(LR_SC.length-1)/Math.max(1,n-1))]}"><i>${k+1}</i><span>${esc(nm)}</span></div>`).join('')}</div>`}
 const lrK=(j,mv)=>j+'|'+mv;
