@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797471963"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797472089"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -743,6 +743,28 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .mxhits ul{margin:4px 0 0;padding-left:16px}.mxhits li span{font-size:10.5px;color:#6b7a90;background:#eef2f8;border-radius:5px;padding:0 5px;margin-right:6px}.mxhits mark{background:#fff1b8;border-radius:3px;padding:0 2px}
 .mxref a,.mxdept a{color:#1f6bff;font-size:12px}
 .mxact{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px}.mxact button[aria-pressed=true]{background:#1f6bff;color:#fff;border-color:#1f6bff}
+/* 요청 현황 */
+.rqtop{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.rqring{width:96px;height:96px;border-radius:50%;background:conic-gradient(#0b8f5a calc(var(--p)*1%),#e9eef6 0);display:grid;place-items:center;position:relative}
+.rqring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff}.rqring b,.rqring span{position:relative}.rqring b{font-size:22px;color:#0b8f5a;margin-top:14px}.rqring span{font-size:11px;color:#6b7a90;margin-top:-30px}
+.rqstat{display:flex;gap:8px;flex-wrap:wrap}.rqstat button{border:1.5px solid color-mix(in srgb,var(--c) 30%,#fff);background:var(--bg);color:var(--c);border-radius:14px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;min-width:92px}
+.rqstat button b{font-size:22px;line-height:1.1}.rqstat button[aria-pressed=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.rqfeat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f6f8fb;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:12.5px}.rqfeat>span{color:#6b7a90}.rqtg{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:12.5px}
+.rqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.rqcard{border:1px solid #e3e9f4;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(20,40,90,.05);overflow:hidden}
+.rqcard header{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;position:relative;border-bottom:1px solid #eef2f8}.rqcard h3{margin:0;font-size:14.5px;color:#1b2a44}.rqcard header span{margin-left:auto;font-size:12px;color:#6b7a90;font-weight:700}
+.rqcard header i{position:absolute;left:0;bottom:-1px;height:3px;width:var(--p);background:linear-gradient(90deg,#22a06b,#0b8f5a)}
+.rqcard ul{list-style:none;margin:0;padding:8px 10px 10px}.rqcard li{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-radius:8px}.rqcard li:hover{background:#f8faff}
+.rqcard li b{font-size:13px;font-weight:600;color:#2b3a52;line-height:1.45}.rqcard li em{display:block;font-style:normal;font-size:11.5px;color:#8a97ab;margin-top:1px}
+.rqst{flex:none;font-size:10.5px;font-weight:700;color:var(--c);background:var(--bg);border-radius:6px;padding:2px 7px;margin-top:2px;white-space:nowrap}
+/* 센터 지도 */
+.cmwrap{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;min-height:560px}#cm-map{height:600px;border-radius:16px;border:1px solid #e1e9f6;overflow:hidden;background:#eef3fb}
+.cmside{display:flex;flex-direction:column;gap:8px;max-height:600px;overflow:auto}.cmk{display:flex;flex-wrap:wrap;gap:5px}.cmk button{border:1.5px solid #dfe6f2;background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;color:#44536a;cursor:pointer}.cmk button[aria-pressed=true]{background:#1f6bff;border-color:#1f6bff;color:#fff}
+.cmi{display:flex;gap:10px;border:1px solid #e3e9f4;border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer}.cmi.on{border-color:#1f6bff;box-shadow:0 0 0 3px rgba(31,107,255,.12)}
+.cmr{width:26px;height:26px;border-radius:50%;background:#eaf1ff;color:#1f4fd6;font-weight:800;display:grid;place-items:center;font-size:12px;flex:none}
+.cmi b{font-size:14px;color:#1b2a44}.cmi .grow>span{display:block;font-size:11.5px;color:#8a97ab}.cmb{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.cmb i{font-style:normal;font-size:11px;font-weight:700;background:#f1f5fc;color:#44536a;border-radius:6px;padding:2px 7px}.cmb i:first-child{background:#1f6bff;color:#fff}
+.cmd{margin-top:8px;font-size:12.5px;color:#2b3a52;line-height:1.55}.cmd p{margin:4px 0}.cmd ul{margin:2px 0;padding-left:16px}.cmd a{color:#1f6bff}
+@media(max-width:900px){.cmwrap{grid-template-columns:1fr}#cm-map{height:380px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1145,6 +1167,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
+ ['lab','연구·현황',[['reqs','요청 현황'],['cmap','센터 지도']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -4609,10 +4632,10 @@ function lrSpark(series,yMax,unit){/* series [{n,c,pts:[[d,v]]}] */const all=ser
 const LR_C=['#1f6bff','#e0322b','#22a06b','#f0a020','#8e24aa','#039be5','#e67c73','#616161'];
 let lrView='list';
 function lrTab(mid){const L=lrOf(mid);
-  const head=`<div class="lrhead"><div class="seg"><button class="sm" data-lrv="list" aria-pressed="${lrView==='list'}">기록 목록</button><button class="sm" data-lrv="chart" aria-pressed="${lrView==='chart'}">변화 그래프</button><button class="sm" data-lrv="ml" aria-pressed="${lrView==='ml'}">다층 해석 · 다음 범위</button><button class="sm" data-lrv="mx" aria-pressed="${lrView==='mx'}">다학제 가설</button></div><button class="pri" data-lrnew="${esc(mid)}">＋ 오늘 레슨 기록</button></div>`;
+  const head=`<div class="lrhead"><div class="seg"><button class="sm" data-lrv="list" aria-pressed="${lrView==='list'}">기록 목록</button><button class="sm" data-lrv="chart" aria-pressed="${lrView==='chart'}">변화 그래프</button>${typeof featOn==='function'&&featOn('staff','ml')?`<button class="sm" data-lrv="ml" aria-pressed="${lrView==='ml'}">다층 해석 · 다음 범위</button>`:''}${typeof featOn==='function'&&featOn('staff','mx')?`<button class="sm" data-lrv="mx" aria-pressed="${lrView==='mx'}">다학제 가설</button>`:''}</div><button class="pri" data-lrnew="${esc(mid)}">＋ 오늘 레슨 기록</button></div>`;
   const stN=lrCfg().stg,lastS=L.find(([,r])=>r.stg!==''&&r.stg!=null);const stHead=lastS?`<div class="lrstgcard"><div class="lrstgh"><b>학습 단계</b><span>${esc(stN[+lastS[1].stg]||'')} · ${esc((lastS[1].date||'').slice(5).replace('-','/'))} 기준</span></div>${lrStgBar(lastS[1].stg,stN)}</div>`:'';
-  if(lrView==='ml'&&typeof mlView==='function')return head+mlView(mid);
-  if(lrView==='mx'&&typeof mxView==='function')return head+mxView(mid);
+  if(lrView==='ml'&&typeof mlView==='function'&&featOn('staff','ml'))return head+mlView(mid);
+  if(lrView==='mx'&&typeof mxView==='function'&&featOn('staff','mx'))return head+mxView(mid);
   if(!L.length)return head+`<div class="lrempty"><b>아직 레슨 기록이 없어요.</b><span>통증(VAS), 관절 가동범위(ROM), 근력(MMT), 오늘 한 운동과 RPE를 남기면 다음 레슨 때 그대로 불러와요.</span></div>`;
   if(lrView==='chart'){const rs=[...L].reverse().map(x=>x[1]);
     const parts=[...new Set(rs.flatMap(r=>(r.vas||[]).map(v=>v.p)))].slice(0,8);
@@ -5276,6 +5299,72 @@ function mxView(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxd]');if(!b)return;const mid=openMid,m=S.members[mid];if(!m)return;const[id,st]=b.dataset.mxd.split('|');const mx={...(m.mx||{})};
   if(mx[id]&&mx[id].st===st){delete mx[id]}else{const note=st==='아님'||st==='선택'?(prompt(st==='아님'?'해당 없다고 본 이유(선택)':'어느 진료과·언제(선택)','')||''):'';mx[id]={st,by:meId,at:new Date().toISOString(),note,sc:(mxRun(mid).find(x=>x.id===id)||{}).sc}}
   put('members',mid,{...m,mx});setTimeout(drawMember,60)});
+/* ===== 대표 전용: 요청 현황 · 센터 지도 · 새 기능 공개 범위 ===== */
+const FEAT=()=>({staff:{},member:{},...((S.settings||{}).feat||{})});
+const featOn=(who,k)=>IS_OWN()||!!FEAT()[who==='staff'?'staff':'member'][k];
+const FEAT_L=[['ml','다층 해석 · 다음 수업 범위'],['mx','다학제 가설 · 진료과 권고'],['cmap','센터 지도']];
+const ownOnly=()=>`<div class="lrempty"><b>대표 계정에서만 볼 수 있어요.</b><span>대표님이 공개를 켜면 직원도 볼 수 있어요.</span></div>`;
+/* ---- 요청 현황 ---- */
+const RQ_ST={done:['완료','#0b8f5a','#e6f6ee'],doing:['진행','#1f6bff','#eaf1ff'],hold:['보류·허락 필요','#b26a00','#fff4e0'],todo:['예정','#6b7a90','#eef2f8']};
+let rqF='all';
+SHELL.reqs=()=>`<div class="head"><div><h1>요청 현황</h1><div class="sub">대표님이 말한 요청을 묶어서 보여 줘요. 새로 만들 때마다 여기서 상태가 바뀌어요.</div></div></div><div id="rq-body"></div>`;
+BIND.reqs=()=>{};
+RENDER.reqs=()=>{const b=document.getElementById('rq-body');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
+  const L=((S.settings||{}).reqs||{}).list||[],cnt=k=>L.filter(x=>x.st===k).length,G={};L.forEach(x=>(G[x.g]=G[x.g]||[]).push(x));const tot=L.length||1;
+  b.innerHTML=`<div class="rqtop"><div class="rqring" style="--p:${Math.round(cnt('done')/tot*100)}"><b>${Math.round(cnt('done')/tot*100)}%</b><span>완료</span></div>
+   <div class="rqstat">${Object.entries(RQ_ST).map(([k,[l,c,bg]])=>`<button type="button" data-rqf="${k}" aria-pressed="${rqF===k}" style="--c:${c};--bg:${bg}"><b>${cnt(k)}</b>${l}</button>`).join('')}<button type="button" data-rqf="all" aria-pressed="${rqF==='all'}" style="--c:#1b2a44;--bg:#fff"><b>${L.length}</b>전체</button></div></div>
+   <div class="rqfeat"><b>새 기능 공개 범위</b> <span>기본은 대표만 봐요. 켜면 직원에게도 보여요. 회원 화면에는 아직 나가지 않아요.</span>${FEAT_L.map(([k,l])=>`<label class="rqtg"><input type="checkbox" data-feat="${k}" ${FEAT().staff[k]?'checked':''}> 직원에게 ${l}</label>`).join('')}</div>
+   <div class="rqgrid">${Object.entries(G).map(([g,a])=>{const v=a.filter(x=>rqF==='all'||x.st===rqF);if(!v.length)return'';const d=a.filter(x=>x.st==='done').length;
+    return `<section class="rqcard"><header><h3>${esc(g)}</h3><span>${d}/${a.length}</span><i style="--p:${Math.round(d/a.length*100)}%"></i></header><ul>${v.map(x=>{const[l,c,bg]=RQ_ST[x.st]||RQ_ST.todo;return `<li><span class="rqst" style="--c:${c};--bg:${bg}">${l}</span><div><b>${esc(x.t)}</b>${x.note?`<em>${esc(x.note)}</em>`:''}</div></li>`}).join('')}</ul></section>`}).join('')||'<div class="lrempty">아직 정리된 요청이 없어요.</div>'}</div>
+   <p class="note">마지막 갱신 ${esc((((S.settings||{}).reqs||{}).at||'').slice(0,16).replace('T',' '))}</p>`;
+  b.querySelectorAll('[data-rqf]').forEach(x=>x.onclick=()=>{rqF=x.dataset.rqf;RENDER.reqs()});
+  b.querySelectorAll('[data-feat]').forEach(x=>x.onchange=()=>{const f=FEAT();put('settings','feat',{...f,staff:{...f.staff,[x.dataset.feat]:x.checked}});toast('공개 범위를 바꿨어요.')})};
+/* ---- 센터 지도 (Leaflet + OpenStreetMap, 무료) ---- */
+const CM_K=['필라테스','재활·교정','PT·헬스','요가','병원·의원','기타'];
+let CM={map:null,layer:null,sel:null,kind:'전체'};
+const cmList=()=>(((S.settings||{}).cmap||{}).list)||[];
+function cmScore(c){const yt=+c.ytSub||0,ig=+c.igF||0,blog=+c.blog||0;const aw=Math.min(100,Math.round(9*Math.log10(1+yt)+9*Math.log10(1+ig)+6*Math.log10(1+blog)));
+  const ex=Math.min(100,(c.field?25:0)+(c.content?20:0)+(c.cert?25:0)+(c.medical?15:0)+(c.years?Math.min(15,(+c.years||0)*2):0));
+  const rp=c.rep===''||c.rep==null?null:Math.round(+c.rep/5*100);const tot=Math.round(rp==null?aw*.45+ex*.55:aw*.35+ex*.4+rp*.25);
+  return{aw,ex,rp,tot,why:[`인지도 ${aw}: 유튜브 ${yt.toLocaleString()}명·인스타 ${ig.toLocaleString()}명·블로그 ${blog.toLocaleString()}명을 로그 눈금으로 합침(팔로워가 10배 늘 때 같은 점수만 오르게)`,`전문성 ${ex}: 전문 분야 기록 25·대표 콘텐츠 20·자격·학위 25·의료 협력 15·운영 연수 연 2점(최대 15)`,rp==null?'평판: 아직 입력 안 함(공식 평점 등 직접 확인한 값만 입력)':`평판 ${rp}: 직접 확인한 평점 ${c.rep}/5`,`종합 = ${rp==null?'인지도×0.45 + 전문성×0.55':'인지도×0.35 + 전문성×0.4 + 평판×0.25'} (센터가 정한 가중치, 바꿀 수 있음)`]}}
+SHELL.cmap=()=>`<div class="head"><div><h1>센터 지도</h1><div class="sub">관심 있는 센터를 점으로 모아 보고, 인지도·전문성을 근거와 함께 비교해요. 멀리 사는 회원에게 안내할 곳을 고를 때 써요.</div></div><div class="row"><button class="pri" id="cm-add">＋ 센터 추가</button></div></div><div id="cm-body"></div>`;
+BIND.cmap=()=>{const a=document.getElementById('cm-add');if(a)a.onclick=()=>cmForm()};
+RENDER.cmap=()=>{const b=document.getElementById('cm-body');if(!b)return;if(!featOn('staff','cmap')){b.innerHTML=ownOnly();const a=document.getElementById('cm-add');if(a)a.style.display='none';return}
+  const L=cmList().map(c=>({...c,s:cmScore(c)})).filter(c=>CM.kind==='전체'||c.kind===CM.kind).sort((a,b)=>b.s.tot-a.s.tot);
+  if(!b.querySelector('#cm-map'))b.innerHTML=`<div class="cmwrap"><div id="cm-map"></div><div class="cmside"><div class="cmk">${['전체',...CM_K].map(k=>`<button type="button" data-cmk="${k}">${k}</button>`).join('')}</div><div id="cm-list"></div></div></div>
+    <p class="note">정보는 각 센터가 공개한 페이지(유튜브·인스타·홈페이지·공식 평점)를 직접 확인해 넣어요. 리뷰를 몰래 긁어 오지 않아요. 병원은 <a href="https://www.hira.or.kr/main.do" target="_blank" rel="noopener">심평원 병원·약국 찾기</a>의 공식 정보로 확인하세요. 지도: © OpenStreetMap 기여자</p>`;
+  b.querySelectorAll('[data-cmk]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.cmk===CM.kind);x.onclick=()=>{CM.kind=x.dataset.cmk;RENDER.cmap()}});
+  document.getElementById('cm-list').innerHTML=L.length?L.map((c,i)=>`<div class="cmi ${CM.sel===c.id?'on':''}" data-cmi="${esc(c.id)}"><div class="cmr">${i+1}</div><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.kind||'')} · ${esc(c.addr||'')}</span>
+    <div class="cmb"><i>종합 ${c.s.tot}</i><i>인지도 ${c.s.aw}</i><i>전문성 ${c.s.ex}</i>${c.s.rp!=null?`<i>평판 ${c.s.rp}</i>`:''}</div>
+    ${CM.sel===c.id?`<div class="cmd">${c.field?`<p><b>전문 분야</b> ${esc(c.field)}</p>`:''}${c.content?`<p><b>대표 콘텐츠</b> ${esc(c.content)}</p>`:''}${c.cert?`<p><b>자격·학위</b> ${esc(c.cert)}</p>`:''}
+      <p><b>점수 이유</b></p><ul>${c.s.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p><b>출처</b> ${[c.yt&&['유튜브',c.yt],c.ig&&['인스타그램',c.ig],c.web&&['홈페이지',c.web],...(c.src||'').split(/\s+/).filter(Boolean).map((u,j)=>['출처 '+(j+1),u])].filter(Boolean).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join(' · ')||'없음'} · 확인 ${esc((c.at||'').slice(0,10))}</p>
+      ${c.note?`<p><b>메모</b> ${esc(c.note)}</p>`:''}<div class="row" style="justify-content:flex-start"><button class="sm" data-cme="${esc(c.id)}">수정</button><button class="sm dan" data-cmx="${esc(c.id)}">삭제</button></div></div>`:''}</div></div>`).join(''):'<div class="lrempty sm">아직 센터가 없어요. ＋ 센터 추가로 넣어 주세요.</div>';
+  document.querySelectorAll('[data-cmi]').forEach(x=>x.onclick=e=>{if(e.target.closest('button,a'))return;CM.sel=CM.sel===x.dataset.cmi?null:x.dataset.cmi;RENDER.cmap();const c=cmList().find(y=>y.id===CM.sel);if(c&&CM.map&&c.lat)CM.map.setView([c.lat,c.lng],14)});
+  document.querySelectorAll('[data-cme]').forEach(x=>x.onclick=()=>cmForm(x.dataset.cme));
+  document.querySelectorAll('[data-cmx]').forEach(x=>x.onclick=()=>{if(!confirm('이 센터를 지울까요?'))return;put('settings','cmap',{list:cmList().filter(y=>y.id!==x.dataset.cmx)});CM.sel=null;setTimeout(RENDER.cmap,60)});
+  cmMap(L)};
+function cmLoad(){return new Promise((ok,no)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+  const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function cmMap(L2){const el=document.getElementById('cm-map');if(!el)return;try{await cmLoad()}catch(e){el.innerHTML='<div class="lrempty sm">지도를 불러오지 못했어요(인터넷 확인).</div>';return}
+  if(!CM.map||!document.body.contains(CM.map.getContainer())){CM.map=L.map(el).setView([37.5665,126.978],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(CM.map);CM.layer=L.layerGroup().addTo(CM.map)}
+  CM.layer.clearLayers();const pts=[];L2.filter(c=>c.lat).forEach(c=>{const col=c.s.tot>=70?'#0b8f5a':c.s.tot>=40?'#1f6bff':'#8a97ab';const r=6+c.s.tot/12;
+    const m=L.circleMarker([c.lat,c.lng],{radius:r,color:'#fff',weight:2,fillColor:col,fillOpacity:.9}).addTo(CM.layer).bindTooltip(`${c.name} · 종합 ${c.s.tot}`);m.on('click',()=>{CM.sel=c.id;RENDER.cmap()});pts.push([c.lat,c.lng])});
+  if(pts.length&&!CM.fit){CM.map.fitBounds(pts,{padding:[30,30],maxZoom:13});CM.fit=1}setTimeout(()=>CM.map.invalidateSize(),50)}
+function cmForm(id){const c=cmList().find(x=>x.id===id)||{};const F=(k,l,ph,t)=>`<label>${l}<input id="cf-${k}" ${t?`type="${t}"`:''} value="${esc(c[k]??'')}" placeholder="${esc(ph||'')}"></label>`;
+  modal(`<h2>${id?'센터 수정':'센터 추가'}</h2><div class="grid2">${F('name','센터 이름')}<label>종류<select id="cf-kind">${opt(CM_K,c.kind)}</select></label></div>
+   <div class="grid2">${F('addr','주소','도로명 주소')}<label>위치<div class="row" style="margin:0"><button type="button" class="sm" id="cf-geo">주소로 위치 찾기</button><span class="meta" id="cf-ll">${c.lat?(+c.lat).toFixed(4)+', '+(+c.lng).toFixed(4):'아직 없음'}</span></div></label></div>
+   <div class="grid2">${F('yt','유튜브 채널 주소','https://youtube.com/@...')}${F('ytSub','유튜브 구독자 수','','number')}${F('ig','인스타그램 주소','https://instagram.com/...')}${F('igF','인스타 팔로워 수','','number')}${F('blog','블로그 이웃·구독자 수(선택)','','number')}${F('web','홈페이지')}</div>
+   ${F('field','전문 분야','예: 척추측만 교정, 산후 재활')}${F('content','대표 콘텐츠','예: 유튜브 "허리 통증 루틴" 시리즈')}${F('cert','자격·학위','예: 물리치료사, 운동생리 석사')}
+   <div class="grid2">${F('years','운영 연수','','number')}${F('rep','공식 평점(0~5, 직접 확인한 값만)','','number')}</div>
+   <label class="chk"><input type="checkbox" id="cf-medical" ${c.medical?'checked':''}> 병원·의료진과 협력한다고 공개돼 있어요</label>
+   ${F('src','다른 출처 링크(띄어쓰기로 여러 개)')}<label>메모<textarea id="cf-note" rows="2">${esc(c.note||'')}</textarea></label>
+   <div class="row"><button type="button" data-x>취소</button><button type="button" class="pri" id="cf-ok">저장</button></div>`);
+  let ll=c.lat?{lat:c.lat,lng:c.lng}:null;
+  document.getElementById('cf-geo').onclick=async()=>{const q=document.getElementById('cf-addr').value.trim();if(!q)return toast('주소를 먼저 써 주세요.');const s=document.getElementById('cf-ll');s.textContent='찾는 중…';
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&q='+encodeURIComponent(q),{headers:{'Accept-Language':'ko'}});const j=await r.json();if(!j[0])throw 0;ll={lat:+j[0].lat,lng:+j[0].lon};s.textContent=ll.lat.toFixed(4)+', '+ll.lng.toFixed(4)}catch(e){s.textContent='못 찾았어요. 주소를 조금 바꿔 보세요.'}};
+  document.getElementById('cf-ok').onclick=()=>{const v=k=>document.getElementById('cf-'+k).value.trim();if(!v('name'))return toast('센터 이름을 써 주세요.');
+    const it={id:c.id||uid(),name:v('name'),kind:v('kind'),addr:v('addr'),lat:ll?ll.lat:null,lng:ll?ll.lng:null,yt:v('yt'),ytSub:v('ytSub'),ig:v('ig'),igF:v('igF'),blog:v('blog'),web:v('web'),field:v('field'),content:v('content'),cert:v('cert'),years:v('years'),rep:v('rep'),medical:document.getElementById('cf-medical').checked,src:v('src'),note:document.getElementById('cf-note').value.trim(),at:new Date().toISOString(),by:meId};
+    const L=cmList().filter(x=>x.id!==it.id);L.push(it);put('settings','cmap',{list:L});close();toast('저장했어요.');CM.fit=0;setTimeout(RENDER.cmap,80)}}
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
