@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797472583"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797473220"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -775,6 +775,34 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .xsfph img{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:0 auto}.xsfnone{color:#6b7a93;font-size:13px;padding:10px;text-align:center}
 .xsfc .xsfd{font-size:12.5px;color:#43516b;margin-top:8px;line-height:1.5}
 .lrsf{border:0;background:#eef3ff;border-radius:8px;cursor:pointer;padding:2px 6px;font-size:15px;margin-left:3px}.lrsf:hover{background:#dbe7ff}.lrsf.sm2{font-size:12px;padding:1px 4px;margin-left:-2px}
+.aihub{margin:10px 0 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#eef4ff,#f8fbff);border:1px solid #d6e3fb}
+.aihh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.aihh b{font-size:16px;color:#14295a}.aihh span{font-size:12.5px;color:#5b6b88}
+.aibtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.aib{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:14px;border:1px solid #d3e0f7;background:#fff;cursor:pointer;font-size:20px;text-align:left;box-shadow:0 2px 8px rgba(30,70,160,.06)}
+.aib b{font-size:15px;color:#14295a}.aib small{font-size:11.5px;color:#6b7a93}.aib:hover{border-color:#004FEC;box-shadow:0 4px 14px rgba(0,79,236,.15)}
+.aib.ai{background:#004FEC;border-color:#004FEC}.aib.ai b,.aib.ai small{color:#fff}.aib.lr{background:#0b8a5e;border-color:#0b8a5e}.aib.lr b,.aib.lr small{color:#fff}
+.aiprev{display:flex;flex-direction:column;gap:6px;margin-top:10px}.aipv{display:flex;gap:8px;align-items:center;text-align:left;border:0;background:#fff;border-radius:10px;padding:8px 10px;font-size:13.5px;cursor:pointer;color:#1b2a44}
+.aipv span,.ailv{font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;background:#e7eefc;color:#2f5bd3;flex:none}.lv0 span,.lv0 .ailv{background:#fde7e7;color:#c62828}.lv1 span,.lv1 .ailv{background:#fff1d6;color:#a35b00}
+.aidet{margin-top:14px;border:1px solid #e1e7f2;border-radius:12px;padding:8px 12px;background:#fafcff}.aidet>summary{cursor:pointer;font-weight:600;color:#5b6b88;padding:4px 0}
+#aip{position:fixed;inset:0;z-index:9990;background:rgba(15,30,60,.45);display:block;overflow:auto}
+.aipw{max-width:980px;margin:24px auto;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);min-height:60vh}
+.aiph{position:sticky;top:0;background:#fff;border-radius:18px 18px 0 0;padding:14px 16px;border-bottom:1px solid #e8eef8;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;z-index:2}
+.aiph>div:first-child b{font-size:18px;color:#14295a;margin-right:8px}.aiph>div:first-child span{color:#6b7a93;font-size:13px}
+.aipt{display:flex;flex-wrap:wrap;gap:6px}.aipt button{border:1px solid #d3e0f7;background:#f5f8ff;border-radius:20px;padding:6px 12px;font-size:13.5px;cursor:pointer}.aipt button[aria-pressed=true]{background:#004FEC;color:#fff;border-color:#004FEC}
+.aipa{display:flex;gap:6px}.aipb{padding:16px}
+.aimeta{font-size:12.5px;color:#5b6b88;margin-bottom:10px}.aiwarn{font-size:12.5px;background:#fff8e1;border:1px solid #f6d27a;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.aic{border:1px solid #e3eaf6;border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}.aic.lv0{border-color:#f3b4b4;background:#fffafa}.aic.lv1{border-color:#f5d9a3}
+.aich{display:flex;gap:8px;align-items:center;margin-bottom:6px}.aich b{font-size:15px;color:#14295a}
+.aip em,.aiwhy em{font-style:normal;font-weight:700;color:#004FEC;margin-right:4px}.aip{font-size:14px;line-height:1.55}
+.aiev{margin:8px 0;padding-left:0;list-style:none;font-size:13px;color:#33415c}.aiev li{padding:4px 0;border-top:1px dashed #e7edf7}.aiev q{color:#14295a;background:#f3f7ff;padding:0 3px;border-radius:4px}
+.aisrc{font-size:11px;font-weight:700;background:#eef2f8;border-radius:6px;padding:1px 6px;margin-right:4px}.aisrc.nt{background:#ece8ff;color:#5a3fd0}.aisrc.sv{background:#e6f6ee;color:#0b8a5e}
+.aiwhy{font-size:13px;color:#43516b;line-height:1.5}.airef{font-size:11.5px;color:#7b88a0;margin-top:4px}
+.njs{border:1px solid #e3eaf6;border-radius:12px;padding:8px 12px;margin-bottom:8px}.njs summary{cursor:pointer}.njs h5{margin:8px 0 2px;color:#004FEC}.njs ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.svbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.svbar span{font-size:12.5px;color:#6b7a93}
+.svfh{margin-bottom:10px}.svfh b{font-size:16px;display:block}.svfh span{font-size:12.5px;color:#6b7a93}
+.svf{padding:10px 0;border-top:1px solid #eef2f8}.svfq{font-weight:600;font-size:14px;margin-bottom:6px;color:#1b2a44}
+.svfo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.svfo button{border:1px solid #d3e0f7;background:#fff;border-radius:18px;padding:6px 11px;font-size:13px;cursor:pointer}.svfo button[aria-pressed=true]{background:#004FEC;color:#fff;border-color:#004FEC}
+.svf textarea,.svfx{width:100%;font-size:13px}.svfb{position:sticky;bottom:0;background:#fff;padding:10px 0;display:flex;gap:8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1179,12 +1207,13 @@ function saleType(mid){const a=D.byM[mid]||[];if(!a.length&&!(S.members[mid]&&S.
 const MENU=[
  ['home','홈',[['home','홈']]],
  ['sched','스케줄러',[['sched','개인레슨 스케줄'],['gsched','그룹수업 스케줄'],['gclass','그룹수업 관리'],['bookings','예약내역']]],
+ ['cmapm','센터 지도',[['cmap','센터 지도']]],
  ['cust','고객관리',[['members','회원 검색'],['mcare','회원 관리'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqs','요청 현황'],['cmap','센터 지도']]],
+ ['lab','연구·현황',[['reqs','요청 현황']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -5482,6 +5511,113 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.
 /* 운동 목록·추천 칩 옆에 그림 버튼 붙이기 */
 setTimeout(function(){const ld=lrDraw;window.lrDraw=lrDraw=function(){const r=ld.apply(this,arguments);try{if(LR&&LR.tab==='ex'){document.querySelectorAll('#lrw .lrexn').forEach(x=>{const i=x.querySelector('input[list]');if(!i||!i.value||x.querySelector('[data-sfn]'))return;i.insertAdjacentHTML('afterend',`<button type="button" class="lrsf" data-sfn="${esc(i.value)}" title="동작 그림 보기">🧍</button>`)});
   document.querySelectorAll('#lrw .lrrgx button,#lrw .lrfav button').forEach(b=>{const n=b.dataset.lrrc2||b.dataset.lrfa;if(!n||b.nextElementSibling&&b.nextElementSibling.dataset&&b.nextElementSibling.dataset.sfn===n)return;b.insertAdjacentHTML('afterend',`<button type="button" class="lrsf sm2" data-sfn="${esc(n)}" title="${esc(n)} 동작 그림">🧍</button>`)})}}catch(e){}return r}},0);
+
+/* ---------- v5a: 일정 창 = 오늘 수업 준비 허브 (AI 제안·다학제·다음 범위·메타인지·노션 일지), 메타인지 대리 작성 ---------- */
+const NJ={},NJI={m:null};
+async function njGet(mid,force){if(!force&&NJ[mid]!==undefined)return NJ[mid];NJ[mid]=null;try{if(typeof SB==='undefined')return null;const{data}=await SB.from('docs').select('data').eq('col','botlog').eq('id','nj_'+mid).maybeSingle();NJ[mid]=data?data.data:null}catch(e){NJ[mid]=null}return NJ[mid]}
+async function njIndex(){if(NJI.m)return NJI.m;try{if(typeof SB==='undefined')return {};const{data}=await SB.from('docs').select('data').eq('col','botlog').eq('id','nj_index').maybeSingle();NJI.m=(data&&data.data&&data.data.m)||{}}catch(e){NJI.m={}}return NJI.m}
+/* 다학제 입력에 노션 일지 추가 */
+{const _mt=mxTexts;mxTexts=function(mid){const T=_mt(mid);const n=NJ[mid];if(n&&n.ses)n.ses.slice(0,12).forEach(s=>['state','cause','fb','next'].forEach(k=>(s[k]||[]).forEach(t=>T.push({src:'노션 일지',d:s.d||'',t}))));return T}}
+const AI_RG=['발목','무릎','허리','어깨','목','고관절','골반','발바닥','종아리','햄스트링','팔꿈치','손목','등','흉곽','엉덩이','허벅지','발'];
+const aiQ=(t,re)=>{t=String(t||'');const m=t.search(re);if(m<0)return t.slice(0,90)+(t.length>90?'…':'');const s=Math.max(0,m-40),e=Math.min(t.length,m+60);return(s?'…':'')+t.slice(s,e)+(e<t.length?'…':'')};
+const aiPain=t=>{if(!/통증|아프|아픔|불편|VAS/.test(t))return null;const ns=[...String(t).matchAll(/(\d+(?:\.\d)?)\s*점/g)].map(m=>+m[1]).filter(v=>v<=10);if(/10\s*점\s*만점/.test(t)){const i=ns.indexOf(10);if(i>=0)ns.splice(i,1)}return ns.length?ns[ns.length-1]:null};
+function aiSuggest(mid){const m=S.members[mid]||{},n=NJ[mid],ses=(n&&n.ses)||[],url=n&&n.url,out=[];const sv=svOf(m);const today=typeof D!=='undefined'&&D.t?D.t:new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const E=(s,k)=>(s[k]||[]).map(t=>({src:'노션',d:s.d,t,url}));const all=[];ses.slice(0,10).forEach(s=>['state','cause','fb','next'].forEach(k=>E(s,k).forEach(x=>all.push({...x,k}))));
+  const svE=[];if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&i>0&&!/성함|연락처|생년|타임스탬프/.test(q))svE.push({src:'메타인지',n:(String(q).match(/^\s*([\d\-]+)/)||[])[1]||String(i),q:String(q).replace(/\s+/g,' ').trim(),t:a})});
+  const svF=re=>svE.filter(x=>re.test(x.q+' '+x.t));
+  const find=(re,k)=>all.filter(x=>(!k||k.includes(x.k))&&re.test(x.t));
+  const evN=(L,re,max=3)=>L.slice(0,max).map(x=>({src:'노션',d:x.d,q:aiQ(x.t,re),url:x.url}));
+  const evS=(L,max=2)=>L.slice(0,max).map(x=>({src:'메타인지',n:x.n,qq:x.q.slice(0,40),q:x.t.slice(0,80)}));
+  // 0) 위험 신호
+  let mx=[];try{mx=mxRun(mid)}catch(e){}const red=mx.find(h=>h.red&&h.sc>=40);
+  if(red)out.push({lv:'우선',h:'먼저 의료진 확인이 필요한 신호가 있어요',p:`운동 강도를 올리기 전에 ${red.dept} 진료를 권하고, 확인될 때까지 통증을 만드는 동작은 피하기`,ev:(red.hits||[]).slice(0,3).map(x=>({src:x.src==='노션 일지'?'노션':x.src,d:x.d,q:aiQ(x.t,/./),url:x.src==='노션 일지'?url:''})),why:red.why,ref:'Finucane 2020 (위험 신호 국제 합의)'});
+  // 1) 통증 흐름(부위별)
+  const P=[];ses.slice(0,8).forEach(s=>(s.state||[]).concat(s.fb||[]).forEach(t=>{const v=aiPain(t);if(v==null)return;const rg=AI_RG.find(r=>t.includes(r))||'';P.push({d:s.d,v,rg,t})}));
+  const byR={};P.forEach(x=>{(byR[x.rg]=byR[x.rg]||[]).push(x)});
+  Object.entries(byR).forEach(([rg,L])=>{const last=L[0],first=L[L.length-1];const thr=(typeof mlCfg==='function'?mlCfg().pain:3);const nm=rg||'통증';
+    let p,why,lv='권함';
+    if(L.length>=2&&last.v<first.v&&last.v<=thr){p=`${nm} 회복 흐름이에요. 운동 중 통증 ${thr}점 이하, 다음 날 더 아프지 않으면 부하를 한 단계(무게·높이·횟수 중 하나만) 올려 보기`;why=`${first.d||''} ${first.v}점 → ${last.d||''} ${last.v}점으로 내려왔어요. 통증 모니터링 모델은 통증이 기준 이하이고 다음 날 악화가 없으면 진행해도 된다고 봐요.`}
+    else if(last.v>=5||(L.length>=2&&last.v>first.v)){lv='우선';p=`${nm} 통증을 만드는 동작은 강도를 낮추거나 대체 동작으로 바꾸고, 2주 넘게 그대로이거나 더 심해지면 진료 권하기`;why=`최근 ${last.v}점${L.length>=2?` (이전 ${first.v}점)`:''}이에요. 통증이 기준보다 높거나 오르는 중이면 부하를 줄이는 게 안전해요.`}
+    else{p=`${nm} 통증 ${last.v}점 수준을 유지하며 진행하고, 매 수업 VAS로 같은 기준을 기록하기`;why='통증이 높지 않고 큰 변화가 없어요. 같은 기준으로 계속 재야 변화가 보여요.'}
+    out.push({lv,h:`${nm} 통증 ${L.length>=2?first.v+'점 → ':''}${last.v}점`,p,ev:L.slice(0,3).map(x=>({src:'노션',d:x.d,q:aiQ(x.t,/\d+\s*점/),url})).concat(evS(svF(new RegExp(rg||'통증점수')),1)),why,ref:'Silbernagel 2007 (통증 모니터링 모델)'})});
+  // 2) 반복되는 부위
+  const cnt={};ses.slice(0,8).forEach(s=>{const tx=(s.state||[]).concat(s.cause||[]).join(' ');AI_RG.filter(r=>r!=='발'&&tx.includes(r)).forEach(r=>{(cnt[r]=cnt[r]||[]).push(s)})});
+  Object.entries(cnt).filter(([r,L])=>L.length>=3&&!byR[r]).sort((a,b)=>b[1].length-a[1].length).slice(0,2).forEach(([r,L])=>{const re=new RegExp(r);
+    out.push({lv:'권함',h:`${r} 이야기가 최근 ${L.length}번 나왔어요`,p:`다음 수업 첫 10분에 ${r} 가동범위(ROM)·근력(MMT)을 재서 기록하고, 준비 운동을 ${r} 중심으로`,ev:evN(find(re,['state','cause']),re,3).concat(evS(svF(re),1)),why:`최근 ${Math.min(8,ses.length)}번 일지 중 ${L.length}번 ${r}이 상태나 원인에 나왔어요. 반복되는 부위는 숫자로 기록해야 좋아지는지 판단할 수 있어요.`,ref:''})});
+  // 3) 두려움·불안
+  const fr=/두렵|두려|불안|무서|걱정|또 다칠|겁/;const F=find(fr,['state','cause']);if(F.length)out.push({lv:'권함',h:'다칠까 걱정하는 마음이 보여요',p:'아프지 않은 범위에서 아주 작은 단계부터 성공 경험을 쌓기(같은 동작을 낮은 높이·가벼운 무게로 먼저), 끝나고 "괜찮았다"를 같이 확인하기',ev:evN(F,fr,2),why:'통증에 대한 두려움이 움직임을 피하게 만들고, 그게 다시 통증을 키운다는 연구가 있어요.',ref:'Vlaeyen & Linton 2000 (두려움-회피 모델)'});
+  // 4) 수면
+  const sl=/잠|수면|깨[는서]/;const SL=find(sl,['state','cause']);const svSl=svF(/잠을|수면/).filter(x=>!/^1\./.test(x.t));if(SL.length||svSl.length)out.push({lv:'참고',h:'잠이 회복에 영향을 주고 있을 수 있어요',p:'수업 시작할 때 어젯밤 잠(시간·깬 횟수)을 한 줄 물어서 기록하고, 잠을 못 잔 날은 강도를 한 단계 낮추기',ev:evN(SL,sl,2).concat(evS(svSl,1)),why:'잠이 부족하면 통증을 더 크게 느낀다는 연구가 많아요.',ref:'Finan 2013 (수면과 통증)'});
+  // 5) 스트레스·피로
+  const st=/스트레스|과로|피로|지치|업무/;const ST=find(st,['state','cause']);const svSt=svF(/스트레스/).filter(x=>/^[34]\./.test(x.t));if(ST.length||svSt.length)out.push({lv:'참고',h:'피로·스트레스가 쌓여 있어요',p:'이런 날은 세션 RPE 5~6 정도로 회복 위주(호흡·이완·가벼운 움직임) 수업 고려',ev:evN(ST,st,2).concat(evS(svSt,1)),why:'몸이 지친 상태에서 강도를 올리면 회복보다 피로가 더 쌓일 수 있어요.',ref:'Foster 2001 (세션 RPE)'});
+  // 6) 보상 움직임
+  const cp=/보상|대신|다른 부위|힘이 들어가|과하게 사용|과사용/;const CP=find(cp,['cause','state']);if(CP.length)out.push({lv:'권함',h:'다른 부위가 대신 일하는 패턴이 있어요',p:'목표 근육에 손을 대고 느끼게 하는 큐, 느린 템포(내려갈 때 3~5초), 무게보다 정확도 먼저',ev:evN(CP,cp,2),why:'일지에서 원래 써야 할 근육 대신 다른 부위를 쓰는 모습이 관찰됐어요.',ref:''});
+  // 7) 효과 있었던 것
+  const gd=/좋아|가벼|개선|향상|감소|줄었|편해|나아/;const g=ses.slice(0,3).find(s=>(s.fb||[]).some(t=>gd.test(t)));if(g){const fb=(g.fb||[]).filter(t=>gd.test(t));out.push({lv:'참고',h:`${(g.d||'').slice(5).replace('-','/')} 수업이 효과가 있었어요`,p:'그날 한 운동을 이어서 하되 한 가지만 조금 어렵게: '+((g.ex||[]).slice(0,3).map(x=>x.replace(/\s*\(.*$/,'').slice(0,30)).join(', ')||'같은 운동'),ev:fb.slice(0,2).map(t=>({src:'노션',d:g.d,q:aiQ(t,gd),url})),why:'좋아진 반응이 기록된 운동은 이어갈 근거가 있어요.',ref:''})}
+  // 8) 지난 일지의 다음 과제
+  const nx=ses.find(s=>(s.next||[]).length);if(nx)out.push({lv:'권함',h:`지난 일지(${(nx.d||'').slice(5).replace('-','/')})에서 정한 다음 과제`,p:nx.next.slice(0,3).map(t=>t.slice(0,70)).join(' / '),ev:nx.next.slice(0,2).map(t=>({src:'노션',d:nx.d,q:t.slice(0,100),url})),why:'선생님이 직접 정한 계획이라 이번 수업에서 확인하면 흐름이 이어져요.',ref:''});
+  // 9) 다학제 가설(위험 신호 제외)
+  mx.filter(h=>!h.red&&h.sc>=55).slice(0,2).forEach(h=>out.push({lv:'참고',h:`다학제: ${h.name} 쪽 신호 ${h.sc}%`,p:`${h.q}. 계속되면 ${h.dept} 확인을 권할지 선생님이 판단`,ev:(h.hits||[]).slice(0,2).map(x=>({src:x.src==='노션 일지'?'노션':x.src,d:x.d,q:aiQ(x.t,/./),url:x.src==='노션 일지'?url:''})),why:h.why,ref:''}));
+  // 10) 회원 목표(메타인지)
+  const goal=svF(/바라는|목표|방해/);if(goal.length)out.push({lv:'참고',h:'회원이 직접 말한 목표·걸림돌',p:'오늘 수업 처음과 끝에 이 목표와 연결해서 설명하기',ev:evS(goal,3),why:'회원이 스스로 정한 목표와 연결되면 꾸준히 하는 힘이 커져요.',ref:''});
+  // 11) 기록 공백
+  if(ses.length&&ses[0].d&&ses[0].d<new Date(Date.parse(today)-14*864e5).toISOString().slice(0,10))out.push({lv:'참고',h:'노션 일지가 2주 넘게 비어 있어요',p:'오늘 수업 녹음·일지를 남기면 다음 제안이 더 정확해져요',ev:[{src:'노션',d:ses[0].d,q:'마지막 일지',url}],why:'',ref:''});
+  const o={우선:0,권함:1,참고:2};return out.sort((a,b)=>o[a.lv]-o[b.lv])}
+function aiEv(x){if(x.src==='메타인지')return `<li><span class="aisrc sv">🧠 메타인지</span> ${esc(x.n)}번 문항 "${esc(x.qq)}"에 <q>${esc(x.q)}</q>라고 답함</li>`;
+  const tag=x.src==='노션'?`<span class="aisrc nt">📓 노션</span>`:`<span class="aisrc">${esc(x.src||'')}</span>`;return `<li>${tag} ${esc(x.d||'날짜 없음')} 일지에 <q>${esc(x.q)}</q>라고 했음${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">원문</a>`:''}</li>`}
+function aiView(mid){const n=NJ[mid],m=S.members[mid]||{};const L=aiSuggest(mid);
+  const head=`<div class="aimeta">${n?`📓 노션 일지 ${n.ses.length}회 · 마지막 ${esc(n.ses[0]&&n.ses[0].d||'')} · <a href="${esc(n.url)}" target="_blank" rel="noopener">노션에서 열기</a>`:'📓 연결된 노션 레슨일지가 없어요(제목에 회원 이름이 있으면 매일 밤 자동 연결)'} · 🧠 메타인지 ${svOf(m)?'있음':'없음'} · 📝 레슨 기록 ${lrOf(mid).length}회</div>`;
+  if(!L.length)return head+'<div class="lrempty">아직 제안할 근거가 부족해요. 노션 일지나 메타인지 테스트, 레슨 기록이 쌓이면 나와요.</div>';
+  return head+`<div class="aiwarn">AI 제안은 기록을 규칙으로 읽은 참고 의견이에요. 진단이 아니며, 결정은 선생님과 회원이 해요.</div>`+L.map((x,i)=>`<div class="aic lv${x.lv==='우선'?0:x.lv==='권함'?1:2}"><div class="aich"><span class="ailv">${x.lv}</span><b>${esc(x.h)}</b></div>
+   <div class="aip"><em>제안</em> ${esc(x.p)}</div>${x.ev&&x.ev.length?`<ul class="aiev">${x.ev.map(aiEv).join('')}</ul>`:''}${x.why?`<div class="aiwhy"><em>→ 이렇게 생각한 이유</em> ${esc(x.why)}</div>`:''}${x.ref?`<div class="airef">근거: ${esc(x.ref)}</div>`:''}</div>`).join('')}
+function njView(mid){const n=NJ[mid];if(!n)return '<div class="lrempty">연결된 노션 레슨일지가 없어요.</div>';
+  return `<div class="aimeta"><a href="${esc(n.url)}" target="_blank" rel="noopener">노션 "${esc(n.title)}" 열기</a> · 읽기만 해요 · ${esc((n.at||'').replace('T',' ').slice(0,16))} 가져옴</div>`+n.ses.slice(0,15).map(s=>`<details class="njs"><summary><b>${esc(s.d||'날짜 없음')}</b> ${esc((s.title||'').replace(/^.*?—\s*/,'').slice(0,60))}</summary>
+   ${[['state','오늘 상태'],['cause','원인 분석'],['ex','진행한 운동'],['fb','변화·피드백'],['next','다음 과제']].map(([k,l])=>(s[k]||[]).length?`<h5>${l}</h5><ul>${s[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'').join('')}</details>`).join('')}
+/* 메타인지 테스트: 상담사 대리 작성 */
+function svForm0(){const SV=S.surveys||{},c={};Object.values(SV).forEach(v=>{const k=JSON.stringify(v.q||[]);c[k]=(c[k]||0)+1});const q=JSON.parse(Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||'[]');
+  const F=q.map((t,i)=>{const at={},multi={v:false};Object.values(SV).forEach(v=>{if(JSON.stringify(v.q)!==JSON.stringify(q))return;const a=String(((v.list||[]).slice(-1)[0]||{}).a?.[i]||'').trim();if(!a)return;const parts=/,\s/.test(a)&&/(^|,\s)\d+\.|통증|무거운|저림|오전|오후/.test(a)?a.split(/,\s(?=\d+\.|[가-힣오])/):[a];if(parts.length>1)multi.v=true;parts.forEach(p=>{p=p.trim();if(p)at[p]=(at[p]||0)+1})});
+    const ops=Object.entries(at).filter(([k,n])=>n>=2&&k.length<=40).sort((a,b)=>{const na=parseFloat(a[0]),nb=parseFloat(b[0]);return(!isNaN(na)&&!isNaN(nb))?na-nb:b[1]-a[1]}).map(x=>x[0]);
+    return{i,t:String(t||'').trim(),ops:ops.length>=2&&ops.length<=14?ops:[],multi:multi.v}});return{q,F}}
+function svFillOpen(mid){const m=S.members[mid]||{};const{q,F}=svForm0();if(!q.length)return alert('설문 문항을 찾지 못했어요.');const prev=svOf(m);const A=prev&&JSON.stringify(prev.q)===JSON.stringify(q)?[...prev.a]:q.map(()=>'');
+  const auto=i=>/성함/.test(q[i])?m.name:/연락처/.test(q[i])?(m.phone||''):/생년/.test(q[i])?(m.birth||''):/성별/.test(q[i])?(m.gender==='M'||m.sex==='남'?'남자':m.gender==='F'||m.sex==='여'?'여자':''):'';
+  q.forEach((t,i)=>{if(!A[i])A[i]=auto(i)||''});
+  const fld=f=>{if(f.i===0||!f.t)return'';const v=A[f.i]||'';const sel=new Set(v.split(/,\s(?=\d+\.|[가-힣오])/).map(s=>s.trim()));
+    return `<div class="svf"><div class="svfq">${esc(f.t)}</div>${f.ops.length?`<div class="svfo" data-svm="${f.multi?1:0}">${f.ops.map(o=>`<button type="button" data-svo="${f.i}" aria-pressed="${sel.has(o)}">${esc(o)}</button>`).join('')}</div><input class="svfx" data-svx="${f.i}" placeholder="직접 쓰기(선택)" value="${esc(f.ops.length&&v.split(/,\s/).every(p=>f.ops.includes(p.trim()))?'':v)}">`:`<textarea data-svx="${f.i}" rows="1">${esc(v)}</textarea>`}</div>`};
+  aipShow(`<div class="svfh"><b>🧠 메타인지 테스트 · 상담사 대리 작성</b><span>${esc(m.name)}님 대신 상담사가 묻고 클릭해서 적어요. 구글폼과 같은 문항이에요.</span></div><div id="svfw">${F.map(fld).join('')}</div><div class="svfb"><button type="button" class="pri" id="svf-save">저장</button><button type="button" id="svf-x">취소</button></div>`,'svfill');
+  const box=document.getElementById('aipb');
+  box.onclick=e=>{const b=e.target.closest('[data-svo]');if(!b)return;const grp=b.parentElement,multi=grp.dataset.svm==='1';if(!multi)grp.querySelectorAll('button').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')};
+  document.getElementById('svf-x').onclick=()=>aipTab('sv');
+  document.getElementById('svf-save').onclick=()=>{const a=q.map((t,i)=>{if(i===0)return new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',' ');const on=[...box.querySelectorAll(`[data-svo="${i}"][aria-pressed="true"]`)].map(x=>x.textContent);const x=(box.querySelector(`[data-svx="${i}"]`)||{}).value||'';return on.concat(x.trim()?[x.trim()]:[]).join(', ')||(A[i]&&!box.querySelector(`[data-svx="${i}"]`)?A[i]:'')});
+    let d=digits(m.phone||'');if(d.startsWith('82'))d='0'+d.slice(2);const id=d||('nm_'+(m.name||'').replace(/\s|님/g,''));const cur=(S.surveys||{})[id]||{form:'상담사 대리 작성',q,name:m.name,phone:m.phone||'',list:[]};
+    put('surveys',id,{...cur,q,name:m.name,phone:m.phone||'',list:[...(cur.list||[]),{ts:a[0],a,by:'상담사 대리 작성',who:typeof meId!=='undefined'?meId:'',at:Date.now()}]});setTimeout(()=>aipTab('sv'),150)}}
+/* 오버레이 */
+const AIP={mid:null,tab:'ai',prev:null,day:''};
+function aipShow(html,cls){let o=document.getElementById('aip');if(!o){o=document.createElement('div');o.id='aip';document.body.appendChild(o)}const m=S.members[AIP.mid]||{};
+  const tabs=[['ai','🤖 AI 제안'],['mx','🧬 다학제 가설'],['ml','📊 다층 해석 · 다음 범위'],['sv','🧠 메타인지'],['nj','📓 노션 일지']];
+  o.innerHTML=`<div class="aipw ${cls||''}"><div class="aiph"><div><b>${esc(m.name||'')}님</b><span>${esc(AIP.day||'')} 수업 준비</span></div><div class="aipt">${tabs.map(([k,l])=>`<button type="button" data-aip="${k}" aria-pressed="${AIP.tab===k}">${l}</button>`).join('')}</div><div class="aipa"><button type="button" class="pri" data-aiplr>📝 오늘 레슨 기록</button><button type="button" data-aipx>닫기 ✕</button></div></div><div id="aipb" class="aipb">${html}</div></div>`;o.style.display='block'}
+async function aipTab(t){AIP.tab=t;const mid=AIP.mid;aipShow('<div class="lrempty">불러오는 중…</div>');await njGet(mid);let h='';
+  try{if(t==='ai')h=aiView(mid);else if(t==='mx')h=mxView(mid);else if(t==='ml')h=mlView(mid);else if(t==='nj')h=njView(mid);else{const s=svOf(S.members[mid]);h=`<div class="svbar"><button type="button" class="pri" data-svfill>✍️ 상담사가 대신 작성하기${s?' (새로 작성)':''}</button><span>나이가 많거나 폰 설문이 어려운 회원은 여기서 같이 물어보며 클릭으로 적어요.</span></div>`+svCompact(s)+(s&&s.form==='상담사 대리 작성'?'<div class="note">상담사 대리 작성 기록</div>':'')}}catch(e){h='<div class="lrempty">화면을 만들다 문제가 생겼어요: '+esc(e.message)+'</div>'}
+  aipShow(h);if(t==='ml')setTimeout(()=>{try{mlInit(mid)}catch(e){}},30)}
+function aipOpen(mid,tab,day){if(!AIP.mid)AIP.prev=typeof openMid!=='undefined'?openMid:null;AIP.mid=mid;AIP.day=day||'';openMid=mid;aipTab(tab||'ai')}
+function aipClose(){const o=document.getElementById('aip');if(o)o.remove();openMid=AIP.prev;AIP.mid=null}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const a=t.closest('[data-aip]');if(a){aipTab(a.dataset.aip);return}
+  if(t.closest('[data-aipx]'))return aipClose();if(t.closest('[data-svfill]'))return svFillOpen(AIP.mid);
+  if(t.closest('[data-aiplr]')){const mid=AIP.mid,d=AIP.day;aipClose();if(typeof close==='function')try{close()}catch(_){}lrOpen(mid,null,d||undefined);return}
+  const h=t.closest('[data-aih]');if(h){aipOpen(h.dataset.mid,h.dataset.aih,h.dataset.day);return}
+  if(t.closest('[data-ailr]')){const b=t.closest('[data-ailr]');if(typeof close==='function')try{close()}catch(_){}lrOpen(b.dataset.mid,null,b.dataset.day);return}});
+setTimeout(function(){const dm=drawMember;window.drawMember=drawMember=function(){if(AIP.mid&&document.getElementById('aip'))return aipTab(AIP.tab);return dm.apply(this,arguments)}},60);
+/* 일정 창: 매일 보는 것 위로, 수정·반복·예약 추가는 아래로 접기 */
+setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const box=document.getElementById('box');const top=box&&box.querySelector('.btop');if(!top)return;
+  const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');const mid=b&&b.m,m=mid&&S.members[mid];
+  // 접기
+  const qe=box.querySelector('.qe'),fi=box.querySelector('#ii-q')&&box.querySelector('#ii-q').closest('.fi');if(qe||fi){const det=document.createElement('details');det.className='aidet';det.innerHTML='<summary>✎ 일정 수정 · 반복 · 예약 추가</summary>';if(qe)det.appendChild(qe);if(fi)det.appendChild(fi);box.appendChild(det)}
+  if(!m||box.querySelector('.aihub'))return;const own=IS_OWN();const L=lrOf(mid),last=L[0]&&L[0][1],stN=lrCfg().stg;
+  const sum=[last?`지난 레슨 기록 ${esc((last.date||'').slice(5).replace('-','/'))}${last.stg!=null&&last.stg!==''?' · '+esc(stN[+last.stg]||''):''}`:'레슨 기록 없음'];
+  top.insertAdjacentHTML('afterend',`<div class="aihub"><div class="aihh"><b>오늘 수업 준비 · ${esc(m.name)}님</b><span id="aihs">${sum.join(' · ')}</span></div>
+   <div class="aibtns"><button type="button" class="aib lr" data-ailr data-mid="${esc(mid)}" data-day="${esc(d)}">📝<b>레슨 기록</b><small>${esc(d.slice(5).replace('-','/'))} 기록하기</small></button>
+   ${own?`<button type="button" class="aib ai" data-aih="ai" data-mid="${esc(mid)}" data-day="${esc(d)}">🤖<b>AI 제안</b><small>노션·설문 근거</small></button><button type="button" class="aib" data-aih="mx" data-mid="${esc(mid)}" data-day="${esc(d)}">🧬<b>다학제 가설</b><small>놓친 부분 찾기</small></button><button type="button" class="aib" data-aih="ml" data-mid="${esc(mid)}" data-day="${esc(d)}">📊<b>다음 범위</b><small>다층 해석</small></button><button type="button" class="aib" data-aih="sv" data-mid="${esc(mid)}" data-day="${esc(d)}">🧠<b>메타인지</b><small>${svOf(m)?'보기·대리 작성':'대리 작성하기'}</small></button>`:''}</div>${own?'<div class="aiprev" id="aiprev"></div>':''}</div>`);
+  if(own)njGet(mid).then(()=>{const p=document.getElementById('aiprev');if(!p)return;const S2=aiSuggest(mid).slice(0,3);const n=NJ[mid];const hs=document.getElementById('aihs');if(hs&&n&&n.ses[0])hs.insertAdjacentHTML('beforeend',` · 노션 일지 ${esc((n.ses[0].d||'').slice(5).replace('-','/'))}`);
+    p.innerHTML=S2.length?S2.map(x=>`<button type="button" class="aipv lv${x.lv==='우선'?0:x.lv==='권함'?1:2}" data-aih="ai" data-mid="${esc(mid)}" data-day="${esc(d)}"><span>${x.lv}</span>${esc(x.h)}</button>`).join(''):''})}catch(e){console.error(e)}}},80);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
