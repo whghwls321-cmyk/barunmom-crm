@@ -20,7 +20,7 @@ async function open(o){css();let w=$('#ct');if(!w){w=document.createElement('div
    st.sources.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14,attribution:'Mapzen 지형(AWS)'};
    const fi=st.layers.findIndex(l=>l.type==='symbol');st.layers.splice(Math.max(1,fi),0,{id:'sat',type:'raster',source:'sat',layout:{visibility:S.sat?'visible':'none'}});
    st.layers.splice(Math.max(2,fi+1),0,{id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.35}});
-   st.layers.forEach(l=>{if(l.id==='building-3d'){l.paint=Object.assign({},l.paint,{'fill-extrusion-opacity':.92})}});
+   st.layers.forEach(l=>{if(l.id==='building-3d'){l.paint=Object.assign({},l.paint,{'fill-extrusion-opacity':.93,'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],0],0,'#ece9e3',30,'#dfe3ea',80,'#c6d2e3',160,'#9fb4d2',300,'#6f8fbf']})}});
    if($('#ctm'))$('#ctm').innerHTML='';
    map=new ML.Map({container:'ctm',style:st,center:[o.lng,o.lat],zoom:o.zoom||15.5,pitch:o.pitch==null?62:o.pitch,bearing:o.bearing||-20,maxPitch:85,antialias:true,attributionControl:{compact:true}});
    map.addControl(new ML.NavigationControl({visualizePitch:true}),'bottom-right');map.addControl(new ML.ScaleControl(),'bottom-left');
