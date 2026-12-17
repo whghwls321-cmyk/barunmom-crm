@@ -29,7 +29,7 @@ const ICON={ring:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor
 const ico=(sh,sz)=>`<svg viewBox="0 0 24 24" width="${sz||18}" height="${sz||18}">${ICON[sh]||ICON.box}</svg>`;
 const coJo=c=>c[3]*1e12*GLD.FX/1e12;
 
-async function boot(){const m=$('#m');document.body.classList.add('globemode');
+async function boot(){const bt=S.bt=(S.bt||0)+1;const m=$('#m');document.body.classList.add('globemode');
   m.innerHTML=`<div class="gl"><div id="glb" class="glb"><div class="glload">지구를 불러오는 중…</div></div>
    <div class="glhud"><div class="gltitle"><b>세계 경제 지도</b><span id="glsub"></span></div>
     <div class="glchips">${Object.entries(M).map(([k,x])=>`<button data-m="${k}" class="${S.metric===k?'on':''}">${x[0]}</button>`).join('')}</div>
@@ -53,7 +53,7 @@ async function boot(){const m=$('#m');document.body.classList.add('globemode');
   m.onchange=e=>{const l=e.target.dataset&&e.target.dataset.l;if(l){S.lay[l]=e.target.checked?1:0;layers();objs();arcs()}};
   try{merge();await ld(V+'globe.gl.min.js');ld(V+'../globe3d.js').then(()=>import('./vendor/three.module.min.js')).then(T=>{G3D.init(T);S.T=T;if(S.g){objs();layers()}}).catch(()=>{});await ld(V+'topojson-client.min.js');const tj=await fetch(V+'countries-110m.json').then(r=>r.json());S.geo=topojson.feature(tj,tj.objects.countries).features.filter(f=>f.properties.name!=='Antarctica')}
   catch(e){$('#glb').innerHTML='<div class="glload">지구본 파일을 못 불러왔어요. 새로고침해 주세요.</div>';return}
-  if(!$('#glb'))return;make()}
+  if(!$('#glb')||bt!==S.bt)return;make()}
 function make(){const el=$('#glb');el.innerHTML='';const byN={};Object.entries(GLD.C).forEach(([k,c])=>byN[String(c.n).padStart(3,'0')]=k);S.geo.forEach(f=>f.k=byN[f.id]||null);
   const g=Globe({animateIn:true})(el).globeImageUrl(V+'earth-blue-marble.jpg').globeTileEngineMaxLevel(17).bumpImageUrl(V+'earth-topology.png').backgroundImageUrl(V+'night-sky.png')
    .showAtmosphere(true).atmosphereColor('#6aa8ff').atmosphereAltitude(.2).width(el.clientWidth).height(el.clientHeight)
@@ -63,7 +63,7 @@ function make(){const el=$('#glb');el.innerHTML='';const byN={};Object.entries(G
    .polygonsTransitionDuration(600);
   g.controls().autoRotate=true;g.controls().autoRotateSpeed=.35;g.controls().enableDamping=true;g.pointOfView({lat:30,lng:127,altitude:2.4});
   el.addEventListener('pointerdown',()=>{g.controls().autoRotate=false});
-  const onAlt=p=>{S.alt=p.altitude;const far=p.altitude>.9;if(far!==S.far){S.far=far;el.classList.toggle('near',!far)}el.classList.toggle('mid',p.altitude<1.2);el.classList.toggle('close',p.altitude<.35);{const fl=p.altitude<.7;if(fl!==S.flat){S.flat=fl;paint()}}zoomObjs()};g.onZoom&&g.onZoom(onAlt);S.tm.push(setInterval(()=>{if(!S.g)return;const p=S.g.pointOfView();if(Math.abs(p.altitude-(S.alt||0))>.005)onAlt(p)},400));
+  const onAlt=p=>{if(S.g!==g)return;S.alt=p.altitude;const far=p.altitude>.9;if(far!==S.far){S.far=far;el.classList.toggle('near',!far)}el.classList.toggle('mid',p.altitude<1.2);el.classList.toggle('close',p.altitude<.35);{const fl=p.altitude<.7;if(fl!==S.flat){S.flat=fl;paint()}}zoomObjs()};g.onZoom&&g.onZoom(onAlt);S.tm.push(setInterval(()=>{if(!S.g)return;const p=S.g.pointOfView();if(Math.abs(p.altitude-(S.alt||0))>.005)onAlt(p)},400));
   S.g=g;tiles();paint();layers();objs();arcs();{const fl=sessionStorage.getItem('gl-fly');if(fl){sessionStorage.removeItem('gl-fly');if(GLD.C[fl])setTimeout(()=>sel(fl),900);else if(/^co\d+$/.test(fl))setTimeout(()=>selCo(+fl.slice(2)),900)}}const ro=new ResizeObserver(()=>{if(S.g&&$('#glb'))S.g.width($('#glb').clientWidth).height($('#glb').clientHeight)});ro.observe(el)}
 const isTop=k=>!!k&&S.top.some(o=>o.k===k);
 function paint(){if(!S.g)return;const mx=Math.max(...S.top.map(o=>o.v));
@@ -178,5 +178,5 @@ function bizHtml(c){const b=window.GBIZ&&GBIZ[c[0]];if(!b)return'';const C1=['#4
 function hoverNews(k){clearTimeout(S.ht);if(!k||!window.NW){return}if(k===S.hk&&$('#glnews').classList.contains('on'))return;S.ht=setTimeout(async()=>{S.hk=k;const b=$('#glnews');if(!b)return;const c=GLD.C[k];b.classList.add('on');b.innerHTML=`<div class="glnh">${flag(c.i2)} <b>${E(c.ko)}</b> 오늘 뉴스 <button onclick="this.parentNode.parentNode.classList.remove('on')">✕</button></div><div class="glfine">불러오는 중…</div>`;
   const city=S.alt<.4&&window.GC100&&GC100[k]?GC100[k][3]:null;try{const v=await NW.live(k,city?{city}:{});if(S.hk!==k||!$('#glnews'))return;b.innerHTML=`<div class="glnh">${flag(c.i2)} <b>${E(city||c.ko)}</b> 오늘 뉴스 <small>지난 24시간</small><button onclick="this.parentNode.parentNode.classList.remove('on')">✕</button></div>${v.slice(0,5).map(n=>`<a class="glni" href="${E(n.u)}" target="_blank" rel="noopener"><i>${n.e}</i><span>${E(n.t)}<small>${E(n.d)} · ${E(n.w)}</small></span></a>`).join('')||'<div class="glfine">지난 하루 잡힌 뉴스가 없어요.</div>'}`}catch(e){b.innerHTML=`<div class="glnh"><b>${E(c.ko)}</b><button onclick="this.parentNode.parentNode.classList.remove('on')">✕</button></div><div class="glfine">뉴스 서버가 잠깐 바빠요. 다시 올려 보세요.</div>`;S.hk=null}},S.alt<1.8?450:900)}
 async function panelNews(k){const b=$('#glpn');if(!b||!window.NW)return;try{const v=await NW.live(k);const d=$('#glpn');if(d&&S.sel===k)d.innerHTML=v.slice(0,6).map(n=>`<a class="glni" href="${E(n.u)}" target="_blank" rel="noopener"><i>${n.e}</i><span>${E(n.t)}<small>${E(n.d)} · ${E(n.w)}</small></span></a>`).join('')||'<div class="glfine">지난 하루 잡힌 뉴스가 없어요.</div>'}catch(e){const d=$('#glpn');if(d)d.innerHTML='<div class="glfine">뉴스 서버가 잠깐 바빠요.</div>'}}
-window.GL={st:()=>({alt:S.alt,flat:S.flat,tile:tiles.ok,pov:S.g&&S.g.pointOfView()}),tilt:(a,b)=>tilt(a,b),pov:(a,b,c)=>{if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:a,lng:b,altitude:c},0)}},boot,stop(){S.tm.forEach(clearInterval);S.tm=[];document.body.classList.remove('globemode');if(S.g){try{S.g.pauseAnimation();S.g._destructor&&S.g._destructor()}catch(e){}S.g=null}}};
+window.GL={st:()=>({alt:S.alt,flat:S.flat,tile:tiles.ok,pov:S.g&&S.g.pointOfView()}),tilt:(a,b)=>tilt(a,b),pov:(a,b,c)=>{if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:a,lng:b,altitude:c},0)}},boot,stop(){S.bt=(S.bt||0)+1;S.tm.forEach(clearInterval);S.tm=[];document.body.classList.remove('globemode');if(S.g){try{S.g.pauseAnimation();S.g._destructor&&S.g._destructor()}catch(e){}S.g=null}}};
 })();
