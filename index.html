@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797466695"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797467010"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -438,6 +438,17 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 
 #vw-tog{display:none;gap:4px;margin-left:6px}#vw-tog button{border:1px solid #d5dbe6;background:#fff;border-radius:8px;padding:4px 7px;font-size:16px;line-height:1;cursor:pointer}#vw-tog button[aria-pressed=true]{background:#1f5ae0;border-color:#1f5ae0}
 @media (hover:none) and (pointer:coarse){#vw-tog{display:inline-flex}}
+
+@media(max-width:760px){
+.schwrap{gap:6px;align-items:stretch}.schwrap>.scroll{width:100%;max-width:100%}.schside{padding:6px 8px;border-radius:10px}.schside h3{display:none}
+#sc-staff{display:flex;gap:4px 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}#sc-staff::-webkit-scrollbar{display:none}#sc-staff .sfk{flex:none;font-size:12px;margin:0}
+#sc-sum{display:flex;gap:10px;overflow-x:auto;font-size:11px;margin-top:4px;white-space:nowrap}#sc-sum>div{flex:none;display:flex;gap:3px;padding:0;border:0}
+#cal.cal .hr{font-size:10px}#cal.cal .dh{font-size:11px;padding:4px 1px;line-height:1.25;text-align:center}
+#cal.cal .ev{font-size:10.5px;padding:2px 3px;line-height:1.25}#cal.cal[data-n="7"] .ev span,#cal.cal[data-n="3"] .ev span:not(.evs){display:none}#cal.cal[data-n="7"] .ev .evs{display:none}
+#cal.mon .mi{font-size:10px}#cal.mon .md{min-height:70px;padding:2px}
+.hm-foot{flex-wrap:wrap;gap:8px}.hm-foot>div{flex:1 1 100%}.hm-foot button{min-width:0;flex:1}.hm-tbl{overflow-x:auto}.hm-tbl table{min-width:560px}
+.scroll:has(>#cal){touch-action:pan-x pan-y}#cal{touch-action:pan-x pan-y}#cal.mon{min-width:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1475,16 +1486,16 @@ let wk=null;const schF={type:'',staff:''};
 function monday(s){const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ds(d)}
 const bkSeq=b=>{const p=S.passes[b.p];return p&&D.seq&&D.seq[b.id]&&p.kind==='count'?` (${D.seq[b.id]}/${p.total})`:''};
 const itemTitle=i=>i.type==='pt'?((i.bk||[]).filter(b=>b.st!=='취소').map(b=>mname(b.m)+bkSeq(b)).join(', ')||'개인레슨 (빈 시간)'):(i.name||'그룹수업');
-let schView='week',schDay=null;const schOff=new Set();
+let schView=(matchMedia('(max-width:760px)').matches?'day':'week'),schDay=null;const schOff=new Set();
 const schShell=(ty)=>()=>`<div class="head"><div><h1>${ty==='pt'?'개인레슨 스케줄':'그룹수업 스케줄'}</h1><div class="sub" id="sc-t"></div></div>
 <div class="seg"><button id="sc-prev" aria-label="이전">‹</button><button id="sc-now">오늘</button><button id="sc-next" aria-label="다음">›</button>
-<span class="seg" id="sc-view">${[['month','월'],['week','주'],['day','일']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${schView===k}">${l}</button>`).join('')}</span>
+<span class="seg" id="sc-view">${[['month','월'],['week','주'],['3d','3일'],['day','일']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${schView===k}">${l}</button>`).join('')}</span>
 ${ty==='pt'?'<button id="sc-gc">'+gcBtn()+'</button>':''}${ty==='group'?'<button id="sc-bulk">일괄 변경</button>':''}${ty==='group'?'<button id="sc-copy">이번 주 시간표 다음 주로 복사</button>':''}<button class="pri" id="sc-new">${ty==='pt'?'레슨 예약':'수업 등록'}</button></div></div>
 <div class="schwrap"><aside class="schside"><h3>강사</h3><div id="sc-staff"></div><h3 style="margin-top:14px">집계</h3><div id="sc-sum" class="schsum"></div></aside>
 <div class="scroll" style="flex:1"><div id="cal"></div></div></div>`;
 const schBind=(ty)=>()=>{
   schDay=schDay||today();wk=monday(schDay);schF.type=ty;
-  const mv=n=>{schDay=schView==='month'?addM(schDay,n):addD(schDay,schView==='week'?7*n:n);wk=monday(schDay);render()};
+  const mv=n=>{schDay=schView==='month'?addM(schDay,n):addD(schDay,schView==='week'?7*n:schView==='3d'?3*n:n);wk=monday(schDay);render()};
   $('#sc-prev').onclick=()=>mv(-1);$('#sc-next').onclick=()=>mv(1);$('#sc-now').onclick=()=>{schDay=today();wk=monday(schDay);render()};
   $('#sc-view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;schView=b.dataset.v;$$('#sc-view button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
   $('#sc-staff').onchange=e=>{const c=e.target.closest('input[data-sf]');if(!c)return;c.checked?schOff.delete(c.dataset.sf):schOff.add(c.dataset.sf);render()};
@@ -1508,21 +1519,21 @@ function schRender(ty){return()=>{
   const c=cfg(),t=today();
   $('#sc-staff').innerHTML=[...(IS_OWN()||schF.type!=='pt'?[['','미지정']]:[]),...staffList().filter(([k])=>IS_OWN()||schF.type!=='pt'||k===meId).map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
   let days;
-  if(schView==='day')days=[schDay];else if(schView==='week')days=[...Array(7)].map((_,i)=>addD(wk,i));
+  if(schView==='day')days=[schDay];else if(schView==='3d')days=[0,1,2].map(i=>addD(schDay,i));else if(schView==='week')days=[...Array(7)].map((_,i)=>addD(wk,i));
   else{const st=monday(schDay.slice(0,8)+'01');days=[...Array(42)].map((_,i)=>addD(st,i))}
   const inRange=schView==='month'?days.filter(d=>d.slice(0,7)===schDay.slice(0,7)):days;
   const tally={예약:0,출석:0,결석:0,취소:0,대기:0};let cnt=0;
   for(const d of inRange)for(const i of schItems(d,ty)){if(i.cx)continue;cnt++;for(const b of(i.bk||[])){const s=bst(b,d,i);const k=s==='자동결석'?'결석':s;if(k in tally)tally[k]++}}
-  $('#sc-t').textContent=schView==='month'?`${schDay.slice(0,4)}년 ${+schDay.slice(5,7)}월`:schView==='week'?`${days[0].replace(/-/g,'.')} ~ ${md(days[6])}`:`${schDay.replace(/-/g,'.')} (${wd(schDay)})`;
+  $('#sc-t').textContent=schView==='month'?`${schDay.slice(0,4)}년 ${+schDay.slice(5,7)}월`:(schView==='week'||schView==='3d')?`${days[0].replace(/-/g,'.')} ~ ${md(days[days.length-1])}`:`${schDay.replace(/-/g,'.')} (${wd(schDay)})`;
   $('#sc-sum').innerHTML=`<div><span>수업</span><b>${cnt}</b></div>`+Object.entries(tally).map(([k,v])=>`<div><span>${k}</span><b class="st-${k}">${v}</b></div>`).join('');
   if(schView==='month'){
     $('#cal').className='mon';$('#cal').style.cssText='';
     $('#cal').innerHTML=[...'월화수목금토일'].map(w=>`<div class="mh">${w}</div>`).join('')+days.map(d=>{const L=schItems(d,ty).filter(i=>!i.cx);
       return `<div class="md ${d.slice(0,7)!==schDay.slice(0,7)?'out':''} ${d===t?'today':''}" data-mday="${d}"><div class="mdn">${+d.slice(8)}</div>${L.slice(0,4).map(i=>{const bk=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기');return `<div class="mi" data-item="${d}|${esc(i.id)}" style="--c:${esc(scolor(i.staff))}">${esc(i.time)} ${esc(ty==='pt'?(bk?mname(bk.m):'빈 시간'):(i.name||'그룹수업'))}</div>`}).join('')}${L.length>4?`<div class="note">+${L.length-4}건 더</div>`:''}</div>`}).join('');
     return}
-  $('#cal').className='cal';$('#cal').style.gridTemplateColumns=`52px repeat(${days.length},minmax(0,1fr))`;$('#cal').style.minWidth=days.length>1?'820px':'0';
+  $('#cal').className='cal';$('#cal').style.gridTemplateColumns=`${schPhone()?36:52}px repeat(${days.length},minmax(0,1fr))`;$('#cal').style.minWidth=days.length>1&&!schPhone()?'820px':'0';$('#cal').dataset.n=days.length;
   const H=Math.max(1,c.closeH-c.open);
-  let html=`<div class="dh"></div>`+days.map(d=>`<div class="dh ${d===t?'today':''}">${md(d)} (${wd(d)})</div>`).join('');
+  let html=`<div class="dh"></div>`+days.map(d=>`<div class="dh ${d===t?'today':''}">${schPhone()&&days.length>3?`${+d.slice(8)}<br>${wd(d)}`:`${md(d)} (${wd(d)})`}</div>`).join('');
   html+=`<div>${[...Array(H)].map((_,i)=>`<div class="hr">${c.open+i}:00</div>`).join('')}</div>`;
   for(const d of days){
     const items=schItems(d,ty);
@@ -4144,6 +4155,27 @@ function vwSet(v){try{localStorage.setItem('bm-view',v)}catch(e){}const m=docume
 function vwBtns(){const h=document.querySelector('.hsearch');if(!h)return;let g=document.getElementById('vw-tog');if(!g){g=document.createElement('span');g.id='vw-tog';g.innerHTML='<button type="button" data-vw="pc" title="PC 화면으로 보기" aria-label="PC 화면">🖥</button><button type="button" data-vw="m" title="휴대폰 화면으로 보기" aria-label="휴대폰 화면">📱</button>';h.after(g);g.onclick=e=>{const b=e.target.closest('[data-vw]');if(b)vwSet(b.dataset.vw)}}
   let v='m';try{v=localStorage.getItem('bm-view')||'m'}catch(e){}g.querySelectorAll('[data-vw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vw===v))}
 setInterval(vwBtns,1500);
+
+/* ---------- 휴대폰 스케줄: 좌우로 밀면 이전/다음, 두 손가락 모으면 넓게(일→3일→주→월), 벌리면 좁게 ---------- */
+const schPhone=()=>matchMedia('(max-width:760px)').matches;
+(function(){const ORD=['day','3d','week','month'];let pz=null,sw=null;
+ const inCal=t=>t&&t.closest&&t.closest('#cal');
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const setV=v=>{if(v===schView)return;schView=v;document.querySelectorAll('#sc-view [data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));render()};
+ document.addEventListener('touchstart',e=>{if(!inCal(e.target)||!schPhone())return;
+  if(e.touches.length===2){pz={d0:dist(e.touches),d:dist(e.touches)};sw=null}
+  else if(e.touches.length===1){const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now()}}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(pz&&e.touches.length>=2){e.preventDefault();pz.d=dist(e.touches)}},{passive:false});
+ const gs=e=>{if(pz||(inCal(e.target)&&schPhone()))e.preventDefault()};document.addEventListener('gesturestart',gs,{passive:false});document.addEventListener('gesturechange',gs,{passive:false});
+ document.addEventListener('touchend',e=>{
+  if(pz){if(e.touches.length===0){const r=pz.d/pz.d0,i=ORD.indexOf(schView);pz=null;
+    if(r<0.8&&i<ORD.length-1)setV(ORD[i+1]);else if(r>1.25&&i>0)setV(ORD[i-1])}return}
+  if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+  if(dt>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2)return;
+  const sc=document.querySelector('#cal')&&document.querySelector('#cal').parentElement;if(sc&&sc.scrollWidth>sc.clientWidth+4)return;
+  const b=document.getElementById(dx<0?'sc-next':'sc-prev');if(b)b.click()},{passive:true});
+ document.addEventListener('touchcancel',()=>{pz=null;sw=null},{passive:true});
+})();
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
