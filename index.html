@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797466542"><title>바른몸 CRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797466695"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -435,6 +435,9 @@ input,select,textarea{font-size:16px}
 
 html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [data-stperm],html.notown #st-tb [data-staff],html.notown .stl-side{display:none!important}
 #m-undo>a{color:#d14!important;font-weight:700}
+
+#vw-tog{display:none;gap:4px;margin-left:6px}#vw-tog button{border:1px solid #d5dbe6;background:#fff;border-radius:8px;padding:4px 7px;font-size:16px;line-height:1;cursor:pointer}#vw-tog button[aria-pressed=true]{background:#1f5ae0;border-color:#1f5ae0}
+@media (hover:none) and (pointer:coarse){#vw-tog{display:inline-flex}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4062,15 +4065,85 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
       if(DG.tgt&&it&&(DG.tgt.d!==d||DG.tgt.t!==it.time))qeConfirm(DG.key,DG.tgt.d,{time:DG.tgt.t},'일정 옮기기')}DG=null};
   document.addEventListener('pointerdown',e=>{if(e.button>0)return;const ev=e.target.closest('#cal .ev[data-item]');if(!ev||schF.type!=='pt'||schView==='month')return;const{it}=findItem(ev.dataset.item);if(!it||it.type!=='pt')return;
     DG={ev,key:ev.dataset.item,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
-    if(DG.touch){document.addEventListener('touchmove',TOUCHBLOCK,{passive:false});DG.tm=setTimeout(()=>{if(DG&&!DG.on)start()},420)}});
+    if(DG.touch){DG.tm=setTimeout(()=>{if(DG&&!DG.on){document.addEventListener('touchmove',TOUCHBLOCK,{passive:false});start()}},420)}});
   document.addEventListener('pointermove',e=>{if(!DG||e.pointerId!==DG.id)return;const dx=e.clientX-DG.x0,dy=e.clientY-DG.y0,dist=Math.hypot(dx,dy);
-    if(!DG.on){if(DG.touch){if(dist>10){clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});DG=null}return}if(dist>6)start();else return}
+    if(!DG.on){if(DG.touch){if(dist>10){clearTimeout(DG.tm);DG=null}return}if(dist>6)start();else return}
     move(e.clientX,e.clientY)});
   document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)end()});document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id){if(DG.on&&DG.touch)return;end()}});
   document.addEventListener('touchmove',e=>{if(DG&&DG.on&&DG.touch&&e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});document.addEventListener('touchend',()=>{if(DG&&DG.touch)end()});
   window.addEventListener('click',e=>{if(Date.now()-justDragged<400&&e.target.closest('#cal')){e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener('contextmenu',e=>{if(DG&&DG.touch)e.preventDefault()});
-  const st=document.createElement('style');st.textContent='#cal .ev{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#cal .ev[data-item]{cursor:grab}';document.head.appendChild(st)}
+  const st=document.createElement('style');st.textContent='#cal .ev{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#cal .ev[data-item]{cursor:grab}';document.head.appendChild(st)}
+
+/* ---------- 바디코디 → 바른몸 CRM 실시간 연동 (대표 컴퓨터 크롬, 읽기만) ---------- */
+const BC={on:false,busy:false,n:0,last:0,err:'',log:[],start:'2026-12-17',mem:{},tick:0};
+const BC_ST={R:'예약',E:'출석',A:'결석',C:'취소'};
+function bcReq(url){return new Promise((res,rej)=>{const id=Math.random().toString(36).slice(2);const to=setTimeout(()=>{window.removeEventListener('message',h);rej(new Error('바디코디 창 응답 없음'))},45000);
+  const h=e=>{const d=e.data;if(!d||d.bm!=='bc-r'||d.id!==id)return;clearTimeout(to);window.removeEventListener('message',h);d.ok?res(d.data):rej(new Error(d.err||'오류'))};
+  window.addEventListener('message',h);try{window.opener.postMessage({bm:'bc',id,url},'https://crm.bodycodi.com')}catch(x){clearTimeout(to);window.removeEventListener('message',h);rej(x)}})}
+const bcDig=s=>String(s||'').replace(/\D/g,'');
+function bcLog(t){BC.log.unshift({at:new Date(Date.now()+9*3600e3).toISOString().slice(5,16).replace('T',' '),t});BC.log=BC.log.slice(0,300)}
+function bcStaffId(name){if(!name)return'';const e=Object.entries(S.staff).find(([,s])=>s.name===name);return e?e[0]:''}
+function bcFindMember(name,mobile,seq){if(seq&&S.members['b'+seq])return'b'+seq;const d=bcDig(mobile);const L=Object.entries(S.members).filter(([,m])=>!m.deleted&&bcDig(m.phone)===d&&d.length>=10);if(L.length===1)return L[0][0];const n=L.find(([,m])=>(m.name||'').trim()===(name||'').trim());if(n)return n[0];return null}
+function bcEnsureMember(o){/* o: {seq,name,mobile,sex,birthday,regDt,coach} */let mid=bcFindMember(o.name,o.mobile,o.seq);if(mid)return mid;if(!o.name)return null;
+  mid=o.seq?'b'+o.seq:'bsm_'+bcDig(o.mobile);put('members',mid,{name:o.name.trim(),phone:bcDig(o.mobile),gender:o.sex==='F'?'여':o.sex==='M'?'남':'',birth:o.birthday?String(o.birthday).slice(0,10):'',joined:o.regDt?String(o.regDt).slice(0,10):today(),staff:bcStaffId(o.coach),from:'바디코디',source:'기타',memo:'',points:0,plog:[],consults:[],at:Date.now(),bcsync:1});
+  bcLog(`새 회원 ${o.name} (바디코디에서 등록)`);return mid}
+const bcDay=dt=>{const x=new Date(dt);return isNaN(x)?null:{d:`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`,t:`${pad(x.getHours())}:${pad(x.getMinutes())}`}};
+async function bcSyncMembers(){let all=[];for(let st=0;st<5000;st+=100){const j=await bcReq('/member/search?'+new URLSearchParams({seqPartnerBranch:'',totalYn:'Y',cumulativePaymentYn:'Y',remainingAmountYn:'Y',searchWord:'010',draw:'1',start:String(st),length:'100'}));all=all.concat(j.data||[]);if(!j.data||j.data.length<100)break}
+  let n=0;for(const m of all){const had=bcFindMember(m.name,m.mobile,m.seqMember);if(!had){bcEnsureMember({seq:m.seqMember,name:m.name,mobile:m.mobile,sex:m.sex,birthday:m.birthday,regDt:m.regDt,coach:m.coachName});n++}}
+  return n}
+async function bcSyncOrders(){const from=addD(today(),-10)<BC.start?BC.start:addD(today(),-10);const L=await bcReq('/summary/sales/report/orders?'+new URLSearchParams({fromDate:from,toDate:today()}));let n=0;
+  for(const o of(L||[])){if(!o||o.orderDate<BC.start)continue;const seq=String(o.seqOrderInfo);
+    const hasPay=S.pays['b25_'+seq]||S.pays['bsync_'+seq]||Object.values(S.pays).some(p=>String(p.from||'').endsWith(' '+seq));
+    if(o.orderStatus==='REFUNDED'||o.orderStatus==='CANCELLED'){if(hasPay&&!BC.mem['rf'+seq]){BC.mem['rf'+seq]=1;bcLog(`확인 필요: 바디코디 주문 ${o.orderName} (${o.member&&o.member.name}) 이 ${o.orderStatus==='REFUNDED'?'환불':'취소'}됐어요. CRM에서도 환불 처리해 주세요.`)}continue}
+    if(hasPay||o.orderStatus!=='COMPLETED')continue;
+    const mm=o.member||{};const mid=bcEnsureMember({seq:mm.seqMember||o.seqMember,name:mm.name,mobile:mm.mobile,sex:mm.sex,birthday:mm.birthday,coach:o.coach&&o.coach.coachName});if(!mid){bcLog(`주문 ${seq}: 회원을 찾지 못해 건너뜀`);continue}
+    const coach=bcStaffId(o.coach&&o.coach.coachName);const TY={NEW:'신규',CHURN:'만료 후 재등록',INUSE:'만료 전 재등록',MERGE:'만료 전 재등록'};
+    let pid=null,i=0;for(const pr of(o.pricing||[]))for(const ps of(pr.passes||[])){const id='bs'+seq+'_'+(i++);if(S.passes[id])continue;
+      const kind=ps.useNumber>0?'count':'period';const start=ps.useStartDate||o.orderDate;let end=ps.useEndDate;if(!end){end=ps.usePeriodType==='M'?addD(addM(start,ps.usePeriod||1),-1):addD(start,(ps.usePeriod||30)-1)}
+      put('passes',id,{mid,name:pr.pricingName||ps.serviceName,cat:ps.serviceName||'',kind,use:'lesson',total:kind==='count'?ps.useNumber:null,start,end,dur:ps.serviceTime||null,price:+ps.paymentAmount||+ps.salePrice||0,list:+ps.price||0,disc:+ps.discountAmount||0,point:0,unpaid:0,trainer:coach,seller:coach,holds:[],at:Date.now(),saleNo:+seq,saleDate:o.orderDate,log:[{t:'바디코디 연동으로 자동 등록',at:today(),by:''}]});pid=pid||id}
+    const pays=(o.payments||[]).filter(p=>p.paymentStatus==='PAYMENT_COMPLETED');const MT={CARD:'카드',CASH:'현금',TRANSFER:'계좌이체',ACCOUNT_TRANSFER:'계좌이체'};
+    const base={mid,mname:mname(mid),pid,item:o.orderName,type:TY[o.orderClassification]||'신규',staff:coach,date:o.orderDate,from:'바디코디 '+seq,note:'바디코디 연동'};
+    if(pays.length)pays.forEach((p,k)=>put('pays',k?'bsync_'+seq+'_'+k:'bsync_'+seq,{...base,amount:+p.paymentAmount||0,method:MT[p.paymentType]||'기타',list:k?0:+o.price||0,disc:k?0:+o.discountAmount||0,at:Date.now()+k}));
+    else put('pays','bsync_'+seq,{...base,amount:+o.paymentAmount||0,method:'기타',list:+o.price||0,disc:+o.discountAmount||0,at:Date.now()});
+    if(+o.receivables>0&&pid)put('passes',pid,{...S.passes[pid],unpaid:+o.receivables});
+    bcLog(`새 결제 ${mname(mid)} · ${o.orderName} · ${won(+o.paymentAmount||0)}`);n++}
+  return n}
+async function bcSyncResv(){const a=addD(today(),-21),b=addD(today(),180);const j=await bcReq('/manager/reservation/search?'+new URLSearchParams({fromDate:a,toDate:b}));const L=(j&&j.reservationList)||[];
+  const days={};const dget=d=>days[d]||(days[d]=JSON.parse(JSON.stringify((S.sched[d]&&S.sched[d].items)||[])));const seen=new Set();let ch=0;
+  for(const r of L){if(r.schedule_type&&r.schedule_type!=='appointment')continue;const w=bcDay(r.start_date);if(!w)continue;const st=BC_ST[r.schedule_state];if(!st)continue;const seq=String(r.seq_schedule);seen.add(seq);
+    const mid=bcFindMember(r.name,r.mobile);if(!mid){if(!BC.mem['nm'+seq]){BC.mem['nm'+seq]=1;bcLog(`예약 ${w.d} ${w.t} ${r.name}: 회원을 못 찾아 건너뜀`)}continue}
+    let items=dget(w.d),hit=null;
+    for(const it of items)for(const k of(it.bk||[]))if(k.bcs===seq)hit={it,k};
+    if(!hit){/* 바디코디 번호 없는 기존 예약: 같은 날·시간·회원 */const c=[];for(const it of items)if(it.type==='pt'&&it.time===w.t)for(const k of(it.bk||[]))if(k.m===mid&&!k.bcs)c.push({it,k});hit=c.find(x=>x.k.st===st)||c[0]||null;if(hit){hit.k.bcs=seq;ch++}}
+    if(!hit){if(st==='취소')continue;/* 새 예약 */
+      const mins=+(String(r.product_name||'').match(/(\d+)분/)||[])[1]||50;const sf=bcStaffId(r.coach_name);const P=(D.byM[mid]||[]).filter(p=>p.name===r.option_name);const p=P.find(x=>x.start<=w.d&&w.d<=x.end)||P[0];
+      items.push({id:uid(),type:'pt',name:'',time:w.t,dur:mins,staff:sf,room:'',cap:1,memo:'',bk:[{id:uid(),m:mid,p:p?p.id:null,st,at:Date.now(),bc:1,bcs:seq}]});ch++;bcLog(`새 예약 ${mname(mid)} ${w.d} ${w.t} (${st})`);continue}
+    if(hit.k.st!==st){const was=hit.k.st;hit.k.st=st;hit.k.prev=was;ch++;bcLog(`${mname(mid)} ${w.d} ${w.t}: ${was} → ${st}${was==='취소'||st==='취소'?' (바디코디 기준)':''}`)}
+    /* 시간·담당 바뀜 */
+    if(hit.it.time!==w.t&&(hit.it.bk||[]).length===1){bcLog(`${mname(mid)} ${w.d}: 시간 ${hit.it.time} → ${w.t}`);hit.it.time=w.t;ch++}}
+  /* 바디코디에서 사라진 예약(번호 있는 것만) → 취소 */
+  for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;for(const it of(doc.items||[]))for(const k of(it.bk||[]))if(k.bcs&&!seen.has(k.bcs)&&k.st!=='취소'){const items=dget(d);const it2=items.find(x=>x.id===it.id);const k2=it2&&it2.bk.find(x=>x.id===k.id);if(k2){k2.prev=k2.st;k2.st='취소';ch++;bcLog(`${mname(k.m)} ${d} ${it.time}: 바디코디에서 지워져 취소`)}}}
+  let wrote=0;for(const[d,items]of Object.entries(days)){const old=JSON.stringify((S.sched[d]&&S.sched[d].items)||[]);if(JSON.stringify(items)!==old){put('sched',d,{...(S.sched[d]||{}),items});wrote++}}
+  return wrote}
+async function bcCycle(){if(BC.busy||!BC.on)return;BC.busy=true;const t0=Date.now();try{
+    const r1=await bcSyncResv();let r2=0,r3=0;if(BC.tick%4===0)r2=await bcSyncOrders();if(BC.tick%10===0)r3=await bcSyncMembers();BC.tick++;
+    BC.last=Date.now();BC.err='';BC.n++;if(r1||r2||r3||BC.n===1)bcSave({r1,r2,r3})}catch(e){BC.err=String(e.message||e);bcLog('오류: '+BC.err)}finally{BC.busy=false;bcPill()}}
+function bcSave(x){try{if(window.SB)window.SB.from('docs').upsert({col:'bcsync',id:'state',data:{at:Date.now(),err:BC.err,log:BC.log.slice(0,150),last:x||null}})}catch(e){}}
+function bcPill(){let p=document.getElementById('bc-pill');if(!p){const r=document.getElementById('tb-r');if(!r)return;p=document.createElement('a');p.id='bc-pill';p.href='#';p.style.cssText='font-weight:700';r.prepend(p);p.onclick=e=>{e.preventDefault();bcPanel()}}
+  const ok=BC.on&&!BC.err;p.style.color=ok?'#b9ffcf':'#ffd0d0';p.textContent=BC.on?(ok?`● 바디코디 연동 중 ${BC.last?new Date(BC.last).toTimeString().slice(0,8):''}`:'● 바디코디 연동 끊김'):''}
+function bcPanel(){modal(`<h2>바디코디 실시간 연동</h2><p class="note">바디코디에서 바뀐 예약·출결·결제·새 회원을 30초마다 읽어 CRM에 넣어요. 바디코디는 읽기만 해요. 서로 다르면 바디코디 기준으로 맞추고 아래에 기록해요.</p>
+  <p>상태: <b>${BC.err?'끊김 · '+esc(BC.err):'정상'}</b> · 마지막 확인 ${BC.last?new Date(BC.last).toLocaleTimeString('ko-KR'):'-'} · ${BC.n}회</p>
+  <ul class="list" style="max-height:50vh;overflow:auto">${BC.log.map(l=>`<li><span class="meta" style="min-width:90px">${esc(l.at)}</span> ${esc(l.t)}</li>`).join('')||'<li class="empty">아직 바뀐 내용이 없어요.</li>'}</ul><div class="row"><button data-x>닫기</button></div>`)}
+function bcBoot(){try{if(!window.opener||!IS_OWN()||mode!=='db')return;}catch(e){return}if(BC.on)return;
+  bcReq('/summary/sales/report/orders?'+new URLSearchParams({fromDate:today(),toDate:today()})).then(()=>{BC.on=true;bcLog('연동 시작');bcPill();bcCycle();setInterval(bcCycle,30000)}).catch(()=>{})}
+setTimeout(function bw(){if(typeof S!=='undefined'&&S.sched&&Object.keys(S.members||{}).length&&typeof D!=='undefined'&&D)bcBoot();else setTimeout(bw,2000)},4000);
+
+/* ---------- PC 화면 / 휴대폰 화면 전환 (기기에 기억) ---------- */
+function vwSet(v){try{localStorage.setItem('bm-view',v)}catch(e){}const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content',v==='pc'?'width=1280':'width=device-width,initial-scale=1');vwBtns();setTimeout(()=>window.scrollTo(0,0),50)}
+function vwBtns(){const h=document.querySelector('.hsearch');if(!h)return;let g=document.getElementById('vw-tog');if(!g){g=document.createElement('span');g.id='vw-tog';g.innerHTML='<button type="button" data-vw="pc" title="PC 화면으로 보기" aria-label="PC 화면">🖥</button><button type="button" data-vw="m" title="휴대폰 화면으로 보기" aria-label="휴대폰 화면">📱</button>';h.after(g);g.onclick=e=>{const b=e.target.closest('[data-vw]');if(b)vwSet(b.dataset.vw)}}
+  let v='m';try{v=localStorage.getItem('bm-view')||'m'}catch(e){}g.querySelectorAll('[data-vw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vw===v))}
+setInterval(vwBtns,1500);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
