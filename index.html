@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797478398"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797483050"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1282,7 +1282,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도']]],
+ ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -6156,6 +6156,36 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const sh=SHELL.home;SHELL.home=(...a)=>(IS_OWN()?'<div id="snsb" class="snsb"></div>':'')+sh(...a);
  const bd=BIND.home;BIND.home=(...a)=>{const r=bd(...a);snsDraw();snsYt();return r}}
 setInterval(()=>{if(cur==='home'&&document.getElementById('snsb')){snsYt();snsDraw()}},6e4);
+/* v5i: 예측 정확도 — 센터 전체 피드백으로 예측 종류별 가중치 보정 + 이력 (연구·현황 › 예측 정확도) */
+const PACC={all:null,at:0,kc:{}};
+async function paccLoad(force){if(!force&&PACC.all&&Date.now()-PACC.at<60e3)return PACC.all;if(typeof SB==='undefined')return{fb:[],mem:[]};
+  const[a,b]=await Promise.all([SB.from('docs').select('id,data').eq('col','aifb'),SB.from('docs').select('id,data').eq('col','botlog').like('id','pred_%')]);
+  const preds={};(b.data||[]).forEach(r=>{const mid=r.id.slice(5);((r.data&&r.data.list)||[]).forEach(p=>preds[mid+'|'+p.id]=p)});
+  const fb=[],mem=[];(a.data||[]).forEach(r=>{const d=r.data||{},F=d.fb||{};Object.entries(F).forEach(([id,f])=>{const p=preds[r.id+'|'+id]||{};fb.push({mid:r.id,id,v:f.v,at:(f.at||'').slice(0,10),k:paccKind(p),t:p.t||id,an:f.an||'',note:f.note||''})});mem.push({mid:r.id,cal:d.cal||1,log:d.log||[]})});
+  PACC.all={fb,mem};PACC.at=Date.now();paccCalc();return PACC.all}
+function paccKind(p){const s=[p.what,p.t].join(' ');return /통증|VAS|아픔/.test(s)?'통증':/ROM|가동|각도|유연/.test(s)?'가동범위':/MMT|근력|힘/.test(s)?'근력':/자세|정렬|균형/.test(s)?'자세·균형':/수면|피로|컨디션|스트레스/.test(s)?'컨디션':'기타'}
+/* 종류별 보정: 3건 이상 쌓이면 틀림 비율만큼 반응 시간을 늘리고, 맞음 비율만큼 줄임(0.9~1.3배) */
+function paccCalc(){const K={};(PACC.all?PACC.all.fb:[]).forEach(f=>{const x=K[f.k]=K[f.k]||{n:0,h:0,me:0,ms:0};x.n++;x[f.v==='hit'?'h':f.v==='miss'?'ms':'me']++});
+  Object.entries(K).forEach(([k,x])=>{x.rate=Math.round((x.h+x.me*.5)/x.n*100);x.cal=x.n<3?1:+Math.min(1.3,Math.max(.9,1+.2*(x.ms/x.n)+.07*(x.me/x.n)-.1*(x.h/x.n))).toFixed(2);
+    x.why=x.n<3?`피드백 ${x.n}건이라 아직 보정 안 함(3건부터)`:`틀림 ${Math.round(x.ms/x.n*100)}%·애매 ${Math.round(x.me/x.n*100)}%·맞음 ${Math.round(x.h/x.n*100)}% → 반응 시간 ×${x.cal}`});PACC.kc=K;return K}
+/* 개인 보정(BIO.factor)에 센터 전체 결과를 약하게(절반) 섞음 */
+{const _f=BIO.factor.bind(BIO);BIO.factor=function(mid){const F=_f(mid);const L=Object.values(PACC.kc).filter(x=>x.n>=3);if(!L.length)return F;const n=L.reduce((a,x)=>a+x.n,0),g=L.reduce((a,x)=>a+x.cal*x.n,0)/n,w=1+(g-1)*.5;if(Math.abs(w-1)<.01)return F;return{f:+(F.f*w).toFixed(2),why:[...F.why,`센터 전체 예측 피드백 ${n}건 보정 ×${w.toFixed(2)}`]}}}
+setTimeout(()=>{try{if(typeof IS_OWN==='function'&&IS_OWN())paccLoad()}catch(e){}},4000);
+SHELL.predacc=()=>`<div class="head"><div><h1>예측 정확도</h1><div class="sub">선생님이 누른 ✅ 맞음 · 〰 애매 · ❌ 틀림을 모아, 어떤 예측이 잘 맞고 어디서 빗나가는지와 그래서 무엇을 고쳤는지 보여 줘요. 의학적 진단이 아니에요.</div></div><button id="pa-r" class="sm">새로고침</button></div><div id="pa-b"><div class="lrempty">불러오는 중…</div></div>`;
+BIND.predacc=()=>{const r=document.getElementById('pa-r');if(r)r.onclick=()=>{paccLoad(true).then(()=>RENDER.predacc())}};
+RENDER.predacc=async()=>{const b=document.getElementById('pa-b');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
+  const A=await paccLoad();const K=paccCalc(),fb=A.fb;const h=fb.filter(f=>f.v==='hit').length,me=fb.filter(f=>f.v==='meh').length,ms=fb.filter(f=>f.v==='miss').length;
+  const rate=fb.length?Math.round((h+me*.5)/fb.length*100):null;
+  const logs=A.mem.flatMap(m=>m.log.map(l=>({...l,mid:m.mid}))).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  const why={};fb.filter(f=>f.v!=='hit'&&f.an).forEach(f=>{const k=/사건/.test(f.an)?'계산에 없던 사건(부상·여행 등)':/수면|스트레스/.test(f.an)?'수면·스트레스':/기간\(|기간 중/.test(f.an)?'예측 기간 전에 판단':'반응이 예상보다 느림·다른 길';why[k]=(why[k]||0)+1});
+  const mn=id=>esc((S.members[id]||{}).name||id);
+  b.innerHTML=`<div class="prsum"><div><b>${rate==null?'–':rate+'%'}</b><span>전체 적중(애매=0.5)</span></div><div><b>${h}</b><span>✅ 맞음</span></div><div><b>${me}</b><span>〰 애매</span></div><div><b>${ms}</b><span>❌ 틀림</span></div><div><b>${A.mem.filter(m=>m.log.length).length}</b><span>보정된 회원</span></div></div>
+  ${!fb.length?'<div class="lrempty">아직 피드백이 없어요. 회원 일정 창 › 🔮 예측·검증에서 맞음/틀림을 누르면 여기에 쌓여요.</div>':''}
+  <h3 style="margin:16px 0 6px">예측 종류별</h3><div class="tbl"><table class="hrt"><thead><tr><th>종류</th><th class="num">피드백</th><th class="num">✅</th><th class="num">〰</th><th class="num">❌</th><th class="num">적중</th><th class="num">반응 시간 보정</th><th>이유</th></tr></thead><tbody>${Object.entries(K).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>`<tr><td><b>${esc(k)}</b></td><td class="num">${x.n}</td><td class="num">${x.h}</td><td class="num">${x.me}</td><td class="num">${x.ms}</td><td class="num">${x.rate}%</td><td class="num">×${x.cal}</td><td><small>${esc(x.why)}</small></td></tr>`).join('')||'<tr><td colspan="8" class="empty">없음</td></tr>'}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">빗나간 이유</h3><div class="tbl"><table class="hrt"><thead><tr><th>이유</th><th class="num">건수</th><th class="num">비율</th></tr></thead><tbody>${Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num">${n}</td><td class="num">${Math.round(n/(me+ms)*100)}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">빗나간 예측이 아직 없어요.</td></tr>'}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">회원별</h3><div class="tbl"><table class="hrt"><thead><tr><th>회원</th><th class="num">피드백</th><th class="num">적중</th><th class="num">개인 보정</th><th>마지막 변경</th></tr></thead><tbody>${A.mem.map(m=>{const F=fb.filter(f=>f.mid===m.mid),r=F.length?Math.round(F.reduce((a,f)=>a+(f.v==='hit'?1:f.v==='meh'?.5:0),0)/F.length*100):null,l=m.log[m.log.length-1];return `<tr><td>${mn(m.mid)}</td><td class="num">${F.length}</td><td class="num">${r==null?'–':r+'%'}</td><td class="num">×${(+m.cal).toFixed(2)}</td><td><small>${l?esc(l.at+' '+l.ch):'-'}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">없음</td></tr>'}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">고친 이력 ${logs.length}건</h3><ul class="ixlog">${logs.map(l=>`<li><b>${esc(l.at||'')}</b> ${mn(l.mid)} · ${esc(l.ch||'')}<br><small>${esc(l.why||'')}</small></li>`).join('')||'<li class="meta">아직 고친 내역이 없어요.</li>'}</ul>
+  <p class="meta">계산 방법: 종류별 피드백이 3건 이상이면 반응 시간 = 1 + 0.2×틀림비율 + 0.07×애매비율 − 0.1×맞음비율 (0.9~1.3배). 센터 전체 값은 절반만 개인 시간표에 섞어요. 근거: 선생님 피드백 기록(aifb)과 노션 일지 예측(pred).</p>`};
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
