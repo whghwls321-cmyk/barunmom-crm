@@ -131,7 +131,7 @@ const BXS={
  law:['국세기본법 제81조의13 (비밀 유지) — 국가법령정보센터','https://www.law.go.kr/법령/국세기본법'],
  dart:['금융감독원 전자공시시스템 DART (상장사 사업보고서의 법인세비용)','https://dart.fss.or.kr']};
 let BY=2027;const BXC={};const BXL={};
-async function bxLoad(k){if(BXC[k])return BXC[k];if(BXL[k])return BXL[k];BXL[k]=(async()=>{if(!window.SB||!window.SB.storage)throw new Error('서버 연결 전');const{data,error}=await window.SB.storage.from('photos').download('budget/'+k+'.json');if(error)throw error;const j=JSON.parse(await data.text());BXC[k]=j;return j})();try{return await BXL[k]}finally{delete BXL[k]}}
+async function bxLoad(k){if(BXC[k])return BXC[k];if(BXL[k])return BXL[k];BXL[k]=(async()=>{try{const r=await fetch('econ/budget/'+k+'.json');if(r.ok){const j=await r.json();BXC[k]=j;return j}}catch(e){}if(!window.SB||!window.SB.storage)throw new Error('서버 연결 전');const{data,error}=await window.SB.storage.from('photos').download('budget/'+k+'.json');if(error)throw error;const j=JSON.parse(await data.text());BXC[k]=j;return j})();try{return await BXL[k]}finally{delete BXL[k]}}
 const bxGdp=y=>BX.gdp[y]!=null?{v:BX.gdp[y],est:0}:y===2026?{v:Math.round(BX.gdp[2025]*1.22),est:1}:y===2027?{v:Math.round(BX.gdp[2025]*1.22*1.073),est:1}:null;
 const bxTaxRow=k=>{const t=BXC.tax;if(!t)return null;return t.rows[k]||null};
 const bxTax=y=>{const r=bxTaxRow('합계||');if(r&&r[y]!=null)return{v:Math.round(r[y]*1e4),src:'tx',lab:(BXC.tax.lab[y]||'').replace(/^\d+ /,'')};if(BX.tax[y]!=null)return{v:BX.tax[y],src:'wbt',lab:'중앙정부 세수(세계은행)'};return null};

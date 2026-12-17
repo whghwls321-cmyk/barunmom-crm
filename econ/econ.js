@@ -278,7 +278,7 @@ function srcTab(){const m=$('#m');const L=new Map();for(const x of I)for(let y=Y
 
 function budget(){const m=$('#m');m.innerHTML=`<div id="bd-b"></div>`;if(typeof RENDER.budget!=='function'){m.innerHTML='<p>나라 살림 화면을 불러오는 중…</p>';return}
   try{if(typeof BY!=='undefined')BY=Math.max(1960,Math.min(2027,Y));RENDER.budget()}catch(e){m.innerHTML+=`<p class="meta">나라 살림 화면 오류: ${esc(e.message)}</p>`}
-  const n=document.createElement('div');n.className='meta';n.style.margin='0 0 10px';n.innerHTML=`연도는 1960~2027년만 있어요(예산은 2027년까지 확정). "사업별로 끝까지 보기"는 바른몸 CRM에 대표로 로그인돼 있을 때 열려요${window.SB?'':' (지금 서버 연결 안 됨)'}. <a href="./" target="_blank">CRM 열기 ↗</a>`;m.prepend(n)}
+  const n=document.createElement('div');n.className='meta';n.style.margin='0 0 10px';n.innerHTML=`연도는 1960~2027년만 있어요(예산은 2027년까지 확정). 세목·사업별 자료는 열린재정 공식 자료(2007~2027년 사업 약 8천 개씩)를 이 프로그램 안에 넣어 둬서 로그인 없이 열려요.`;m.prepend(n)}
 
 /* ---------- 용어 자동 풀이 ---------- */
 function glaU(){const seen=new Set();return GLA.filter(g=>!seen.has(g[0])&&seen.add(g[0]))}
