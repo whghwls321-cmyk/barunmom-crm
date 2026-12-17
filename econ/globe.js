@@ -158,7 +158,7 @@ function view3d(o){untilt();const w=document.createElement('div');w.id='gl3v';w.
   (function loop(){if(!document.body.contains(w)){r.dispose();return}if(auto)th+=.006;place();r.render(sc,cam);requestAnimationFrame(loop)})()}
 
 window.S_city=(a,b)=>{if(S.g)S.g.pointOfView({lat:a,lng:b,altitude:.01},0)};
-function selKr(i){const x=GKR[i];S.tab='kr';S.sel='kr'+i;const p=$('#glp');if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:x[2],lng:x[3],altitude:.08},1200)}
+function selKr(i){const x=GKR[i];if(!(window.ED&&ED.yo)&&window.TRX&&!selKr.ld){selKr.ld=1;TRX.loadYo().then(()=>{if(S.sel==='kr'+i)selKr(i)}).catch(()=>{})}S.tab='kr';S.sel='kr'+i;const p=$('#glp');if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:x[2],lng:x[3],altitude:.08},1200)}
   const R=x[1]&&window.ED&&ED.yo&&ED.yo[x[1]];let px='';if(R){const r=R.filter(z=>z[4]!=null),a=r[r.length-1],b=r[r.length-2];if(a){const ch=b?(a[4]/b[4]-1)*100:0;px=`<div class="glbig">${N(a[4],0)}원</div><div class="glsm"><span class="${ch>0?'up':'dn'}">${ch>0?'+':''}${N(ch,2)}%</span> · ${E(String(a[0]).slice(0,10))} 마감</div>`}}
   const same=GKR.map((y,j)=>[y,j]).filter(([y,j])=>j!==i&&y[1]&&y[1]===x[1]);
   p.innerHTML=`<button class="glbk" data-back="1">← 목록</button><div class="glnm" style="margin:6px 0">${E(x[0])}</div><div class="glsm">${({hq:'본사',fab:'공장',park:'산업단지',lab:'연구소'})[x[4]]} · ${E(x[5])}</div>${px}

@@ -34,8 +34,8 @@ async function open(o){css();let w=$('#ct');if(!w){w=document.createElement('div
 function apply(){if(!map||!map.isStyleLoaded())return;const v=(id,on)=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')};v('sat',S.sat);v('building-3d',S.b3);v('hill',S.ter);
   try{map.setTerrain(S.ter?{source:'dem',exaggeration:1.4}:null)}catch(e){}
   const f=[];if(!S.co)f.push(['!=',['get','k'],'co']);if(!S.kr)f.push(['!=',['get','k'],'kr']);const flt=f.length?['all',...f]:null;['cos-dot','cos-lab'].forEach(id=>map.getLayer(id)&&map.setFilter(id,flt))}
-function info(p){const b=$('#ctp');if(!b)return;let h='';
-  if(p.k==='kr'){const c=GKR[p.i],l=c[1]?last(c[1]):null;h=`<b class="ctn">${E(c[0])}</b><p>${E(c[5])}</p>${l?`<div class="ctpx">${(+l.c).toLocaleString()}원 <em class="${l.ch>0?'up':'dn'}">${l.ch>0?'+':''}${l.ch.toFixed(2)}%</em><small>${E(String(l.t).slice(0,10))} 마감</small></div>`:''}
+function info(p){const b=$('#ctp');if(!b)return;if(p.k==='kr'&&!(window.ED&&ED.yo)&&window.TRX&&!info.ld){info.ld=1;TRX.loadYo().then(()=>info(p)).catch(()=>{})}let h='';
+  if(p.k==='kr'){const c=GKR[p.i],l=c[1]?last(c[1]):null;h=`<b class="ctn">${E(c[0])}</b><p>${E(c[5])}</p><p style="font-size:12px;color:#8b95a1">위치는 공개 주소 기준 대략이에요.</p>${l?`<div class="ctpx">${(+l.c).toLocaleString()}원 <em class="${l.ch>0?'up':'dn'}">${l.ch>0?'+':''}${l.ch.toFixed(2)}%</em><small>${E(String(l.t).slice(0,10))} 마감</small></div>`:''}
     <div class="ctl">${c[1]?`<button data-ct="go" data-v="${c[1]}">📈 주식 화면</button>`:''}<a href="https://map.naver.com/p/search/${encodeURIComponent(c[0].replace(/\(.*\)/,''))}" target="_blank" rel="noopener">네이버 지도 ↗</a></div>`}
   else{const c=GLD.CO[p.i],bz=window.GBIZ&&GBIZ[c[0]];h=`<b class="ctn">${E(c[0])}</b><p>${E(c[7])} · 시가총액 ${p.r}위 · 약 ${Math.round(c[3]*1e12*GLD.FX/1e12).toLocaleString()}조 원</p><p>${E(c[8]||'')}</p>
     <div class="ctl">${bz&&bz.cu?`<button data-ct="whs" data-v="${bz.cu}">🐋 큰손 누가 샀나</button>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${c[4]},${c[5]}" target="_blank" rel="noopener">구글 지도 ↗</a></div>`}
