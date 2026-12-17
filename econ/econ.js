@@ -197,7 +197,7 @@ function lights(a,c,u){const av=(x,y)=>{const p=series(x,'KOR',y-10,y-1).filter(
 function tile(x){const r=val(x,Y)||valNear(x,Y);const p=r?valNear(x,r.y-1):null;const on=DD[0]&&DD[0].k===x.k;
   return`<div class="tile${r?'':' na'}${on?' on':''}" data-k="${x.k}">${r&&(r.est||r.part)?`<span class="tag est">${esc(yLab(r))}</span>`:r&&r.y!==Y?`<span class="tag">${r.y}년 값</span>`:''}<div class="tn">${esc(x.n)}</div><div class="tv">${r?fmtShort(x,r.v):'자료 없음'}${x.u==='원'&&r?'<small>원</small>':x.u==='명'&&r?'<small>명</small>':x.u==='세'&&r?'<small>세</small>':''}</div><div class="td">${r&&p?`전년 대비 ${delta(x,r.v,p.v)}`:'&nbsp;'}</div>${spark(x,Y)}<div class="ts">${esc(x.sub)}</div></div>`}
 function home(){const m=$('#m');m.innerHTML=lead()+GR.map((g,gi)=>{const L=SHOW_HOME.map(k=>IK[k]).filter(x=>x.g===gi);if(!L.length)return'';return`<div class="grp">${esc(g[0])} <small>${esc(g[1])}</small></div><div class="tiles">${L.map(tile).join('')}</div><div class="ddslot" data-g="${gi}"></div>`}).join('')+`<p class="meta" style="margin-top:14px">▲▼ 색: 초록 = 좋아진 방향, 빨강 = 나빠진 방향, 회색 = 좋고 나쁨이 상황에 따라 다른 지표. 작은 선 = 최근 20년 흐름.</p>`;
-  m.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const x=IK[t.dataset.k];placeDD(m.querySelector(`.ddslot[data-g="${x.g}"]`));ddOpen({t:'ind',k:x.k});m.querySelectorAll('.tile').forEach(z=>z.classList.toggle('on',z===t))});
+  m.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const x=IK[t.dataset.k];placeDD(m.querySelector(`.ddslot[data-g="${x.g}"]`));ddOpen({t:'ind',k:x.k});saveHash();m.querySelectorAll('.tile').forEach(z=>z.classList.toggle('on',z===t))});
   if(DD.length){const x=IK[DD[0].k];placeDD(m.querySelector(`.ddslot[data-g="${x.g}"]`));ddDraw()}}
 function placeDD(slot){let w=$('#dd');if(!w){w=document.createElement('div');w.id='dd';w.className='dd'}if(slot&&w.parentNode!==slot)slot.appendChild(w)}
 
@@ -314,7 +314,7 @@ function stocks(){const m=$('#m');const H=YH();if(!Object.keys(H).length){m.inne
   <div class="grp" style="margin-top:20px">한국 대형주 ${rows.length}개 <small>제목을 누르면 정렬 · 종목을 누르면 차트</small></div>
   <div class="tw"><table class="t"><thead><tr>${th('n','종목')}<th>하는 일</th>${th('p','현재가')}${th('d1','하루')}${th('r1m','1개월')}${th('r3m','3개월')}${th('r1y','1년')}${th('r3y','3년')}${th('r5y','5년')}${th('r10y','10년')}<th>1년 흐름</th></tr></thead><tbody>${rows.map(r=>`<tr class="${ST.s===r.s?'sel':''}" data-ys="${esc(r.s)}" style="cursor:pointer"><td><b>${esc(r.n)}</b></td><td class="meta" style="text-align:left">${esc(r.f)}</td><td>${yfmt(r.s,r.p)}</td><td>${pc(r.d1)}</td><td>${pc(r.r1m)}</td><td>${pc(r.r3m)}</td><td>${pc(r.r1y)}</td><td>${pc(r.r3y)}</td><td>${pc(r.r5y)}</td><td>${pc(r.r10y)}</td><td style="width:120px">${ysp(r.s).replace('class="tsp"','class="tsp" style="height:24px;width:110px"')}</td></tr>`).join('')}</tbody></table></div>
   <p class="meta">수익률 = 그 기간 첫날 종가 대비 지금 종가(배당 제외). 시가총액 순위는 <a href="https://data.krx.co.kr" target="_blank" rel="noopener">한국거래소 정보데이터시스템 ↗</a>에서 확인. 이 화면은 투자 권유가 아니라 흐름을 보는 용도예요. 시세 출처: Yahoo Finance(원자료 한국거래소·각국 거래소). 자료 받은 날 ${esc((ED.at||{}).yh||'')}.</p>`;
-  m.querySelectorAll('[data-ys]').forEach(e=>e.onclick=()=>{ST.s=e.dataset.ys;ST.cmp=[];stocks();setTimeout(()=>{const d=$('#ysd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},30)});
+  m.querySelectorAll('[data-ys]').forEach(e=>e.onclick=()=>{ST.s=e.dataset.ys;ST.cmp=[];stocks();saveHash();setTimeout(()=>{const d=$('#ysd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},30)});
   m.querySelectorAll('[data-sk]').forEach(e=>e.onclick=()=>{const k=e.dataset.sk;if(ST.sort===k)ST.dir*=-1;else{ST.sort=k;ST.dir=k==='n'?1:-1}stocks()});
   if(ST.s)ydetail()}
 function ydetail(){const w=$('#ysd'),s=ST.s,y=YH()[s];if(!w||!y)return;const l=ylast(s);
@@ -336,16 +336,27 @@ function ydetail(){const w=$('#ysd'),s=ST.s,y=YH()[s];if(!w||!y)return;const l=y
   chart($('#ysch'),S,{zero:false,gapX:per[2]<=730?0.05:0.2,snap:per[2]<=730?0.01:0.05,xl,fv:v=>norm?nf(v,1):yfmt(s,v),fy:v=>nf(v,norm||v<100?1:0),h:300,ev:per[2]>3000?1:0});
   $('#ysx').onclick=()=>{ST.s=null;stocks()};w.querySelectorAll('[data-yp]').forEach(e=>e.onclick=()=>{ST.per=e.dataset.yp;ydetail()});w.querySelectorAll('[data-yc]').forEach(e=>e.onclick=()=>{const c=e.dataset.yc;ST.cmp=ST.cmp.includes(c)?ST.cmp.filter(z=>z!==c):ST.cmp.concat(c);ydetail()})}
 
+/* ---------- 주소에 상태 저장 (공유·새로고침해도 그대로) ---------- */
+let BOOT=1;function saveHash(){if(BOOT)return;const q=new URLSearchParams();q.set('y',Y);if(tab==='home'&&DD[0])q.set('k',DD[0].k);if(tab==='stocks'&&ST.s)q.set('s',ST.s);const h='#'+tab+'?'+q.toString();if(location.hash!==h)history.replaceState(null,'',h)}
+function readHash(){const h=(location.hash||'#home').slice(1);const[t,qs]=h.split('?');const q=new URLSearchParams(qs||'');return{t:TABS.some(x=>x[0]===t)?t:'home',y:q.get('y')?+q.get('y'):null,k:q.get('k'),s:q.get('s')}}
+/* ---------- 찾기 ---------- */
+function searchInit(){const inp=$('#eq'),box=$('#eqr');let L=[],sel=0;
+  const all=()=>[...I.map(x=>({t:x.n,s:x.sub,go:()=>{location.hash='#home?y='+Y+'&k='+x.k}})),...Object.entries(YN).map(([k,v])=>({t:v[0],s:v[1]+' · 증권',go:()=>{location.hash='#stocks?y='+Y+'&s='+encodeURIComponent(k)}})),...TABS.map(([k,n])=>({t:n,s:'화면',go:()=>{location.hash='#'+k}})),...glaU().map(g=>({t:g[0],s:g[2]+' · 용어',go:()=>{location.hash='#gloss'}}))];
+  const show=()=>{const v=inp.value.trim().toLowerCase();if(!v){box.style.display='none';return}L=all().filter(o=>(o.t+' '+o.s).toLowerCase().includes(v)).slice(0,14);sel=0;box.innerHTML=L.length?L.map((o,i)=>`<a data-i="${i}" class="${i===sel?'on':''}">${esc(o.t)}<small>${esc(o.s)}</small></a>`).join(''):'<a class="meta">찾는 게 없어요</a>';box.style.display='block';box.querySelectorAll('[data-i]').forEach(a=>a.onmousedown=e=>{e.preventDefault();pick(+a.dataset.i)})};
+  const pick=i=>{const o=L[i];if(!o)return;inp.value='';box.style.display='none';inp.blur();o.go()};
+  inp.oninput=show;inp.onfocus=show;inp.onblur=()=>setTimeout(()=>box.style.display='none',150);
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){sel=Math.min(L.length-1,sel+1)}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1)}else if(e.key==='Enter'){pick(sel);return}else if(e.key==='Escape'){inp.value='';show();return}else return;e.preventDefault();box.querySelectorAll('[data-i]').forEach(a=>a.classList.toggle('on',+a.dataset.i===sel))};
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();inp.focus()}})}
 /* ---------- 연도 · 탭 ---------- */
-function setY(y){Y=Math.max(YMIN,Math.min(YMAX,y));$('#ey').value=Y;$('#eyr').value=Y;$('#eyt').textContent=Y>=IMF_EST?'IMF 전망 포함':Y===TY-1?'잠정':'실적';$('#eyt').className='tag'+(Y>=IMF_EST?' est':'');
+function setY(y){Y=Math.max(YMIN,Math.min(YMAX,y));saveHash();$('#ey').value=Y;$('#eyr').value=Y;$('#eyt').textContent=Y>=IMF_EST?'IMF 전망 포함':Y===TY-1?'잠정':'실적';$('#eyt').className='tag'+(Y>=IMF_EST?' est':'');
   if(tab==='budget'&&typeof bxSetY==='function'){try{bxSetY(Math.min(2027,Y))}catch(e){}}else render();glaRun()}
 function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,stocks,charts,two,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
 function boot(){if(!window.ED){$('#m').innerHTML='<p>자료 파일(econ/data.js)을 못 불러왔어요.</p>';return}
   const s=$('#ey');for(let y=YMAX;y>=YMIN;y--)s.insertAdjacentHTML('beforeend',`<option value="${y}">${y}년${y>=IMF_EST?' (전망)':''}</option>`);s.onchange=()=>setY(+s.value);
   const r=$('#eyr');r.oninput=()=>setY(+r.value);document.querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>setY(Y+(+b.dataset.yd)));
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" data-t="${k}">${esc(n)}</a>`).join('');
-  const go=()=>{const h=(location.hash||'#home').slice(1);tab=TABS.some(t=>t[0]===h)?h:'home';DD=tab==='home'?DD:DD;render()};addEventListener('hashchange',go);
+  const go=()=>{const h=readHash();tab=h.t;if(h.y&&h.y!==Y){Y=Math.max(YMIN,Math.min(YMAX,h.y));s.value=Y;r.value=Y}if(tab==='home'&&h.k&&IK[h.k]&&(!DD[0]||DD[0].k!==h.k))DD=[{t:'ind',k:h.k}];if(tab==='stocks'&&h.s)ST.s=h.s;render();if(tab==='home'&&h.k){const t=document.querySelector(`.tile[data-k="${h.k}"]`);if(t){t.classList.add('on');setTimeout(()=>{const d=$('#dd');(d||t).scrollIntoView({behavior:'smooth',block:'center'})},60)}}if(tab==='stocks'&&h.s)setTimeout(()=>{const d=$('#ysd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60);saveHash()};addEventListener('hashchange',go);searchInit();
   $('#ftat').textContent='자료 받은 날: '+Object.values(ED.at||{}).sort().pop();
   document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')setY(Y-1);if(e.key==='ArrowRight')setY(Y+1)});
-  Y=Math.min(TY,YMAX);s.value=Y;r.value=Y;setY(Y);go()}
+  Y=Math.min(TY,YMAX);const h0=readHash();if(h0.y)Y=h0.y;s.value=Y;r.value=Y;tab=h0.t;setY(Y);BOOT=0;go()}
 return{boot,setY,I,val}})();
