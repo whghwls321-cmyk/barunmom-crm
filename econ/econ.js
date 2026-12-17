@@ -22,6 +22,7 @@ function srcOf(s){if(!s)return null;const[t,code]=s.split(':');
   if(t==='imf')return[`IMF 세계경제전망(WEO) ${weoEd()} — ${ED.imf[code]?ED.imf[code].l:code}`,`https://www.imf.org/external/datamapper/${code}@WEO/KOR`];
   if(t==='wb')return[`세계은행 WDI — ${ED.wb[code]?ED.wb[code].n:code}${ED.wb[code]&&ED.wb[code].lu?` (갱신 ${ED.wb[code].lu})`:''}`,`https://data.worldbank.org/indicator/${code}?locations=KR`];
   if(t==='fred')return[`${(FREDO[code]||[''])[0]} — ${(FREDO[code]||['',''])[1]} (FRED ${code})`,`https://fred.stlouisfed.org/series/${code}`];
+  if(t==='yh')return[`Yahoo Finance 월별 시세 — ${(YN[code]||[code])[0]} (원자료 ${/K[SQ]/.test(code)?'한국거래소':'각국 거래소'})`,`https://finance.yahoo.com/quote/${encodeURIComponent(code)}`];
   if(t==='bok')return['한국은행 「기준금리 추이」 (변경일 목록)','https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643'];
   return null}
 const weoEd=()=>{const s=Object.values(ED.imf)[0];const m=s&&/\(([^)]+)\)/.exec(s.s||'');return m?m[1].replace('October','10월').replace('April','4월'):'최신판'};
@@ -56,6 +57,8 @@ const I=[
  {k:'dep',g:1,n:'예금 금리',sub:'은행 예금 평균 금리',u:'%',dp:2,good:0,d:'은행에 맡기면 1년에 받는 이자율 평균.',get:y=>pickFred('INTDSRKRM193N',y,'FR.INR.DPST'),rel:['rate','cpi']},
  {k:'lend',g:1,n:'대출 금리',sub:'은행 대출 평균 금리',u:'%',dp:2,good:-1,d:'은행에서 돈을 빌릴 때 1년에 내는 이자율 평균.',wcmp:'FR.INR.LEND',get:(y,c)=>pickWb('FR.INR.LEND',y,c),rel:['rate','house']},
  {k:'stock',g:2,n:'주가지수',sub:'한국 전체 주식, 2015년=100',u:'',dp:1,good:1,d:'우리나라 주식 전체 값의 흐름(OECD가 집계, 코스피와 같이 움직임). 2015년 평균을 100으로 놓고 몇 배인지.',get:y=>pickFred('SPASTT01KRM661N',y),rel:['gdpg','rate','fx','exp']},
+ {k:'kospi',g:2,n:'코스피',sub:'한국 주식 대표 지수 (연평균)',u:'',dp:0,good:1,d:'유가증권시장 전체 주식값을 1980년 1월 4일=100으로 놓고 계산한 지수. 연평균값. 자세한 일별 차트는 "증권" 탭.',get:y=>{const a=yannual('^KS11',y);return a?G('yh:^KS11',a.v,{part:a.n<12&&y>=TY?a.n:0}):null},rel:['stock','gdpg','rate','fx']},
+ {k:'spx',g:2,n:'미국 S&P 500',sub:'미국 대형주 지수 (연평균)',u:'',dp:0,good:1,d:'미국 대형주 500개 지수. 세계 주식시장의 기준.',get:y=>{const a=yannual('^GSPC',y);return a?G('yh:^GSPC',a.v,{part:a.n<12&&y>=TY?a.n:0}):null},rel:['kospi','fx']},
  {k:'house',g:2,n:'집값 지수',sub:'전국 주택, 2010년=100',u:'',dp:1,good:0,d:'우리나라 집값 평균 흐름(BIS가 한국부동산원 자료로 집계). 2010년을 100으로 놓고 비교. 아래 "실질"은 물가 오른 만큼 뺀 값.',get:y=>pickFred('QKRN628BIS',y),rel:['rate','lend','cpi']},
  {k:'housr',g:2,n:'실질 집값 지수',sub:'물가 뺀 집값, 2010년=100',u:'',dp:1,good:0,d:'집값에서 물가 상승분을 뺀 값. 이게 오르면 "물가보다 집값이 더 올랐다".',get:y=>pickFred('QKRR628BIS',y),rel:['house','cpi','rate']},
  {k:'bond',g:2,n:'국채 10년 금리',sub:'나라가 10년 빌릴 때 이자',u:'%',dp:2,good:0,d:'정부가 10년짜리로 돈을 빌릴 때 이자율. 시장이 보는 앞으로의 물가·성장 기대가 담겨요. 주택담보대출 금리의 바탕.',get:y=>pickFred('IRLTLT01KRM156N',y),rel:['rate','cpi','house']},
@@ -76,7 +79,7 @@ const I=[
  {k:'hx',g:4,n:'의료비 지출',sub:'나라 전체 의료비 ÷ GDP',u:'%',dp:1,good:0,d:'병원·약·건강관리에 쓴 돈이 나라 전체 번 돈에서 차지하는 몫(정부+개인).',wcmp:'SH.XPD.CHEX.GD.ZS',get:(y,c)=>pickWb('SH.XPD.CHEX.GD.ZS',y,c),rel:['old','le']}
 ];
 const IK=Object.fromEntries(I.map(x=>[x.k,x]));
-const SHOW_HOME=['gdpg','unemp','emp','gdppc','gdpusd','cpi','rate','fx','bond','stock','house','debt','bal','hdebt','pop','tfr','old','hx','ca','exp','manuf','rnd'];
+const SHOW_HOME=['gdpg','unemp','emp','gdppc','gdpusd','cpi','rate','fx','bond','kospi','spx','house','debt','bal','hdebt','pop','tfr','old','hx','ca','exp','manuf','rnd'];
 
 /* ---------- 숫자 표시 ---------- */
 const nf=(v,dp)=>v==null?'—':(+v).toLocaleString('ko-KR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -100,7 +103,7 @@ function chart(el,S,o){o=o||{};const W=o.w||900,H=o.h||260,L=58,R=14,T=16,B=26;c
   const nt=5,step=niceStep((y1-y0)/nt),ticks=[];for(let t=Math.ceil(y0/step)*step;t<=y1;t+=step)ticks.push(+t.toFixed(10));
   const fy=o.fy||(v=>nf(v,step<1?1:0));
   let g=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${Yf(t)}" y2="${Yf(t)}" stroke="${t===0?'#b8c2d4':'#edf1f7'}"/><text x="${L-6}" y="${Yf(t)+4}" text-anchor="end" font-size="11" fill="#778">${fy(t)}</text>`).join('');
-  const span=x1-x0,xs=span>40?10:span>15?5:span>6?2:1;for(let yr=Math.ceil(x0/xs)*xs;yr<=x1;yr+=xs)g+=`<text x="${X(yr)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#778">${Math.floor(yr)}</text>`;
+  const span=x1-x0;if(span<3){const ms=[1,2,3,6].find(k=>span*12/k<=8)||12;const m0=Math.ceil(x0*12/ms-1e-9)*ms;for(let mm=m0;mm/12<=x1+1e-9;mm+=ms){const v=mm/12,yy=Math.floor(v+1e-9),mo=Math.round((v-yy)*12)+1;g+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#778">${mo===1?yy+'.1':String(yy).slice(2)+'.'+mo}</text>`}}else{const xs=span>40?10:span>15?5:span>6?2:1;for(let yr=Math.ceil(x0/xs)*xs;yr<=x1;yr+=xs)g+=`<text x="${X(yr)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#778">${Math.floor(yr)}</text>`}
   if(o.band)g+=`<rect x="${L}" width="${W-L-R}" y="${Yf(o.band[1])}" height="${Math.abs(Yf(o.band[0])-Yf(o.band[1]))}" fill="#e8f5ee" opacity=".7"/><text x="${W-R-4}" y="${Yf(o.band[1])+12}" text-anchor="end" font-size="11" fill="#11875d">${esc(o.bandL||'')}</text>`;
   if(o.est!=null&&o.est<=x1)g+=`<rect x="${X(Math.max(o.est-0.5,x0))}" y="${T}" width="${X(x1)-X(Math.max(o.est-0.5,x0))}" height="${H-T-B}" fill="#fff7ed"/><text x="${X(Math.max(o.est-0.5,x0))+4}" y="${T+11}" font-size="11" fill="#b45309">전망</text>`;
   if(o.ev)for(const[ey,en]of EV)if(ey>=x0&&ey<=x1)g+=`<line x1="${X(ey)}" x2="${X(ey)}" y1="${T}" y2="${H-B}" stroke="#c7cfdd" stroke-dasharray="2 3"/><text x="${X(ey)+3}" y="${H-B-4}" font-size="10" fill="#8a94a6" transform="rotate(-90 ${X(ey)+3} ${H-B-4})">${esc(en)}</text>`;
@@ -178,7 +181,7 @@ function ddBind(c,el,i){const x=IK[c.k];
   if(c.t==='cmp'){const S=(x.cmp?CMP0:WB0).map(cc=>({n:cname(cc),c:CCOL[cc]||'#999',pts:series(x,cc,x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960),w:cc==='KOR'?3:1.6,dash:cc==='WEOWORLD'||cc==='OED'}));chart(ch,S,{sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),x0:x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960,x1:x.cmp?2030:TY})}}
 
 /* ---------- 화면들 ---------- */
-const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
+const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['stocks','증권'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
 let tab='home';
 function lead(){const g=k=>valNear(IK[k],Y),w=imfv('NGDP_RPCH','WEOWORLD',Y),r=rankOf('NGDPDPC',Y),rs=rankOf('NGDPD',Y);
   const a=g('gdpg'),c=g('cpi'),u=g('unemp'),rt=g('rate'),fx=g('fx'),pc=g('gdppc');const avg10=(()=>{const p=series(IK.gdpg,'KOR',Y-10,Y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null})();
@@ -282,10 +285,61 @@ function glaU(){const seen=new Set();return GLA.filter(g=>!seen.has(g[0])&&seen.
 const glaI=([k,en,ko,d])=>`<div class="glai"><b>${esc(k)}</b><span class="glen">${esc(en)}</span><span class="glko">${esc(ko)}</span><span class="glds">${esc(d)}</span></div>`;
 let glaT=null;function glaRun(){clearTimeout(glaT);glaT=setTimeout(()=>{const bx=$('#glabox');if(tab==='gloss'){bx.style.display='none';return}const t=$('#m').innerText+' '+document.querySelector('.ft').innerText;const hit=glaU().filter(([k])=>new RegExp('(^|[^A-Za-z0-9])'+k.replace(/[&%-]/g,'\\$&')+'([^A-Za-z0-9]|$)').test(t));bx.style.display=hit.length?'':'none';bx.innerHTML=`<summary>이 화면의 영어 약자 풀이 (${hit.length}개)</summary><div class="glal">${hit.map(glaI).join('')}</div>`},300)}
 
+/* ---------- 증권: 지수·대형주·해외 (Yahoo Finance 시세, 원자료 한국거래소 등) ---------- */
+const YN={'^KS11':['코스피','한국 유가증권시장 전체 지수(1980.1.4=100)'],'^KQ11':['코스닥','한국 코스닥시장 전체 지수(1996.7.1=1000)'],'^KS200':['코스피 200','코스피 대표 200종목 지수'],'^GSPC':['S&P 500','미국 대형주 500개 지수'],'^IXIC':['나스닥','미국 기술주 중심 지수'],'^DJI':['다우존스','미국 대표 30개 기업 지수'],'^N225':['닛케이 225','일본 대표 225종목 지수'],'000001.SS':['상하이 종합','중국 상하이 증시 지수'],'^HSI':['항셍','홍콩 증시 지수'],'^GDAXI':['DAX','독일 대표 40종목 지수'],'^FTSE':['FTSE 100','영국 대표 100종목 지수'],'^TWII':['대만 가권','대만 증시 지수'],'^VIX':['VIX 공포지수','미국 주식시장이 앞으로 30일 얼마나 출렁일지 예상(20 넘으면 불안)'],'KRW=X':['원/달러 (실시간)','1달러 = 몇 원'],'GC=F':['금','금 1온스(31.1g) 선물 가격, 달러'],'CL=F':['원유(WTI)','미국 원유 1배럴(159L) 선물 가격, 달러'],'^TNX':['미국 국채 10년','미국 정부 10년 빌릴 때 금리(%)'],
+ '005930.KS':['삼성전자','반도체·스마트폰'],'000660.KS':['SK하이닉스','메모리 반도체'],'373220.KS':['LG에너지솔루션','전기차 배터리'],'207940.KS':['삼성바이오로직스','바이오 의약품 위탁생산'],'005380.KS':['현대차','자동차'],'000270.KS':['기아','자동차'],'068270.KS':['셀트리온','바이오 의약품'],'105560.KS':['KB금융','은행·금융'],'055550.KS':['신한지주','은행·금융'],'035420.KS':['NAVER','인터넷'],'005490.KS':['POSCO홀딩스','철강·2차전지 소재'],'012450.KS':['한화에어로스페이스','방산·항공 엔진'],'329180.KS':['HD현대중공업','조선'],'035720.KS':['카카오','인터넷·플랫폼'],'051910.KS':['LG화학','화학·배터리 소재'],'006400.KS':['삼성SDI','배터리'],'028260.KS':['삼성물산','건설·상사·지주'],'012330.KS':['현대모비스','자동차 부품'],'034020.KS':['두산에너빌리티','발전 설비·원전'],'042660.KS':['한화오션','조선'],'086790.KS':['하나금융지주','은행·금융'],'015760.KS':['한국전력','전력'],'032830.KS':['삼성생명','보험'],'066570.KS':['LG전자','가전'],'003550.KS':['LG','지주회사'],'247540.KQ':['에코프로비엠','배터리 소재(코스닥)'],'196170.KQ':['알테오젠','바이오(코스닥)'],'028300.KQ':['HLB','바이오(코스닥)']};
+const YG=[['한국 지수',['^KS11','^KQ11','^KS200']],['해외 지수',['^GSPC','^IXIC','^DJI','^N225','000001.SS','^HSI','^GDAXI','^FTSE','^TWII']],['위험·원자재·금리',['^VIX','KRW=X','GC=F','CL=F','^TNX']]];
+const YH=()=>ED.yh||{};
+const ysrc=s=>`<a href="https://finance.yahoo.com/quote/${encodeURIComponent(s)}" target="_blank" rel="noopener">Yahoo Finance 시세 ↗</a>${/\.K[SQ]$|\^K[SQ]/.test(s)?' · 원자료 <a href="https://data.krx.co.kr" target="_blank" rel="noopener">한국거래소 KRX ↗</a>':''}`;
+function ylast(s){const y=YH()[s];if(!y)return null;const d=y.d;if(!d.length)return null;const L=d[d.length-1],P=d[d.length-2];return{v:L[1],dt:L[0],pv:P?P[1]:null}}
+function yret(s,days){const y=YH()[s];if(!y||!y.d.length)return null;const L=y.d[y.d.length-1];const t=new Date(L[0]);t.setDate(t.getDate()-days);const ts=t.toISOString().slice(0,10);let base=null;const src=days>700?y.mo:y.d;for(const q of src){if(q[0]<=ts)base=q;else break}return base?(L[1]/base[1]-1)*100:null}
+function yannual(s,yr){const y=YH()[s];if(!y)return null;const a=y.mo.filter(q=>q[0].startsWith(String(yr)));if(!a.length)return null;return{v:a.reduce((x,q)=>x+q[1],0)/a.length,n:a.length}}
+const pc=v=>v==null?'—':`<span class="${v>0?'up':v<0?'dn':'eq'}">${v>0?'▲ +':v<0?'▼ ':''}${nf(v,2)}%</span>`;
+const yfmt=(s,v)=>v==null?'—':(s==='^TNX'||s==='^VIX'?nf(v,2):/\.K[SQ]$/.test(s)?nf(v,0)+'원':nf(v,2));
+function ysp(s){const y=YH()[s];if(!y)return'';const p=y.d.slice(-250);if(p.length<2)return'';const W=180,H=34,vs=p.map(q=>q[1]),a=Math.min(...vs),b=Math.max(...vs);const up=p[p.length-1][1]>=p[0][1];return`<svg class="tsp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${p.map((q,i)=>(i?'L':'M')+(i/(p.length-1)*W).toFixed(1)+' '+(H-2-(q[1]-a)/((b-a)||1)*(H-4)).toFixed(1)).join('')}" fill="none" stroke="${up?'#e0322b':'#1f6bff'}" stroke-width="1.5"/></svg>`}
+function yhl(s){const y=YH()[s],l=ylast(s);if(!y||!l||y.m.hi==null)return'';const pos=(l.v-y.m.lo)/((y.m.hi-y.m.lo)||1)*100;return`<div class="meta" style="margin-top:3px">52주 ${yfmt(s,y.m.lo)} <span style="display:inline-block;width:70px;height:6px;background:#eef3fb;border-radius:3px;position:relative;vertical-align:middle"><i style="position:absolute;left:${Math.max(0,Math.min(100,pos))}%;top:-2px;width:3px;height:10px;background:#14295a;border-radius:1px"></i></span> ${yfmt(s,y.m.hi)}</div>`}
+let ST={s:null,per:'1y',sort:'r1y',dir:-1,cmp:[]};
+function stocks(){const m=$('#m');const H=YH();if(!Object.keys(H).length){m.innerHTML='<p>증권 자료를 아직 못 받았어요.</p>';return}
+  const k=ylast('^KS11'),q=ylast('^KQ11'),sp=ylast('^GSPC');const dt=k?k.dt:'';
+  const card=s=>{const l=ylast(s);if(!l)return'';return`<div class="tile${ST.s===s?' on':''}" data-ys="${esc(s)}"><div class="tn">${esc((YN[s]||[s])[0])}</div><div class="tv">${yfmt(s,l.v)}</div><div class="td">하루 ${pc(l.pv?(l.v/l.pv-1)*100:null)} · 1년 ${pc(yret(s,365))}</div>${ysp(s)}${yhl(s)}<div class="ts">${esc((YN[s]||['',''])[1])}</div></div>`};
+  const rows=Object.keys(H).filter(s=>/\.K[SQ]$/.test(s)).map(s=>{const l=ylast(s);return{s,n:(YN[s]||[s])[0],f:(YN[s]||['',''])[1],p:l&&l.v,d1:l&&l.pv?(l.v/l.pv-1)*100:null,r1m:yret(s,30),r3m:yret(s,91),r1y:yret(s,365),r3y:yret(s,1095),r5y:yret(s,1826),r10y:yret(s,3652)}});
+  rows.sort((a,b)=>{const x=a[ST.sort],y=b[ST.sort];if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):x-y)*ST.dir});
+  const th=(k,l)=>`<th class="s" data-sk="${k}">${l}${ST.sort===k?(ST.dir<0?' ▼':' ▲'):''}</th>`;
+  const kosY=yret('^KS11',365),spY=yret('^GSPC',365);
+  m.innerHTML=`<h1>증권 <small class="meta">${esc(dt)} 장 마감 기준 · 시세는 늦을 수 있어요</small></h1>
+  <div class="lead">${k?`코스피 <b>${nf(k.v,2)}</b> (하루 ${pc(k.pv?(k.v/k.pv-1)*100:null)}, 1년 ${pc(kosY)})`:''}${q?` · 코스닥 <b>${nf(q.v,2)}</b> (1년 ${pc(yret('^KQ11',365))})`:''}${sp?` · 미국 S&P 500 <b>${nf(sp.v,2)}</b> (1년 ${pc(spY)})`:''}.
+   ${kosY!=null&&spY!=null?`<div class="meta" style="margin-top:4px">지난 1년 한국 주식이 미국보다 <b>${nf(Math.abs(kosY-spY),1)}%p ${kosY>spY?'더 올랐어요':'덜 올랐어요'}</b>. 카드나 종목을 누르면 차트가 열려요.</div>`:''}</div>
+  ${YG.map(([g,L])=>`<div class="grp">${esc(g)}</div><div class="tiles">${L.map(card).join('')}</div>`).join('')}
+  <div id="ysd"></div>
+  <div class="grp" style="margin-top:20px">한국 대형주 ${rows.length}개 <small>제목을 누르면 정렬 · 종목을 누르면 차트</small></div>
+  <div class="tw"><table class="t"><thead><tr>${th('n','종목')}<th>하는 일</th>${th('p','현재가')}${th('d1','하루')}${th('r1m','1개월')}${th('r3m','3개월')}${th('r1y','1년')}${th('r3y','3년')}${th('r5y','5년')}${th('r10y','10년')}<th>1년 흐름</th></tr></thead><tbody>${rows.map(r=>`<tr class="${ST.s===r.s?'sel':''}" data-ys="${esc(r.s)}" style="cursor:pointer"><td><b>${esc(r.n)}</b></td><td class="meta" style="text-align:left">${esc(r.f)}</td><td>${yfmt(r.s,r.p)}</td><td>${pc(r.d1)}</td><td>${pc(r.r1m)}</td><td>${pc(r.r3m)}</td><td>${pc(r.r1y)}</td><td>${pc(r.r3y)}</td><td>${pc(r.r5y)}</td><td>${pc(r.r10y)}</td><td style="width:120px">${ysp(r.s).replace('class="tsp"','class="tsp" style="height:24px;width:110px"')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="meta">수익률 = 그 기간 첫날 종가 대비 지금 종가(배당 제외). 시가총액 순위는 <a href="https://data.krx.co.kr" target="_blank" rel="noopener">한국거래소 정보데이터시스템 ↗</a>에서 확인. 이 화면은 투자 권유가 아니라 흐름을 보는 용도예요. 시세 출처: Yahoo Finance(원자료 한국거래소·각국 거래소). 자료 받은 날 ${esc((ED.at||{}).yh||'')}.</p>`;
+  m.querySelectorAll('[data-ys]').forEach(e=>e.onclick=()=>{ST.s=e.dataset.ys;ST.cmp=[];stocks();setTimeout(()=>{const d=$('#ysd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},30)});
+  m.querySelectorAll('[data-sk]').forEach(e=>e.onclick=()=>{const k=e.dataset.sk;if(ST.sort===k)ST.dir*=-1;else{ST.sort=k;ST.dir=k==='n'?1:-1}stocks()});
+  if(ST.s)ydetail()}
+function ydetail(){const w=$('#ysd'),s=ST.s,y=YH()[s];if(!w||!y)return;const l=ylast(s);
+  const P=[['1m','1개월',30],['3m','3개월',91],['6m','6개월',182],['1y','1년',365],['2y','2년',730],['5y','5년',1826],['10y','10년',3652],['max','전체',1e6]];const per=P.find(p=>p[0]===ST.per)||P[3];
+  const ser=s2=>{const z=YH()[s2];if(!z)return[];const src=per[2]<=730?z.d:z.mo;const L=src[src.length-1];if(!L)return[];const t=new Date(L[0]);t.setDate(t.getDate()-per[2]);const ts=per[2]>1e5?'0':t.toISOString().slice(0,10);return src.filter(q=>q[0]>=ts).map(q=>{const d=new Date(q[0]);return[d.getFullYear()+(d.getMonth())/12+(d.getDate()-1)/365,q[1]]})};
+  const base=ser(s);let S=[{n:(YN[s]||[s])[0],c:'#1f6bff',pts:base,w:2.6}];const norm=ST.cmp.length>0;
+  if(norm){const nz=p=>p.length?p.map(q=>[q[0],q[1]/p[0][1]*100]):p;S=[{n:(YN[s]||[s])[0],c:'#1f6bff',pts:nz(base),w:2.6}].concat(ST.cmp.map((c,i)=>({n:(YN[c]||[c])[0],c:['#e04b4b','#14a06b','#f08a24','#7a5cff'][i%4],pts:nz(ser(c))})))}
+  const rets=[['1개월',30],['3개월',91],['6개월',182],['1년',365],['3년',1095],['5년',1826],['10년',3652]].map(([n,d])=>[n,yret(s,d)]);
+  let peak=-1e18,mdd=0,pk='';for(const q of y.mo){if(q[1]>peak){peak=q[1];pk=q[0]}mdd=Math.min(mdd,(q[1]/peak-1)*100)}const fromPeak=l?(l.v/Math.max(...y.mo.map(q=>q[1]),l.v)-1)*100:null;
+  const cands=['^KS11','^KQ11','^GSPC','^IXIC','^N225','005930.KS','000660.KS','GC=F'].filter(c=>c!==s&&YH()[c]);
+  w.innerHTML=`<div class="dd"><div class="ddbar"><b style="font-size:16px">${esc((YN[s]||[s])[0])}</b><span class="meta">${esc((YN[s]||['',''])[1])} · ${esc(y.m.ex||'')}</span><button class="btn" id="ysx" style="margin-left:auto">✕ 닫기</button></div>
+  <div style="padding:12px 14px"><div class="row"><span class="big">${l?yfmt(s,l.v):'—'}</span><span>하루 ${pc(l&&l.pv?(l.v/l.pv-1)*100:null)}</span><span class="meta">${l?l.dt:''}</span></div>
+  <div class="row" style="margin:8px 0"><div class="seg">${P.map(p=>`<button data-yp="${p[0]}" class="${p[0]===per[0]?'on':''}">${p[1]}</button>`).join('')}</div><span class="meta">겹쳐 보기:</span>${cands.map(c=>`<button class="btn" data-yc="${esc(c)}" style="${ST.cmp.includes(c)?'border-color:#1f6bff;color:#0a4dff;font-weight:700':''}">${esc((YN[c]||[c])[0])}</button>`).join('')}</div>
+  <div class="ch" id="ysch"></div>${norm?'<div class="meta">겹쳐 볼 때는 기간 첫날을 100으로 맞춰 오른 폭을 비교해요.</div>':''}
+  <div class="cards2" style="margin-top:10px"><div class="ins"><b class="h">기간별 수익률</b><table class="t">${rets.map(([n,v])=>`<tr><td>${n}</td><td>${pc(v)}</td></tr>`).join('')}</table></div>
+  <div class="ins"><b class="h">위험 보기</b><ul><li>역대 최고점 대비 지금 <b>${nf(fromPeak,1)}%</b></li><li>월말 기준 가장 크게 떨어졌던 폭(최고점→바닥) <b>${nf(mdd,1)}%</b></li>${y.m.hi?`<li>52주 범위 ${yfmt(s,y.m.lo)} ~ ${yfmt(s,y.m.hi)}</li>`:''}<li>자료: ${y.mo.length?y.mo[0][0].slice(0,7):''}부터 월별 ${y.mo.length}개, 최근 2년 일별 ${y.d.length}개</li></ul></div></div>
+  <div class="src">출처: ${ysrc(s)}</div></div></div>`;
+  const xl=v=>{const yy=Math.floor(v+1e-9),mm=Math.floor((v-yy)*12+1e-9)+1;return per[2]<=730?`${yy}년 ${mm}월`:`${yy}년 ${mm}월`};
+  chart($('#ysch'),S,{zero:false,gapX:per[2]<=730?0.05:0.2,snap:per[2]<=730?0.01:0.05,xl,fv:v=>norm?nf(v,1):yfmt(s,v),fy:v=>nf(v,norm||v<100?1:0),h:300,ev:per[2]>3000?1:0});
+  $('#ysx').onclick=()=>{ST.s=null;stocks()};w.querySelectorAll('[data-yp]').forEach(e=>e.onclick=()=>{ST.per=e.dataset.yp;ydetail()});w.querySelectorAll('[data-yc]').forEach(e=>e.onclick=()=>{const c=e.dataset.yc;ST.cmp=ST.cmp.includes(c)?ST.cmp.filter(z=>z!==c):ST.cmp.concat(c);ydetail()})}
+
 /* ---------- 연도 · 탭 ---------- */
 function setY(y){Y=Math.max(YMIN,Math.min(YMAX,y));$('#ey').value=Y;$('#eyr').value=Y;$('#eyt').textContent=Y>=IMF_EST?'IMF 전망 포함':Y===TY-1?'잠정':'실적';$('#eyt').className='tag'+(Y>=IMF_EST?' est':'');
   if(tab==='budget'&&typeof bxSetY==='function'){try{bxSetY(Math.min(2027,Y))}catch(e){}}else render();glaRun()}
-function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,charts,two,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
+function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,stocks,charts,two,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
 function boot(){if(!window.ED){$('#m').innerHTML='<p>자료 파일(econ/data.js)을 못 불러왔어요.</p>';return}
   const s=$('#ey');for(let y=YMAX;y>=YMIN;y--)s.insertAdjacentHTML('beforeend',`<option value="${y}">${y}년${y>=IMF_EST?' (전망)':''}</option>`);s.onchange=()=>setY(+s.value);
   const r=$('#eyr');r.oninput=()=>setY(+r.value);document.querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>setY(Y+(+b.dataset.yd)));
