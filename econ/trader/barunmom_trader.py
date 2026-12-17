@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+바른몸 실제 주문 연결 프로그램 (맥북에서 실행)
+- 코인: 업비트 Open API / 주식: 한국투자증권 Open API (KIS)
+- 파이썬 기본 모듈만 사용 (설치할 것 없음)
+- 키는 이 맥북의 ~/.barunmom-trader/config.json 에만 저장 (웹페이지·저장소에 절대 안 올라감)
+
+안전장치 (기본은 전부 "연습"):
+  1) config.json 의 "live": true            ← 대표가 직접 바꿔야 함
+  2) 실행할 때 환경변수 BARUNMOM_LIVE=YES   ← 대표가 직접 붙여야 함
+  3) ~/.barunmom-trader/STOP 파일이 없어야 함 ← `stop` 명령으로 즉시 만들어짐
+  세 가지가 모두 맞아야만 진짜 주문이 나가고, 하나라도 아니면 주문은 기록만 하고 보내지 않음(연습).
+  그 밖에: 1회 최대 금액, 하루 최대 금액, 하루 손실 한도(%), 허용 종목 목록.
+
+명령:
+  python3 barunmom_trader.py init                 설정 파일 만들기 (키 칸은 비어 있음)
+  python3 barunmom_trader.py status               지금 상태(연습/실전, 한도, 오늘 쓴 돈)
+  python3 barunmom_trader.py check                키가 맞는지 확인 (잔고 조회만, 주문 안 함)
+  python3 barunmom_trader.py price KRW-BTC        현재가 (코인)
+  python3 barunmom_trader.py price 005930         현재가 (주식, KIS 키 필요)
+  python3 barunmom_trader.py buy KRW-BTC 10000    1만 원어치 사기 (코인은 원 단위 금액)
+  python3 barunmom_trader.py buy 005930 1         1주 사기 (주식은 주 수, 시장가)
+  python3 barunmom_trader.py sell KRW-BTC all     전부 팔기
+  python3 barunmom_trader.py run                  자동 매매 (설정의 bot 전략, 1분마다 확인)
+  python3 barunmom_trader.py stop                 비상 정지 (STOP 파일 생성, 자동 매매 즉시 멈춤)
+  python3 barunmom_trader.py resume               비상 정지 풀기
+  python3 barunmom_trader.py log                  최근 기록 20개
+"""
+import base64, datetime, hashlib, hmac, json, os, sys, time, urllib.parse, urllib.request, uuid
+
+HOME = os.path.expanduser(os.environ.get("BARUNMOM_HOME", "~/.barunmom-trader"))
+CFG = os.path.join(HOME, "config.json")
+STOP = os.path.join(HOME, "STOP")
+LOG = os.path.join(HOME, "log.jsonl")
+STATE = os.path.join(HOME, "state.json")
+TOKEN = os.path.join(HOME, "kis_token.json")
+UPBIT = os.environ.get("BARUNMOM_UPBIT_URL", "https://api.upbit.com")
+KIS_REAL = os.environ.get("BARUNMOM_KIS_URL", "https://openapi.koreainvestment.com:9443")
+KIS_MOCK = os.environ.get("BARUNMOM_KIS_MOCK_URL", "https://openapivts.koreainvestment.com:29443")
+KST = datetime.timezone(datetime.timedelta(hours=9))
+
+DEFAULT = {
+    "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
+    "live": False,
+    "upbit": {"access_key": "", "secret_key": ""},
+    "kis": {"app_key": "", "app_secret": "", "account": "", "mock": True},
+    "limits": {
+        "max_order_krw": 100000,
+        "max_daily_krw": 300000,
+        "max_daily_loss_pct": 3.0,
+        "allow": ["KRW-BTC", "KRW-ETH", "005930"],
+    },
+    "bot": {"on": False, "symbol": "KRW-BTC", "strategy": "ma", "fast": 5, "slow": 20, "interval_min": 60,
+            "order_krw": 50000, "stop_loss_pct": 5.0, "take_profit_pct": 0},
+}
+
+
+# ---------- 공통 ----------
+def now():
+    return datetime.datetime.now(KST)
+
+
+def today():
+    return now().strftime("%Y-%m-%d")
+
+
+def load(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def save(path, obj):
+    os.makedirs(HOME, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+
+
+def log(kind, **kw):
+    os.makedirs(HOME, exist_ok=True)
+    rec = {"t": now().isoformat(timespec="seconds"), "kind": kind}
+    rec.update(kw)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    os.chmod(LOG, 0o600)
+    return rec
+
+
+def cfg():
+    c = load(CFG, None)
+    if c is None:
+        sys.exit("설정 파일이 없어요. 먼저 `python3 barunmom_trader.py init` 을 실행하세요.")
+    for k, v in DEFAULT.items():
+        c.setdefault(k, v)
+    for k, v in DEFAULT["limits"].items():
+        c["limits"].setdefault(k, v)
+    return c
+
+
+def is_coin(sym):
+    return sym.upper().startswith("KRW-")
+
+
+def live_ok(c):
+    """진짜 주문이 나갈 수 있는지 + 이유"""
+    why = []
+    if not c.get("live"):
+        why.append('config.json 의 "live" 가 false')
+    if os.environ.get("BARUNMOM_LIVE") != "YES":
+        why.append("BARUNMOM_LIVE=YES 없이 실행")
+    if os.path.exists(STOP):
+        why.append("비상 정지(STOP 파일) 켜져 있음")
+    return (not why), why
+
+
+def http(method, url, headers=None, body=None, timeout=10):
+    data = None
+    h = {"Accept": "application/json"}
+    if headers:
+        h.update(headers)
+    if body is not None:
+        data = json.dumps(body).encode()
+        h["Content-Type"] = "application/json; charset=utf-8"
+    req = urllib.request.Request(url, data=data, headers=h, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode() or "null")
+    except urllib.error.HTTPError as e:
+        txt = e.read().decode(errors="replace")
+        raise RuntimeError("HTTP %s %s" % (e.code, txt[:300]))
+
+
+# ---------- 업비트 ----------
+def _b64(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def upbit_jwt(c, params=None):
+    ak, sk = c["upbit"]["access_key"], c["upbit"]["secret_key"]
+    if not ak or not sk:
+        raise RuntimeError("업비트 키가 비어 있어요 (config.json upbit)")
+    payload = {"access_key": ak, "nonce": str(uuid.uuid4())}
+    if params:
+        q = urllib.parse.unquote(urllib.parse.urlencode(params, doseq=True))
+        payload["query_hash"] = hashlib.sha512(q.encode()).hexdigest()
+        payload["query_hash_alg"] = "SHA512"
+    head = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
+    body = _b64(json.dumps(payload, separators=(",", ":")).encode())
+    sig = _b64(hmac.new(sk.encode(), (head + "." + body).encode(), hashlib.sha256).digest())
+    return "Bearer " + head + "." + body + "." + sig
+
+
+def upbit_price(sym):
+    r = http("GET", UPBIT + "/v1/ticker?markets=" + urllib.parse.quote(sym))
+    return float(r[0]["trade_price"])
+
+
+def upbit_candles(sym, minutes=60, count=200):
+    unit = "days" if minutes >= 1440 else "minutes/%d" % minutes
+    r = http("GET", UPBIT + "/v1/candles/%s?market=%s&count=%d" % (unit, urllib.parse.quote(sym), count))
+    return [float(x["trade_price"]) for x in reversed(r)]
+
+
+def upbit_accounts(c):
+    return http("GET", UPBIT + "/v1/accounts", {"Authorization": upbit_jwt(c)})
+
+
+def upbit_holding(c, sym):
+    cur = sym.split("-")[1]
+    for a in upbit_accounts(c):
+        if a.get("currency") == cur:
+            return float(a.get("balance", 0)), float(a.get("avg_buy_price", 0) or 0)
+    return 0.0, 0.0
+
+
+def upbit_order(c, sym, side, krw=None, volume=None):
+    if side == "buy":
+        p = {"market": sym, "side": "bid", "ord_type": "price", "price": str(int(krw))}
+    else:
+        p = {"market": sym, "side": "ask", "ord_type": "market", "volume": ("%.8f" % volume).rstrip("0").rstrip(".")}
+    return http("POST", UPBIT + "/v1/orders", {"Authorization": upbit_jwt(c, p)}, p)
+
+
+# ---------- 한국투자증권 (KIS) ----------
+def kis_base(c):
+    return KIS_MOCK if c["kis"].get("mock", True) else KIS_REAL
+
+
+def kis_token(c):
+    k = c["kis"]
+    if not k.get("app_key") or not k.get("app_secret"):
+        raise RuntimeError("한국투자증권 키가 비어 있어요 (config.json kis)")
+    t = load(TOKEN, {})
+    key = kis_base(c) + "|" + k["app_key"][:6]
+    if t.get("key") == key and t.get("exp", 0) > time.time() + 600:
+        return t["token"]
+    r = http("POST", kis_base(c) + "/oauth2/tokenP",
+             body={"grant_type": "client_credentials", "appkey": k["app_key"], "appsecret": k["app_secret"]})
+    tok = r["access_token"]
+    save(TOKEN, {"key": key, "token": tok, "exp": time.time() + int(r.get("expires_in", 86400))})
+    return tok
+
+
+def kis_h(c, tr_id):
+    k = c["kis"]
+    return {"authorization": "Bearer " + kis_token(c), "appkey": k["app_key"], "appsecret": k["app_secret"],
+            "tr_id": tr_id, "custtype": "P"}
+
+
+def kis_price(c, code):
+    q = urllib.parse.urlencode({"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code})
+    r = http("GET", kis_base(c) + "/uapi/domestic-stock/v1/quotations/inquire-price?" + q, kis_h(c, "FHKST01010100"))
+    return float(r["output"]["stck_prpr"])
+
+
+def kis_daily(c, code):
+    q = urllib.parse.urlencode({"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code, "FID_PERIOD_DIV_CODE": "D", "FID_ORG_ADJ_PRC": "1"})
+    r = http("GET", kis_base(c) + "/uapi/domestic-stock/v1/quotations/inquire-daily-price?" + q, kis_h(c, "FHKST01010400"))
+    return [float(x["stck_clpr"]) for x in reversed(r["output"])]
+
+
+def kis_acct(c):
+    a = c["kis"].get("account", "").replace("-", "")
+    if len(a) < 10:
+        raise RuntimeError('계좌번호를 "12345678-01" 형식으로 넣어 주세요 (config.json kis.account)')
+    return a[:8], a[8:10]
+
+
+def kis_balance(c):
+    cano, prd = kis_acct(c)
+    q = urllib.parse.urlencode({"CANO": cano, "ACNT_PRDT_CD": prd, "AFHR_FLPR_YN": "N", "OFL_YN": "", "INQR_DVSN": "02",
+                                "UNPR_DVSN": "01", "FUND_STTL_ICLD_YN": "N", "FNCG_AMT_AUTO_RDPT_YN": "N", "PRCS_DVSN": "00",
+                                "CTX_AREA_FK100": "", "CTX_AREA_NK100": ""})
+    tr = "VTTC8434R" if c["kis"].get("mock", True) else "TTTC8434R"
+    return http("GET", kis_base(c) + "/uapi/domestic-stock/v1/trading/inquire-balance?" + q, kis_h(c, tr))
+
+
+def kis_holding(c, code):
+    for x in kis_balance(c).get("output1", []):
+        if x.get("pdno") == code:
+            return int(x.get("hldg_qty", 0)), float(x.get("pchs_avg_pric", 0) or 0)
+    return 0, 0.0
+
+
+def kis_order(c, code, side, qty):
+    cano, prd = kis_acct(c)
+    mock = c["kis"].get("mock", True)
+    tr = {"buy": "VTTC0012U" if mock else "TTTC0012U", "sell": "VTTC0011U" if mock else "TTTC0011U"}[side]
+    body = {"CANO": cano, "ACNT_PRDT_CD": prd, "PDNO": code, "ORD_DVSN": "01", "ORD_QTY": str(int(qty)), "ORD_UNPR": "0"}
+    return http("POST", kis_base(c) + "/uapi/domestic-stock/v1/trading/order-cash", kis_h(c, tr), body)
+
+
+# ---------- 한도 ----------
+def day_state():
+    s = load(STATE, {})
+    if s.get("day") != today():
+        s = {"day": today(), "spent": 0, "pnl": 0, "start_value": s.get("last_value")}
+    return s
+
+
+def check_limits(c, sym, krw, side):
+    L = c["limits"]
+    live = live_ok(c)[0]
+    if sym not in L.get("allow", []):
+        return "허용 종목 목록에 없는 종목 (%s)" % sym
+    if side == "buy":
+        if krw > L["max_order_krw"]:
+            return "1회 최대 금액 %s원 초과 (%s원)" % (format(L["max_order_krw"], ","), format(int(krw), ","))
+        s = day_state()
+        used = s.get("spent", 0) if live else s.get("paper_spent", 0)
+        if used + krw > L["max_daily_krw"]:
+            return "하루 최대 금액 %s원 초과 (오늘 %s원 사용)" % (format(L["max_daily_krw"], ","), format(int(used), ","))
+        if s.get("pnl", 0) < 0 and L["max_daily_krw"] and -s["pnl"] / L["max_daily_krw"] * 100 >= L["max_daily_loss_pct"]:
+            return "하루 손실 한도 %.1f%% 도달 — 오늘은 더 사지 않음" % L["max_daily_loss_pct"]
+    return None
+
+
+# ---------- 주문 ----------
+def order(c, sym, side, amount, why="수동"):
+    """amount: 코인 buy=원, 코인 sell=수량 또는 'all', 주식=주 수 또는 'all'"""
+    sym = sym.upper()
+    coin = is_coin(sym)
+    if os.path.exists(STOP) and why != "수동":
+        return log("blocked", sym=sym, side=side, why="비상 정지 중")
+    px = upbit_price(sym) if coin else kis_price(c, sym)
+    ok, why_not = live_ok(c)
+    if coin:
+        if side == "buy":
+            krw = float(amount)
+            qty = krw / px
+        else:
+            have = upbit_holding(c, sym)[0] if ok or c["upbit"]["access_key"] else 0
+            qty = have if amount == "all" else float(amount)
+            krw = qty * px
+    else:
+        if amount == "all":
+            qty = kis_holding(c, sym)[0] if ok or c["kis"]["app_key"] else 0
+        else:
+            qty = int(amount)
+        krw = qty * px
+    if krw <= 0:
+        return log("skip", sym=sym, side=side, why="수량 0")
+    bad = check_limits(c, sym, krw, side)
+    if bad:
+        print("⛔ 주문 막음:", bad)
+        return log("blocked", sym=sym, side=side, krw=round(krw), why=bad)
+    if not ok:
+        rec = log("paper", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, not_live=why_not)
+        print("📝 연습 주문(진짜로 안 보냄): %s %s %s원 — 이유: %s" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ","), ", ".join(why_not)))
+    else:
+        res = upbit_order(c, sym, side, krw=krw, volume=qty) if coin else kis_order(c, sym, side, qty)
+        rec = log("LIVE", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, result=res)
+        print("✅ 진짜 주문 보냄: %s %s %s원" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ",")))
+    s = day_state()
+    if side == "buy":
+        s["spent" if ok else "paper_spent"] = s.get("spent" if ok else "paper_spent", 0) + krw
+    save(STATE, s)
+    return rec
+
+
+# ---------- 자동 매매 ----------
+def sma(a, n):
+    return sum(a[-n:]) / n if len(a) >= n else None
+
+
+def rsi(a, n=14):
+    if len(a) <= n:
+        return None
+    g = l = 0.0
+    for i in range(len(a) - n, len(a)):
+        d = a[i] - a[i - 1]
+        g += max(d, 0)
+        l += max(-d, 0)
+    return 100.0 if l == 0 else 100 - 100 / (1 + g / l)
+
+
+def signal(b, closes):
+    if b["strategy"] == "rsi":
+        r = rsi(closes)
+        if r is None:
+            return "hold", "자료 부족"
+        return ("buy" if r < 30 else "sell" if r > 70 else "hold"), "RSI %.1f" % r
+    f0, s0 = sma(closes[:-1], b["fast"]), sma(closes[:-1], b["slow"])
+    f1, s1 = sma(closes, b["fast"]), sma(closes, b["slow"])
+    if None in (f0, s0, f1, s1):
+        return "hold", "자료 부족"
+    if f0 <= s0 and f1 > s1:
+        return "buy", "골든크로스 %d/%d" % (b["fast"], b["slow"])
+    if f0 >= s0 and f1 < s1:
+        return "sell", "데드크로스 %d/%d" % (b["fast"], b["slow"])
+    return "hold", "변화 없음"
+
+
+def run(c):
+    b = c["bot"]
+    if not b.get("on"):
+        sys.exit('자동 매매가 꺼져 있어요. config.json 의 "bot": {"on": true} 로 바꾸세요.')
+    sym = b["symbol"].upper()
+    ok, why = live_ok(c)
+    print("자동 매매 시작: %s · 전략 %s · %s" % (sym, b["strategy"], "🔴 실전" if ok else "📝 연습 (" + ", ".join(why) + ")"))
+    print("멈추려면 다른 터미널에서 `python3 barunmom_trader.py stop` 또는 Ctrl+C")
+    pos = load(STATE, {}).get("bot_pos")
+    last_bar = None
+    while True:
+        if os.path.exists(STOP):
+            log("stopped", why="STOP 파일")
+            print("⛔ 비상 정지됨. 자동 매매를 끝냅니다.")
+            return
+        try:
+            c = cfg()
+            closes = upbit_candles(sym, b["interval_min"]) if is_coin(sym) else kis_daily(c, sym)
+            px = closes[-1]
+            sig, why_s = signal(b, closes)
+            if pos and b.get("stop_loss_pct") and px <= pos["px"] * (1 - b["stop_loss_pct"] / 100):
+                sig, why_s = "sell", "손절 -%.1f%%" % b["stop_loss_pct"]
+            if pos and b.get("take_profit_pct") and px >= pos["px"] * (1 + b["take_profit_pct"] / 100):
+                sig, why_s = "sell", "익절 +%.1f%%" % b["take_profit_pct"]
+            bar = len(closes)
+            if sig == "buy" and not pos and bar != last_bar:
+                amt = b["order_krw"] if is_coin(sym) else max(1, int(b["order_krw"] // px))
+                r = order(c, sym, "buy", amt, why_s)
+                if r["kind"] in ("paper", "LIVE"):
+                    pos = {"px": px, "qty": r["qty"]}
+                last_bar = bar
+            elif sig == "sell" and pos:
+                r = order(c, sym, "sell", pos["qty"] if is_coin(sym) else int(pos["qty"]), why_s)
+                if r["kind"] in ("paper", "LIVE"):
+                    s = day_state()
+                    s["pnl"] = s.get("pnl", 0) + (px - pos["px"]) * pos["qty"]
+                    save(STATE, s)
+                    pos = None
+            s = load(STATE, {})
+            s["bot_pos"] = pos
+            save(STATE, s)
+            print("%s %s %s원 · %s · %s" % (now().strftime("%H:%M"), sym, format(round(px), ","), sig, why_s))
+        except Exception as e:  # 네트워크 오류 등은 기록하고 계속
+            log("error", why=str(e)[:300])
+            print("오류(다음 분에 다시):", e)
+        for _ in range(60):
+            if os.path.exists(STOP):
+                break
+            time.sleep(1)
+
+
+# ---------- 명령 ----------
+def main(a):
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return
+    cmd = a[0]
+    if cmd == "init":
+        os.makedirs(HOME, exist_ok=True)
+        os.chmod(HOME, 0o700)
+        if os.path.exists(CFG):
+            print("이미 있어요:", CFG)
+        else:
+            save(CFG, DEFAULT)
+            print("만들었어요:", CFG, "\n이 파일을 열어 키를 붙여 넣으세요 (텍스트 편집기: open -e", CFG + ")")
+        return
+    if cmd == "stop":
+        os.makedirs(HOME, exist_ok=True)
+        open(STOP, "w").write(now().isoformat())
+        log("stop")
+        print("⛔ 비상 정지 켰어요. 자동 매매·진짜 주문이 모두 멈춥니다. 풀려면: resume")
+        return
+    if cmd == "resume":
+        if os.path.exists(STOP):
+            os.remove(STOP)
+        log("resume")
+        print("비상 정지를 풀었어요.")
+        return
+    if cmd == "log":
+        try:
+            lines = open(LOG, encoding="utf-8").read().splitlines()[-20:]
+        except FileNotFoundError:
+            lines = []
+        print("\n".join(lines) or "기록 없음")
+        return
+    c = cfg()
+    if cmd == "status":
+        ok, why = live_ok(c)
+        s = day_state()
+        L = c["limits"]
+        print("모드:", "🔴 실전 (진짜 주문 나감)" if ok else "📝 연습 — " + ", ".join(why))
+        print("업비트 키:", "있음" if c["upbit"]["access_key"] else "없음", "· 한국투자증권 키:", "있음" if c["kis"]["app_key"] else "없음",
+              "(%s)" % ("모의투자 서버" if c["kis"].get("mock", True) else "실전 서버"))
+        print("한도: 1회 %s원 · 하루 %s원 · 하루 손실 %.1f%% · 종목 %s" % (format(L["max_order_krw"], ","), format(L["max_daily_krw"], ","), L["max_daily_loss_pct"], ", ".join(L["allow"])))
+        print("오늘 산 금액: %s원 · 오늘 손익: %s원" % (format(int(s["spent"]), ","), format(int(s.get("pnl", 0)), ",")))
+        print("자동 매매:", "켜짐" if c["bot"].get("on") else "꺼짐", c["bot"]["symbol"], c["bot"]["strategy"])
+        return
+    if cmd == "check":
+        if c["upbit"]["access_key"]:
+            try:
+                acc = upbit_accounts(c)
+                print("업비트 OK — 자산 %d종" % len(acc))
+            except Exception as e:
+                print("업비트 실패:", e)
+        if c["kis"]["app_key"]:
+            try:
+                bal = kis_balance(c)
+                print("한국투자증권 OK — 보유 종목 %d개" % len(bal.get("output1", [])))
+            except Exception as e:
+                print("한국투자증권 실패:", e)
+        return
+    if cmd == "price":
+        sym = a[1].upper()
+        print(sym, format(upbit_price(sym) if is_coin(sym) else kis_price(c, sym), ","), "원")
+        return
+    if cmd in ("buy", "sell"):
+        if len(a) < 3:
+            sys.exit("예: buy KRW-BTC 10000  /  sell 005930 all")
+        order(c, a[1], cmd, a[2] if a[2] == "all" else a[2])
+        return
+    if cmd == "run":
+        run(c)
+        return
+    sys.exit("모르는 명령: " + cmd + " (help 로 목록 보기)")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except KeyboardInterrupt:
+        print("\n멈췄어요.")
+    except RuntimeError as e:
+        sys.exit("오류: %s" % e)

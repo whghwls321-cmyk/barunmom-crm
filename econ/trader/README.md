@@ -1,0 +1,53 @@
+# 바른몸 실제 주문 연결 (맥북용)
+
+**지금은 꺼져 있어요.** 대표님이 키와 한도를 정하고 "켜"라고 하기 전까지는 진짜 주문이 나가지 않습니다.
+
+- 주식: 한국투자증권 Open API (KIS Developers)
+- 코인: 업비트 Open API
+- 파이썬 기본 모듈만 써서 설치할 게 없어요. 맥북에 기본으로 있는 `python3`로 돌아가요.
+- 키는 맥북의 `~/.barunmom-trader/config.json`에만 저장돼요. 웹페이지나 GitHub에는 절대 올라가지 않아요. 파일 권한은 본인만 읽기(600)예요.
+
+## 진짜 주문이 나가는 조건 (세 개 모두 맞아야 함)
+
+1. `config.json`의 `"live": true`. 기본값은 `false`예요.
+2. 실행할 때 앞에 `BARUNMOM_LIVE=YES`를 붙임. 예: `BARUNMOM_LIVE=YES python3 barunmom_trader.py run`
+3. 비상 정지 파일(`~/.barunmom-trader/STOP`)이 없음.
+
+하나라도 아니면 주문은 **연습**으로 기록만 하고 보내지 않아요.
+
+## 한도 (config.json `limits`)
+
+| 항목 | 기본값 | 뜻 |
+|---|---|---|
+| `max_order_krw` | 100,000 | 한 번에 살 수 있는 최대 금액(원) |
+| `max_daily_krw` | 300,000 | 하루에 살 수 있는 최대 금액(원) |
+| `max_daily_loss_pct` | 3.0 | 하루 손실이 이 %에 닿으면 그날은 더 사지 않음 |
+| `allow` | KRW-BTC, KRW-ETH, 005930 | 이 목록에 있는 종목만 주문 |
+
+## 키 만들 때 꼭 지킬 것
+
+- **업비트**: [Open API 관리](https://upbit.com/mypage/open_api_management)에서 "자산 조회", "주문 조회", "주문하기"만 켜요. **"출금하기"는 끕니다.** 허용 IP에는 맥북의 공인 IP를 넣어요.
+- **한국투자증권**: [KIS Developers](https://apiportal.koreainvestment.com/)에서 신청해요. 처음에는 **모의투자** 키로 시험하고(`"mock": true`), 나중에 실전 키로 바꿔요.
+
+## 쓰는 법
+
+```bash
+python3 barunmom_trader.py init        # 설정 파일 만들기
+open -e ~/.barunmom-trader/config.json # 키 붙여 넣기 (대표님이 직접)
+python3 barunmom_trader.py check       # 키가 맞는지 확인 (조회만 함)
+python3 barunmom_trader.py status      # 연습/실전, 한도, 오늘 쓴 돈
+python3 barunmom_trader.py buy KRW-BTC 10000   # 1만 원어치 사기 (설정 전엔 연습)
+python3 barunmom_trader.py run         # 자동 매매 (bot.on=true 일 때)
+python3 barunmom_trader.py stop        # 비상 정지
+```
+
+모든 주문과 막힌 주문은 `~/.barunmom-trader/log.jsonl`에 남아요.
+
+## 자동 매매 (config.json `bot`)
+
+| 항목 | 설명 |
+|---|---|
+| `strategy` | `ma`는 이동평균 골든·데드크로스(`fast`, `slow`로 기간을 정함). `rsi`는 30 아래에서 사고 70 위에서 팔아요. |
+| `interval_min` | 코인 봉 길이(분)예요. 주식은 일봉을 써요. |
+| `order_krw` | 한 번 살 때 쓰는 금액이에요. |
+| `stop_loss_pct`, `take_profit_pct` | 손절과 익절 비율(%)이에요. `0`이면 쓰지 않아요. |
