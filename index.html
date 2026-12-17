@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797474237"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797474388"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -841,6 +841,18 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .ytlogo{font-weight:800;color:#dc2626}.yton{color:#15803d}.ytwait{color:#b45309}
 .ytbar button{border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12.5px}
 .ytset{display:grid;gap:8px;margin:6px 0 10px;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa;font-size:13px}
+.bdtop{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.bdhex{width:230px}.hexs{width:230px;height:230px}
+.bdnow{flex:1;min-width:220px}.bd1{font-size:17px;font-weight:800;margin-bottom:4px}.bdk{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.bdw{background:#fef2f2;color:#b91c1c;border-radius:8px;padding:3px 8px;font-size:12.5px}.bdg{background:#f0fdf4;color:#15803d;border-radius:8px;padding:3px 8px;font-size:12.5px}
+.bddoms{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff7ed;border-radius:10px;padding:8px 10px;font-size:13px}
+.bdv details{margin-top:8px;border:1px solid #e5e7eb;border-radius:10px;padding:6px 10px}.bdv summary{cursor:pointer;font-weight:700}
+.bdn{padding:6px 0;border-top:1px dashed #eee;display:grid;gap:2px}.bdn small{color:#475569}
+.aib.bd{border-color:#fda4af}
+.ntbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.ntbar button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}.ntbar button[aria-pressed=true]{background:#2563eb;color:#fff;border-color:#2563eb}
+.ntw{display:flex;gap:12px;flex-wrap:wrap}.ntc{flex:3;min-width:520px;background:#fff;border:1px solid #e5e7eb;border-radius:12px}.nets{width:100%;height:auto}
+.nts{flex:1;min-width:240px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;font-size:13px;display:grid;gap:4px;align-content:start}.nts small{color:#64748b}
+.nn{cursor:pointer}.nn rect{fill:#eff6ff;stroke:#93c5fd}.nn.sel rect{fill:#2563eb;stroke:#1d4ed8}.nn.sel text{fill:#fff}.nn:hover rect{stroke:#2563eb;stroke-width:2}
+.ne.dim{opacity:.15}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1251,7 +1263,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqs','요청 현황']]],
+ ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -5834,6 +5846,155 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){_di.apply(this,arguments);try{const b=document.querySelector('#box .aibtns [data-aih="ix"]')||document.querySelector('#box .aibtns [data-aih="ai"]');if(!b||document.querySelector('#box [data-aih="pr"]'))return;const mid=b.dataset.mid,d=b.dataset.day;
   b.insertAdjacentHTML('afterend',`<button type="button" class="aib pr" data-aih="pr" data-mid="${esc(mid)}" data-day="${esc(d)}">🔮<b>예측 · 검증</b><small id="aiprs">불러오는 중…</small></button>`);
   Promise.all([njGet(mid),predGet(mid)]).then(()=>{const s=document.getElementById('aiprs');if(!s)return;const P=PRED[mid],st=predStat(mid);s.textContent=P&&P.list?`${P.list.length}개 · ${st.n?'적중 '+st.rate+'%':'검증 전'}`:'예측 없음'})}catch(e){}}},160);
+/* ---------- v5d: 몸 연결 엔진(BODY) — 한 회원의 모든 자료를 하나의 상태로 모아, 변수끼리 서로 영향을 주게 계산. AI 제안·예측·세포 시간표·안전 범위가 이 값을 같이 씀 ---------- */
+const BODY={ver:'연결 엔진 v1 (2026-12-17)',
+ /* 변수 사전: 0~100(높을수록 좋음) 또는 배수. why = 값이 나온 근거 */
+ V:{age:'나이',sleep:'수면',stress:'스트레스',nutr:'영양·식사',acwr:'최근 부하 급증(ACWR)',pain:'통증',ppat:'통증 반복 부위',fear:'두려움·불안',mood:'자신감·재미',freq:'수업 빈도',rec:'회복 속도',stage:'학습 단계',rom:'가동성',str:'근력',endu:'지구력',life:'생활(좌식·업무)',ill:'치료·질환'},
+ /* 연결망(화살표): [원인, 결과, 방향(+좋아짐/−나빠짐), 기본 세기, 설명, 근거] — 회원 자료가 쌓이면 세기를 회원별로 다시 계산 */
+ E:[['sleep','rec',+1,.8,'잠이 부족하면 단백질 합성·성장호르몬 분비가 줄어 회복이 늦어요','Dattilo 2011 Med Hypotheses; Fullagar 2015 Sports Med'],
+  ['sleep','pain',+1,.6,'수면 부족은 통증 민감도를 높여요','Finan 2013 J Pain'],
+  ['stress','rec',-1,.6,'스트레스(코르티솔)가 높으면 근력 회복이 늦어요','Stults-Kolehmainen 2014 J Strength Cond Res'],
+  ['stress','pain',-1,.5,'스트레스는 통증을 키우고 오래가게 해요','Vachon-Presseau 2013 Brain'],
+  ['nutr','rec',+1,.5,'단백질·에너지가 부족하면 근육 회복이 느려요','Morton 2018 BJSM'],
+  ['acwr','pain',-1,.7,'최근 1주 부하가 지난 4주 평균의 1.5배를 넘으면 다칠 위험이 커져요','Gabbett 2016 BJSM'],
+  ['acwr','rec',-1,.5,'갑자기 늘린 부하는 근육통(DOMS)을 길게 만들어요','Cheung 2003 Sports Med'],
+  ['freq','rec',+1,.4,'같은 동작을 자주 하면 근육통이 줄어요(반복 효과)','McHugh 2003 Scand J Med Sci Sports'],
+  ['freq','stage',+1,.6,'간격이 짧을수록 동작 학습이 잘 남아요','Shea 2000 J Mot Behav (분산 연습)'],
+  ['pain','fear',-1,.6,'통증이 이어지면 움직임을 피하고 두려움이 커져요','Vlaeyen & Linton 2000 Pain'],
+  ['fear','str',-1,.4,'두려움이 크면 힘을 다 못 써요(보호 반응)','Lethem 1983; Vlaeyen 2012'],
+  ['mood','stage',+1,.5,'자신감·재미가 있으면 학습이 빨라요','Wulf & Lewthwaite 2016 OPTIMAL 이론'],
+  ['stage','rom',+1,.3,'동작을 정확히 하면 가동범위를 더 쓰게 돼요','Wulf 2013 (운동 학습)'],
+  ['rom','pain',+1,.3,'가동성이 좋아지면 특정 부위에 몰리는 부담이 줄어요','Sahrmann 2002'],
+  ['str','pain',+1,.4,'근력이 오르면 관절 통증이 줄어드는 경우가 많아요','Fransen 2015 Cochrane (무릎)'],
+  ['str','endu',+1,.3,'근력 기반이 있어야 오래 버틸 수 있어요','ACSM 2009'],
+  ['rec','endu',+1,.4,'회복이 빨라야 다음 수업에서 더 할 수 있어요','Kellmann 2018 IJSPP'],
+  ['age','rec',-1,.4,'나이가 들수록 근육 회복·합성이 느려져요','Fell & Williams 2008'],
+  ['ill','rec',-1,.8,'치료 중·직후엔 회복력이 크게 떨어져요','Campbell 2019 ACSM 암 운동 지침'],
+  ['life','ppat',-1,.4,'오래 앉아 일하면 목·허리 통증이 반복되기 쉬워요','Hanna 2019 (좌식과 요통)'],
+  ['ppat','fear',-1,.3,'같은 부위가 반복해서 아프면 그 동작을 피하게 돼요','Vlaeyen & Linton 2000'],
+  ['rec','acwr',0,.3,'회복이 빠를수록 부하를 올려도 되는 폭이 커져요','Gabbett 2016']],
+ txt(mid){const n=NJ[mid];return n&&n.ses?n.ses:[]},
+ state(mid){const m=S.members[mid]||{},sv=svOf(m),ses=BODY.txt(mid),V={},W=(k,v,why,src)=>{if(v==null||isNaN(v))return;V[k]={v:Math.round(Math.max(0,Math.min(100,v))),why,src}};
+   const A=(re)=>{let c=0,last=null;ses.slice(0,6).forEach(s=>{const t=[].concat(s.state||[],s.cause||[],s.fb||[]).join(' ');if(re.test(t)){c++;last=last||{d:s.d,q:(t.match(new RegExp('.{0,24}'+re.source+'.{0,24}'))||[''])[0]}}});return{c,last}};
+   const by=parseInt(String(m.birth||((sv&&sv.q)?sv.a[sv.q.findIndex(q=>/생년/.test(q))]:'')||'').slice(0,4));if(by>1900){const age=2026-by;W('age',100-Math.max(0,age-25)*1.4,`${age}세`,'회원 정보·설문')}
+   let sl=null,st=null;if(sv&&sv.q){const i=sv.q.findIndex(q=>/잠을/.test(q)),k=parseInt((sv.a||[])[i]);if(k)sl=[100,95,75,50,25][k];const j=sv.q.findIndex(q=>/스트레스 정도/.test(q)),s=parseInt((sv.a||[])[j]);if(s)st=[100,95,75,45,20][s]}
+   const a1=A(/잠을? ?(못|설)|수면 ?(부족|문제)|새벽 ?[2-4]시|피곤|피로/);W('sleep',(sl!=null?sl:75)-a1.c*12,a1.c?`최근 일지 ${a1.c}회 언급${a1.last?' · '+a1.last.d+' "'+a1.last.q+'"':''}`:sl!=null?'설문 답':'자료 적음(기본값)',a1.c?'노션 일지':'설문');
+   const a2=A(/스트레스|과로|업무 강도|야근|바쁘/);W('stress',(st!=null?st:75)-a2.c*12,a2.c?`최근 일지 ${a2.c}회 언급${a2.last?' · '+a2.last.d:''}`:st!=null?'설문 답':'자료 적음(기본값)','설문·노션');
+   const a3=A(/식사|굶|다이어트|단백질|밥을? ?(못|안)|입맛|식욕/);if(a3.c)W('nutr',70-a3.c*10+(A(/단백질/).c?10:0),`일지 ${a3.c}회 식사 관련 언급${a3.last?' · '+a3.last.d:''}`,'노션 일지');
+   const a4=A(/항암|입원|대상포진|수술|시술|치료 중/);if(a4.c)W('ill',100-a4.c*25,`일지 ${a4.c}회 치료·질환 언급${a4.last?' · '+a4.last.d:''}`,'노션 일지');
+   const a5=A(/두렵|두려|불안|무서|또 다칠|겁/);const a6=A(/자신감|재미|즐거|의지|해냈|성공|좋아졌/);W('fear',85-a5.c*15,a5.c?`일지 ${a5.c}회 두려움 언급`:'두려움 언급 없음','노션 일지');if(ses.length)W('mood',55+a6.c*10,`일지 ${a6.c}회 긍정 반응`,'노션 일지');
+   if(sv&&sv.q){const i=sv.q.findIndex(q=>/직업|업무|하루.*앉/.test(q));const a=String((sv.a||[])[i]||'');if(a)W('life',/사무|앉|컴퓨터|운전|개발|디자인/.test(a)?45:70,`설문 "${a.slice(0,20)}"`,'설문')}
+   /* 부하: 최근 7일 vs 28일 평균(ACWR) — 레슨 기록 부하(RPE×분), 없으면 수업 횟수 */
+   const L=typeof mlHist==='function'?mlHist(mid):[],t=today(),d7=IX.add(t,-7),d28=IX.add(t,-28);let a7=0,a28=0,ok=false;L.forEach(x=>{if(x.load!=null&&x.r.date){ok=true;if(x.r.date>d7)a7+=x.load;if(x.r.date>d28)a28+=x.load}});
+   let cnt7=0,cnt28=0;try{Object.entries(S.sched||{}).forEach(([d,v])=>{if(d>d28&&d<=t)(v.items||[]).forEach(it=>(it.bk||[]).forEach(b=>{if(b.m===mid&&b.st!=='취소'){cnt28++;if(d>d7)cnt7++}}))})}catch(e){}
+   const ac=ok&&a28?a7/(a28/4):cnt28?cnt7/(cnt28/4):null;if(ac!=null){V.acwr={v:Math.round(Math.max(0,100-Math.max(0,ac-1)*120-Math.max(0,.6-ac)*60)),raw:+ac.toFixed(2),why:`최근 1주 ${ok?'부하':'수업'}가 4주 평균의 ${ac.toFixed(2)}배 (0.8~1.3이 안전, 1.5 넘으면 위험)`,src:ok?'레슨 기록 RPE×분':'스케줄'}}
+   W('freq',Math.min(100,cnt28/8*100),`최근 4주 수업 ${cnt28}회`,'스케줄');
+   /* 회복 지수(IX)에서 영역 값 이어받기 */
+   try{const R=IX.run(mid),s=R.series[R.series.length-1];if(s){const g=k=>s.dom[k]&&s.dom[k].v;if(g('P')!=null)W('pain',g('P'),'최근 통증 점수(100=통증 없음)','회복 지수');if(g('M')!=null)W('rom',g('M'),'최근 ROM %','회복 지수');if(g('S')!=null)W('str',g('S'),'최근 MMT','회복 지수');if(g('K')!=null)W('stage',g('K'),'학습 단계','회복 지수');
+     const p=R.preds[R.preds.length-1];if(p)W('rec',60+p.slope*40,`회복 지수 기울기 ${p.slope>0?'+':''}${(p.slope||0).toFixed(2)}/주`,'회복 지수')}}catch(e){}
+   const pts=IX.points(mid);const rgc={};pts.slice(-10).forEach(p=>(p.ev||[]).forEach(([,t])=>{Object.entries(IX.rg).forEach(([r,re])=>{if(re.test(t))rgc[r]=(rgc[r]||0)+1})}));
+   const top=Object.entries(rgc).sort((a,b)=>b[1]-a[1])[0];if(top)W('ppat',100-top[1]*15,`${top[0]} ${top[1]}회 반복`,'일지·기록');
+   const vm=pts.slice(-6).map(p=>p.vol.min).filter(x=>x),vr=pts.slice(-6).map(p=>p.vol.reps).filter(x=>x);if(vm.length||vr.length)W('endu',Math.min(100,(Math.max(0,...vm)/60*60)+(Math.max(0,...vr)/150*40)),`최근 최대 ${Math.max(0,...vm)}분 · ${Math.max(0,...vr)}회`,'레슨 기록·일지');
+   const D=BODY.doms(mid);if(D.n)W('rec',(V.rec?V.rec.v*0.5:30)+Math.max(0,100-D.avg*20)*0.5,`근육통 평균 ${D.avg.toFixed(1)}일 (${D.n}회 기록)`+(V.rec?' + 회복 지수':''),'일지 근육통');
+   return V},
+ /* 전파: 각 결과 변수에 원인 변수가 얼마나 영향을 줬는지(기준 70에서 벗어난 만큼 × 세기) */
+ flow(mid,V){V=V||BODY.state(mid);const out={};BODY.E.forEach(([a,b,s,w,why,ref])=>{if(!V[a]||!s)return;const dv=(V[a].v-70)/30*s*w*(BODY.pw(mid,a,b)||1);(out[b]=out[b]||[]).push({a,b,s,w,dv:+dv.toFixed(2),why,ref})});return out},
+ /* 회원별 연결 세기 자동 발견: 날짜별 영역 점수에서 A가 낮던 다음 기록에 B가 어떻게 변했는지 상관 */
+ learn(mid){try{const S2=IX.run(mid).series;if(S2.length<6)return[];const keys=['P','M','S','L','K','W','F'],out=[];
+   keys.forEach(a=>keys.forEach(b=>{if(a===b)return;const xs=[],ys=[];for(let i=0;i<S2.length-1;i++){const x=S2[i].dom[a],y0=S2[i].dom[b],y1=S2[i+1].dom[b];if(x&&x.fresh&&y0&&y1){xs.push(x.v);ys.push(y1.v-y0.v)}}
+     if(xs.length<5)return;const mx=xs.reduce((p,c)=>p+c,0)/xs.length,my=ys.reduce((p,c)=>p+c,0)/ys.length;let sxy=0,sx=0,sy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sx+=(x-mx)**2;sy+=(ys[i]-my)**2});const r=sx&&sy?sxy/Math.sqrt(sx*sy):0;
+     if(Math.abs(r)>=.5)out.push({a,b,r:+r.toFixed(2),n:xs.length})}));return out.sort((x,y)=>Math.abs(y.r)-Math.abs(x.r)).slice(0,6)}catch(e){return[]}},
+ pw(mid,a,b){return 1},
+ /* 근육통(DOMS) 개인 기준치: 일지에서 "근육통/알배김/뻐근 + 기간" 찾아 그 전 수업 강도와 짝짓기 */
+ doms(mid){const ses=BODY.txt(mid),L=[],DW={'하루':1,'1일':1,'이틀':2,'2일':2,'사흘':3,'3일':3,'나흘':4,'4일':4,'5일':5,'6일':6,'일주일':7,'7일':7,'일주':7};
+   ses.forEach(s=>{const t=[].concat(s.state||[],s.fb||[]).join(' ');const m=t.match(/(근육통|알이? ?배|알배|뻐근|땡기|당기|DOMS)/);if(!m)return;const w=t.match(/(하루|1일|이틀|2일|사흘|3일|나흘|4일|5일|6일|일주일|7일|일주)/);
+     const hi=/심하|많이|엄청|계단|못 ?걷/.test(t),lo=/약간|조금|살짝|가볍/.test(t);const ex=(s.ex||[]).join(' ');const rpe=(ex.match(/RPE\s*(\d+)/i)||[])[1];
+     L.push({d:s.d,days:w?DW[w[1]]:hi?3:lo?1:2,inten:hi?'강':lo?'약':'중',rpe:rpe?+rpe:null,q:(t.match(/.{0,20}(근육통|알이? ?배|알배|뻐근|땡기|당기).{0,24}/)||[''])[0],src:w?'기간 언급':'기간 추정'})});
+   lrOf(mid).forEach(([,r])=>{if(r.nd==='up3'||r.nd==='up1')L.push({d:r.date,days:r.nd==='up3'?3:2,inten:r.nd==='up3'?'강':'중',rpe:typeof mlRpe==='function'?mlRpe(r):null,q:'다음 날 통증 늘어남(레슨 기록)',src:'레슨 기록'})});
+   const n=L.length,avg=n?L.reduce((a,b)=>a+b.days,0)/n:0;return{L:L.sort((a,b)=>(b.d||'').localeCompare(a.d||'')),n,avg}},
+ /* RPE별 근육통 예측 범위(일): 문헌 기준(24~72시간 정점, 5~7일 소실) × 개인 보정 */
+ domsPred(mid){const D=BODY.doms(mid),F=typeof BIO!=='undefined'?BIO.factor(mid):{f:1,why:[]},V=BODY.state(mid);const base={5:[0,1],7:[1,2],8:[2,3],9:[2,4]};
+   let k=F.f;const why=[...F.why];if(D.n){const exp=D.L.reduce((a,b)=>a+(b.rpe>=9?3:b.rpe>=8?2.5:b.rpe>=6?1.5:2),0)/D.n,ratio=Math.max(.6,Math.min(1.8,D.avg/exp));k*=ratio;why.push(`이 회원 실제 근육통 ${D.avg.toFixed(1)}일 ÷ 일반 예상 ${exp.toFixed(1)}일 = ×${ratio.toFixed(2)}`)}
+   if(V.acwr&&V.acwr.raw>1.3){k*=1.15;why.push(`최근 부하 급증(${V.acwr.raw}배) ×1.15`)}
+   const half=D.n>=4?.5:D.n>=1?1:1.5;return{k:+k.toFixed(2),why,n:D.n,rows:Object.entries(base).map(([r,[a,b]])=>({rpe:+r,lo:Math.max(0,Math.round((a*k-half/2)*2)/2),hi:Math.round((b*k+half/2)*2)/2}))}},
+ /* 육각형 능력: 근력·지구력·유연성·협응·균형·회복력 (+ 통증 자유도, 마음) */
+ hex(mid){const V=BODY.state(mid),ses=BODY.txt(mid),tx=ses.slice(0,8).map(s=>[].concat(s.state||[],s.fb||[],s.ex||[]).join(' ')).join(' ');const C=k=>V[k]?V[k].v:null;
+   const bal=(()=>{const p=(tx.match(/균형|밸런스|한 ?발|외발/g)||[]).length;if(!p)return null;const neg=(tx.match(/흔들|비틀|불안정|넘어/g)||[]).length;return Math.max(20,Math.min(95,65+p*4-neg*8))})();
+   const coo=(()=>{const st=C('stage'),p=(tx.match(/협응|타이밍|리듬|연결|자연스러/g)||[]).length;if(st==null&&!p)return null;return Math.min(100,(st!=null?st:50)*0.7+p*6)})();
+   const ax=[['근력',C('str'),'MMT 평균'],['지구력',C('endu'),'최근 최대 시간·횟수'],['유연성',C('rom'),'ROM %'],['협응',coo,'학습 단계 + 일지 협응 표현'],['균형',bal,'일지 균형 표현(흔들림은 감점)'],['회복력',C('rec'),'회복 지수 기울기 + 근육통 기간']];
+   return ax.map(([n,v,how])=>({n,v:v==null?null:Math.round(v),how}))},
+ /* 다음 행동: 가장 낮은 축(안전할 때) 넓히기, 걱정되는 변수 먼저 */
+ plan(mid){const V=BODY.state(mid),H=BODY.hex(mid),F=BODY.flow(mid,V),out={worry:[],good:[],next:[]};
+   Object.entries(V).forEach(([k,o])=>{if(o.v<50)out.worry.push({k,t:BODY.V[k]+' '+o.v,why:o.why});else if(o.v>=80&&['str','rom','endu','stage','mood','rec'].includes(k))out.good.push({k,t:BODY.V[k]+' '+o.v,why:o.why})});
+   const safe=!(V.pain&&V.pain.v<40)&&!(V.ill&&V.ill.v<60)&&!(V.acwr&&V.acwr.v<50);const hv=H.filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+   if(V.acwr&&V.acwr.v<50)out.next.push({t:'이번 주는 부하를 늘리지 말고 유지',why:V.acwr.why,ref:'Gabbett 2016 BJSM'});
+   if(V.sleep&&V.sleep.v<55)out.next.push({t:'수업 강도 RPE 6~7로, 수면 먼저 확인',why:V.sleep.why,ref:'Fullagar 2015'});
+   if(V.ill&&V.ill.v<60)out.next.push({t:'유지가 목표: 짧고 가볍게, 피로도 매번 확인',why:V.ill.why,ref:'Campbell 2019 ACSM'});
+   if(safe&&hv.length)out.next.push({t:`${hv[0].n} 범위를 조금 넓히기 (지금 ${hv[0].v})`,why:`육각형에서 가장 낮은 축 · ${hv[0].how}`,ref:'약한 고리부터(점진적 과부하, ACSM 2009)'});
+   if(!hv.length)out.next.push({t:'다음 수업에 ROM·MMT·RPE를 한 번 기록하기',why:'육각형을 그릴 자료가 아직 없어요',ref:'자료 부족'});
+   return{...out,V,H,F}}};
+/* 다른 기능과 연결: 세포 시간표 배수, AI 제안에 몸 연결 결과 더하기 */
+setTimeout(function(){
+ if(typeof BIO!=='undefined'){const _f=BIO.factor;BIO.factor=function(mid){const r=_f.call(BIO,mid);try{const V=BODY.state(mid);if(V.acwr&&V.acwr.raw>1.5){r.f=+(r.f*1.1).toFixed(2);r.why.push('최근 부하 급증 ×1.1')}if(V.nutr&&V.nutr.v<55){r.f=+(r.f*1.08).toFixed(2);r.why.push('식사 부족 언급 ×1.08')}}catch(e){}return r}}
+ const _as=aiSuggest;aiSuggest=function(mid){const L=_as.apply(this,arguments)||[];try{const P=BODY.plan(mid),V=P.V;
+   if(V.acwr&&V.acwr.raw>1.5)L.unshift({lv:'권함',t:'이번 주 부하 유지',now:V.acwr.why,p:'무게·횟수·시간을 늘리지 말고 지난주 수준으로',exp:'다칠 위험과 근육통 기간이 줄어요',h:'최근 부하가 갑자기 늘었어요',ev:[{src:'계산',d:today(),q:V.acwr.why}],why:'부하가 평소의 1.5배를 넘으면 부상 위험이 커진다는 연구가 있어요',ref:'Gabbett 2016 BJSM'});
+   const D=BODY.domsPred(mid);if(D.n)L.push({lv:'참고',t:`근육통 예상: RPE 8이면 ${D.rows[2].lo}~${D.rows[2].hi}일`,now:`이 회원 근육통 기록 ${D.n}회`,p:'다음 수업 강도를 정할 때 이 범위를 참고',exp:'다음 수업 전에 회복될 강도를 고를 수 있어요',h:'이 회원의 근육통 기준치',ev:BODY.doms(mid).L.slice(0,3).map(x=>({src:x.src==='레슨 기록'?'레슨 기록':'노션',d:x.d,q:x.q})),why:D.why.join(' · '),ref:'Cheung 2003 Sports Med; McHugh 2003'})}catch(e){}return L}
+},200);
+/* 회원 화면(일정 창 오버레이) 탭: 🫀 몸 연결 */
+const hexSvg=(H,sz)=>{sz=sz||220;const c=sz/2,R=sz/2-34,n=H.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*v/100;return[c+r*Math.cos(a),c+r*Math.sin(a)]};
+  const ring=v=>H.map((_,i)=>pt(i,v).join(',')).join(' ');const poly=H.map((h,i)=>pt(i,h.v==null?0:h.v).join(',')).join(' ');
+  return `<svg viewBox="0 0 ${sz} ${sz}" class="hexs">${[25,50,75,100].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="#e5e7eb"/>`).join('')}<polygon points="${poly}" fill="rgba(37,99,235,.18)" stroke="#2563eb" stroke-width="2"/>
+   ${H.map((h,i)=>{const[x,y]=pt(i,118);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="${h.v==null?'#9ca3af':'#111827'}">${esc(h.n)} ${h.v==null?'–':h.v}</text>`}).join('')}</svg>`};
+function bodyView(mid){const P=BODY.plan(mid),D=BODY.domsPred(mid),DL=BODY.doms(mid),lr=BODY.learn(mid),V=P.V;
+  const one=P.next[0];const nm=k=>BODY.V[k]||IX.N[k]||k;
+  const flows=Object.entries(P.F).map(([b,arr])=>({b,arr:arr.filter(x=>Math.abs(x.dv)>=.1).sort((x,y)=>Math.abs(y.dv)-Math.abs(x.dv))})).filter(x=>x.arr.length);
+  return `<div class="bdv"><div class="bdtop"><div class="bdhex">${hexSvg(P.H)}</div><div class="bdnow"><div class="bd1">${one?'👉 '+esc(one.t):''}</div><small>${one?esc(one.why):''}</small>
+   <div class="bdk">${P.worry.slice(0,3).map(w=>`<span class="bdw">⚠ ${esc(w.t)}</span>`).join('')}${P.good.slice(0,3).map(w=>`<span class="bdg">✓ ${esc(w.t)}</span>`).join('')}</div>
+   ${D.n||DL.n===0?`<div class="bddoms"><b>💢 근육통 예상</b>${D.rows.map(r=>`<span>RPE ${r.rpe}: <b>${r.lo}~${r.hi}일</b></span>`).join('')}</div>`:''}</div></div>
+   <details><summary>다음 할 것 전체 (${P.next.length})</summary>${P.next.map(x=>`<div class="bdn"><b>${esc(x.t)}</b><small>${esc(x.why)} · 근거: ${esc(x.ref)}</small></div>`).join('')}</details>
+   <details><summary>육각형 계산 방법</summary>${P.H.map(h=>`<div class="bdn"><b>${esc(h.n)} ${h.v==null?'자료 없음':h.v}</b><small>${esc(h.how)}</small></div>`).join('')}</details>
+   <details><summary>근육통 기준치 (${DL.n}회 기록 · 개인 배수 ×${D.k})</summary><p class="note">근육통은 보통 24~72시간에 가장 심하고 5~7일 안에 사라져요(Cheung 2003). 같은 운동을 반복하면 줄어요(McHugh 2003). 범위는 기록이 쌓일수록 좁아져요.</p>${D.why.length?`<small>${esc(D.why.join(' · '))}</small>`:''}${DL.L.slice(0,8).map(x=>`<div class="bdn"><b>${esc(x.d||'')} · ${x.days}일 · ${x.inten}${x.rpe?' · RPE '+x.rpe:''}</b><small>"${esc(x.q)}" (${esc(x.src)})</small></div>`).join('')||'<small>노션 일지에 "근육통 이틀" 처럼 기간을 적으면 기준치가 생겨요.</small>'}</details>
+   <details><summary>모든 변수와 근거 (${Object.keys(V).length})</summary>${Object.entries(V).map(([k,o])=>`<div class="bdn"><b>${esc(nm(k))} ${o.v}</b><small>${esc(o.why)} · ${esc(o.src)}</small></div>`).join('')}</details>
+   <details><summary>연결: 무엇이 무엇에 영향을 주는지</summary>${flows.map(f=>`<div class="bdn"><b>→ ${esc(nm(f.b))}</b>${f.arr.map(x=>`<small>${x.dv>0?'🟢':'🔴'} ${esc(nm(x.a))} (${x.dv>0?'+':''}${x.dv}) ${esc(x.why)} — ${esc(x.ref)}</small>`).join('')}</div>`).join('')||'<small>아직 계산할 자료가 적어요.</small>'}
+    ${lr.length?`<div class="bdn"><b>이 회원 자료에서 찾은 연결</b>${lr.map(x=>`<small>${esc(IX.N[x.a])} 점수가 ${x.r>0?'높으면':'낮으면'} 다음 기록에서 ${esc(IX.N[x.b])}가 ${x.r>0?'좋아짐':'좋아짐'} (상관 ${x.r}, ${x.n}쌍)</small>`).join('')}</div>`:''}<p class="note">의학적 진단이 아니에요. 연결 세기는 연구 결과에서 시작해 이 회원 기록으로 조정돼요. ${BODY.ver}</p></details></div>`}
+setTimeout(function(){const _tab=aipTab;aipTab=async function(t){if(t!=='bd')return _tab(t);AIP.tab='bd';const mid=AIP.mid;aipShow('<div class="lrempty">계산 중…</div>');await njGet(mid);let h;try{h=bodyView(mid)}catch(e){h='<div class="lrempty">'+esc(e.message)+'</div>'}aipShow(h)};
+ const _show=aipShow;aipShow=function(html,cls){_show(html,cls);const t=document.querySelector('#aip .aipt');if(t&&!t.querySelector('[data-aip="bd"]')){const a=t.querySelector('[data-aip="pr"]')||t.querySelector('[data-aip="ai"]');a.insertAdjacentHTML('afterend',`<button type="button" data-aip="bd" aria-pressed="${AIP.tab==='bd'}">🫀 몸 연결 · 육각형</button>`)}}},90);
+setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){_di.apply(this,arguments);try{const b=document.querySelector('#box .aibtns [data-aih="pr"]')||document.querySelector('#box .aibtns [data-aih="ai"]');if(!b||document.querySelector('#box [data-aih="bd"]'))return;const mid=b.dataset.mid,d=b.dataset.day;
+  b.insertAdjacentHTML('afterend',`<button type="button" class="aib bd" data-aih="bd" data-mid="${esc(mid)}" data-day="${esc(d)}">🫀<b>몸 연결 · 육각형</b><small id="aibds">계산 중…</small></button>`);
+  njGet(mid).then(()=>{const s=document.getElementById('aibds');if(!s)return;try{const D=BODY.domsPred(mid),P=BODY.plan(mid);s.textContent=(P.next[0]?P.next[0].t.slice(0,18):'')+(D.n?` · 근육통 RPE8 ${D.rows[2].lo}~${D.rows[2].hi}일`:'')}catch(e){s.textContent=''}})}catch(e){}}},140);
+
+/* ---------- 연결망 지도: 기능끼리, 몸 변수끼리 무엇이 연결돼 있는지 화살표로 (대표 전용) ---------- */
+const NET={lay:'fn',sel:null,mid:''};
+const NET_FN={nodes:[['lrec','📝 레슨 기록',140,90,'VAS·ROM·MMT·운동·RPE·사진·영상','sched'],['sv','🧠 메타인지(설문)',140,230,'구글폼 사전설문, 상담사 대리 작성','cust'],['nj','📓 노션 일지',140,370,'트레이너 레슨일지(읽기만), 매일 밤 자동 반영','sched'],['rec','🎙 상담 녹음',140,500,'첫 방문 상담 음성 → 7칸 요약','leads'],['bc','🔄 바디코디·스케줄',140,620,'예약·출결·수업 빈도','sched'],
+  ['body','🫀 몸 연결 엔진',470,330,'모든 자료를 하나의 상태로 모아 변수끼리 영향 계산',null],['ix','📈 회복 지수',470,110,'7개 영역 점수 + 범위 예측 + 자기 보정','sched'],['bio','🧬 세포·분자 시간표',470,560,'단백질 합성~콜라겐·뼈 재형성 시간 × 개인 배수','sched'],
+  ['ai','🤖 AI 제안',800,90,'지금·할 것·하면·이유·근거, 3초 카드','sched'],['pr','🔮 예측·검증',800,220,'✅맞음 〰애매 ❌틀림 → 틀린 이유 분석·폭 조정','sched'],['mx','🧬 다학제 가설',800,350,'놓친 원인 10개, 진료과 권고','sched'],['ml','📊 다음 범위',800,470,'RPE·부하·간격 안전 범위, 선생님 승인','sched'],['hex','⬡ 육각형·근육통',800,600,'능력 6축, RPE별 근육통 예상','sched'],['mb','📱 회원 화면',1080,330,'회원이 보는 한눈에 보기(공개는 대표가 켬)','set']],
+ edges:[['lrec','ix','통증·ROM·MMT·RPE'],['nj','ix','통증·피로·두려움 문장'],['sv','ix','수면·스트레스·자기점수'],['lrec','body','부하(RPE×분)'],['nj','body','수면·식사·치료·감정'],['sv','body','나이·직업·생활'],['bc','body','수업 빈도·부하 급증'],['rec','sv','상담 내용'],['ix','body','영역 점수·기울기'],
+  ['body','bio','개인 회복 배수'],['body','ai','부하·근육통 제안'],['body','hex','6축 능력'],['ix','pr','범위 예측'],['bio','pr','세포 반응 시점'],['pr','bio','피드백 보정(cal)'],['pr','ix','틀린 이유 → 가중치'],['nj','ai','인용 근거'],['sv','mx','설문 증상'],['nj','mx','일지 증상'],['mx','ai','위험 신호'],['lrec','ml','직전 기록'],['body','ml','안전 범위 조정'],['ai','mb','공개 시'],['hex','mb','공개 시']]};
+function netNodesBody(){const P=[['sleep',120,120],['stress',120,260],['nutr',120,400],['age',120,540],['ill',120,660],['life',330,620],['acwr',330,80],['freq',330,330],['rec',560,180],['pain',560,420],['fear',780,520],['mood',780,90],['stage',780,250],['rom',1000,300],['str',1000,440],['endu',1000,160],['ppat',780,660]];
+  return P.map(([k,x,y])=>[k,BODY.V[k],x,y,'',null])}
+function netSvg(){const body=NET.lay==='body',N=body?netNodesBody():NET_FN.nodes,E=body?BODY.E.filter(e=>e[2]).map(e=>[e[0],e[1],e[4],e]):NET_FN.edges;const pos={};N.forEach(n=>pos[n[0]]=n);
+  let V={},F={};if(body&&NET.mid){try{V=BODY.state(NET.mid);F=BODY.flow(NET.mid,V)}catch(e){}}
+  const dvOf=(a,b)=>{const L=F[b]||[];const x=L.find(x=>x.a===a);return x?x.dv:null};
+  const ed=E.map(([a,b,lab,e])=>{const A=pos[a],B=pos[b];if(!A||!B)return'';const dx=B[2]-A[2],dy=B[3]-A[3],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,x1=A[2]+ux*62,y1=A[3]+uy*24,x2=B[2]-ux*66,y2=B[3]-uy*28;
+    const on=NET.sel&&(NET.sel===a||NET.sel===b),dv=body?dvOf(a,b):null,neg=body&&e&&e[2]<0,col=dv!=null?(dv>=0?'#16a34a':'#dc2626'):neg?'#f87171':'#94a3b8',w=dv!=null?1.5+Math.min(4,Math.abs(dv)*6):on?2.5:1.4;
+    return `<g class="ne${on?' on':''}${NET.sel&&!on?' dim':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'#2563eb':col}" stroke-width="${w}" marker-end="url(#ar${on?'b':''})"/>${(on||!NET.sel)&&!body?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-4}" text-anchor="middle" font-size="10.5" fill="#475569">${esc(lab)}</text>`:''}</g>`}).join('');
+  const nd=N.map(([k,l,x,y])=>{const v=V[k];return `<g class="nn${NET.sel===k?' sel':''}" data-nn="${k}" transform="translate(${x},${y})"><rect x="-60" y="-22" width="120" height="44" rx="12"/><text y="${v?-3:4}" text-anchor="middle" font-size="12.5" font-weight="700">${esc(l)}</text>${v?`<text y="13" text-anchor="middle" font-size="11" fill="${v.v<50?'#dc2626':v.v>=80?'#16a34a':'#475569'}">${v.v}</text>`:''}</g>`}).join('');
+  return `<svg viewBox="0 0 1160 720" class="nets"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#94a3b8"/></marker><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker></defs>${ed}${nd}</svg>`}
+function netSide(){const k=NET.sel;if(!k)return `<p class="note">상자를 누르면 무엇이 들어오고 나가는지 보여요.${NET.lay==='body'?' 회원을 고르면 그 회원의 값과 연결 세기(굵기·색)로 바뀌어요.':''}</p>`;
+  if(NET.lay==='fn'){const n=NET_FN.nodes.find(x=>x[0]===k);const ins=NET_FN.edges.filter(e=>e[1]===k),outs=NET_FN.edges.filter(e=>e[0]===k),nm=id=>(NET_FN.nodes.find(x=>x[0]===id)||[])[1];
+    return `<h3>${esc(n[1])}</h3><p>${esc(n[4])}</p><b>들어오는 것</b>${ins.map(e=>`<div>← ${esc(nm(e[0]))}: ${esc(e[2])}</div>`).join('')||'<div>-</div>'}<b>나가는 것</b>${outs.map(e=>`<div>→ ${esc(nm(e[1]))}: ${esc(e[2])}</div>`).join('')||'<div>-</div>'}${n[5]?`<button class="pri" data-go="${n[5]}">이 기능으로 가기</button>`:''}`}
+  const ins=BODY.E.filter(e=>e[1]===k&&e[2]),outs=BODY.E.filter(e=>e[0]===k&&e[2]);let v=null;try{if(NET.mid)v=BODY.state(NET.mid)[k]}catch(e){}
+  return `<h3>${esc(BODY.V[k])}${v?' · '+v.v:''}</h3>${v?`<p>${esc(v.why)} (${esc(v.src)})</p>`:''}<b>영향을 주는 것</b>${ins.map(e=>`<div>${e[2]>0?'🟢':'🔴'} ${esc(BODY.V[e[0]])} → ${esc(e[4])}<small> ${esc(e[5])}</small></div>`).join('')||'<div>-</div>'}<b>영향을 받는 것</b>${outs.map(e=>`<div>${e[2]>0?'🟢':'🔴'} → ${esc(BODY.V[e[1]])}: ${esc(e[4])}<small> ${esc(e[5])}</small></div>`).join('')||'<div>-</div>'}`}
+SHELL.netmap=()=>`<div class="head"><div><h1>연결망 지도</h1><div class="sub">CRM의 기능과 몸의 변수가 어떻게 이어져 있는지 화살표로 보여 줘요. 한 곳의 자료가 바뀌면 화살표를 따라 다른 계산이 같이 바뀌어요.</div></div></div><div id="nt-body"></div>`;
+BIND.netmap=()=>{};
+RENDER.netmap=async()=>{const b=document.getElementById('nt-body');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
+  if(NET.lay==='body'&&NET.mid)await njGet(NET.mid);
+  const ms=Object.entries(S.lrec||{}).map(([,r])=>r.mid);const idx=await njIndex();const ids=[...new Set(ms.concat(Object.keys(idx||{})))].filter(id=>S.members[id]);
+  b.innerHTML=`<div class="ntbar"><button type="button" data-ntl="fn" aria-pressed="${NET.lay==='fn'}">⚙ 기능 연결</button><button type="button" data-ntl="body" aria-pressed="${NET.lay==='body'}">🫀 몸 변수 연결</button>${NET.lay==='body'?`<select id="nt-m"><option value="">회원 고르기(선택)</option>${ids.map(id=>`<option value="${esc(id)}" ${NET.mid===id?'selected':''}>${esc(S.members[id].name)}</option>`).join('')}</select><span class="note">🟢 좋아지게 · 🔴 나빠지게 · 굵을수록 이 회원에게 영향 큼</span>`:''}</div>
+   <div class="ntw"><div class="ntc">${netSvg()}</div><div class="nts">${netSide()}</div></div>`;
+  b.querySelectorAll('[data-ntl]').forEach(x=>x.onclick=()=>{NET.lay=x.dataset.ntl;NET.sel=null;RENDER.netmap()});
+  const sm=document.getElementById('nt-m');if(sm)sm.onchange=()=>{NET.mid=sm.value;RENDER.netmap()};
+  b.querySelectorAll('[data-nn]').forEach(x=>x.onclick=()=>{NET.sel=NET.sel===x.dataset.nn?null:x.dataset.nn;RENDER.netmap()})};
 /* ---------- v5e: 가족 하위 프로필(회원 등록은 한 명, 노션 일지·레슨 기록·AI는 따로) — botlog famsub ---------- */
 const FAMS={list:null};
 async function famLoad(){if(FAMS.list)return FAMS.list;FAMS.list=[];try{if(typeof SB==='undefined')return FAMS.list;const{data}=await SB.from('docs').select('data').eq('col','botlog').eq('id','famsub').maybeSingle();FAMS.list=(data&&data.data&&data.data.list)||[]}catch(e){}return FAMS.list}
