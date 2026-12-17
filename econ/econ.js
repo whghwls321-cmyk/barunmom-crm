@@ -143,7 +143,7 @@ function ddBody(c,i){const x=IK[c.k],nx=DD[i+1];
     return`<div class="tn">${esc(x.sub)}</div><div class="big">${r?fmt(x,r.v):'자료 없음'} <small>${r?r.y+'년':''}${r&&yLab(r)?' · '+yLab(r):''}${r&&r.note?' · '+r.note:''}</small></div>
     ${r&&r.y!==Y?`<div class="meta">${Y}년 자료가 아직 없어서 가장 최근(${r.y}년) 값이에요.</div>`:''}
     ${p?`<div>전년(${p.y}년) ${fmt(x,p.v)} → ${delta(x,r.v,p.v)}</div>`:''}${krw}${usdk}${tgt}
-    ${rk?`<div class="meta" style="margin-top:4px">${rk.n>60?"세계 ":"주요 "}${rk.n}개 나라 중 높은 순서로 <b>${rk.r}위</b>${x.good===1?` (상위 ${Math.max(1,Math.round(rk.r/rk.n*100))}%)`:x.good===-1?` (낮을수록 좋은 지표)`:''}</div>`:''}
+    ${rk?`<div class="meta" style="margin-top:4px">${rk.n>60?"세계 ":"주요 "}${rk.n}개 나라 중 높은 순서로 <b>${rk.r}위</b>${x.good===1?(rk.r/rk.n<=0.5?` (상위 ${Math.max(1,Math.round(rk.r/rk.n*100))}%)`:` (하위 ${Math.max(1,Math.round((rk.n-rk.r+1)/rk.n*100))}%)`):x.good===-1?` (낮을수록 좋은 지표)`:''}</div>`:''}
     <div class="exp">${esc(x.d)}</div>
     ${optBtn('1960년부터 그래프로 보기','','data-go="chart"',has('chart'))}
     ${x.cmp||x.wcmp?optBtn('나라끼리 비교','미국·일본·중국…','data-go="cmp"',has('cmp')):''}
@@ -210,7 +210,7 @@ function world(){const m=$('#m');const ind=[['NGDPDPC','1인당 GDP ($)'],['NGDP
   const countries=L.filter(q=>/^[A-Z]{3}$/.test(q[0])&&!grp.has(q[0])).sort((a,b)=>(b[1]-a[1])*-WD.sort*-1);const groups=L.filter(q=>grp.has(q[0]));
   const ki=countries.findIndex(q=>q[0]==='KOR');const mx=Math.max(...L.map(q=>Math.abs(q[1])));const many=countries.length>40;
   m.innerHTML=`<h1>나라 비교 — ${Y}년${Y>=IMF_EST?' <span class="tag est">IMF 전망</span>':''}</h1><div class="row" style="margin:8px 0">${ind.map(([k,n])=>`<button class="btn" data-wk="${k}" style="${WD.k===k?'border-color:#1f6bff;color:#0a4dff;font-weight:700':''}">${esc(n)}</button>`).join('')}</div>
-  ${ki>=0?`<div class="lead">한국은 <b>${countries.length}개 나라 중 ${ki+1}위</b> (상위 ${Math.max(1,Math.round((ki+1)/countries.length*100))}%) — ${esc(ind.find(q=>q[0]===WD.k)[1])} <b>${nf(countries[ki][1],WD.k.startsWith('NGDPD')||WD.k==='PPPPC'?0:1)}</b>${groups.map(([c,v])=>` · ${esc(cname(c))} ${nf(v,1)}`).join('')}</div>`:''}
+  ${ki>=0?`<div class="lead">한국은 <b>${countries.length}개 나라 중 ${ki+1}위</b> (${(ki+1)/countries.length<=0.5?'상위 '+Math.max(1,Math.round((ki+1)/countries.length*100)):'하위 '+Math.max(1,Math.round((countries.length-ki)/countries.length*100))}%) — ${esc(ind.find(q=>q[0]===WD.k)[1])} <b>${nf(countries[ki][1],WD.k.startsWith('NGDPD')||WD.k==='PPPPC'?0:1)}</b>${groups.map(([c,v])=>` · ${esc(cname(c))} ${nf(v,1)}`).join('')}</div>`:''}
   ${many?'':'<div class="meta">이 지표는 IMF가 주요국만 내려받아 두었어요 (세계 순위는 1인당 GDP·GDP 규모만).</div>'}
   <div class="tw"><table class="t"><thead><tr><th>순위</th><th>나라</th><th class="s" data-ws>${esc(s.l)} (${esc(s.u)}) ${WD.sort<0?'▼':'▲'}</th><th></th></tr></thead><tbody>${countries.map((q,i)=>`<tr class="${q[0]==='KOR'?'me':''}"><td>${i+1}</td><td>${esc(cname(q[0]))}</td><td>${nf(q[1],Math.abs(q[1])>=100?0:1)}</td><td style="width:35%"><div class="bar${q[1]<0?' neg':''}"><i style="width:${Math.abs(q[1])/mx*100}%"></i></div></td></tr>`).join('')}</tbody></table></div><div class="src">출처: ${srcA('imf:'+WD.k)}</div>`;
   m.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{WD.k=b.dataset.wk;world()});const ws=m.querySelector('[data-ws]');if(ws)ws.onclick=()=>{WD.sort*=-1;world()};
