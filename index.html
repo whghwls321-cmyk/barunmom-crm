@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797470234"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797470263"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -567,6 +567,8 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .lrsg i{display:none}.lrsg span{font-size:11.5px;color:#8a97ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .lrsg.on span{color:#44536a}.lrsg.cur span{color:var(--c);font-weight:700}
 @media(max-width:760px){.lrarr{display:none}.lrstgsel button{font-size:12px;padding:6px 10px 6px 6px}.lrsg span{font-size:10px}}
+.lrtr{font-style:normal;font-size:11px;font-weight:700;margin-left:4px;padding:1px 6px;border-radius:999px}
+.lrtr.up{color:#0b8f5a;background:#e6f6ee}.lrtr.dn{color:#e0322b;background:#fdecea}.lrtr.eq{color:#8a97ab;background:#f1f4f9}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4445,20 +4447,21 @@ function lrOpen(mid,rid,date){const cfg=lrCfg();let r;
   const prevRec=lrOf(mid).find(([k,x])=>k!==rid&&(x.date||'')<=(r.date||today())&&(!rid||(x.date+(x.at||0))<(r.date+(r.at||0))));
   LR={mid,rid:rid||null,r,prev:prevRec?prevRec[1]:null,cfg,tab:'vas'};
   modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');lrDraw()}
+function lrTr(cur,pv,lowGood){if(cur===''||cur==null||pv===''||pv==null)return '';const g=x=>typeof x==='string'?parseFloat(x)+(/\+/.test(x)?.3:/-/.test(x)?-.3:0):+x;const d=g(cur)-g(pv);if(!d)return '<em class="lrtr eq">그대로</em>';const up=lowGood?d<0:d>0;return `<em class="lrtr ${up?'up':'dn'}">${up?'▲ 좋아짐':'▼ 낮아짐'}</em>`}
 function lrPrevV(kind,k,side){const p=LR.prev;if(!p)return'';const x=(p[kind]||[]).find(y=>y.k===k);if(!x)return'';const v=x[side];return v===''||v==null?'':v}
 function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.getElementById('lrw');if(!w)return;
   const romMap=Object.fromEntries((r.rom||[]).map(x=>[x.k,x])),mmtMap=Object.fromEntries((r.mmt||[]).map(x=>[x.k,x]));
   const tabs=[['vas','통증 VAS',(r.vas||[]).length],['rom','관절 ROM',(r.rom||[]).filter(x=>[x.r,x.l].some(v=>v!==''&&v!=null)).length],['mmt','근력 MMT',(r.mmt||[]).filter(x=>x.r||x.l).length],['ex','오늘 운동 · RPE',(r.ex||[]).filter(e=>e.n).length],['media','사진·영상·메모',(r.media||[]).length]];
   let body='';
   if(LR.tab==='vas')body=`<div class="lrvas">${lrBody(r.vas)}<div class="grow"><p class="lrhint">그림에서 아픈 곳을 누르고, 0~10 중 회원이 말한 점수를 눌러 주세요. 그림의 왼쪽이 회원의 <b>오른쪽(R)</b>이에요.</p>
-    ${(r.vas||[]).length?(r.vas||[]).map((v,i)=>{const pv=prev&&(prev.vas||[]).find(x=>x.p===v.p);return `<div class="lrvrow"><div class="lrvn"><b>${esc(LR_PN[v.p]||v.p)}</b>${pv?`<span>직전 ${esc(pv.s)}</span>`:''}</div><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-lrvs="${i}|${n}" aria-pressed="${+v.s===n}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lrvd="${i}" aria-label="빼기">×</button></div>`}).join(''):'<div class="lrempty sm">아직 고른 부위가 없어요.</div>'}</div></div>`;
+    ${(r.vas||[]).length?(r.vas||[]).map((v,i)=>{const pv=prev&&(prev.vas||[]).find(x=>x.p===v.p);return `<div class="lrvrow"><div class="lrvn"><b>${esc(LR_PN[v.p]||v.p)}</b>${pv?`<span>직전 ${esc(pv.s)}</span>${lrTr(v.s,pv.s,1)}`:''}</div><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-lrvs="${i}|${n}" aria-pressed="${+v.s===n}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lrvd="${i}" aria-label="빼기">×</button></div>`}).join(''):'<div class="lrempty sm">아직 고른 부위가 없어요.</div>'}</div></div>`;
   if(LR.tab==='rom'){const g={};cfg.rom.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
     body=`<p class="lrhint">각도(°)나 정상 대비 %(예: 80) 중 편한 쪽만 넣으면 다른 쪽은 자동으로 계산돼요. 반원 그래프 색: <b style="color:#22a06b">90% 이상</b> · <b style="color:#f0a020">70~89%</b> · <b style="color:#e0322b">70% 미만</b></p>
     <div class="lrtblw"><table class="lrtbl"><thead><tr><th>관절 · 동작</th><th>정상</th><th>오른쪽 R</th><th></th><th>왼쪽 L</th><th></th></tr></thead><tbody>${Object.entries(g).map(([j,L])=>`<tr class="lrgrp"><td colspan="6">${esc(j)}</td></tr>`+L.map(([jj,mv,n,sd])=>{const k=lrK(jj,mv),x=romMap[k]||{};
-      const cell=s=>{const deg=x[s],p=x[s+'p'],pv=lrPrevV('rom',k,s);return `<td><div class="lrin"><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|d|${n}" value="${deg??''}" placeholder=""><span>°</span><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|p|${n}" value="${p??''}" placeholder=""><span>%</span></div>${pv!==''?`<div class="lrprev">직전 ${esc(pv)}°</div>`:''}</td><td>${lrGauge(p)}</td>`};
+      const cell=s=>{const deg=x[s],p=x[s+'p'],pv=lrPrevV('rom',k,s);return `<td><div class="lrin"><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|d|${n}" value="${deg??''}" placeholder=""><span>°</span><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|p|${n}" value="${p??''}" placeholder=""><span>%</span></div>${pv!==''?`<div class="lrprev">직전 ${esc(pv)}° ${lrTr(deg,pv)}</div>`:''}</td><td>${lrGauge(p)}</td>`};
       return `<tr><td class="lrmv">${esc(mv)}</td><td class="lrnorm">0~${n}°</td>${cell('r')}${sd?cell('l'):'<td class="lrna" colspan="2">양쪽 구분 없음</td>'}</tr>`}).join('')).join('')}</tbody></table></div>`}
   if(LR.tab==='mmt'){body=`<p class="lrhint">0 수축 없음 · 1 수축만 · 2 중력 없이 움직임 · 3 중력 이기고 전범위 · 4 약한 저항 이김 · 5 정상</p><div class="lrtblw"><table class="lrtbl"><thead><tr><th>부위 · 동작</th><th>오른쪽 R</th><th>왼쪽 L</th></tr></thead><tbody>${cfg.mmt.map(([j,mv,sd])=>{const k=lrK(j,mv),x=mmtMap[k]||{};
-      const sel=s=>{const pv=lrPrevV('mmt',k,s);return `<td><div class="lrmmt">${LR_G.map(gd=>`<button type="button" data-lrm="${esc(k)}|${s}|${gd}" aria-pressed="${x[s]===gd}">${gd}</button>`).join('')}</div>${pv?`<div class="lrprev">직전 ${esc(pv)}</div>`:''}</td>`};
+      const sel=s=>{const pv=lrPrevV('mmt',k,s);return `<td><div class="lrmmt">${LR_G.map(gd=>`<button type="button" data-lrm="${esc(k)}|${s}|${gd}" aria-pressed="${x[s]===gd}">${gd}</button>`).join('')}</div>${pv?`<div class="lrprev">직전 ${esc(pv)} ${lrTr(x[s],pv)}</div>`:''}</td>`};
       return `<tr><td class="lrmv"><b>${esc(j)}</b> ${esc(mv)}</td>${sel('r')}${sd?sel('l'):'<td class="lrna">양쪽 구분 없음</td>'}</tr>`}).join('')}</tbody></table></div>`}
   if(LR.tab==='ex'){body=`<p class="lrhint">자주 하는 운동을 누르면 바로 추가돼요. 없는 운동은 이름을 직접 쓰고 ☆를 누르면 자주 하는 운동에 저장돼요. RPE는 회원에게 "얼마나 힘들었어요? 0~10"으로 물어보고 눌러 주세요.</p>
     <div class="lrfav">${cfg.fav.map(f=>`<button type="button" data-lrfa="${esc(f)}">＋ ${esc(f)}</button>`).join('')}</div>
