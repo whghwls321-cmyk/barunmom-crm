@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797474044"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797474237"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -837,6 +837,10 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .fsub>span{font-weight:700;color:#1e40af}
 .fsub button{border:1px solid #bfdbfe;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
 .fsub button:hover{background:#dbeafe}
+.ytbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:7px 10px;border-radius:10px;background:#fff5f5;border:1px solid #fecaca;font-size:13px}
+.ytlogo{font-weight:800;color:#dc2626}.yton{color:#15803d}.ytwait{color:#b45309}
+.ytbar button{border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12.5px}
+.ytset{display:grid;gap:8px;margin:6px 0 10px;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa;font-size:13px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -5849,6 +5853,51 @@ setTimeout(function(){
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fsub]');if(!t)return;e.stopPropagation();const vid=t.dataset.fsub;famInject(vid);if(AIP.mid)aipClose();setTimeout(()=>aipOpen(vid,'nj',t.dataset.day),AIP.mid?60:0)},true);
  famLoad();
 },120);
+/* ---------- v5f: 레슨 영상 → 유튜브(기본 비공개) 자동 업로드. 무료 YouTube Data API(업로드 1건=1600 단위, 하루 약 6건). 대표 계정에서만. ---------- */
+const YT={pend:[],busy:false,tok:null,exp:0,gis:null,SC:'https://www.googleapis.com/auth/youtube.upload'};
+const ytCfg=()=>({on:false,priv:'private',cid:(window.BM_YT_CID||''),...((S.settings||{}).yt||{})});
+const ytDay=()=>{const d=new Date(Date.now()+9*3600e3-15*3600e3).toISOString().slice(0,10);try{const o=JSON.parse(localStorage.getItem('bm-yt-n')||'{}');return o.d===d?o.n:0}catch(e){return 0}}; /* 유튜브 할당량은 태평양 시간 자정(한국 오후 4~5시)에 초기화 */
+const ytDayInc=()=>{const d=new Date(Date.now()+9*3600e3-15*3600e3).toISOString().slice(0,10);localStorage.setItem('bm-yt-n',JSON.stringify({d,n:ytDay()+1}))};
+function ytTokOk(){if(YT.tok&&Date.now()<YT.exp-60e3)return true;try{const o=JSON.parse(sessionStorage.getItem('bm-yt-t')||'null');if(o&&Date.now()<o.exp-60e3){YT.tok=o.t;YT.exp=o.exp;return true}}catch(e){}return false}
+function ytLoadGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>ok();s.onerror=()=>no(new Error('구글 로그인 스크립트를 못 불러왔어요'));document.head.appendChild(s)})}
+async function ytConnect(){const c=ytCfg();if(!c.cid)return toast('아직 구글 연결 설정(클라이언트 ID)이 없어요.');await ytLoadGis();
+  YT.gis=YT.gis||google.accounts.oauth2.initTokenClient({client_id:c.cid,scope:YT.SC,callback:r=>{if(r.error){toast('유튜브 연결 실패: '+r.error);return}YT.tok=r.access_token;YT.exp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('bm-yt-t',JSON.stringify({t:YT.tok,exp:YT.exp}))}catch(e){}toast('유튜브에 연결했어요.');ytRun();ytBar()}});
+  YT.gis.requestAccessToken({prompt:''})}
+const ytMask=n=>{n=String(n||'');return n.length<=1?n:n.length===2?n[0]+'*':n[0]+'*'.repeat(n.length-2)+n[n.length-1]};
+async function ytUpload(blob,meta){const c=ytCfg();
+  const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+YT.tok,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'video/mp4','X-Upload-Content-Length':String(blob.size)},
+    body:JSON.stringify({snippet:{title:meta.title.slice(0,95),description:meta.desc||'',categoryId:'17'},status:{privacyStatus:c.priv||'private',selfDeclaredMadeForKids:false}})});
+  if(!r.ok){const t=await r.text();throw new Error(r.status===403&&/quota/i.test(t)?'오늘 유튜브 업로드 한도(약 6개)를 다 썼어요. 내일 다시 올려요.':r.status===401?'유튜브 연결이 끊겼어요. 다시 연결해 주세요.':'유튜브 오류 '+r.status)}
+  const loc=r.headers.get('Location');if(!loc)throw new Error('업로드 주소를 못 받았어요');
+  const p=await fetch(loc,{method:'PUT',headers:{Authorization:'Bearer '+YT.tok,'Content-Type':blob.type||'video/mp4'},body:blob});if(!p.ok)throw new Error('영상 전송 실패 '+p.status);
+  const j=await p.json();ytDayInc();return j.id}
+function ytConsent(mid){const m=S.members[mid]||{},real=m._virt?m.famOf:mid,mm=S.members[real]||m,hc=mm.hc||{};if(hc.yt&&hc.yt.on)return true;
+  if(!confirm(`${m.name||'회원'} 님 영상을 유튜브(${ytCfg().priv==='private'?'비공개':ytCfg().priv==='unlisted'?'일부 공개':'공개'})에 올리려면 회원 본인의 촬영·업로드 동의가 필요해요.\n\n동의를 받았으면 [확인]을 눌러 주세요. 동의 날짜가 회원 정보에 남아요.\n받지 않았으면 [취소] → 영상은 CRM에만 저장돼요.`))return false;
+  if(!m._virt||S.members[real]){put('members',real,{...mm,hc:{...hc,yt:{on:true,d:today(),by:meId}}})}return true}
+async function ytRun(){if(YT.busy||!YT.pend.length)return;if(!ytTokOk()){ytBar();return}YT.busy=true;
+  try{while(YT.pend.length){const j=YT.pend[0];if(ytDay()>=6&&!confirm('오늘 유튜브에 이미 6개를 올렸어요. 한도를 넘으면 실패할 수 있어요. 그래도 올릴까요?')){YT.pend.length=0;break}
+      j.st='up';ytBar();const m=S.members[j.mid]||{};
+      try{const id=await ytUpload(j.f,{title:`바른몸 레슨 ${j.date||today()} ${ytMask(m.name)} ${j.f.name.replace(/\.[^.]+$/,'').slice(0,30)}`,desc:'바른몸연구소 레슨 기록 영상 (CRM에서 자동 업로드)'});
+        const u='https://youtu.be/'+id,patch=L=>{L=L||[];const x=L.find(x=>x.t==='video'&&x.n===j.f.name&&!x.yt);if(x)x.yt={id,u,at:Date.now()};else if(!L.some(x=>x.yt&&x.yt.id===id))L.push({t:'link',u,title:'유튜브(비공개) · '+j.f.name,yt:{id,u,at:Date.now()}});return L};
+        if(LR&&LR.r===j.r){LR.r.media=patch(LR.r.media);lrDraw()}else{const rid=j.rid;const rr=rid&&S.lrec[rid];if(rr)put('lrec',rid,{...rr,media:patch(rr.media)})}
+        toast('유튜브에 올렸어요: '+j.f.name)}catch(x){toast(x.message||String(x));if(/연결이 끊|한도/.test(x.message||'')){if(/끊/.test(x.message))YT.tok=null;break}}
+      YT.pend.shift()}}finally{YT.busy=false;ytBar()}}
+function ytBar(){const w=document.getElementById('lrw');if(!w||!IS_OWN())return;const up=w.querySelector('.lrup');if(!up)return;let b=w.querySelector('.ytbar');if(!b){up.insertAdjacentHTML('afterend','<div class="ytbar"></div>');b=w.querySelector('.ytbar')}
+  const c=ytCfg(),n=YT.pend.length;
+  b.innerHTML=`<span class="ytlogo">▶ 유튜브</span>${c.on?`<b class="yton">자동 업로드 켜짐</b> · ${c.priv==='private'?'비공개':c.priv==='unlisted'?'일부 공개':'공개'} · 오늘 ${ytDay()}/6`:'<b>자동 업로드 꺼짐</b>'}
+   ${n?` · <b class="ytwait">${YT.busy?'올리는 중':'대기'} ${n}개</b>`:''}${c.on&&!ytTokOk()?' <button type="button" data-ytc>유튜브 연결</button>':''}<button type="button" data-yts>설정</button>`}
+function ytSet(){const w=document.querySelector('#lrw .ytbar');if(!w)return;let p=w.nextElementSibling;if(p&&p.classList.contains('ytset')){p.remove();return}const c=ytCfg();
+  w.insertAdjacentHTML('afterend',`<div class="ytset"><label><input type="checkbox" id="yt-on" ${c.on?'checked':''}> 레슨 기록에 영상을 올리면 유튜브에도 자동으로 올리기</label>
+  <label>공개 범위 <select id="yt-pv"><option value="private" ${c.priv==='private'?'selected':''}>비공개 (대표님만)</option><option value="unlisted" ${c.priv==='unlisted'?'selected':''}>일부 공개 (링크 있는 사람만)</option></select></label>
+  <p class="note">무료 YouTube Data API를 써요. 하루 약 6개까지(한국 시간 오후 4~5시에 초기화). 50MB 넘는 영상도 유튜브로는 올라가고, CRM에는 링크로 남아요. 회원 영상은 첫 업로드 때 동의 확인을 받고 날짜를 남겨요.</p>
+  <details><summary>구글 연결 정보</summary><input id="yt-cid" value="${esc(c.cid)}" placeholder="....apps.googleusercontent.com" style="width:100%"></details>
+  <button type="button" class="pri" data-ytsave>저장</button></div>`)}
+document.addEventListener('change',e=>{const t=e.target;if(!LR||t.id!=='lr-file'||!IS_OWN())return;const c=ytCfg();if(!c.on)return;
+  const vs=[...t.files].filter(f=>/^video/.test(f.type));if(!vs.length)return;if(!ytConsent(LR.r.mid))return;
+  const rid=LR.rid||(LR.rid0=LR.rid0||uid());vs.forEach(f=>YT.pend.push({f,mid:LR.r.mid,r:LR.r,rid,date:LR.r.date}));
+  if(vs.some(f=>f.size>50*1024*1024))toast('50MB 넘는 영상은 유튜브로만 올려요.');setTimeout(()=>{ytBar();ytRun()},300)},true);
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-ytc]'))return ytConnect();if(e.target.closest('[data-yts]'))return ytSet();if(e.target.closest('[data-ytsave]')){put('settings','yt',{on:$('#yt-on').checked,priv:$('#yt-pv').value,cid:$('#yt-cid').value.trim()});toast('저장했어요.');setTimeout(()=>{const p=document.querySelector('#lrw .ytset');if(p)p.remove();ytBar()},80)}});
+setTimeout(function(){const _d=lrDraw;lrDraw=function(){_d.apply(this,arguments);try{ytBar()}catch(e){}}},150);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
