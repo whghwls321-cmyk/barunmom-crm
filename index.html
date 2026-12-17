@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797474388"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797474563"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -853,6 +853,13 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .nts{flex:1;min-width:240px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;font-size:13px;display:grid;gap:4px;align-content:start}.nts small{color:#64748b}
 .nn{cursor:pointer}.nn rect{fill:#eff6ff;stroke:#93c5fd}.nn.sel rect{fill:#2563eb;stroke:#1d4ed8}.nn.sel text{fill:#fff}.nn:hover rect{stroke:#2563eb;stroke-width:2}
 .ne.dim{opacity:.15}
+.cmcmp{display:flex;align-items:flex-start;padding-top:4px}.cmcmp input{width:16px;height:16px;accent-color:#1f6bff}
+.cmosmb{font-size:12.5px;color:#44536a;background:#f5f8ff;border:1px solid #e1e9f6;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}.cmosmb i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:2px 7px}.cmosmb small{flex-basis:100%;color:#8a97ab}
+.cmcb{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 2px}.cmcb.hint{color:#8a97ab;font-size:12px}
+.cmpop{display:grid;gap:3px;font-size:12.5px;min-width:180px}.cmpop span{color:#44536a}.cmpop a{color:#1f6bff}.cmpop small{color:#8a97ab}.cmpop button{margin-top:4px}
+.cmtw{overflow:auto;max-height:70vh}.cmt{border-collapse:collapse;font-size:13px;min-width:100%}.cmt th,.cmt td{border-bottom:1px solid #e9eef7;padding:8px 10px;text-align:left;vertical-align:top}.cmt thead th{background:#f5f8ff;color:#1b2a44;position:sticky;top:0}.cmt tbody th{color:#44536a;white-space:nowrap;background:#fafcff}
+.cmt small{display:block;color:#8a97ab;font-size:11px}.cmt a{color:#1f6bff}.cmvb{height:6px;background:#eef3fb;border-radius:4px;margin-top:3px;min-width:80px}.cmvb i{display:block;height:100%;background:#1f6bff;border-radius:4px}
+.leaflet-container{font-family:inherit}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -5428,30 +5435,30 @@ SHELL.cmap=()=>`<div class="head"><div><h1>센터 지도</h1><div class="sub">�
 BIND.cmap=()=>{const a=document.getElementById('cm-add');if(a)a.onclick=()=>cmForm()};
 RENDER.cmap=()=>{const b=document.getElementById('cm-body');if(!b)return;if(!featOn('staff','cmap')){b.innerHTML=ownOnly();const a=document.getElementById('cm-add');if(a)a.style.display='none';return}
   const L=cmList().map(c=>({...c,s:cmScore(c)})).filter(c=>CM.kind==='전체'||c.kind===CM.kind).sort((a,b)=>b.s.tot-a.s.tot);
-  if(!b.querySelector('#cm-map'))b.innerHTML=`<div class="cmwrap"><div id="cm-map"></div><div class="cmside"><div class="cmk">${['전체',...CM_K].map(k=>`<button type="button" data-cmk="${k}">${k}</button>`).join('')}</div><div id="cm-list"></div></div></div>
+  if(!b.querySelector('#cm-map'))b.innerHTML=`<div class="cmwrap"><div id="cm-map"></div><div class="cmside"><div class="cmk">${['전체',...CM_K].map(k=>`<button type="button" data-cmk="${k}">${k}</button>`).join('')}</div><div class="cmosmb" id="cm-osmb"></div><div id="cm-cmpbar"></div><div id="cm-list"></div></div></div>
     <p class="note">정보는 각 센터가 공개한 페이지(유튜브·인스타·홈페이지·공식 평점)를 직접 확인해 넣어요. 리뷰를 몰래 긁어 오지 않아요. 병원은 <a href="https://www.hira.or.kr/main.do" target="_blank" rel="noopener">심평원 병원·약국 찾기</a>의 공식 정보로 확인하세요. 지도: © OpenStreetMap 기여자</p>`;
   b.querySelectorAll('[data-cmk]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.cmk===CM.kind);x.onclick=()=>{CM.kind=x.dataset.cmk;RENDER.cmap()}});
-  document.getElementById('cm-list').innerHTML=L.length?L.map((c,i)=>`<div class="cmi ${CM.sel===c.id?'on':''}" data-cmi="${esc(c.id)}"><div class="cmr">${i+1}</div><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.kind||'')} · ${esc(c.addr||'')}</span>
-    <div class="cmb"><i>종합 ${c.s.tot}</i><i>인지도 ${c.s.aw}</i><i>전문성 ${c.s.ex}</i>${c.s.rp!=null?`<i>평판 ${c.s.rp}</i>`:''}</div>
-    ${CM.sel===c.id?`<div class="cmd">${c.field?`<p><b>전문 분야</b> ${esc(c.field)}</p>`:''}${c.content?`<p><b>대표 콘텐츠</b> ${esc(c.content)}</p>`:''}${c.cert?`<p><b>자격·학위</b> ${esc(c.cert)}</p>`:''}
+  document.getElementById('cm-list').innerHTML=L.length?L.map((c,i)=>`<div class="cmi ${CM.sel===c.id?'on':''}" data-cmi="${esc(c.id)}"><div class="cmr">${i+1}</div><label class="cmcmp" title="비교에 넣기"><input type="checkbox" data-cmcmp="${esc(c.id)}" ${CMP.has(c.id)?'checked':''}></label><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.kind||'')} · ${esc(c.addr||'')}</span>
+    <div class="cmb"><i>종합 ${c.s.tot}</i>${c.ytSub?`<i>▶ ${(+c.ytSub).toLocaleString()}</i>`:''}${c.igF?`<i>📷 ${(+c.igF).toLocaleString()}</i>`:''}<i>인지도 ${c.s.aw}</i><i>전문성 ${c.s.ex}</i>${c.s.rp!=null?`<i>평판 ${c.s.rp}</i>`:''}</div>
+    ${CM.sel===c.id?`<div class="cmd">${c.field?`<p><b>전문 분야</b> ${esc(c.field)}</p>`:''}${c.content?`<p><b>대표 콘텐츠</b> ${esc(c.content)}</p>`:''}${c.cert?`<p><b>대표 자격·학위</b> ${esc(c.cert)}${c.certSrc?` <a href="${esc(c.certSrc)}" target="_blank" rel="noopener">출처</a>`:' <small>(출처 없음)</small>'}</p>`:''}${c.ytSub?`<p><b>유튜브 구독자</b> ${(+c.ytSub).toLocaleString()}명 ${c.ytAt?'· '+esc(c.ytAt.slice(0,10))+' YouTube API':''}</p>`:''}${c.igF?`<p><b>인스타 팔로워</b> ${(+c.igF).toLocaleString()}명 ${c.igAt?'· '+esc(c.igAt)+' 직접 확인':''}</p>`:''}
       <p><b>점수 이유</b></p><ul>${c.s.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p><b>출처</b> ${[c.yt&&['유튜브',c.yt],c.ig&&['인스타그램',c.ig],c.web&&['홈페이지',c.web],...(c.src||'').split(/\s+/).filter(Boolean).map((u,j)=>['출처 '+(j+1),u])].filter(Boolean).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join(' · ')||'없음'} · 확인 ${esc((c.at||'').slice(0,10))}</p>
-      ${c.note?`<p><b>메모</b> ${esc(c.note)}</p>`:''}<div class="row" style="justify-content:flex-start"><button class="sm" data-cme="${esc(c.id)}">수정</button><button class="sm dan" data-cmx="${esc(c.id)}">삭제</button></div></div>`:''}</div></div>`).join(''):'<div class="lrempty sm">아직 센터가 없어요. ＋ 센터 추가로 넣어 주세요.</div>';
+      ${c.note?`<p><b>메모</b> ${esc(c.note)}</p>`:''}<div class="row" style="justify-content:flex-start">${c.yt?`<button class="sm" data-cmyt="${esc(c.id)}">↻ 유튜브 구독자 불러오기</button>`:''}<button class="sm" data-cme="${esc(c.id)}">수정</button><button class="sm dan" data-cmx="${esc(c.id)}">삭제</button></div></div>`:''}</div></div>`).join(''):'<div class="lrempty sm">아직 센터가 없어요. ＋ 센터 추가로 넣어 주세요.</div>';
   document.querySelectorAll('[data-cmi]').forEach(x=>x.onclick=e=>{if(e.target.closest('button,a'))return;CM.sel=CM.sel===x.dataset.cmi?null:x.dataset.cmi;RENDER.cmap();const c=cmList().find(y=>y.id===CM.sel);if(c&&CM.map&&c.lat)CM.map.setView([c.lat,c.lng],14)});
-  document.querySelectorAll('[data-cme]').forEach(x=>x.onclick=()=>cmForm(x.dataset.cme));
+  document.querySelectorAll('[data-cme]').forEach(x=>x.onclick=()=>cmForm(x.dataset.cme));document.querySelectorAll('[data-cmyt]').forEach(x=>x.onclick=()=>cmYt(x.dataset.cmyt,true));document.querySelectorAll('[data-cmcmp]').forEach(x=>x.onchange=()=>{x.checked?CMP.add(x.dataset.cmcmp):CMP.delete(x.dataset.cmcmp);cmCmpBar()});cmCmpBar();
   document.querySelectorAll('[data-cmx]').forEach(x=>x.onclick=()=>{if(!confirm('이 센터를 지울까요?'))return;put('settings','cmap',{list:cmList().filter(y=>y.id!==x.dataset.cmx)});CM.sel=null;setTimeout(RENDER.cmap,60)});
   cmMap(L)};
 function cmLoad(){return new Promise((ok,no)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
   const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function cmMap(L2){const el=document.getElementById('cm-map');if(!el)return;try{await cmLoad()}catch(e){el.innerHTML='<div class="lrempty sm">지도를 불러오지 못했어요(인터넷 확인).</div>';return}
-  if(!CM.map||!document.body.contains(CM.map.getContainer())){CM.map=L.map(el).setView([37.5665,126.978],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(CM.map);CM.layer=L.layerGroup().addTo(CM.map)}
+  if(!CM.map||!document.body.contains(CM.map.getContainer())){CM.map=L.map(el).setView([37.5665,126.978],11);L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap 기여자 © CARTO'}).addTo(CM.map);CM.osm=L.layerGroup().addTo(CM.map);CM.layer=L.layerGroup().addTo(CM.map);CM.map.on('moveend',()=>cmOsm());setTimeout(cmOsm,300)}
   CM.layer.clearLayers();const pts=[];L2.filter(c=>c.lat).forEach(c=>{const col=c.s.tot>=70?'#0b8f5a':c.s.tot>=40?'#1f6bff':'#8a97ab';const r=6+c.s.tot/12;
     const m=L.circleMarker([c.lat,c.lng],{radius:r,color:'#fff',weight:2,fillColor:col,fillOpacity:.9}).addTo(CM.layer).bindTooltip(`${c.name} · 종합 ${c.s.tot}`);m.on('click',()=>{CM.sel=c.id;RENDER.cmap()});pts.push([c.lat,c.lng])});
   if(pts.length&&!CM.fit){CM.map.fitBounds(pts,{padding:[30,30],maxZoom:13});CM.fit=1}setTimeout(()=>CM.map.invalidateSize(),50)}
-function cmForm(id){const c=cmList().find(x=>x.id===id)||{};const F=(k,l,ph,t)=>`<label>${l}<input id="cf-${k}" ${t?`type="${t}"`:''} value="${esc(c[k]??'')}" placeholder="${esc(ph||'')}"></label>`;
+function cmForm(id,pre){const c=cmList().find(x=>x.id===id)||pre||{};const F=(k,l,ph,t)=>`<label>${l}<input id="cf-${k}" ${t?`type="${t}"`:''} value="${esc(c[k]??'')}" placeholder="${esc(ph||'')}"></label>`;
   modal(`<h2>${id?'센터 수정':'센터 추가'}</h2><div class="grid2">${F('name','센터 이름')}<label>종류<select id="cf-kind">${opt(CM_K,c.kind)}</select></label></div>
    <div class="grid2">${F('addr','주소','도로명 주소')}<label>위치<div class="row" style="margin:0"><button type="button" class="sm" id="cf-geo">주소로 위치 찾기</button><span class="meta" id="cf-ll">${c.lat?(+c.lat).toFixed(4)+', '+(+c.lng).toFixed(4):'아직 없음'}</span></div></label></div>
    <div class="grid2">${F('yt','유튜브 채널 주소','https://youtube.com/@...')}${F('ytSub','유튜브 구독자 수','','number')}${F('ig','인스타그램 주소','https://instagram.com/...')}${F('igF','인스타 팔로워 수','','number')}${F('blog','블로그 이웃·구독자 수(선택)','','number')}${F('web','홈페이지')}</div>
-   ${F('field','전문 분야','예: 척추측만 교정, 산후 재활')}${F('content','대표 콘텐츠','예: 유튜브 "허리 통증 루틴" 시리즈')}${F('cert','자격·학위','예: 물리치료사, 운동생리 석사')}
+   ${F('field','전문 분야','예: 척추측만 교정, 산후 재활')}${F('content','대표 콘텐츠','예: 유튜브 "허리 통증 루틴" 시리즈')}${F('cert','대표 자격·학위','예: 물리치료사, 운동생리 석사')}${F('certSrc','자격 출처 링크','공개된 소개 페이지 주소')}${F('igAt','인스타 팔로워 확인 날짜','','date')}
    <div class="grid2">${F('years','운영 연수','','number')}${F('rep','공식 평점(0~5, 직접 확인한 값만)','','number')}</div>
    <label class="chk"><input type="checkbox" id="cf-medical" ${c.medical?'checked':''}> 병원·의료진과 협력한다고 공개돼 있어요</label>
    ${F('src','다른 출처 링크(띄어쓰기로 여러 개)')}<label>메모<textarea id="cf-note" rows="2">${esc(c.note||'')}</textarea></label>
@@ -5460,7 +5467,7 @@ function cmForm(id){const c=cmList().find(x=>x.id===id)||{};const F=(k,l,ph,t)=>
   document.getElementById('cf-geo').onclick=async()=>{const q=document.getElementById('cf-addr').value.trim();if(!q)return toast('주소를 먼저 써 주세요.');const s=document.getElementById('cf-ll');s.textContent='찾는 중…';
     try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&q='+encodeURIComponent(q),{headers:{'Accept-Language':'ko'}});const j=await r.json();if(!j[0])throw 0;ll={lat:+j[0].lat,lng:+j[0].lon};s.textContent=ll.lat.toFixed(4)+', '+ll.lng.toFixed(4)}catch(e){s.textContent='못 찾았어요. 주소를 조금 바꿔 보세요.'}};
   document.getElementById('cf-ok').onclick=()=>{const v=k=>document.getElementById('cf-'+k).value.trim();if(!v('name'))return toast('센터 이름을 써 주세요.');
-    const it={id:c.id||uid(),name:v('name'),kind:v('kind'),addr:v('addr'),lat:ll?ll.lat:null,lng:ll?ll.lng:null,yt:v('yt'),ytSub:v('ytSub'),ig:v('ig'),igF:v('igF'),blog:v('blog'),web:v('web'),field:v('field'),content:v('content'),cert:v('cert'),years:v('years'),rep:v('rep'),medical:document.getElementById('cf-medical').checked,src:v('src'),note:document.getElementById('cf-note').value.trim(),at:new Date().toISOString(),by:meId};
+    const it={id:c.id||uid(),name:v('name'),kind:v('kind'),addr:v('addr'),lat:ll?ll.lat:null,lng:ll?ll.lng:null,yt:v('yt'),ytSub:v('ytSub'),ig:v('ig'),igF:v('igF'),blog:v('blog'),web:v('web'),field:v('field'),content:v('content'),cert:v('cert'),certSrc:v('certSrc'),igAt:v('igAt'),ytAt:c.ytAt||'',osm:c.osm||'',years:v('years'),rep:v('rep'),medical:document.getElementById('cf-medical').checked,src:v('src'),note:document.getElementById('cf-note').value.trim(),at:new Date().toISOString(),by:meId};
     const L=cmList().filter(x=>x.id!==it.id);L.push(it);put('settings','cmap',{list:L});close();toast('저장했어요.');CM.fit=0;setTimeout(RENDER.cmap,80)}}
 /* ===== 전문 용어 말풍선 · 운동 막대인형 그림 ===== */
 const GL=[
@@ -6059,6 +6066,43 @@ document.addEventListener('change',e=>{const t=e.target;if(!LR||t.id!=='lr-file'
   if(vs.some(f=>f.size>50*1024*1024))toast('50MB 넘는 영상은 유튜브로만 올려요.');setTimeout(()=>{ytBar();ytRun()},300)},true);
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-ytc]'))return ytConnect();if(e.target.closest('[data-yts]'))return ytSet();if(e.target.closest('[data-ytsave]')){put('settings','yt',{on:$('#yt-on').checked,priv:$('#yt-pv').value,cid:$('#yt-cid').value.trim()});toast('저장했어요.');setTimeout(()=>{const p=document.querySelector('#lrw .ytset');if(p)p.remove();ytBar()},80)}});
 setTimeout(function(){const _d=lrDraw;lrDraw=function(){_d.apply(this,arguments);try{ytBar()}catch(e){}}},150);
+/* ---------- v5g: 센터 지도 — 전국 실제 센터 실시간(OpenStreetMap Overpass, 무료·출처 표시), 유튜브 구독자 연동(YouTube Data API 키), 여러 센터 나란히 비교 ---------- */
+const CMP=new Set();const OSMC={key:'',busy:false,list:[],t:0};
+const CM_KC={'필라테스':'#7c3aed','재활·교정':'#0891b2','PT·헬스':'#1f6bff','요가':'#16a34a','병원·의원':'#dc2626','기타':'#64748b'};
+function osmKind(t){const n=(t.name||'')+' '+(t['name:ko']||'');if(/필라테스|pilates/i.test(n)||/pilates/.test(t.sport||''))return'필라테스';if(/요가|yoga/i.test(n)||/yoga/.test(t.sport||''))return'요가';
+  if(/재활|도수|교정|체형|물리치료/.test(n)||/physiotherapist|rehabilitation/.test(t.healthcare||''))return'재활·교정';if(/hospital|clinic|doctors/.test((t.amenity||'')+(t.healthcare||''))||/병원|의원|한의원/.test(n))return'병원·의원';
+  if(t.leisure==='fitness_centre'||/헬스|피트니스|짐|PT|크로스핏|gym/i.test(n))return'PT·헬스';return'기타'}
+async function cmOsm(){const m=CM.map;if(!m)return;const bx=document.getElementById('cm-osmb');const z=m.getZoom();
+  if(z<12){CM.osm&&CM.osm.clearLayers();if(bx)bx.innerHTML='🔍 지도를 <b>구·동 단위로 확대</b>하면 그 지역의 실제 센터·병원이 자동으로 나와요 (OpenStreetMap 공개 데이터).';return}
+  const b=m.getBounds(),k=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>v.toFixed(3)).join(',');if(k===OSMC.key)return;OSMC.key=k;if(bx)bx.innerHTML='실제 센터 불러오는 중…';
+  const q=`[out:json][timeout:25];(nwr["leisure"="fitness_centre"](${k});nwr["sport"~"pilates|yoga|fitness"](${k});nwr["name"~"필라테스|요가|재활|도수|교정|피트니스|헬스|PT"](${k});nwr["healthcare"~"physiotherapist|rehabilitation|hospital|clinic|doctor"](${k});nwr["amenity"~"^(hospital|clinic|doctors)$"](${k}););out center tags 500;`;
+  let j=null;for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter']){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok){j=await r.json();break}}catch(e){}}
+  if(k!==OSMC.key)return;if(!j){if(bx)bx.innerHTML='실제 센터를 불러오지 못했어요. 잠시 뒤 지도를 조금 움직여 보세요.';OSMC.key='';return}
+  const saved=new Set(cmList().map(c=>c.osm).filter(Boolean));OSMC.list=(j.elements||[]).filter(e=>e.tags&&e.tags.name).map(e=>{const t=e.tags,lat=e.lat||(e.center||{}).lat,lng=e.lon||(e.center||{}).lon;return{oid:e.type+'/'+e.id,name:t['name:ko']||t.name,kind:osmKind(t),lat,lng,addr:[t['addr:city'],t['addr:district'],t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')||t['addr:full']||'',web:t.website||t['contact:website']||'',ig:t['contact:instagram']||'',yt:t['contact:youtube']||'',phone:t.phone||t['contact:phone']||''}}).filter(c=>c.lat&&!saved.has(c.oid)&&(CM.kind==='전체'||c.kind===CM.kind));
+  CM.osm.clearLayers();const cnt={};OSMC.list.forEach(c=>{cnt[c.kind]=(cnt[c.kind]||0)+1;const mk=L.circleMarker([c.lat,c.lng],{radius:5,color:'#fff',weight:1.5,fillColor:CM_KC[c.kind]||'#64748b',fillOpacity:.75}).addTo(CM.osm);
+    mk.bindPopup(`<div class="cmpop"><b>${esc(c.name)}</b><span>${esc(c.kind)}${c.addr?' · '+esc(c.addr):''}</span>${c.phone?`<span>☎ ${esc(c.phone)}</span>`:''}${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">홈페이지</a>`:''}<small>출처: <a href="https://www.openstreetmap.org/${c.oid}" target="_blank" rel="noopener">OpenStreetMap</a></small><button type="button" class="pri sm" data-osmadd="${esc(c.oid)}">＋ 비교 목록에 추가</button></div>`)});
+  if(bx)bx.innerHTML=`이 화면의 실제 센터 <b>${OSMC.list.length}곳</b> ${Object.entries(cnt).map(([k,n])=>`<i style="--c:${CM_KC[k]}">${k} ${n}</i>`).join('')}<small>OpenStreetMap 공개 데이터(누구나 고치는 지도라 빠진 곳이 있을 수 있어요). 점을 누르고 ＋로 추가하면 점수·비교가 돼요.</small>`}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-osmadd]');if(!a)return;const c=OSMC.list.find(x=>x.oid===a.dataset.osmadd);if(!c)return;
+  cmForm(null,{name:c.name,kind:c.kind,addr:c.addr,lat:c.lat,lng:c.lng,web:c.web,ig:c.ig?(/^http/.test(c.ig)?c.ig:'https://instagram.com/'+c.ig.replace('@','')):'',yt:c.yt,osm:c.oid,src:'https://www.openstreetmap.org/'+c.oid})});
+/* 유튜브 구독자 수: YouTube Data API channels.list (무료, 1회 1단위) */
+function ytKey(){return((S.settings||{}).yt||{}).key||''}
+async function cmYt(id,manual){const c=cmList().find(x=>x.id===id);if(!c||!c.yt)return;const key=ytKey();if(!key){if(manual)toast('유튜브 연동 키가 아직 없어요. 구글 클라우드 설정이 끝나면 자동으로 돼요.');return}
+  const u=c.yt.trim(),h=(u.match(/@([^/?#]+)/)||[])[1],ch=(u.match(/channel\/(UC[\w-]+)/)||[])[1];if(!h&&!ch){if(manual)toast('채널 주소가 @이름 또는 /channel/UC… 형태여야 해요.');return}
+  try{const r=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&${ch?'id='+ch:'forHandle='+encodeURIComponent('@'+h)}&key=${encodeURIComponent(key)}`);const j=await r.json();const it=(j.items||[])[0];if(!it)throw new Error(j.error?j.error.message:'채널을 못 찾았어요');
+    const st=it.statistics||{};const L2=cmList().map(x=>x.id===id?{...x,ytSub:st.hiddenSubscriberCount?'':(st.subscriberCount||''),ytViews:st.viewCount||'',ytVids:st.videoCount||'',ytTitle:it.snippet&&it.snippet.title||'',ytAt:new Date().toISOString()}:x);put('settings','cmap',{list:L2});if(manual){toast('구독자 수를 불러왔어요.');setTimeout(RENDER.cmap,80)}}catch(e){if(manual)toast('불러오지 못했어요: '+(e.message||e))}}
+let cmYtAuto=0;setInterval(()=>{if(cur!=='cmap'||!ytKey()||Date.now()-cmYtAuto<6e4)return;cmYtAuto=Date.now();const old=cmList().filter(c=>c.yt&&(!c.ytAt||Date.now()-Date.parse(c.ytAt)>7*864e5)).slice(0,5);old.forEach((c,i)=>setTimeout(()=>cmYt(c.id),i*800));if(old.length)setTimeout(()=>RENDER.cmap(),old.length*800+600)},5000);
+/* 비교 */
+function cmCmpBar(){const b=document.getElementById('cm-cmpbar');if(!b)return;b.innerHTML=CMP.size?`<div class="cmcb"><b>비교에 ${CMP.size}곳</b><button type="button" class="pri sm" data-cmcmpgo>나란히 비교하기</button><button type="button" class="sm" data-cmcmpx>비우기</button></div>`:`<div class="cmcb hint">목록 왼쪽 네모를 체크하면 여러 센터를 한 화면에서 비교할 수 있어요.</div>`}
+function cmCompare(){const L2=cmList().filter(c=>CMP.has(c.id)).map(c=>({...c,s:cmScore(c)}));if(!L2.length)return;const mx=k=>Math.max(1,...L2.map(c=>+c[k]||0));
+  const lnk=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t||'출처'}</a>`:'<small>출처 없음</small>';
+  const bar=(v,m)=>`<div class="cmvb"><i style="width:${Math.round((+v||0)/m*100)}%"></i></div>`;
+  const R=[['종류',c=>esc(c.kind||'')],['지역',c=>esc((c.addr||'').split(' ').slice(0,3).join(' '))],['종합 점수',c=>`<b>${c.s.tot}</b>${bar(c.s.tot,100)}`],['인지도',c=>`${c.s.aw}${bar(c.s.aw,100)}`],['전문성',c=>`${c.s.ex}${bar(c.s.ex,100)}`],
+    ['유튜브 구독자',c=>c.ytSub?`<b>${(+c.ytSub).toLocaleString()}</b>${bar(c.ytSub,mx('ytSub'))}<small>${c.ytAt?esc(c.ytAt.slice(0,10))+' API':''} ${lnk(c.yt,'채널')}</small>`:c.yt?`<small>${lnk(c.yt,'채널')} · 불러오기 전</small>`:'–'],
+    ['유튜브 총 조회수',c=>c.ytViews?(+c.ytViews).toLocaleString():'–'],['인스타 팔로워',c=>c.igF?`<b>${(+c.igF).toLocaleString()}</b>${bar(c.igF,mx('igF'))}<small>${c.igAt?esc(c.igAt)+' 확인':''} ${lnk(c.ig,'계정')}</small>`:'–'],
+    ['대표 자격·학위',c=>c.cert?`${esc(c.cert)} ${lnk(c.certSrc)}`:'–'],['전문 분야',c=>esc(c.field||'–')],['대표 콘텐츠',c=>esc(c.content||'–')],['운영 연수',c=>c.years?c.years+'년':'–'],['공식 평점',c=>c.rep!==''&&c.rep!=null?c.rep+'/5':'–'],['의료 협력',c=>c.medical?'예':'–'],['홈페이지',c=>lnk(c.web,'열기')]];
+  modal(`<div class="btop"><h2>센터 나란히 비교 (${L2.length})</h2><button class="sm" data-x>닫기</button></div><div class="cmtw"><table class="cmt"><thead><tr><th></th>${L2.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${R.map(([n,f])=>`<tr><th>${n}</th>${L2.map(c=>`<td>${f(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <p class="note">유튜브 숫자는 YouTube Data API(공식)로 자동 갱신(7일마다). 인스타그램은 다른 계정 숫자를 가져오는 무료 공식 방법이 없어서 직접 확인한 값과 날짜를 적어요. 자격은 공개된 소개 페이지 링크가 있을 때만 믿을 수 있어요.</p>`)}
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-cmcmpgo]'))return cmCompare();if(e.target.closest('[data-cmcmpx]')){CMP.clear();RENDER.cmap()}});
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
