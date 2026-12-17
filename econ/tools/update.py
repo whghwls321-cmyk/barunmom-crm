@@ -128,6 +128,23 @@ for sym in YS:
     time.sleep(0.5)
 if ok: out['at']['yh'] = today
 
+# --- 주식 매매판용 1년 일봉 (시가·고가·저가·종가·거래량) → econ/yo.js ---
+YOF = os.path.join(ROOT, 'yo.js'); yo = {}
+for sym in YS:
+    t = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=1y&interval=1d')
+    try:
+        r = json.loads(t)['chart']['result'][0]; q = r['indicators']['quote'][0]; off = r['meta'].get('gmtoffset', 0); rows = []
+        r2 = lambda x: None if x is None else round(x, 2)
+        for i, ts in enumerate(r.get('timestamp') or []):
+            if q['close'][i] is None: continue
+            rows.append([datetime.datetime.utcfromtimestamp(ts + off).strftime('%Y-%m-%d'), r2(q['open'][i]), r2(q['high'][i]), r2(q['low'][i]), r2(q['close'][i]), q['volume'][i] or 0])
+        if rows: yo[sym] = rows
+    except Exception as e:
+        print('YO fail', sym, e, file=sys.stderr)
+    time.sleep(0.4)
+if len(yo) > 30:
+    open(YOF, 'w').write('window.ED=window.ED||{};window.ED.yo=' + json.dumps(yo, separators=(',', ':')) + ';window.ED.yoAt="' + datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M') + '";\n')
+
 # --- 한국은행 기준금리 변경 목록 ---
 h = get('https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643')
 if h:
