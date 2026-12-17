@@ -47,4 +47,12 @@ GLA.push(
  ['IFS','International Financial Statistics','국제금융통계','IMF가 모으는 나라별 금리·환율 등 금융 통계.'],
  ['WDI','World Development Indicators','세계개발지표','세계은행이 나라별로 모아 공개하는 통계.'],
  ['%p','Percentage point','퍼센트포인트','퍼센트끼리의 차이. 금리 3%→3.5%는 "0.5%p 올랐다"(0.5% 아님).']
+);GLA.push(
+ ['S&P','Standard & Poor\'s','스탠더드 앤드 푸어스','미국 신용평가·지수 회사. "S&P 500"은 이 회사가 고른 미국 대형주 500개 지수.'],
+ ['VIX','Volatility Index','변동성 지수(공포지수)','미국 주식이 앞으로 30일 얼마나 출렁일지 옵션 가격으로 계산. 20 넘으면 불안, 30 넘으면 공포.'],
+ ['DAX','Deutscher Aktienindex','독일 주가지수','독일 프랑크푸르트 증시 대표 40개 기업 지수.'],
+ ['FTSE','Financial Times Stock Exchange','파이낸셜타임스·런던증권거래소 지수','영국 런던 증시 대표 100개 기업 지수(FTSE 100).'],
+ ['WTI','West Texas Intermediate','서부 텍사스산 원유','미국에서 거래되는 대표 원유. 세계 기름값의 기준.'],
+ ['KRX','Korea Exchange','한국거래소','코스피·코스닥 주식을 사고파는 공식 거래소.'],
+ ['KOSDAQ','Korea Securities Dealers Automated Quotation','코스닥','중소·기술·바이오 기업이 많은 한국 주식시장.']
 );

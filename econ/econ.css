@@ -191,3 +191,6 @@ table.hrt td.hi{color:#004FEC;font-weight:700}
 @keyframes bdin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 
 
+
+.ehq{position:relative;flex:1;max-width:340px;min-width:180px}.ehq input{width:100%;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:14px}.ehq input:focus{outline:none;border-color:var(--blue)}
+.eqr{position:absolute;top:38px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,41,90,.15);display:none;max-height:380px;overflow:auto;z-index:50}.eqr a{display:block;padding:8px 12px;text-decoration:none;color:var(--ink);border-bottom:1px solid #f0f3f8;cursor:pointer}.eqr a:hover,.eqr a.on{background:#f3f7ff}.eqr small{color:var(--mut);margin-left:6px}

@@ -5,7 +5,7 @@ D = sys.argv[1]; OUT = sys.argv[2]
 def L(n):
     p = os.path.join(D, n)
     return json.load(open(p)) if os.path.exists(p) else None
-imf = L('econ_imf.json'); fred2 = L('econ_fred2.json'); wbc = L('econ_wbc.json'); fred = L('econ_fred.json'); wb = L('econ_wb.json')
+imf = L('econ_imf.json'); yh = L('econ_yahoo.json'); fred2 = L('econ_fred2.json'); wbc = L('econ_wbc.json'); fred = L('econ_fred.json'); wb = L('econ_wb.json')
 bok = json.load(open(os.path.join(D, 'bok_rate.json')))
 out = {'at': {}, 'imf': {}, 'wb': {}, 'fm': {}, 'fa': {}, 'bok': bok, 'names': {}}
 if imf:
@@ -29,6 +29,9 @@ if fred:
         # annual average; mark partial year with count
         out['fa'][k] = {y: [round(sum(a)/len(a), 4), len(a)] for y, a in by.items()}
 if wbc: out['wbc'] = wbc['v']
+if yh:
+    out['at']['yh'] = yh['at'][:10]
+    open(os.path.join(os.path.dirname(OUT), 'yh.js'), 'w').write('window.ED.yh=' + json.dumps(yh['v'], ensure_ascii=False, separators=(',', ':')) + ';\n')
 js = 'window.ED=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(OUT, 'w').write(js)
 print(len(js), {k: len(v) for k, v in out.items() if isinstance(v, (dict, list))})
