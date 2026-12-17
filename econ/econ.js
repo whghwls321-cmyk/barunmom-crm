@@ -83,6 +83,8 @@ const nf=(v,dp)=>v==null?'—':(+v).toLocaleString('ko-KR',{minimumFractionDigit
 function fmt(x,v){if(v==null)return'—';if(x.u==='$')return'$'+nf(v,0);if(x.u==='억$'){return v>=10000?nf(v/10000,2)+'조 달러':nf(v,0)+'억 달러'}if(x.u==='만 명')return nf(Math.round(v),0)+'만 명';return nf(v,x.dp)+(x.u==='%'?'%':x.u?' '+x.u:'')}
 const fmtShort=(x,v)=>{if(v==null)return'—';if(x.u==='$')return'$'+nf(v,0);if(x.u==='억$')return nf(v/10000,2)+'조$';if(x.u==='만 명')return nf(v,0)+'만';return nf(v,x.dp)+(x.u==='%'?'%':'')};
 function won(v){/* 원 → "1억 2,345만 원" */if(v==null)return'—';v=Math.round(v);const j=Math.floor(v/1e12),e=Math.floor(v%1e12/1e8),m=Math.floor(v%1e8/1e4);return[(j?j.toLocaleString()+'조':''),(e?e.toLocaleString()+'억':''),(m?m.toLocaleString()+'만':'')].filter(Boolean).join(' ')+' 원'}
+function band(x,r){/* 전망 값의 범위: 지난 20년 실제 연간 변화 폭(표준편차) × √(몇 년 앞) */if(!r||!r.est)return null;const p=series(x,'KOR',IMF_EST-21,IMF_EST-1).filter(q=>!q[2]);if(p.length<8)return null;const pct=x.u==='%';const ch=[];for(let i=1;i<p.length;i++)ch.push(pct?p[i][1]-p[i-1][1]:Math.log(p[i][1]/p[i-1][1]));const m=ch.reduce((a,b)=>a+b,0)/ch.length,sd=Math.sqrt(ch.reduce((a,b)=>a+(b-m)**2,0)/(ch.length-1));const h=r.y-IMF_EST+1,w=sd*Math.sqrt(h)*0.674;/* 0.674 = 가운데 50% */const w2=sd*Math.sqrt(h)*1.282;/* 가운데 80% */
+  return pct?{lo:r.v-w,hi:r.v+w,lo2:r.v-w2,hi2:r.v+w2,sd,n:p.length,h}:{lo:r.v*Math.exp(-w),hi:r.v*Math.exp(w),lo2:r.v*Math.exp(-w2),hi2:r.v*Math.exp(w2),sd,n:p.length,h}}
 function delta(x,a,b){if(a==null||b==null)return'';const pct=['%'].includes(x.u);const d=pct?a-b:(a/b-1)*100;const s=d>0.0001?'+':d<-0.0001?'':'±';const cls=x.good===0?(Math.abs(d)<0.05?'eq':'eq'):(d*x.good>0?'good':d*x.good<0?'bad':'eq');return`<span class="${cls}">${d>0?'▲':d<0?'▼':'–'} ${s}${pct?nf(d,x.dp>1?2:1)+'%p':nf(d,1)+'%'}</span>`}
 function val(x,y,c){const r=x.get(y,c);if(r)return Object.assign({y},r);return null}
 function valNear(x,y,c){/* 그해 값이 없으면 가장 가까운 이전 해 */for(let k=y;k>=y-6&&k>=YMIN;k--){const r=val(x,k,c);if(r)return r}return null}
@@ -149,7 +151,7 @@ function ddBody(c,i){const x=IK[c.k],nx=DD[i+1];
     const has=k=>nx&&nx.t===k;
     return`<div class="tn">${esc(x.sub)}</div><div class="big">${r?fmt(x,r.v):'자료 없음'} <small>${r?r.y+'년':''}${r&&yLab(r)?' · '+yLab(r):''}${r&&r.note?' · '+r.note:''}</small></div>
     ${r&&r.y!==Y?`<div class="meta">${Y}년 자료가 아직 없어서 가장 최근(${r.y}년) 값이에요.</div>`:''}
-    ${p?`<div>전년(${p.y}년) ${fmt(x,p.v)} → ${delta(x,r.v,p.v)}</div>`:''}${krw}${usdk}${tgt}
+    ${p?`<div>전년(${p.y}년) ${fmt(x,p.v)} → ${delta(x,r.v,p.v)}</div>`:''}${(()=>{const b=band(x,r);return b?`<div class="exp" style="background:#fff7ed">📐 <b>전망 범위</b> (IMF 값 ${fmt(x,r.v)} 기준, ${b.h}년 앞): 가능성 50% 구간 <b>${fmt(x,b.lo)} ~ ${fmt(x,b.hi)}</b>, 80% 구간 ${fmt(x,b.lo2)} ~ ${fmt(x,b.hi2)}<br><small class="meta">계산: 지난 ${b.n}년 실제 값이 해마다 바뀐 폭(표준편차 ${x.u==='%'?nf(b.sd,2)+'%p':nf(b.sd*100,1)+'%'})을 앞으로 남은 햇수에 맞춰 넓힘. IMF가 낸 공식 범위가 아니라 우리 계산이고, 실제 값이 나오면 다시 좁혀져요.</small></div>`:''})()}${krw}${usdk}${tgt}
     ${rk?`<div class="meta" style="margin-top:4px">${rk.n>60?"세계 ":"주요 "}${rk.n}개 나라 중 높은 순서로 <b>${rk.r}위</b>${x.good===1?(rk.r/rk.n<=0.5?` (상위 ${Math.max(1,Math.round(rk.r/rk.n*100))}%)`:` (하위 ${Math.max(1,Math.round((rk.n-rk.r+1)/rk.n*100))}%)`):x.good===-1?` (낮을수록 좋은 지표)`:''}</div>`:''}
     <div class="exp">${esc(x.d)}</div>${(()=>{const e=EV.find(q=>Math.abs(q[0]-(r?r.y:Y))<=1&&q[2]);return e?`<div class="meta">📌 ${e[0]}년 ${esc(e[1])}: ${esc(e[2])}</div>`:''})()}
     ${optBtn('1960년부터 그래프로 보기','','data-go="chart"',has('chart'))}
