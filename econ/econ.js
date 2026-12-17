@@ -85,6 +85,8 @@ function valNear(x,y,c){/* 그해 값이 없으면 가장 가까운 이전 해 *
 function series(x,c,y0,y1){const p=[];for(let y=y0||YMIN;y<=(y1||YMAX);y++){const r=val(x,y,c);if(r)p.push([y,r.v,r.est||r.part?1:0])}return p}
 const yLab=r=>r.est?'IMF 전망':r.part?`${r.part}${r.q?'분기':'개월'} 평균`:'';
 
+/* ---------- 큰 사건 (그래프에 표시) ---------- */
+const EV=[[1973,'1차 석유 파동','기름값이 4배로 뛰어 물가가 크게 오름'],[1979,'2차 석유 파동','물가 급등, 1980년 마이너스 성장'],[1988,'서울 올림픽',''],[1997,'외환위기(IMF 구제금융)','달러가 바닥나 IMF에서 돈을 빌림. 1998년 성장 −5%, 환율 2배'],[2008,'세계 금융위기','미국 리먼 브러더스 파산. 기준금리 5.25%→2%'],[2020,'코로나19','성장 −0.7%, 기준금리 0.5%로 역대 최저'],[2022,'물가 급등·금리 인상','물가 5.1%, 기준금리 1%→3.5%']];
 /* ---------- 그래프 (SVG, 마우스 올리면 값, 누르면 그 해로) ---------- */
 function chart(el,S,o){o=o||{};const W=o.w||900,H=o.h||260,L=58,R=14,T=16,B=26;const all=S.filter(s=>!s.off).flatMap(s=>s.pts);if(!all.length){el.innerHTML='<div class="meta" style="padding:20px">이 기간 자료가 없어요.</div>';return}
   const x0=o.x0??Math.min(...all.map(p=>p[0])),x1=o.x1??Math.max(...all.map(p=>p[0]));let ys=all.map(p=>p[1]);let y0=Math.min(...ys),y1=Math.max(...ys);if(o.zero!==false&&y0>0&&y0<(y1-y0)*0.6)y0=0;if(y0===y1){y0-=1;y1+=1}const pad=(y1-y0)*0.08;y1+=pad;if(y0<0||o.zero===false)y0-=pad;
@@ -95,6 +97,7 @@ function chart(el,S,o){o=o||{};const W=o.w||900,H=o.h||260,L=58,R=14,T=16,B=26;c
   const span=x1-x0,xs=span>40?10:span>15?5:span>6?2:1;for(let yr=Math.ceil(x0/xs)*xs;yr<=x1;yr+=xs)g+=`<text x="${X(yr)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#778">${Math.floor(yr)}</text>`;
   if(o.band)g+=`<rect x="${L}" width="${W-L-R}" y="${Yf(o.band[1])}" height="${Math.abs(Yf(o.band[0])-Yf(o.band[1]))}" fill="#e8f5ee" opacity=".7"/><text x="${W-R-4}" y="${Yf(o.band[1])+12}" text-anchor="end" font-size="11" fill="#11875d">${esc(o.bandL||'')}</text>`;
   if(o.est!=null&&o.est<=x1)g+=`<rect x="${X(Math.max(o.est-0.5,x0))}" y="${T}" width="${X(x1)-X(Math.max(o.est-0.5,x0))}" height="${H-T-B}" fill="#fff7ed"/><text x="${X(Math.max(o.est-0.5,x0))+4}" y="${T+11}" font-size="11" fill="#b45309">전망</text>`;
+  if(o.ev)for(const[ey,en]of EV)if(ey>=x0&&ey<=x1)g+=`<line x1="${X(ey)}" x2="${X(ey)}" y1="${T}" y2="${H-B}" stroke="#c7cfdd" stroke-dasharray="2 3"/><text x="${X(ey)+3}" y="${H-B-4}" font-size="10" fill="#8a94a6" transform="rotate(-90 ${X(ey)+3} ${H-B-4})">${esc(en)}</text>`;
   if(o.sel!=null&&o.sel>=x0&&o.sel<=x1)g+=`<line x1="${X(o.sel)}" x2="${X(o.sel)}" y1="${T}" y2="${H-B}" stroke="#1f6bff" stroke-dasharray="4 3"/>`;
   for(const s of S){if(s.off||!s.pts.length)continue;const p=s.pts;let d='';p.forEach((q,i)=>{const gap=i&&q[0]-p[i-1][0]>(o.gapX||1.01);if(o.step&&i&&!gap)d+=`H${X(q[0]).toFixed(1)}V${Yf(q[1]).toFixed(1)}`;else d+=(i&&!gap?'L':'M')+X(q[0]).toFixed(1)+' '+Yf(q[1]).toFixed(1)});
     if(o.step&&p.length)d+=`H${X(x1).toFixed(1)}`;
@@ -144,7 +147,7 @@ function ddBody(c,i){const x=IK[c.k],nx=DD[i+1];
     ${r&&r.y!==Y?`<div class="meta">${Y}년 자료가 아직 없어서 가장 최근(${r.y}년) 값이에요.</div>`:''}
     ${p?`<div>전년(${p.y}년) ${fmt(x,p.v)} → ${delta(x,r.v,p.v)}</div>`:''}${krw}${usdk}${tgt}
     ${rk?`<div class="meta" style="margin-top:4px">${rk.n>60?"세계 ":"주요 "}${rk.n}개 나라 중 높은 순서로 <b>${rk.r}위</b>${x.good===1?(rk.r/rk.n<=0.5?` (상위 ${Math.max(1,Math.round(rk.r/rk.n*100))}%)`:` (하위 ${Math.max(1,Math.round((rk.n-rk.r+1)/rk.n*100))}%)`):x.good===-1?` (낮을수록 좋은 지표)`:''}</div>`:''}
-    <div class="exp">${esc(x.d)}</div>
+    <div class="exp">${esc(x.d)}</div>${(()=>{const e=EV.find(q=>Math.abs(q[0]-(r?r.y:Y))<=1&&q[2]);return e?`<div class="meta">📌 ${e[0]}년 ${esc(e[1])}: ${esc(e[2])}</div>`:''})()}
     ${optBtn('1960년부터 그래프로 보기','','data-go="chart"',has('chart'))}
     ${x.cmp||x.wcmp?optBtn('나라끼리 비교','미국·일본·중국…','data-go="cmp"',has('cmp')):''}
     ${optBtn('연도별 표 (정확한 숫자)','','data-go="table"',has('table'))}
@@ -165,11 +168,11 @@ function ddBind(c,el,i){const x=IK[c.k];
   el.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{DD=DD.slice(0,i+1);DD.push({t:'country',k:c.k,c:b.dataset.cc,y:valNear(x,Y)?.y||Y});ddDraw(1)});
   const ch=el.querySelector('#ddch'+i);if(!ch)return;
   if(c.t==='chart'){const S=[{n:'한국 '+x.n,c:'#1f6bff',pts:series(x,'KOR')}];if(x.k==='house')S.push({n:'실질 집값',c:'#14a06b',pts:series(IK.housr,'KOR'),dash:1});if(x.k==='rate'){S.push({n:'국채 10년',c:'#7a5cff',pts:series(IK.bond,'KOR'),dash:1});S.push({n:'물가상승률',c:'#f08a24',pts:series(IK.cpi,'KOR',1999),dash:1})}
-    chart(ch,S,{sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),band:x.k==='cpi'?[1.5,2.5]:null,bandL:'물가 목표 부근',zero:x.u==='%'||x.u==='명'?undefined:false})}
+    chart(ch,S,{ev:1,sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),band:x.k==='cpi'?[1.5,2.5]:null,bandL:'물가 목표 부근',zero:x.u==='%'||x.u==='명'?undefined:false})}
   if(c.t==='cmp'){const S=(x.cmp?CMP0:WB0).map(cc=>({n:cname(cc),c:CCOL[cc]||'#999',pts:series(x,cc,x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960),w:cc==='KOR'?3:1.6,dash:cc==='WEOWORLD'||cc==='OED'}));chart(ch,S,{sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),x0:x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960,x1:x.cmp?2030:TY})}}
 
 /* ---------- 화면들 ---------- */
-const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['charts','그래프 겹쳐 보기'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
+const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
 let tab='home';
 function lead(){const g=k=>valNear(IK[k],Y),w=imfv('NGDP_RPCH','WEOWORLD',Y),r=rankOf('NGDPDPC',Y),rs=rankOf('NGDPD',Y);
   const a=g('gdpg'),c=g('cpi'),u=g('unemp'),rt=g('rate'),fx=g('fx'),pc=g('gdppc');const avg10=(()=>{const p=series(IK.gdpg,'KOR',Y-10,Y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null})();
@@ -200,11 +203,20 @@ function charts(){const m=$('#m');m.innerHTML=`<h1>그래프 겹쳐 보기</h1><
   const cols=['#1f6bff','#f08a24','#14a06b','#e04b4b','#7a5cff','#00a3c4'];const xs=CH.ks.map(k=>IK[k]);
   const pct=xs.every(x=>x.u==='%');
   const S=xs.map((x,i)=>{let p=series(x,'KOR',CH.y0);if(!pct&&p.length){const b=p[0][1]||1;p=p.map(q=>[q[0],q[1]/Math.abs(b)*100,q[2]])}return{n:x.n+(pct?'':' (첫해=100)'),c:cols[i],pts:p,x}});
-  chart($('#chA'),S,{sel:Y,pick:setY,x0:CH.y0,x1:YMAX,est:IMF_EST,fv:v=>pct?nf(v,2)+'%':nf(v,1),zero:false});
+  chart($('#chA'),S,{ev:1,sel:Y,pick:setY,x0:CH.y0,x1:YMAX,est:IMF_EST,fv:v=>pct?nf(v,2)+'%':nf(v,1),zero:false});
   const yrs=[];for(let y=YMAX;y>=CH.y0;y--)yrs.push(y);
   $('#chT').innerHTML=`<table class="t"><thead><tr><th>연도</th>${xs.map(x=>`<th>${esc(x.n)}</th>`).join('')}</tr></thead><tbody>${yrs.map(y=>{const v=xs.map(x=>val(x,y));if(v.every(z=>!z))return'';return`<tr class="${y===Y?'sel':''}"><td>${y}</td>${v.map((z,i)=>`<td>${z?fmt(xs[i],z.v)+(z.est||z.part?' *':''):'—'}</td>`).join('')}</tr>`}).join('')}</tbody></table>`}
 
 let WD={k:'NGDPDPC',sort:-1};
+let TW={a:1997};
+function two(){const m=$('#m');const a=TW.a,b=Y;const ys=[];for(let y=YMAX;y>=YMIN;y--)ys.push(y);
+  m.innerHTML=`<h1>두 해 비교</h1><div class="row" style="margin:8px 0"><span>비교할 해</span><select id="tw-a" style="font-size:15px;padding:5px">${ys.map(y=>`<option ${y===a?'selected':''}>${y}</option>`).join('')}</select><span>↔ 고른 연도 <b>${b}년</b> (맨 위에서 바꿈)</span><span class="meta">빠른 선택:</span>${EV.map(e=>`<button class="btn" data-twa="${e[0]}">${e[0]} ${esc(e[1])}</button>`).join('')}</div>
+  <div class="tw"><table class="t"><thead><tr><th>지표</th><th>${a}년</th><th>${b}년</th><th>차이</th><th>설명</th></tr></thead><tbody>${I.map(x=>{const p=val(x,a),q=val(x,b);if(!p&&!q)return'';return`<tr><td><b>${esc(x.n)}</b></td><td>${p?fmt(x,p.v)+(p.est||p.part?' *':''):'—'}</td><td>${q?fmt(x,q.v)+(q.est||q.part?' *':''):'—'}</td><td>${p&&q?delta(x,q.v,p.v):''}</td><td class="meta" style="text-align:left;white-space:normal;min-width:220px">${esc(x.sub)}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="meta">* = IMF 전망이거나 그해 일부 달만의 평균. 차이: %로 된 지표는 %p(포인트) 차이, 나머지는 몇 % 늘었나.</p>
+  <div class="row"><button class="btn" id="tw-csv">⬇ 모든 지표 연도별 표 내려받기(CSV, 엑셀로 열림)</button></div>`;
+  $('#tw-a').onchange=e=>{TW.a=+e.target.value;two()};m.querySelectorAll('[data-twa]').forEach(e=>e.onclick=()=>{TW.a=+e.dataset.twa;two()});$('#tw-csv').onclick=csvAll}
+function csvAll(){const rows=[['연도',...I.map(x=>x.n+(x.u?` (${x.u})`:''))]];for(let y=YMIN;y<=YMAX;y++)rows.push([y,...I.map(x=>{const r=val(x,y);return r?+r.v.toFixed(4):''})]);rows.push([]);rows.push(['출처: IMF WEO·세계은행 WDI·FRED(OECD·BIS·IMF IFS·연준)·한국은행. 2026년부터 IMF 값은 전망.']);
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));el.download='한국경제지표_1960-2030.csv';el.click()}
 function world(){const m=$('#m');const ind=[['NGDPDPC','1인당 GDP ($)'],['NGDPD','GDP 규모 (10억$)'],['PPPPC','1인당 GDP (구매력 PPP 기준)'],['NGDP_RPCH','경제성장률 %'],['PCPIPCH','물가상승률 %'],['LUR','실업률 %'],['GGXWDG_NGDP','국가채무 % GDP'],['BCA_NGDPD','경상수지 % GDP'],['GGXCNL_NGDP','재정수지 % GDP']];
   const s=ED.imf[WD.k];const L=Object.entries(s.d).filter(([c,v])=>v[Y]!=null&&ED.names[c]).map(([c,v])=>[c,+v[Y]]);const grp=new Set(['ADVEC','WEOWORLD','OEMDC']);
   const countries=L.filter(q=>/^[A-Z]{3}$/.test(q[0])&&!grp.has(q[0])).sort((a,b)=>(b[1]-a[1])*-WD.sort*-1);const groups=L.filter(q=>grp.has(q[0]));
@@ -267,7 +279,7 @@ let glaT=null;function glaRun(){clearTimeout(glaT);glaT=setTimeout(()=>{const bx
 /* ---------- 연도 · 탭 ---------- */
 function setY(y){Y=Math.max(YMIN,Math.min(YMAX,y));$('#ey').value=Y;$('#eyr').value=Y;$('#eyt').textContent=Y>=IMF_EST?'IMF 전망 포함':Y===TY-1?'잠정':'실적';$('#eyt').className='tag'+(Y>=IMF_EST?' est':'');
   if(tab==='budget'&&typeof bxSetY==='function'){try{bxSetY(Math.min(2027,Y))}catch(e){}}else render();glaRun()}
-function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,charts,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
+function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));const f={home,budget,charts,two,world,month,center,gloss:glossTab,src:srcTab}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
 function boot(){if(!window.ED){$('#m').innerHTML='<p>자료 파일(econ/data.js)을 못 불러왔어요.</p>';return}
   const s=$('#ey');for(let y=YMAX;y>=YMIN;y--)s.insertAdjacentHTML('beforeend',`<option value="${y}">${y}년${y>=IMF_EST?' (전망)':''}</option>`);s.onchange=()=>setY(+s.value);
   const r=$('#eyr');r.oninput=()=>setY(+r.value);document.querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>setY(Y+(+b.dataset.yd)));
