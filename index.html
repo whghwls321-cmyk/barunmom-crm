@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797477804"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797477907"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -3347,7 +3347,7 @@ function payroll2(sid,ym){
   // 개인레슨 수당
   if(h.lesson&&h.lesson.on){const l=h.lesson,rows=[];
     Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).sort().forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='pt'||i.cx||i.staff!==sid)return;
-      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석'].includes(st))return;const ps=S.passes[b.p]||(b.bcu?{name:b.bcu[0],total:+b.bcu[1]||0,price:+b.bcu[2]||0,unpaid:0,_bc:1}:null);if(!ps)return;rows.push({d,i,b,st,ps})})}));
+      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석'].includes(st))return;const ps=b.bcu?{name:b.bcu[0],total:+b.bcu[1]||0,price:+b.bcu[2]||0,unpaid:0,_bc:1}:S.passes[b.p];if(!ps)return;rows.push({d,i,b,st,ps})})}));
     const ownSales=pays.filter(([,p])=>p.staff===sid).reduce((a,[,p])=>a+(+p.amount||0),0);
     let n=0;rows.forEach(r=>{const pid=prodOfPass(r.ps),cf=l.prods[pid]||l.prods['name:'+r.ps.name];n+=r.st==='출석'?1:0;
       const tb=l.tierBy==='count'?n:ownSales,ti=tierOf(l.tiers,tb),isN=payIsNew(r.b.p),rs=cf?(((!isN&&cf.rv)?cf.rv:cf.v)||[]):[],v=cf&&ti?(+rs[ti.i]||0):0;
