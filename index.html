@@ -582,6 +582,7 @@ function mbCalc(d){const t=mtoday(),used={},resv={},rows=[],absD=((d.center||{})
     const st=it.cx?'폐강':mbst(b,day,it);rows.push({day,it,b,st});if(it.cx||!b.p)continue;
     const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;
     if(st==='출석'||((st==='결석'||st==='자동결석')&&absD))used[b.p]=(used[b.p]||0)+k1;else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1}
+  for(const f of(d.famsched||[])){if(f.cx||!f.p)continue;const it={time:f.time,type:f.type,ded:f.ded},b={st:f.st,p:f.p};const st=mbst(b,f.day,it);const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;if(st==='출석'||((st==='결석'||st==='자동결석')&&absD))used[b.p]=(used[b.p]||0)+k1;else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1}
   rows.sort((a,b)=>(a.day+' '+(a.it.time||'')).localeCompare(b.day+' '+(b.it.time||'')));
   const cn={};rows.forEach(r=>{const b=r.b;if(b.p&&!r.it.cx&&['출석','결석','예약'].includes(b.st)){cn[b.p]=(cn[b.p]===undefined?(+((d.passes||{})[b.p]||{}).pre||0):cn[b.p])+1;r.seq=cn[b.p]}});
   const ps=Object.entries(d.passes||{}).map(([id,p])=>{const u=(used[id]||0)+(+p.pre||0),r=resv[id]||0,rem=p.kind==='count'?(Number(p.total)||0)-u:null,dl=p.end?mdiff(t,p.end):null;let st;
@@ -600,7 +601,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   let body='';
   if(MB.tab==='pass'){body=c.ps.length?c.ps.map(p=>{const pct=p.rem!==null&&+p.total?Math.min(100,Math.round(p.u/(+p.total)*100)):(p.start&&p.end?Math.min(100,Math.max(0,Math.round(mdiff(p.start,c.t)/Math.max(1,mdiff(p.start,p.end))*100))):0);
       const hold=(p.holds||[]).filter(h=>h.e>=c.t);
-      return `<div class="ps"><div class="n">${esc(p.name)}${chip(p.st)}</div><div class="mt">${esc(p.start||'')} ~ ${esc(p.end||'')}${p.dl!==null&&['이용중','임박','정지중'].includes(p.st)?` · 만료까지 ${p.dl}일`:''}${p.trainer&&(d.staff||{})[p.trainer]?` · 담당 ${esc(d.staff[p.trainer])}`:''}</div>
+      return `<div class="ps"><div class="n">${esc(p.name)}${chip(p.st)}${p.famOf?` <span class="meta">가족 공유 · ${esc(p.famOf)}님 이용권</span>`:(p.fam&&p.fam.length?' <span class="meta">가족과 같이 써요</span>':'')}</div><div class="mt">${esc(p.start||'')} ~ ${esc(p.end||'')}${p.dl!==null&&['이용중','임박','정지중'].includes(p.st)?` · 만료까지 ${p.dl}일`:''}${p.trainer&&(d.staff||{})[p.trainer]?` · 담당 ${esc(d.staff[p.trainer])}`:''}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="mt">${p.kind==='count'?`전체 <b>${esc(p.total)}회</b> · 사용 <b>${p.u}회</b>${p.r?` · 예약 <b>${p.r}회</b>`:''} · 남은 횟수 <b style="color:#004FEC">${Math.max(0,p.rem)}회</b>`:'기간제 이용권'}${hold.length?` · 정지 ${hold.map(h=>esc(h.s)+'~'+esc(h.e)).join(', ')}`:''}</div></div>`}).join(''):'<div class="em">이용권이 없어요.</div>'}
   else if(MB.tab==='res'){const hist=c.rows.filter(r=>!(r.st==='예약'&&r.day>=c.t)).reverse(),lim=MB.lim.res||30;
@@ -793,7 +794,7 @@ function derive(){
     }}
   for(const[id,m]of Object.entries(S.members))if(m.lastVisit&&(!last[id]||last[id]<m.lastVisit))last[id]=m.lastVisit;
   const byM={};
-  for(const[id,p]of Object.entries(S.passes))(byM[p.mid]=byM[p.mid]||[]).push({id,...p,info:pinfo({id,...p},used,resv,t)});
+  for(const[id,p]of Object.entries(S.passes)){const o={id,...p,info:pinfo({id,...p},used,resv,t)};(byM[p.mid]=byM[p.mid]||[]).push(o);for(const f of(Array.isArray(p.fam)?p.fam:[]))if(f&&f!==p.mid)(byM[f]=byM[f]||[]).push(o)}
   Object.values(byM).forEach(a=>a.sort((x,y)=>(y.end||'').localeCompare(x.end||'')));
   const seq={},bl=[];
   for(const[day,doc]of Object.entries(S.sched))for(const it of(doc.items||[])){if(it.cx)continue;for(const b of(it.bk||[]))if(b.p&&['출석','결석','예약'].includes(b.st))bl.push([day+' '+it.time,b])}
@@ -2176,7 +2177,7 @@ function drawMember(){
     <p class="note">하늘색은 입장, 주황색은 수업 출석이에요.</p>
     ${m.memo?`<h3 style="margin-top:12px">메모</h3><div class="fi" style="white-space:pre-wrap">${esc(m.memo)}</div>`:''}`;
   }
-  if(mTab==='pass')body=`<div id="pf"></div>`+(ps.length?ps.map(p=>`<div class="pass"><div class="grow"><b>${esc(p.name)}</b> ${chip(p.info.st)} <span class="note">${passUse(p)==='lesson'?'수업':'입장'}</span><div class="note">${esc(p.start)} ~ ${esc(p.end)}${p.kind==='count'?` · ${p.info.used}/${esc(p.total)}회 사용`:''} · ${esc(p.info.left)}${p.trainer?' · 담당 '+esc(sname(p.trainer)):''}${(p.holds||[]).length?` · 홀딩 ${p.holds.map(h=>md(h.s)+'~'+md(h.e)).join(', ')}`:''}${+p.unpaid&&!p.refunded?` · <b style="color:var(--bad)">미수금 ${won(p.unpaid)}</b>`:''}</div></div>
+  if(mTab==='pass')body=`<div id="pf"></div>`+(ps.length?ps.map(p=>`<div class="pass"><div class="grow"><b>${esc(p.name)}</b> ${chip(p.info.st)}${famLbl(p,id)} <span class="note">${passUse(p)==='lesson'?'수업':'입장'}</span><div class="note">${esc(p.start)} ~ ${esc(p.end)}${p.kind==='count'?` · ${p.info.used}/${esc(p.total)}회 사용`:''} · ${esc(p.info.left)}${p.trainer?' · 담당 '+esc(sname(p.trainer)):''}${(p.holds||[]).length?` · 홀딩 ${p.holds.map(h=>md(h.s)+'~'+md(h.e)).join(', ')}`:''}${+p.unpaid&&!p.refunded?` · <b style="color:var(--bad)">미수금 ${won(p.unpaid)}</b>`:''}</div></div>
     ${p.info.st==='정지중'?`<button class="sm" data-unhold="${esc(p.id)}">홀딩 해제</button>`:(['만료','환불'].includes(p.info.st)?'':`<button class="sm" data-hold="${esc(p.id)}">홀딩</button>`)}
     <button class="sm" data-pedit="${esc(p.id)}">변경</button>${p.info.st!=='환불'?`<button class="sm" data-xfer="${esc(p.id)}">양도</button>`:''}${+p.unpaid&&!p.refunded?`<button class="sm" data-collect="${esc(p.id)}">수납</button>`:''}${BOSS()&&p.info.st!=='환불'?`<button class="sm" data-refund="${esc(p.id)}">환불</button>`:''}${BOSS()?`<button class="sm dan" data-pdel="${esc(p.id)}">삭제</button>`:''}</div>`).join(''):'<div class="empty">등록된 이용권이 없어요.</div>');
   if(mTab==='pay')body=(pays.length?`<ul class="list">${pays.map(([k,p])=>`<li><div class="grow">${esc(p.date)} · ${esc(p.item)}<div class="meta">${esc(p.type)} · ${esc(p.method)}${p.staff?' · '+esc(sname(p.staff)):''}${+p.disc?' · 할인 '+won(p.disc):''}${p.note?' · '+esc(p.note):''}</div></div><b>${won(p.amount)}</b>${BOSS()?`<button class="sm" data-payedit="${esc(k)}">수정</button>`:''}</li>`).join('')}</ul>`:'<div class="empty">판매 내역이 없어요.</div>')+(+m.paidTotal?`<p class="note">2026년 이전 누적 결제 ${won(m.paidTotal)} (바디코디에서 옮긴 합계, 첫 결제 ${esc(m.firstPay||'-')})</p>`:'');
@@ -2243,6 +2244,7 @@ function sellForm(mid){
   <label>판매 분류<select id="pf-type">${opt(SALE_T,saleType(mid))}</select></label>
   <label>판매 담당<select id="pf-staff"><option value="">없음</option>${staffOpts(meId)}</select></label>
   <label>결제일<input id="pf-date" type="date" value="${today()}"></label></div>
+  <h3 style="margin:12px 0 4px">가족 회원권 <span class="note">추가한 가족도 이 이용권 횟수를 같이 써요. 결제·매출은 이 회원 한 번만 잡혀요.</span></h3><div id="pf-fam"></div>
   <h3 style="margin:12px 0 6px">결제 수단 <span class="note">여러 수단으로 나눠 받을 수 있어요. 남은 금액은 미수금이 돼요.</span></h3>
   <div id="pf-lines"></div><button type="button" class="sm" id="pf-addl">결제 수단 추가</button>
   <div style="margin-top:8px;font-weight:700" id="pf-sum"></div><div class="row"><button type="button" id="pf-cancel">취소</button><button class="pri">판매 등록</button></div></form>`;
@@ -2267,12 +2269,12 @@ function sellForm(mid){
   $('#pf-disc').oninput=()=>{$('#pf-rate').value=num('pf-list')?Math.round(num('pf-disc')/num('pf-list')*1000)/10:0;fillPay()};
   $('#pf-pt').oninput=fillPay;
   $('#pf-cancel').onclick=()=>{$('#pf').innerHTML=''};
-  prods();drawL();kind();st();sum();
+  prods();drawL();kind();st();sum();famPick('pf-fam',[],mid);
   $('#pform').onsubmit=e=>{e.preventDefault();
     const k=val('pf-kind'),pid=uid(),L=num('pf-list'),dc=num('pf-disc'),pt=num('pf-pt'),s=sale(),paidL=lines.filter(l=>+l.a>0),paid=paidL.reduce((a,l)=>a+(+l.a),0);
     if(!BOSS()&&dc>L*0.1)return toast('할인 10% 초과는 대표·매니저만 할 수 있어요.');
     if(pt>(+S.members[mid].points||0))return toast('보유 포인트보다 많이 쓸 수 없어요.');
-    const p={mid,name:val('pf-name'),kind:k,use:val('pf-use'),start:val('pf-start'),end:val('pf-end'),total:k==='count'?num('pf-total')||1:null,price:s,list:L,disc:dc,point:pt,unpaid:Math.max(0,s-paid),trainer:val('pf-tr'),seller:val('pf-staff'),dur:prod&&prod.dur||null,holds:[],at:Date.now(),log:[{at:today()+' '+hm(),by:sname(meId),t:'판매 등록'}]};
+    const p={mid,name:val('pf-name'),kind:k,use:val('pf-use'),start:val('pf-start'),end:val('pf-end'),total:k==='count'?num('pf-total')||1:null,price:s,list:L,disc:dc,point:pt,unpaid:Math.max(0,s-paid),trainer:val('pf-tr'),seller:val('pf-staff'),dur:prod&&prod.dur||null,holds:[],fam:famGet('pf-fam'),at:Date.now(),log:[{at:today()+' '+hm(),by:sname(meId),t:'판매 등록'}]};
     if(!p.name||!p.start||!p.end||p.end<p.start)return toast('이용권 이름과 기간을 확인해 주세요.');
     const base={mid,mname:S.members[mid].name,pid,item:p.name,list:L,disc:dc,type:val('pf-type'),staff:val('pf-staff'),date:val('pf-date')||today()};
     $('#pf').innerHTML='';put('passes',pid,p);notify('sale',p.mid,pVars(p),'s'+pid);
@@ -2339,11 +2341,12 @@ function passEdit(pid){
   const p=S.passes[pid];
   modal(`<form id="ef"><h2>이용권 변경</h2><div class="grid2" style="margin-top:10px"><label>이름<input id="ef-n" value="${esc(p.name)}"></label><label>시작일<input type="date" id="ef-s" value="${esc(p.start)}"></label><label>종료일<input type="date" id="ef-e" value="${esc(p.end)}"></label>${p.kind==='count'?`<label>총 횟수<input type="number" id="ef-t" min="1" value="${esc(p.total)}"></label>`:''}
   <label>사용처<select id="ef-u">${opt([['lesson','수업'],['entry','입장']],passUse(p))}</select></label><label>담당 강사<select id="ef-tr"><option value="">없음</option>${staffOpts(p.trainer)}</select></label><label>판매일<input type="date" id="ef-sd" value="${esc(p.at?ds(new Date(p.at)):p.start)}"></label></div>
+  <h3 style="margin:10px 0 4px">가족 회원권 <span class="note">추가한 가족도 이 이용권을 같이 써요.</span></h3><div id="ef-fam"></div>
   <label style="margin-top:8px">변경 사유<input id="ef-r" placeholder="예: 서비스 3회 추가"></label>
   <div class="row"><button type="button" id="ef-c">취소</button><button class="pri">저장</button></div></form>`,null,1);
-  $('#ef-c').onclick=()=>openMember(p.mid,'pass');
+  famPick('ef-fam',p.fam||[],p.mid);$('#ef-c').onclick=()=>openMember(p.mid,'pass');
   $('#ef').onsubmit=e=>{e.preventDefault();const o={...p,name:val('ef-n')||p.name,start:val('ef-s'),end:val('ef-e'),use:val('ef-u'),trainer:val('ef-tr'),at:+pd(val('ef-sd'))+43200000};if(p.kind==='count')o.total=num('ef-t')||p.total;if(o.end<o.start)return toast('종료일이 시작일보다 빨라요.');
-    const ch=[];if(o.start!==p.start||o.end!==p.end)ch.push(`기간 ${p.start}~${p.end} → ${o.start}~${o.end}`);if(o.total!==p.total)ch.push(`횟수 ${p.total} → ${o.total}`);if(o.name!==p.name)ch.push(`이름 → ${o.name}`);if(o.trainer!==p.trainer)ch.push(`담당 → ${sname(o.trainer)||'없음'}`);
+    const ch=[];if(o.start!==p.start||o.end!==p.end)ch.push(`기간 ${p.start}~${p.end} → ${o.start}~${o.end}`);if(o.total!==p.total)ch.push(`횟수 ${p.total} → ${o.total}`);if(o.name!==p.name)ch.push(`이름 → ${o.name}`);o.fam=famGet('ef-fam');if(JSON.stringify(o.fam)!==JSON.stringify(p.fam||[]))ch.push('가족 공유 → '+(o.fam.map(mname).join(', ')||'없음'));if(o.trainer!==p.trainer)ch.push(`담당 → ${sname(o.trainer)||'없음'}`);
     put('passes',pid,plog(o,(ch.join(', ')||'정보 변경')+(val('ef-r')?' · '+val('ef-r'):'')));openMember(p.mid,'pass')};
 }
 function xferForm(pid){
@@ -3978,6 +3981,15 @@ async function undoPanel(){if(!IS_OWN())return toast('대표만 쓸 수 있어�
       close();toast(`되돌렸어요. 바뀐 항목 ${res.changed}건, 지운 항목 ${res.deleted}건. 화면을 새로 불러와요.`);setTimeout(()=>location.reload(),1800)}}}
 
 setInterval(()=>{try{document.documentElement.classList.toggle('notown',!IS_OWN())}catch(e){}},700);
+/* ---------- 가족 회원권: 한 이용권을 가족이 같이 씀 ---------- */
+function famPick(elId,list,ownerMid){const el=document.getElementById(elId);if(!el)return;el.dataset.fam=JSON.stringify(list||[]);
+  const draw=()=>{const L=JSON.parse(el.dataset.fam||'[]');el.innerHTML=`<div class="famchips" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0">${L.length?L.map(k=>`<span class="chip" style="display:inline-flex;gap:4px;align-items:center">${esc(mname(k))} <span class="meta">${esc(phone((S.members[k]||{}).phone||''))}</span><button type="button" class="sm" data-famx="${esc(k)}" aria-label="빼기" style="padding:0 6px">×</button></span>`).join(''):'<span class="meta">같이 쓸 가족이 없어요.</span>'}</div>
+    <input type="search" class="famq" autocomplete="off" placeholder="가족 이름 또는 전화번호로 찾아 추가"><div class="famr"></div>`;
+    const q=el.querySelector('.famq');q.oninput=()=>{const v=q.value.trim();el.querySelector('.famr').innerHTML=v.length<1?'':matches(v).filter(([k])=>k!==ownerMid&&!L.includes(k)).slice(0,8).map(([k,m])=>`<div class="hit" style="padding:4px 0;display:flex;gap:8px;align-items:center"><div class="grow">${esc(m.name)} <span class="meta">${esc(phone(m.phone))}</span></div><button type="button" class="sm pri" data-fama="${esc(k)}">가족으로 추가</button></div>`).join('')}};
+  el.onclick=e=>{const a=e.target.closest('[data-fama]'),x=e.target.closest('[data-famx]');if(!a&&!x)return;e.preventDefault();let L=JSON.parse(el.dataset.fam||'[]');if(a)L.push(a.dataset.fama);if(x)L=L.filter(k=>k!==x.dataset.famx);el.dataset.fam=JSON.stringify([...new Set(L)]);draw()};draw()}
+function famGet(elId){const el=document.getElementById(elId);try{return el?JSON.parse(el.dataset.fam||'[]'):[]}catch(e){return[]}}
+function famLbl(p,id){if(p.mid&&p.mid!==id)return ` <span class="chip" style="background:#eef4ff;color:#2a5bd7">가족 공유 · ${esc(mname(p.mid))}님 결제</span>`;if(p.fam&&p.fam.length)return ` <span class="chip" style="background:#eef4ff;color:#2a5bd7">가족 공유 · ${p.fam.map(k=>esc(mname(k))).join(', ')}</span>`;return''}
+
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();
