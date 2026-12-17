@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797467648"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797468262"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -439,7 +439,10 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 #vw-tog{display:none;gap:4px;margin-left:6px}#vw-tog button{border:1px solid #d5dbe6;background:#fff;border-radius:8px;padding:4px 7px;font-size:16px;line-height:1;cursor:pointer}#vw-tog button[aria-pressed=true]{background:#1f5ae0;border-color:#1f5ae0}
 @media (hover:none) and (pointer:coarse){#vw-tog{display:inline-flex}}
 
+#evcol{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 10px;font-size:13px}.evcl{color:var(--mut);font-weight:700}.evsw{display:flex;flex-wrap:wrap;gap:6px}.evsw button{width:24px;height:24px;min-height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d0d5de;padding:0;cursor:pointer;color:#fff;font-size:12px;line-height:1}.evsw button[aria-pressed=true]{box-shadow:0 0 0 2px #1a1f2b}.evsc{display:flex;gap:10px;flex-wrap:wrap}.evsc label{display:flex;align-items:center;gap:4px;margin:0;font-weight:400}
+#tb-motto{display:none}#motto{flex:0 1 200px;min-width:0;max-width:210px;font-weight:800;color:#004fec;font-size:13px;line-height:1.35;letter-spacing:-.2px;word-break:keep-all}@media(max-width:1180px) and (min-width:761px){#motto{display:none}}
 @media(max-width:760px){
+#tb-motto{display:none}#motto{display:block;max-width:none;font-weight:800;color:#004fec;order:99;flex:1 1 100%;text-align:center;font-size:12.5px;padding:2px 0 0;white-space:normal}
 .schwrap{gap:6px;align-items:stretch}.schwrap>.scroll{width:100%;max-width:100%}.schside{padding:6px 8px;border-radius:10px}.schside h3{display:none}
 #sc-staff{display:flex;gap:4px 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}#sc-staff::-webkit-scrollbar{display:none}#sc-staff .sfk{flex:none;font-size:12px;margin:0}
 #sc-sum{display:flex;gap:10px;overflow-x:auto;font-size:11px;margin-top:4px;white-space:nowrap}#sc-sum>div{flex:none;display:flex;gap:3px;padding:0;border:0}
@@ -453,12 +456,13 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="tbar"><div id="tb-l"></div><div id="tb-r"><button class="pill" id="tb-brief">◆ 오늘의 브리핑</button><span class="sep">|</span><a href="#members" id="tb-mem">회원등록 <i>⊕</i></a><span class="sep">|</span><a href="#leads" id="tb-lead">잠재고객 <i>⊕</i></a><span class="sep">|</span><span class="dim">관리점</span><span class="tb-box" id="cname">바른몸 CRM</span><span class="sep">|</span><span>⚑ 센터</span><span id="me"></span><span class="sep">|</span><a href="#home" id="tb-out">로그아웃</a></div></div>
+<div id="tbar"><div id="tb-l"></div><div id="tb-motto">실제로 좋아지는 것, 그 본질이 무엇보다 중요하다.</div><div id="tb-r"><button class="pill" id="tb-brief">◆ 오늘의 브리핑</button><span class="sep">|</span><a href="#members" id="tb-mem">회원등록 <i>⊕</i></a><span class="sep">|</span><a href="#leads" id="tb-lead">잠재고객 <i>⊕</i></a><span class="sep">|</span><span class="dim">관리점</span><span class="tb-box" id="cname">바른몸 CRM</span><span class="sep">|</span><span>⚑ 센터</span><span id="me"></span><span class="sep">|</span><a href="#home" id="tb-out">로그아웃</a></div></div>
 <header>
   <div class="top">
     <a class="logo" href="#home" aria-label="홈"><b>b</b></a>
     <button class="hbtn" id="h-back" aria-label="뒤로">‹</button><button class="hbtn" id="h-re" aria-label="새로고침">↻</button>
     <div class="hsearch"><input id="hq" type="search" placeholder="회원명 또는 연락처 검색" autocomplete="off" aria-label="회원 검색"><div id="hq-r"></div></div>
+    <div id="motto">실제로 좋아지는 것, 그 본질이 무엇보다 중요하다.</div>
     <nav id="menu" aria-label="메뉴"></nav>
   </div>
 </header>
@@ -1514,7 +1518,7 @@ function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!
   const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>b.st==='취소');
   const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} <span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
     :`<b>${esc(i.time)} ${esc(i.name||'그룹수업')}</b><span>${n}/${esc(i.cap)}명${i.room?' · '+esc(i.room):''}</span>`;
-  return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(scolor(i.staff))};${style}">${body}<span class="evs">${i.gid?'📅 ':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
+  return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))};${style}">${body}<span class="evs">${i.gid?'📅 ':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
 function schRender(ty){return()=>{
   const c=cfg(),t=today();
   $('#sc-staff').innerHTML=[...(IS_OWN()||schF.type!=='pt'?[['','미지정']]:[]),...staffList().filter(([k])=>IS_OWN()||schF.type!=='pt'||k===meId).map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
@@ -1529,7 +1533,7 @@ function schRender(ty){return()=>{
   if(schView==='month'){
     $('#cal').className='mon';$('#cal').style.cssText='';
     $('#cal').innerHTML=[...'월화수목금토일'].map(w=>`<div class="mh">${w}</div>`).join('')+days.map(d=>{const L=schItems(d,ty).filter(i=>!i.cx);
-      return `<div class="md ${d.slice(0,7)!==schDay.slice(0,7)?'out':''} ${d===t?'today':''}" data-mday="${d}"><div class="mdn">${+d.slice(8)}</div>${L.slice(0,4).map(i=>{const bk=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기');return `<div class="mi" data-item="${d}|${esc(i.id)}" style="--c:${esc(scolor(i.staff))}">${esc(i.time)} ${esc(ty==='pt'?(bk?mname(bk.m):'빈 시간'):(i.name||'그룹수업'))}</div>`}).join('')}${L.length>4?`<div class="note">+${L.length-4}건 더</div>`:''}</div>`}).join('');
+      return `<div class="md ${d.slice(0,7)!==schDay.slice(0,7)?'out':''} ${d===t?'today':''}" data-mday="${d}"><div class="mdn">${+d.slice(8)}</div>${L.slice(0,4).map(i=>{const bk=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기');return `<div class="mi" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))}">${esc(i.time)} ${esc(ty==='pt'?(bk?mname(bk.m):'빈 시간'):(i.name||'그룹수업'))}</div>`}).join('')}${L.length>4?`<div class="note">+${L.length-4}건 더</div>`:''}</div>`}).join('');
     return}
   $('#cal').className='cal';$('#cal').style.gridTemplateColumns=`${schPhone()?36:52}px repeat(${days.length},minmax(0,1fr))`;$('#cal').style.minWidth=days.length>1&&!schPhone()?'820px':'0';$('#cal').dataset.n=days.length;
   const H=Math.max(1,c.closeH-c.open);
@@ -4191,6 +4195,20 @@ const schPhone=()=>matchMedia('(max-width:760px)').matches;
   else if(act.length>1)document.querySelectorAll('#box ul.list>li').forEach((li,i)=>{const b=(it.bk||[])[i];if(b&&b.st!=='취소'&&!li.querySelector('[data-ctv],[data-ctw]')){const g=li.querySelector('.grow');if(g)g.insertAdjacentHTML('afterend',ctBtn(b.m))}});
   document.querySelectorAll('#box [data-ctv]').forEach(b=>b.onclick=()=>ctView(b.dataset.ctv));
   document.querySelectorAll('#box [data-ctw]').forEach(b=>b.onclick=()=>ask(`${mname(b.dataset.ctw)} 회원은 받은 전자계약서가 없어요. 지금 작성할까요?`,()=>ctWrite(b.dataset.ctw),'작성하기'));
+ }catch(e){}}})();
+/* 일정 색상 (구글 캘린더처럼): 일정 색 > 회원 색 > 강사 색 */
+const EV_COLS=[['#d50000','토마토'],['#e67c73','플라밍고'],['#f4511e','귤'],['#f6bf26','바나나'],['#33b679','세이지'],['#0b8043','바질'],['#039be5','공작'],['#3f51b5','블루베리'],['#7986cb','라벤더'],['#8e24aa','포도'],['#616161','흑연']];
+function evColor(i){if(i.color)return i.color;if(i.type==='pt'){const b=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(i.bk||[])[0];const m=b&&S.members[b.m];if(m&&m.color)return m.color}return scolor(i.staff)}
+(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{
+  const{d,it}=findItem(key);if(!it)return;const top=document.querySelector('#box .btop');if(!top||document.getElementById('evcol'))return;
+  const b=it.type==='pt'?((it.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(it.bk||[])[0]):null,mid=b&&b.m,mc=mid&&S.members[mid]&&S.members[mid].color;
+  const cur=it.color||mc||'';
+  top.insertAdjacentHTML('afterend',`<div id="evcol"><span class="evcl">색상</span><span class="evsw">${EV_COLS.map(([c,n])=>`<button type="button" data-evc="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')}<button type="button" data-evc="" class="evdef" title="기본(강사 색)" aria-label="기본 색" aria-pressed="${!cur}" style="background:${esc(scolor(it.staff))}">↺</button></span>
+   ${mid?`<span class="evsc"><label><input type="radio" name="evc-s" value="m" ${it.color?'':'checked'}> ${esc(mname(mid))} 회원 일정 모두</label><label><input type="radio" name="evc-s" value="i" ${it.color?'checked':''}> 이 일정만</label></span>`:''}</div>`);
+  document.querySelectorAll('#evcol [data-evc]').forEach(x=>x.onclick=()=>{const c=x.dataset.evc;const sc=(document.querySelector('input[name=evc-s]:checked')||{}).value||'i';
+    if(sc==='m'&&mid){const m=S.members[mid];const o={...m};if(c)o.color=c;else delete o.color;put('members',mid,o);if(it.color){const n={...it};delete n.color;saveItem(d,n)}toast(c?`${mname(mid)} 회원 일정을 이 색으로 보여 줘요.`:'기본 색으로 돌렸어요.')}
+    else{const n={...it};if(c)n.color=c;else delete n.color;saveItem(d,n);toast(c?'이 일정 색을 바꿨어요.':'이 일정을 기본 색으로 돌렸어요.')}
+    setTimeout(()=>{if(document.getElementById('modal').classList.contains('on')){const e=document.getElementById('evcol');if(e)e.remove();drawItem(key)}},60)});
  }catch(e){}}})();
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
