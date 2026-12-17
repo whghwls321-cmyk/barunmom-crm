@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797472089"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797472388"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -765,6 +765,16 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .cmi b{font-size:14px;color:#1b2a44}.cmi .grow>span{display:block;font-size:11.5px;color:#8a97ab}.cmb{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.cmb i{font-style:normal;font-size:11px;font-weight:700;background:#f1f5fc;color:#44536a;border-radius:6px;padding:2px 7px}.cmb i:first-child{background:#1f6bff;color:#fff}
 .cmd{margin-top:8px;font-size:12.5px;color:#2b3a52;line-height:1.55}.cmd p{margin:4px 0}.cmd ul{margin:2px 0;padding-left:16px}.cmd a{color:#1f6bff}
 @media(max-width:900px){.cmwrap{grid-template-columns:1fr}#cm-map{height:380px}}
+#gltip{position:fixed;z-index:9999;pointer-events:none;max-width:280px;background:#1b2a44;color:#fff;font-size:12.5px;line-height:1.55;padding:8px 11px;border-radius:10px;opacity:0;transition:opacity .15s;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#gltip.on{opacity:1}#gltip b{color:#9cc3ff}
+.xsfpop{position:fixed;z-index:9998;background:#fff;border-radius:16px;box-shadow:0 12px 36px rgba(20,40,90,.22);padding:12px;border:1px solid #e3eaf6}
+.xsfc .xsfh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.xsfc .xsfh b{font-size:15px;color:#1b2a44;margin-right:auto}
+.xsfup{cursor:pointer;background:#eef3ff;border-radius:8px;padding:3px 8px;color:#2f5bd3}
+.xsfpair{display:flex;align-items:center;justify-content:center;gap:4px}.xsfpair figure{margin:0;text-align:center}.xsfpair figcaption{font-size:11.5px;color:#6b7a93}
+.xsfar{font-size:20px;color:#9fb3d6}.xsfsvg{width:130px;height:110px;background:linear-gradient(#f6f9ff,#eef3fb);border-radius:12px}
+.xsfph img{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:0 auto}.xsfnone{color:#6b7a93;font-size:13px;padding:10px;text-align:center}
+.xsfc .xsfd{font-size:12.5px;color:#43516b;margin-top:8px;line-height:1.5}
+.lrsf{border:0;background:#eef3ff;border-radius:8px;cursor:pointer;padding:2px 6px;font-size:15px;margin-left:3px}.lrsf:hover{background:#dbe7ff}.lrsf.sm2{font-size:12px;padding:1px 4px;margin-left:-2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -5365,6 +5375,106 @@ function cmForm(id){const c=cmList().find(x=>x.id===id)||{};const F=(k,l,ph,t)=>
   document.getElementById('cf-ok').onclick=()=>{const v=k=>document.getElementById('cf-'+k).value.trim();if(!v('name'))return toast('센터 이름을 써 주세요.');
     const it={id:c.id||uid(),name:v('name'),kind:v('kind'),addr:v('addr'),lat:ll?ll.lat:null,lng:ll?ll.lng:null,yt:v('yt'),ytSub:v('ytSub'),ig:v('ig'),igF:v('igF'),blog:v('blog'),web:v('web'),field:v('field'),content:v('content'),cert:v('cert'),years:v('years'),rep:v('rep'),medical:document.getElementById('cf-medical').checked,src:v('src'),note:document.getElementById('cf-note').value.trim(),at:new Date().toISOString(),by:meId};
     const L=cmList().filter(x=>x.id!==it.id);L.push(it);put('settings','cmap',{list:L});close();toast('저장했어요.');CM.fit=0;setTimeout(RENDER.cmap,80)}}
+/* ===== 전문 용어 말풍선 · 운동 막대인형 그림 ===== */
+const GL=[
+ ['VAS','통증 점수(Visual Analogue Scale). 0은 통증 없음, 10은 상상할 수 있는 가장 심한 통증. 회원이 직접 말한 숫자를 적어요.'],
+ ['ROM','관절 가동범위(Range of Motion). 관절이 움직이는 각도예요. 정상 각도 대비 %로 적으면 부위가 달라도 비교하기 쉬워요.'],
+ ['MMT','도수 근력 검사(Manual Muscle Testing). 손으로 저항을 주며 근력을 0~5등급(Zero~Normal)으로 매겨요.'],
+ ['RPE','운동 자각도(Rating of Perceived Exertion). "얼마나 힘들었어요?"를 0~10으로 묻는 강도 척도. 0 전혀 안 힘듦, 10 최대.'],
+ ['세션 RPE','수업 전체가 얼마나 힘들었는지 0~10으로 묻는 값. 시간(분)을 곱하면 세션 부하가 돼요.'],
+ ['세션 부하','세션 RPE × 수업 시간(분). 운동량을 한 숫자로 비교하는 방법이에요(Foster 2001).'],
+ ['Normal','N · 5등급: 전 범위를 움직이고 강한 저항도 끝까지 버텨요.'],
+ ['Good','G · 4등급: 전 범위를 움직이고 중간 정도 저항을 버텨요.'],
+ ['Fair','F · 3등급: 중력을 이기고 전 범위를 움직이지만 저항은 못 버텨요.'],
+ ['Poor','P · 2등급: 중력을 없앤 자세(옆으로 미끄러지듯)에서만 전 범위를 움직여요.'],
+ ['Trace','T · 1등급: 근육이 수축하는 게 만져지지만 관절은 움직이지 않아요.'],
+ ['Zero','Z · 0등급: 근육 수축이 전혀 느껴지지 않아요.'],
+ ['플러스','+ : 해당 등급보다 조금 더 버텨요(예: F+ = 중력 이기고 약한 저항을 잠깐 버팀).'],
+ ['마이너스','− : 해당 등급에 조금 못 미쳐요(예: F− = 중력을 이기지만 전 범위의 절반 이상만 움직임).'],
+ ['굴곡','관절을 접는 움직임(예: 팔꿈치를 굽히기).'],['신전','관절을 펴는 움직임(예: 팔꿈치를 펴기).'],['외전','몸 중심에서 멀어지게 옆으로 벌리기.'],['내전','몸 중심 쪽으로 모으기.'],
+ ['외회전','바깥쪽으로 돌리기.'],['내회전','안쪽으로 돌리기.'],['측굴','옆으로 기울이기.'],['배측굴곡','발등을 몸 쪽으로 당기기.'],['저측굴곡','발끝을 아래로 밀기.'],['내번','발바닥을 안쪽으로 돌리기.'],['외번','발바닥을 바깥쪽으로 돌리기.'],
+ ['신호','병일 확률이 아니라, 관련 표현이 얼마나 여러 번·여러 곳(설문·상담·레슨 기록)에서 나왔는지를 보여 줘요.'],
+ ['근거 수준','A 체계적 문헌고찰·메타분석 · B 임상시험·검증 연구 · C 소규모·동물·기전 연구 · R 리뷰·이론·합의'],
+ ['측정','직접 잰 값이에요.'],['추론','측정값과 연구를 이어서 짐작한 설명이에요. 선생님 확인이 필요해요.'],
+ ['인지도','공개된 유튜브 구독자·인스타 팔로워·블로그 이웃 수를 로그 눈금으로 합친 점수.'],['전문성','전문 분야·대표 콘텐츠·자격·의료 협력·운영 연수로 매긴 점수.']];
+(function(){const tip=document.createElement('div');tip.id='gltip';document.body.appendChild(tip);let cur=null,lp=null;
+  const find=el=>{for(let e=el,i=0;e&&i<4;e=e.parentElement,i++){if(e.id==='gltip')return null;const t=(e.getAttribute&&e.getAttribute('data-tip'))||'';if(t)return[e,t];const tx=(e.textContent||'').trim();if(!tx||tx.length>60)continue;
+    if(!e.closest||!e.closest('#box,.lrbox,#rq-body,#cm-body'))return null;const hit=GL.filter(([k])=>k.length<=2?new RegExp('(^|[^A-Za-z])'+k+'([^A-Za-z]|$)').test(tx):tx.includes(k));if(hit.length){const best=hit.sort((a,b)=>b[0].length-a[0].length).slice(0,2);return[e,best.map(([k,d])=>`<b>${esc(k)}</b> ${esc(d)}`).join('<br>')]}}return null};
+  const show=(e,x,y,h)=>{tip.innerHTML=h;tip.style.opacity=1;const r=e.getBoundingClientRect();const w=Math.min(300,innerWidth-16);tip.style.maxWidth=w+'px';tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';const top=r.top-tip.offsetHeight-8;tip.style.top=(top<8?r.bottom+8:top)+'px';cur=e};
+  const hide=()=>{tip.style.opacity=0;cur=null};
+  document.addEventListener('mouseover',e=>{if(e.pointerType==='touch')return;const f=find(e.target);if(!f){if(cur)hide();return}if(f[0]!==cur){clearTimeout(tip._t);tip._t=setTimeout(()=>show(f[0],0,0,f[1]),280)}});
+  document.addEventListener('mouseout',e=>{if(cur&&!cur.contains(e.relatedTarget)){clearTimeout(tip._t);hide()}});
+  document.addEventListener('touchstart',e=>{const f=find(e.target);clearTimeout(lp);if(!f){hide();return}lp=setTimeout(()=>show(f[0],0,0,f[1]),450)},{passive:true});
+  document.addEventListener('touchend',()=>clearTimeout(lp),{passive:true});document.addEventListener('scroll',hide,true);document.addEventListener('click',()=>{clearTimeout(tip._t);hide()},true);setInterval(()=>{if(cur&&!cur.isConnected)hide()},500)})();
+
+/* ---- 막대인형(졸라맨) 운동 그림: 시작 → 끝 두 컷 ---- */
+const SF_L={t:34,th:22,sh:22,ua:16,fa:15,ft:7};
+const sfDir=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
+function sfPose(p){/* 각도(도): 0=오른쪽, 90=위. t 몸통(엉덩이→어깨), th/sh 앞다리, th2/sh2 뒷다리, ua/fa 앞팔, ua2/fa2 뒷팔, ft 발 */
+  const A=(o,a,l)=>{const d=sfDir(a);return[o[0]+d[0]*l,o[1]+d[1]*l]};const H=[0,0];const S=A(H,p.t,SF_L.t);const Hd=A(S,p.t+(p.hd||0),9);
+  const K1=A(H,p.th,SF_L.th),N1=A(K1,p.sh,SF_L.sh),F1=A(N1,p.ft??0,SF_L.ft),K2=A(H,p.th2??p.th,SF_L.th),N2=A(K2,p.sh2??p.sh,SF_L.sh),F2=A(N2,p.ft2??p.ft??0,SF_L.ft);
+  const E1=A(S,p.ua,SF_L.ua),W1=A(E1,p.fa,SF_L.fa),E2=A(S,p.ua2??p.ua,SF_L.ua),W2=A(E2,p.fa2??p.fa,SF_L.fa);
+  return{H,S,Hd,K1,N1,F1,K2,N2,F2,E1,W1,E2,W2,bend:p.bend||0,prop:p.prop}}
+const SF={
+ stand:{t:90,th:-90,sh:-90,ua:-90,fa:-90},
+ squat:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:58,th:-12,sh:-112,ua:5,fa:5}],
+ hinge:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:22,th:-98,sh:-90,ua:-95,fa:-95}],
+ lunge:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:90,th:-5,sh:-92,th2:-118,sh2:-178,ft2:-150,ua:-90,fa:-90}],
+ calf:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:90,th:-90,sh:-90,ft:-55,ua:-90,fa:-90}],
+ bridge:[{t:180,th:48,sh:-62,ua:-8,fa:-4,hd:0},{t:198,th:14,sh:-78,ua:-12,fa:-4}],
+ deadbug:[{t:180,th:90,sh:0,ua:90,fa:90},{t:180,th:90,sh:0,th2:12,sh2:10,ua:90,fa:90,ua2:172,fa2:176}],
+ birddog:[{t:0,th:-90,sh:180,ua:-90,fa:-90},{t:0,th:-90,sh:180,th2:178,sh2:178,ua:-90,fa:-90,ua2:4,fa2:4}],
+ plank:[{t:12,th:190,sh:190,ua:-90,fa:0},{t:12,th:190,sh:190,ua:-90,fa:0}],
+ pushup:[{t:16,th:194,sh:194,ua:-80,fa:-95},{t:6,th:186,sh:186,ua:-135,fa:-60}],
+ catcow:[{t:0,th:-90,sh:180,ua:-90,fa:-90,bend:7},{t:0,th:-90,sh:180,ua:-90,fa:-90,bend:-7}],
+ row:[{t:45,th:-95,sh:-90,ua:-90,fa:-90},{t:45,th:-95,sh:-90,ua:-160,fa:-45}],
+ pulldown:[{t:90,th:0,sh:-90,ua:96,fa:92,prop:'bar'},{t:90,th:0,sh:-90,ua:-140,fa:95,prop:'bar'}],
+ chest:[{t:90,th:0,sh:-90,ua:195,fa:5},{t:90,th:0,sh:-90,ua:2,fa:2}],
+ press:[{t:90,th:-90,sh:-90,ua:5,fa:90},{t:90,th:-90,sh:-90,ua:86,fa:88}],
+ clam:[{t:180,th:-20,sh:-150,ua:200,fa:160},{t:180,th:35,sh:-110,th2:-20,sh2:-150,ua:200,fa:160}],
+ breathe:[{t:180,th:48,sh:-62,ua:-8,fa:-4},{t:180,th:48,sh:-62,ua:-8,fa:-4,bend:5}],
+ curlup:[{t:180,th:48,sh:-62,ua:-8,fa:-4},{t:168,th:48,sh:-62,th2:0,sh2:0,ua:-30,fa:-10}],
+ extrot:[{t:90,th:-90,sh:-90,ua:-90,fa:0},{t:90,th:-90,sh:-90,ua:-90,fa:60}],
+ raise:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:90,th:-90,sh:-90,ua:80,fa:82}],
+ wallsit:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:90,th:0,sh:-90,ua:-90,fa:-90}],
+ balance:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:90,th:-90,sh:-90,th2:-60,sh2:-120,ua:-40,fa:-40}],
+ hamcurl:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:90,th:-90,sh:-90,th2:-95,sh2:10,ua:-90,fa:-90}],
+ stretch:[{t:90,th:-90,sh:-90,ua:-90,fa:-90},{t:-60,th:-90,sh:-90,ua:-95,fa:-95}]};
+const SF_MAP=[[/사이드 ?플랭크/,'plank'],[/플랭크/,'plank'],[/푸시업|팔굽혀/,'pushup'],[/브릿지|힙 ?쓰러스트/,'bridge'],[/데드 ?버그/,'deadbug'],[/버드 ?독/,'birddog'],[/캣 ?카우|오픈북|흉추 회전/,'catcow'],
+ [/월 ?싯/,'wallsit'],[/스쿼트|스텝 ?다운|앉았다/,'squat'],[/런지/,'lunge'],[/힙 ?힌지|데드리프트|굿모닝/,'hinge'],[/랫 ?풀|풀 ?다운|풀업/,'pulldown'],[/로우|풀어파트/,'row'],
+ [/체스트|벤치/,'chest'],[/숄더 ?프레스|오버헤드/,'press'],[/카프|발뒤꿈치 ?들/,'calf'],[/클램|어브덕/,'clam'],[/맥길|컬업|크런치/,'curlup'],[/호흡/,'breathe'],
+ [/외회전|내회전/,'extrot'],[/레이즈|Y-T-W|월 ?슬라이드|견갑/,'raise'],[/한 ?발|균형/,'balance'],[/햄스트링 ?컬|무릎 굽/,'hamcurl'],[/TKE|무릎 펴기/,'squat'],[/스트레칭|이완|폼롤러|턱 당기기/,'stretch']];
+function sfKind(n){const m=SF_MAP.find(([re])=>re.test(n||''));return m?m[1]:null}
+function sfSvg(p,lab){const P=sfPose(p),pts=[P.Hd,P.S,P.H,P.K1,P.N1,P.F1,P.K2,P.N2,P.F2,P.E1,P.W1,P.E2,P.W2];
+  const minX=Math.min(...pts.map(q=>q[0]))-12,maxX=Math.max(...pts.map(q=>q[0]))+12,minY=Math.min(...pts.map(q=>q[1]))-3,maxY=Math.max(...pts.map(q=>q[1]))+12;
+  const W=Math.max(90,maxX-minX),Hh=Math.max(80,maxY-minY),ox=-minX+(W-(maxX-minX))/2,X=q=>(q[0]+ox).toFixed(1),Y=q=>(maxY-q[1]+3).toFixed(1);
+  const L=(a,b,c,w)=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${c}" stroke-width="${w||4.5}" stroke-linecap="round"/>`;
+  const mid=[(P.H[0]+P.S[0])/2,(P.H[1]+P.S[1])/2],dx=P.S[0]-P.H[0],dy=P.S[1]-P.H[1],ln=Math.hypot(dx,dy)||1,cp=[mid[0]-dy/ln*P.bend*2,mid[1]+dx/ln*P.bend*2];
+  const back='#9fb3d9',front='#1f4fd6';
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${(Hh+6).toFixed(0)}" class="xsfsvg" role="img" aria-label="${esc(lab)}"><line x1="0" x2="${W}" y1="${Y([0,minY+3])}" y2="${Y([0,minY+3])}" stroke="#dbe4f3" stroke-width="2"/>
+   ${P.prop==='bar'?`<line x1="${X(P.W1)-14}" x2="${+X(P.W1)+14}" y1="${Y(P.W1)}" y2="${Y(P.W1)}" stroke="#8a97ab" stroke-width="3"/>`:''}
+   ${L(P.H,P.K2,back)}${L(P.K2,P.N2,back)}${L(P.N2,P.F2,back,3.5)}${L(P.S,P.E2,back)}${L(P.E2,P.W2,back)}
+   <path d="M${X(P.H)} ${Y(P.H)} Q${X(cp)} ${Y(cp)} ${X(P.S)} ${Y(P.S)}" stroke="${front}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+   ${L(P.H,P.K1,front)}${L(P.K1,P.N1,front)}${L(P.N1,P.F1,front,3.5)}${L(P.S,P.E1,front)}${L(P.E1,P.W1,front)}<circle cx="${X(P.Hd)}" cy="${Y(P.Hd)}" r="7.5" fill="#fff" stroke="${front}" stroke-width="3"/></svg>`}
+const sfImg=n=>(((S.settings||{}).eximg)||{})[n];
+function sfCard(n){const k=sfKind(n),im=sfImg(n);const ps=k?(Array.isArray(SF[k])?SF[k]:[SF[k],SF[k]]):null;
+  return `<div class="xsfc"><div class="xsfh"><b>${esc(n)}</b>${IS_OWN()?`<label class="sm xsfup">📷 사진으로 바꾸기<input type="file" accept="image/*" data-xsfup="${esc(n)}" hidden></label>${im?`<button type="button" class="sm" data-sfrm="${esc(n)}">그림으로 되돌리기</button>`:''}`:''}</div>
+   ${im?`<div class="xsfph" data-sfpath="${esc(im)}">사진 불러오는 중…</div>`:ps?`<div class="xsfpair"><figure>${sfSvg(ps[0],n+' 시작')}<figcaption>시작</figcaption></figure><span class="xsfar">→</span><figure>${sfSvg(ps[1],n+' 끝')}<figcaption>${ps[0]===ps[1]?'버티기':'끝'}</figcaption></figure></div>`:`<div class="xsfnone">이 운동은 아직 그림이 없어요.${IS_OWN()?' 사진을 올려 주세요.':''}</div>`}
+   <p class="note">대략적인 동작 그림이에요. 실제 자세는 선생님 지도에 따라 주세요.</p></div>`}
+let sfPop=null;
+function sfShow(n,anchor){sfHide();const d=document.createElement('div');d.className='xsfpop';d.innerHTML=sfCard(n);document.body.appendChild(d);sfPop=d;const r=anchor.getBoundingClientRect(),w=Math.min(340,innerWidth-16);d.style.width=w+'px';
+  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';const top=r.bottom+8;d.style.top=(top+d.offsetHeight>innerHeight-8?Math.max(8,r.top-d.offsetHeight-8):top)+'px';
+  d.querySelectorAll('[data-sfpath]').forEach(async el=>{try{const u=await window.BM_PHOTO_URL(el.dataset.sfpath);el.innerHTML=`<img src="${esc(u)}" alt="${esc(n)}">`}catch(e){el.textContent='사진을 열 수 없어요'}})}
+function sfHide(){if(sfPop){sfPop.remove&&sfPop.parentNode&&sfPop.parentNode.removeChild(sfPop);sfPop=null}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(sfPop&&!t.closest('.xsfpop')&&!t.closest('[data-sfn]'))sfHide();
+  const b=t.closest('[data-sfn]');if(b){e.preventDefault();e.stopPropagation();sfShow(b.dataset.sfn,b);return}
+  const rm=t.closest('[data-sfrm]');if(rm){const m={...(((S.settings||{}).eximg)||{})};delete m[rm.dataset.sfrm];put('settings','eximg',m);sfHide();toast('그림으로 되돌렸어요.')}},true);
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.xsfup)return;const f=t.files[0];if(!f)return;if(!window.SB)return toast('사진은 웹 주소에서만 올릴 수 있어요.');const n=t.dataset.xsfup;
+  try{toast('올리는 중…');const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const path=`eximg/${Date.now()}.jpg`;const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;
+    put('settings','eximg',{...(((S.settings||{}).eximg)||{}),[n]:path});sfHide();toast('사진으로 바꿨어요.')}catch(er){toast('올리지 못했어요: '+((er&&er.message)||''))}});
+/* 운동 목록·추천 칩 옆에 그림 버튼 붙이기 */
+setTimeout(function(){const ld=lrDraw;window.lrDraw=lrDraw=function(){const r=ld.apply(this,arguments);try{if(LR&&LR.tab==='ex'){document.querySelectorAll('#lrw .lrexn').forEach(x=>{const i=x.querySelector('input[list]');if(!i||!i.value||x.querySelector('[data-sfn]'))return;i.insertAdjacentHTML('afterend',`<button type="button" class="lrsf" data-sfn="${esc(i.value)}" title="동작 그림 보기">🧍</button>`)});
+  document.querySelectorAll('#lrw .lrrgx button,#lrw .lrfav button').forEach(b=>{const n=b.dataset.lrrc2||b.dataset.lrfa;if(!n||b.nextElementSibling&&b.nextElementSibling.dataset&&b.nextElementSibling.dataset.sfn===n)return;b.insertAdjacentHTML('afterend',`<button type="button" class="lrsf sm2" data-sfn="${esc(n)}" title="${esc(n)} 동작 그림">🧍</button>`)})}}catch(e){}return r}},0);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
