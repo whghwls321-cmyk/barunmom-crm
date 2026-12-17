@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797473526"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797473775"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -826,6 +826,13 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .ixds{display:grid;gap:8px}.ixdh{display:flex;justify-content:space-between}.ixdb{height:8px;background:#eef2f8;border-radius:6px;overflow:hidden;margin:3px 0}.ixdb i{display:block;height:100%;background:#004FEC}.ixd small{color:#7b88a0;font-size:11.5px}
 .ixlog{margin-top:8px;font-size:13px}.ixlog li{margin:4px 0}.ixmiss{background:#fff5f5;border:1px solid #f3c4c4;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}.ixmiss b{display:block;margin-bottom:4px;color:#c62828}
 .aib.ix{background:#5a3fd0;border-color:#5a3fd0}.aib.ix b,.aib.ix small{color:#fff}
+.bio{margin:0 18px 12px 52px;font-size:13.5px}.bio>summary{cursor:pointer;color:#5a3fd0;font-weight:600;padding:4px 0}.biop{padding:6px 0;border-top:1px dashed #e7e2fb}.biop p{margin:3px 0;color:#43516b}.biop small,.biof{color:#7b88a0;font-size:11.5px}
+.biolv{font-size:11px;font-weight:700;background:#efeaff;color:#5a3fd0;border-radius:6px;padding:1px 6px}.biow{font-size:12px;color:#0b8a5e;font-weight:600}
+.biotl{display:grid;gap:6px}.biorow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;border:1px solid #ece8fb;border-radius:12px;padding:8px 10px}.biorow em{font-style:normal;font-weight:700;color:#0b8a5e}.biorow small{grid-column:1/-1;color:#5b6b88;font-size:12px}
+.prsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.prsum>div{background:#f3f7ff;border-radius:14px;padding:10px;text-align:center}.prsum b{display:block;font-size:24px;color:#14295a}.prsum span{font-size:12px;color:#6b7a93}
+.prwin{font-size:12.5px;color:#5b6b88;background:#eef3ff;border-radius:20px;padding:2px 10px}.aic2.pr.hit{border-color:#9fdcbc}.aic2.pr.miss{border-color:#f3b4b4}.aic2.pr.meh{border-color:#f5d9a3}
+.prbtn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 18px 12px 52px}.prbtn span{font-size:13px;color:#6b7a93}.prbtn button{border:1px solid #d3e0f7;background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}.prbtn button[aria-pressed=true]{background:#14295a;color:#fff}
+.pran{margin:0 18px 12px 52px;font-size:13px;background:#fff5f5;border-radius:10px;padding:8px 10px}.aib.pr{background:#0f6e8c;border-color:#0f6e8c}.aib.pr b,.aib.pr small{color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -5756,6 +5763,69 @@ function mlSum(mid){let r=null;try{r=mlRange(mid)}catch(e){}if(!r)return '<div c
 setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){_di.apply(this,arguments);try{const b=document.querySelector('#box .aibtns [data-aih="ai"]');if(!b||document.querySelector('#box [data-aih="ix"]'))return;const mid=b.dataset.mid,d=b.dataset.day;
   b.insertAdjacentHTML('afterend',`<button type="button" class="aib ix" data-aih="ix" data-mid="${esc(mid)}" data-day="${esc(d)}">📈<b>회복 지수</b><small id="aiixs">계산 중…</small></button>`);
   njGet(mid).then(()=>{const s=document.getElementById('aiixs');if(!s)return;try{const R=IX.run(mid),L=R.series,f=R.preds[R.preds.length-1];s.textContent=L.length?`지금 ${L[L.length-1].v} · 2주 뒤 ${f.lo}~${f.hi}`:'기록 없음'}catch(e){s.textContent='-'}})}catch(e){}}},120);
+
+/* ---------- v5c: 세포·분자 반응 시간표(BIO, 사람마다 보정) + 노션 기반 반응 예측과 ✅❌〰 검증 ---------- */
+const BIO={ver:'생리 시간표 v1',
+ P:[
+  {k:'mps',n:'근단백 합성(운동 직후 반응)',d:[1,2],lv:'분자',m:'저항운동 → mTORC1 → p70S6K·4E-BP1 → 근단백 합성이 24~48시간 올라가요. 단백질·잠이 받쳐 줘야 커져요.',ref:'Phillips 1997; Burd 2010',kw:/근력|무게|kg|중량|부하|저항|스쿼트|데드|벤치|강도/},
+  {k:'neu',n:'신경 적응(힘 쓰는 법을 배움)',d:[7,21],lv:'신경',m:'운동단위 동원·발화 빈도·운동피질 흥분성이 먼저 바뀌어요. 근육이 커지기 전 첫 2~3주의 힘 증가는 대부분 이것이에요.',ref:'Moritani & deVries 1979; Sale 1988',kw:/정확|템포|감각|패턴|큐|자세|착지|균형|협응|동작|학습|한 발/},
+  {k:'inf',n:'손상·염증 회복(염좌·근육통)',d:[3,21],lv:'세포',m:'염증기(0~3일, IL-6·TNF-α, M1 대식세포) → 증식기(3~21일, M2 대식세포·섬유모세포가 새 조직) → 재형성기(3주~)로 넘어가요.',ref:'Hubbard & Hicks-Little 2008 (발목 염좌 치유 단계)',kw:/염좌|접질|부상|인대|통증|아프|손상|근육통|붓|부기/},
+  {k:'pain',n:'통증 조절(신경계가 덜 예민해짐)',d:[14,56],lv:'신경',m:'운동하면 하행 억제·내인성 오피오이드·BDNF 변화로 통증 감도가 내려가요. 두려움이 줄면 더 빨라져요.',ref:'Rice 2019 (운동 유발 통증 감소)',kw:/통증|두려|불안|예민|민감|만성/},
+  {k:'mito',n:'지구력(미토콘드리아 늘어남)',d:[14,42],lv:'분자',m:'AMPK·SIRT1 → PGC-1α → 미토콘드리아 생합성. 같은 운동이 덜 힘들게 느껴지는 변화예요.',ref:'Holloszy 1967; Egan & Zierath 2013',kw:/지구력|달리기|수영|km|숨|체력|오래|유산소|피로/},
+  {k:'hyp',n:'근비대(근육이 실제로 커짐)',d:[42,84],lv:'세포',m:'근단백 합성이 분해보다 많은 날이 쌓이면 근섬유 단면적이 늘어요. 위성세포가 핵을 보태요.',ref:'Damas 2016; Schoenfeld 2017',kw:/근육량|근비대|근육이? ?(커|두꺼|늘)|근육 두께/},
+  {k:'col',n:'힘줄·인대 리모델링',d:[60,180],lv:'세포',m:'부하 → 섬유모세포 기계 감지 → TGF-β·IGF-1 → 콜라겐 합성(운동 뒤 약 24시간 최고). 교체가 느려 수개월 걸려요.',ref:'Magnusson & Kjaer 2019; Miller 2005',kw:/힘줄|건|인대|무릎|발목|어깨|아킬레스|오래된/},
+  {k:'bone',n:'뼈 적응',d:[90,180],lv:'세포',m:'충격·하중 → 골세포 기계 감지 → 스클레로스틴↓ → 뼈 형성. 몇 달 단위예요.',ref:'Robling & Turner 2009',kw:/뼈|골밀도|골다공|점프|착지/}],
+ /* 개인 보정 계수: 1보다 크면 느림 */
+ factor(mid){const m=S.members[mid]||{},why=[];let f=1;const sv=svOf(m),n=NJ[mid];
+   const by=parseInt(String(m.birth||((sv&&sv.q)?sv.a[sv.q.findIndex(q=>/생년/.test(q))]:'')||'').slice(0,4));if(by>1900){const age=2026-by;if(age>30){const a=Math.min(1.5,1+(age-30)*.01);f*=a;why.push(`나이 ${age}세 ×${a.toFixed(2)}`)}}
+   if(sv&&sv.q){const i=sv.q.findIndex(q=>/잠을/.test(q)),k=parseInt((sv.a||[])[i]);if(k>=3){const a=k>=4?1.25:1.12;f*=a;why.push(`설문 수면 ${k}번 ×${a}`)}const j=sv.q.findIndex(q=>/스트레스 정도/.test(q)),s=parseInt((sv.a||[])[j]);if(s>=3){const a=s>=4?1.2:1.1;f*=a;why.push(`설문 스트레스 ${s}번 ×${a}`)}}
+   const tx=n&&n.ses?n.ses.slice(0,6).flatMap(s=>(s.state||[]).concat(s.cause||[])).join(' '):'';
+   if(/잠을? ?(못|설)|수면 ?(부족|시간이 대부분 4)|새벽 ?[2-4]시/.test(tx)){f*=1.15;why.push('최근 일지 수면 부족 ×1.15')}
+   if(/스트레스|과로|업무 강도/.test(tx)){f*=1.08;why.push('최근 일지 스트레스·과로 ×1.08')}
+   if(/항암|입원|대상포진|수술/.test(tx)){f*=1.3;why.push('치료·입원 중/직후 ×1.3')}
+   let fr=0;try{const t0=new Date(Date.now()-28*864e5).toISOString().slice(0,10);Object.entries(S.sched||{}).forEach(([d,v])=>{if(d>=t0)(v.items||[]).forEach(it=>(it.bk||[]).forEach(b=>{if(b.m===mid&&b.st!=='취소')fr++}))})}catch(e){}
+   if(n&&n.ses){const t0=new Date(Date.now()-28*864e5).toISOString().slice(0,10);fr=Math.max(fr,n.ses.filter(s=>s.d&&s.d>=t0).length)}
+   const wk=fr/4;if(wk>=2){f*=.9;why.push(`주 ${wk.toFixed(1)}회 ×0.9`)}else if(wk<1){f*=1.2;why.push(`주 ${wk.toFixed(1)}회(적음) ×1.2`)}
+   try{const R=IX.run(mid);const s=R.preds.length?R.preds[R.preds.length-1].slope:0;if(s>.4){f*=.9;why.push('지금까지 회복이 빠른 편 ×0.9')}else if(s<-.2){f*=1.1;why.push('최근 지수가 내려가는 중 ×1.1')}}catch(e){}
+   const cal=(AIFB[mid]&&AIFB[mid].cal)||1;if(cal!==1){f*=cal;why.push(`지난 예측 피드백 보정 ×${cal.toFixed(2)}`)}
+   return{f:+f.toFixed(2),why}},
+ plan(mid,from){const F=BIO.factor(mid),t=from||new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return{F,L:BIO.P.map(p=>({...p,w:[Math.round(p.d[0]*F.f),Math.round(p.d[1]*F.f)],s:IX.add(t,Math.round(p.d[0]*F.f)),e:IX.add(t,Math.round(p.d[1]*F.f))}))}},
+ match(text){return BIO.P.filter(p=>p.kw.test(text||''))}};
+function bioHtml(L,mid){if(!L.length)return'';const F=BIO.factor(mid);return `<details class="bio"><summary>🧬 세포·분자 수준에서는</summary>${L.slice(0,3).map(p=>`<div class="biop"><b>${esc(p.n)}</b> <span class="biolv">${esc(p.lv)}</span> <span class="biow">이 회원 약 ${Math.round(p.d[0]*F.f)}~${Math.round(p.d[1]*F.f)}일</span><p>${esc(p.m)}</p><small>근거: ${esc(p.ref)}</small></div>`).join('')}<small class="biof">개인 보정 ×${F.f}${F.why.length?' ('+esc(F.why.join(', '))+')':''}</small></details>`}
+/* AI 제안 카드에 세포·분자 층 추가 */
+{const _c=aiCard;aiCard=function(x,open){const h=_c(x,open);const L=BIO.match([x.t,x.h,x.p,x.now].join(' '));if(!L.length||!AIP.mid)return h;return h.replace(/<\/details>$/,bioHtml(L,AIP.mid)+'</details>')}}
+/* 예측 + 피드백 */
+const PRED={},AIFB={};
+async function predGet(mid){if(PRED[mid]!==undefined)return PRED[mid];PRED[mid]=null;try{if(typeof SB==='undefined')return null;const[a,b]=await Promise.all([SB.from('docs').select('data').eq('col','botlog').eq('id','pred_'+mid).maybeSingle(),SB.from('docs').select('data').eq('col','aifb').eq('id',mid).maybeSingle()]);PRED[mid]=a.data?a.data.data:null;AIFB[mid]=b.data?b.data.data:{fb:{},log:[],cal:1}}catch(e){PRED[mid]=null;AIFB[mid]={fb:{},log:[],cal:1}}return PRED[mid]}
+function predStat(mid){const fb=(AIFB[mid]||{}).fb||{},v=Object.values(fb);const h=v.filter(x=>x.v==='hit').length,ms=v.filter(x=>x.v==='miss').length,me=v.filter(x=>x.v==='meh').length;return{h,ms,me,n:v.length,rate:v.length?Math.round((h+me*.5)/v.length*100):null}}
+function predAnalyze(mid,p,v,note){const n=NJ[mid],today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const after=(n&&n.ses||[]).filter(s=>s.d&&s.d>=(PRED[mid]&&PRED[mid].at||'')).flatMap(s=>(s.state||[]).concat(s.fb||[]).map(t=>[s.d,t]));const R=[];let adj={cal:1,why:''};
+  if(today<p.win[1]){R.push(`아직 예측 기간(${p.win[0]}~${p.win[1]}) 중이에요. 기간 전에 판단하면 시간을 짧게 잡은 것으로 볼 수 있어요.`);adj={cal:1.1,why:'반응 시간을 10% 길게'}}
+  const ev=after.find(([d,t])=>/부상|다쳤|접질|감기|몸살|입원|수술|여행|출장|못 했|쉬었/.test(t));if(ev){R.push(`그 사이 ${ev[0]} 일지에 "${aiQ(ev[1],/부상|다쳤|접질|감기|몸살|입원|수술|여행|출장|못 했|쉬었/)}" — 계산에 없던 사건이에요.`);adj={cal:1,why:'사건 때문이라 보정 안 함'}}
+  if(/잠|수면|스트레스|과로/.test(after.map(x=>x[1]).join(' '))&&!ev){R.push('그 사이 일지에 수면·스트레스 이야기가 있어요. 회복이 느려지는 변수예요.');adj={cal:1.12,why:'생활 변수 반영, 시간 12% 길게'}}
+  if(!R.length){R.push(v==='miss'?'기록상 다른 이유가 안 보여요. 이 회원은 예상보다 반응이 느리거나 다른 길로 반응한 것으로 보고 시간을 늘려요.':'방향은 맞았지만 크기나 시점이 어긋났어요.');adj={cal:v==='miss'?1.15:1.07,why:v==='miss'?'시간 15% 길게, 범위 넓게':'시간 7% 길게'}}
+  if(note)R.push('선생님 메모: '+note);return{txt:R.join(' '),adj}}
+function predMark(mid,id,v){const P=PRED[mid];if(!P)return;const p=P.list.find(x=>x.id===id);if(!p)return;const fb={...((AIFB[mid]||{}).fb||{})},cur=fb[id];if(cur&&cur.v===v){delete fb[id]}else{let note='';if(v!=='hit')note=prompt(v==='miss'?'어떻게 달랐나요? (선택)':'어느 부분이 애매했나요? (선택)','')||'';const an=v==='hit'?null:predAnalyze(mid,p,v,note);fb[id]={v,at:new Date().toISOString(),by:typeof meId!=='undefined'?meId:'',note,an:an&&an.txt}
+    const A={...(AIFB[mid]||{log:[],cal:1})};if(an&&an.adj.cal!==1){const o=A.cal||1;A.cal=+Math.min(2,o*an.adj.cal).toFixed(2);A.log=[...(A.log||[]),{at:new Date().toISOString().slice(0,10),id,ch:`반응 시간 보정 ×${o} → ×${A.cal}`,why:an.adj.why+' · '+an.txt}]}else if(v==='hit'){const o=A.cal||1;if(o>1.02){A.cal=+(o*.97).toFixed(2);A.log=[...(A.log||[]),{at:new Date().toISOString().slice(0,10),id,ch:`반응 시간 보정 ×${o} → ×${A.cal}`,why:'맞힌 예측이라 범위를 조금 좁힘'}]}}AIFB[mid]=A}
+  AIFB[mid]={...AIFB[mid],fb};put('aifb',mid,AIFB[mid]);setTimeout(()=>aipTab('pr'),60)}
+function predView(mid){const P=PRED[mid],st=predStat(mid),fb=(AIFB[mid]||{}).fb||{};const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const plan=BIO.plan(mid);
+  const tl=`<details class="ixmore"><summary>⏱ 이 회원의 세포 반응 시간표 (개인 보정 ×${plan.F.f})</summary><div class="biotl">${plan.L.map(p=>`<div class="biorow"><span class="biolv">${esc(p.lv)}</span><b>${esc(p.n)}</b><em>${esc(p.s.slice(5).replace('-','/'))} ~ ${esc(p.e.slice(5).replace('-','/'))}</em><small>${esc(p.m)} <i>(${esc(p.ref)})</i></small></div>`).join('')}<p class="ixnote">기본 기간 × 개인 보정. ${plan.F.why.length?esc(plan.F.why.join(' · ')):'보정할 개인 변수가 아직 없어요.'} 같은 날 시작한 운동이라도 신경은 먼저, 근육·힘줄은 나중에 반응해요.</p></div></details>`;
+  const head=`<div class="prsum"><div><b>${st.rate==null?'–':st.rate+'%'}</b><span>예측 적중</span></div><div><b>${st.h}</b><span>✅ 맞음</span></div><div><b>${st.me}</b><span>〰 애매</span></div><div><b>${st.ms}</b><span>❌ 틀림</span></div></div>`;
+  if(!P||!P.list||!P.list.length)return head+'<div class="lrempty">아직 이 회원의 예측이 없어요. 노션 일지가 연결되면 만들어져요.</div>'+tl;
+  const card=p=>{const f=fb[p.id],due=today>=p.win[0];const ic=f?{hit:'✅',miss:'❌',meh:'〰'}[f.v]:due?'⏳':'🔮';const L=BIO.match([p.what,p.t,p.how].join(' '));
+    return `<details class="aic2 pr${f?' '+f.v:''}"><summary><span class="aiic">${ic}</span><b>${esc(p.t.replace(/^[🟢🟠🔴]\s*/u,''))}</b><span class="prwin">${esc(p.win[0].slice(5).replace('-','/'))}~${esc(p.win[1].slice(5).replace('-','/'))}</span></summary>
+     <div class="ai4"><div><em>지금</em>${esc(p.what)}: ${esc(p.frm)}</div><div><em>예상</em>${esc(p.rng)}</div><div><em>어떻게</em>${esc(p.how)}</div><div><em>확신</em>${esc(p.conf)}</div></div>
+     <div class="prbtn"><span>실제로는?</span>${[['hit','✅ 맞음'],['meh','〰 애매'],['miss','❌ 틀림']].map(([k,l])=>`<button type="button" data-prm="${esc(p.id)}|${k}" aria-pressed="${f&&f.v===k?'true':'false'}">${l}</button>`).join('')}</div>
+     ${f&&f.an?`<div class="pran"><b>틀린 이유 분석</b> ${esc(f.an)}</div>`:''}
+     <details class="aiwhy2"><summary>왜 그렇게 봤나요?</summary><p>${esc(p.why)}</p><details class="aiev2"><summary>노션 원문 ${p.basis.length}개</summary><ul class="aiev">${p.basis.map(b=>`<li><span class="aisrc nt">📓 노션</span> ${esc(b.d||'날짜 없음')} 일지에 <q>${esc(b.q)}</q>라고 했음${NJ[mid]?` <a href="${esc(NJ[mid].url)}" target="_blank" rel="noopener">원문</a>`:''}</li>`).join('')}</ul></details></details>${bioHtml(L,mid)}</details>`};
+  const lg=(AIFB[mid]||{}).log||[];
+  return head+`<div class="ai3">${P.list.map(card).join('')}</div>${lg.length?`<details class="ixlog"><summary>피드백으로 고친 내역 ${lg.length}건</summary><ul>${lg.slice().reverse().map(x=>`<li><b>${esc(x.at)}</b> ${esc(x.ch)}<br><small>${esc(x.why)}</small></li>`).join('')}</ul></details>`:''}${tl}<div class="aimeta">${esc(P.by||'')} · 맞았는지는 선생님이 눌러 주세요. 틀림·애매는 이유를 분석해 다음 예측의 시간과 범위를 고쳐요.</div>`}
+{const _tab=aipTab;aipTab=async function(t){if(t!=='pr')return _tab(t);AIP.tab='pr';const mid=AIP.mid;aipShow('<div class="lrempty">불러오는 중…</div>');await njGet(mid);await predGet(mid);let h;try{h=predView(mid)}catch(e){h='<div class="lrempty">'+esc(e.message)+'</div>'}aipShow(h)};
+ const _show=aipShow;aipShow=function(html,cls){_show(html,cls);const t=document.querySelector('#aip .aipt');if(t&&!t.querySelector('[data-aip="pr"]')){const ix=t.querySelector('[data-aip="ix"]')||t.querySelector('[data-aip="ai"]');ix.insertAdjacentHTML('afterend',`<button type="button" data-aip="pr" aria-pressed="${AIP.tab==='pr'}">🔮 예측 · 검증</button>`)}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prm]');if(!b)return;const[id,v]=b.dataset.prm.split('|');predMark(AIP.mid,id,v)});
+setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){_di.apply(this,arguments);try{const b=document.querySelector('#box .aibtns [data-aih="ix"]')||document.querySelector('#box .aibtns [data-aih="ai"]');if(!b||document.querySelector('#box [data-aih="pr"]'))return;const mid=b.dataset.mid,d=b.dataset.day;
+  b.insertAdjacentHTML('afterend',`<button type="button" class="aib pr" data-aih="pr" data-mid="${esc(mid)}" data-day="${esc(d)}">🔮<b>예측 · 검증</b><small id="aiprs">불러오는 중…</small></button>`);
+  Promise.all([njGet(mid),predGet(mid)]).then(()=>{const s=document.getElementById('aiprs');if(!s)return;const P=PRED[mid],st=predStat(mid);s.textContent=P&&P.list?`${P.list.length}개 · ${st.n?'적중 '+st.rate+'%':'검증 전'}`:'예측 없음'})}catch(e){}}},160);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
