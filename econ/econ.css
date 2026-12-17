@@ -308,3 +308,10 @@ body{letter-spacing:-.01em}
 @media(max-width:600px){.thd>div:first-child{flex:none}}
 .btn2{border:0;background:#e8f3ff;color:var(--blue2);font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px}.btn2:hover{background:#d6e8ff}
 .tsub small{font-weight:400}
+/* 투자 홈 */
+.ihg{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
+.ihm{background:linear-gradient(135deg,#fff 60%,#eef5ff)}.ihbig{font-size:40px;font-weight:800;letter-spacing:-.03em;margin:4px 0}
+.ihs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.ihs div{background:#f9fafb;border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column}.ihs div:hover{background:#e8f3ff}.ihs span{font-size:12.5px;color:var(--mut)}.ihs b{font-size:16px}.ihs em{font-style:normal;font-size:12px;font-weight:700}
+.ihcs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ihc{background:#f9fafb;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column}.ihc:hover{background:#e8f3ff}.ihc span{font-size:12.5px;color:var(--mut)}.ihc b{font-size:19px}.ihc em{font-style:normal;font-weight:700;font-size:13px}
+.ihr{display:grid;grid-template-columns:24px 1.4fr 1fr .8fr;gap:8px;align-items:center;padding:10px 6px;border-radius:12px;cursor:pointer;font-size:14px}.ihr:hover{background:#f9fafb}.ihr i{font-style:normal;font-weight:800;color:var(--blue)}.ihr>span:not(:nth-child(2)){text-align:right;font-weight:700}.ihr small{color:var(--mut);margin-left:6px;font-size:11.5px}
+@media(max-width:900px){.ihg{grid-template-columns:1fr}.ihbig{font-size:32px}}
