@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797469381"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797469850"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -455,6 +455,81 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .hm-foot{flex-wrap:wrap;gap:8px}.hm-foot>div{flex:1 1 100%}.hm-foot button{min-width:0;flex:1}.hm-tbl{overflow-x:auto}.hm-tbl table{min-width:560px}
 #cal.mon{min-width:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
 }
+
+/* 레슨 기록 */
+#box.lrbox{max-width:1080px;width:min(1080px,96vw)}
+.lrtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.lrtop h2{font-size:22px;letter-spacing:-.4px}
+.lrsub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.lrsub input,.lrsub select{width:auto;min-height:34px;padding:4px 10px}
+.lrfrom{font-size:12px;color:#0a5bd8;background:#eaf2ff;border-radius:999px;padding:4px 10px;font-weight:600}
+.lrtopb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lrsave{min-height:46px;padding:0 24px;border:0;border-radius:12px;background:linear-gradient(135deg,#1f6bff,#004fec);color:#fff;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgb(0 79 236/.3);cursor:pointer}
+.lrtabs{display:flex;gap:4px;background:#f1f4fa;border-radius:14px;padding:4px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.lrtabs button{flex:1 0 auto;border:0;background:transparent;border-radius:10px;padding:9px 14px;font-weight:700;color:#5b6678;min-height:40px;white-space:nowrap}
+.lrtabs button[aria-pressed=true]{background:#fff;color:#004fec;box-shadow:0 2px 8px rgb(20 40 90/.12)}
+.lrtabs i{font-style:normal;background:#004fec;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:6px}
+.lrhint{font-size:13px;color:#5b6678;background:#f7f9fd;border:1px solid #e6ebf3;border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.55}
+.lrvas{display:flex;gap:20px;align-items:flex-start}
+.lrbody svg.lrbody{width:230px;flex:none;background:linear-gradient(180deg,#f8fbff,#eef4ff);border-radius:16px;padding:8px}
+.lrpt{cursor:pointer}.lrpt circle{transition:r .15s}.lrpt:hover circle{stroke:#004fec}.lrpt text{font-size:11px;font-weight:800;fill:#fff;pointer-events:none}
+.lrside{font-size:13px;font-weight:800;fill:#7d93b8}
+.lrvrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e6ebf3;border-radius:12px;margin-bottom:6px;background:#fff;flex-wrap:wrap}
+.lrvn{min-width:120px;display:flex;flex-direction:column}.lrvn span{font-size:11px;color:#8a94a6}
+.lrscale{display:flex;gap:3px;flex-wrap:wrap}.lrscale button,.lrrpe button{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:1px solid #dfe5ee;background:#fff;font-weight:700;color:#4a5568}
+.lrscale button[aria-pressed=true],.lrrpe button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 3px 8px rgb(0 0 0/.15)}
+.lrx{margin-left:auto;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:0;background:#f1f4fa;color:#8a94a6;font-size:18px}
+.lrempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:2px dashed #dde5f2;border-radius:16px;color:#6b7587}.lrempty b{color:#1d2433;font-size:16px}.lrempty.sm{padding:14px}
+.lrtblw{overflow-x:auto}
+.lrtbl{width:100%;border-collapse:separate;border-spacing:0}.lrtbl th{font-size:12px;color:#6b7587;text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf3;background:#fafbfe;position:sticky;top:0}
+.lrtbl td{padding:6px 8px;border-bottom:1px solid #f0f3f8;vertical-align:middle}
+.lrgrp td{background:#f3f7ff;color:#004fec;font-weight:800;font-size:13px;padding:7px 10px}
+.lrmv{font-weight:600;white-space:nowrap}.lrnorm{color:#8a94a6;font-size:12px;white-space:nowrap}.lrna{color:#b3bccb;font-size:12px}
+.lrin{display:flex;align-items:center;gap:3px}.lrin input{width:62px;min-height:32px;padding:4px 6px;text-align:right}.lrin span{font-size:12px;color:#8a94a6;margin-right:4px}
+.lrprev{font-size:11px;color:#9aa4b5;margin-top:2px}
+.lrg{width:44px;height:26px;display:block}
+.lrmmt{display:flex;gap:2px;flex-wrap:wrap}.lrmmt button{min-width:30px;height:28px;min-height:28px;padding:0 4px;border-radius:7px;border:1px solid #dfe5ee;background:#fff;font-size:12px;font-weight:700;color:#4a5568}
+.lrmmt button[aria-pressed=true]{background:#004fec;color:#fff;border-color:#004fec}
+.lrfav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.lrfav button{border:1px solid #cfe0ff;background:#f3f7ff;color:#0a4fd6;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;min-height:32px}
+.lrexr{display:grid;grid-template-columns:minmax(160px,1.2fr) auto minmax(260px,1.5fr) auto;gap:10px;align-items:center;border:1px solid #e6ebf3;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff;box-shadow:0 1px 3px rgb(20 40 90/.04)}
+.lrexn{display:flex;gap:4px;align-items:center}.lrexn input{min-height:36px;font-weight:700}
+.lrstar{border:0;background:transparent;font-size:20px;color:#f0a020;min-height:32px;padding:0 4px}
+.lrexm{display:flex;gap:6px}.lrexm label{font-size:11px;color:#8a94a6;display:flex;flex-direction:column;gap:2px;margin:0}.lrexm input{width:62px;min-height:32px;padding:4px 6px}
+.lrrpe{display:flex;gap:3px;align-items:center;flex-wrap:wrap}.lrrpe span{font-size:12px;font-weight:800;color:#6b7587;margin-right:4px}.lrrpe button{width:26px;height:26px;min-height:26px;font-size:12px}
+.lradd{width:100%;border:2px dashed #cfe0ff;background:#f8fbff;color:#004fec;border-radius:12px;min-height:44px;font-weight:700}
+.lrlab{display:block;margin-bottom:12px}
+.lrmed{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.lrmi{position:relative;border:1px solid #e6ebf3;border-radius:12px;overflow:hidden;background:#f7f9fd;min-height:90px}.lrmi .lrx{position:absolute;top:6px;right:6px;background:rgb(255 255 255/.9)}
+.lrth{display:flex;align-items:center;justify-content:center;min-height:120px;color:#8a94a6;font-size:13px}.lrth img,.lrth video{width:100%;height:150px;object-fit:cover;display:block}
+.lrlink{display:flex;flex-direction:column;gap:4px;padding:14px;text-decoration:none;color:#1d2433;min-height:90px;justify-content:center}.lrlink span{font-size:12px;color:#004fec}
+.lrup{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.lrbtn{display:inline-flex;align-items:center;gap:6px;border-radius:12px;background:#004fec;color:#fff;font-weight:700;padding:10px 16px;cursor:pointer;margin:0}
+.lrlinkin{display:flex;gap:6px;flex:1;min-width:260px}.lrlinkin input{flex:1}
+/* 회원 상세 탭 */
+.lrhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.lrlist{display:flex;flex-direction:column;gap:8px}
+.lritem{display:flex;gap:14px;align-items:center;border:1px solid #e6ebf3;border-radius:14px;padding:12px 14px;background:#fff;box-shadow:0 1px 3px rgb(20 40 90/.05)}
+.lrdate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,#eaf2ff,#dbe8ff);color:#004fec}.lrdate b{font-size:17px}.lrdate span{font-size:11px}
+.lrchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.lrchip{font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);border-radius:999px;padding:2px 9px}
+.lrcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.lrcard{border:1px solid #e6ebf3;border-radius:14px;padding:12px 14px;background:#fff}
+.lrcard h4{font-size:14px;margin-bottom:6px}.lrcard h4 span{font-size:11px;color:#8a94a6;font-weight:500;margin-left:6px}
+.lrchart{width:100%;height:auto}.lrax{font-size:10px;fill:#9aa4b5}
+.lrleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#4a5568}.lrleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.lritb{background:#eef4ff!important;color:#004fec!important;border-color:#cfe0ff!important;font-weight:700}
+/* 메타인지 테스트 */
+.svbtn{background:#f5efff!important;color:#6b2fd6!important;border-color:#e0d0ff!important;font-weight:700}.svbtn[aria-pressed=true]{background:#6b2fd6!important;color:#fff!important}
+#svpanel{margin:0 0 12px}
+.svc{border:1px solid #e6dcff;border-radius:16px;background:linear-gradient(180deg,#fbf9ff,#fff);padding:12px}
+.svch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.svch b{font-size:16px;color:#4c1fb0}.svch span{font-size:12px;color:#8a94a6}
+.svcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:56vh;overflow:auto}
+.svci{border:1px solid #eee8fb;border-radius:12px;background:#fff;padding:8px 10px}.svci.w{grid-column:1/-1}
+.svq{font-size:11.5px;color:#7b6aa8;font-weight:700;margin-bottom:3px;line-height:1.35}.sva{font-size:14px;font-weight:600;color:#1d2433;white-space:pre-wrap;word-break:keep-all}
+.svsub{display:flex;flex-wrap:wrap;gap:4px}.svsub span{font-size:12.5px;background:#f6f2ff;border-radius:8px;padding:3px 8px}.svsub em{font-style:normal;color:#7b6aa8;font-weight:700;margin-right:4px}
+@media(max-width:760px){
+ #box.lrbox{width:100%}
+ .lrvas{flex-direction:column;align-items:center}.lrbody svg.lrbody{width:200px}
+ .lrexr{grid-template-columns:1fr auto;}.lrexm{grid-column:1/-1}.lrrpe{grid-column:1/-1}.lrexr .lrx{grid-row:1;grid-column:2}
+ .lrtop{flex-direction:column}.lrtopb{width:100%}.lrsave{flex:1}
+ .lrtbl th:nth-child(4),.lrtbl th:nth-child(6){display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -721,7 +796,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -2186,8 +2261,8 @@ function drawMember(){
   const s=mstat(id),unpaid=ps.reduce((a,p)=>a+(p.refunded?0:+p.unpaid||0),0),lk=Object.entries(S.lockers).find(([,l])=>l.mid===id);
   const logs=ps.flatMap(p=>(p.log||[]).map(l=>({...l,n:p.name}))).sort((a,b)=>b.at.localeCompare(a.at));
   const paid=pays.length?sumPay(pays.map(x=>x[1])):(+m.paidTotal||0),livePs=ps.filter(p=>live(p.info.st)||p.info.st==='예정');
-  const T=[['home','홈'],['pass','이용권 '+ps.length],['pay','판매내역 '+pays.length],['visit','출석·레슨'],['point','포인트'],['consult','상담·레슨 일지 '+(m.consults||[]).length],['survey','설문'+(m.survey||svOf(m)?' ✓':'')],['log','변경내역']];
-  let body='';
+  const T=[['home','홈'],['pass','이용권 '+ps.length],['pay','판매내역 '+pays.length],['visit','출석·레슨'],['point','포인트'],['consult','상담·레슨 일지 '+(m.consults||[]).length],['lrec','레슨 기록 '+lrOf(id).length],['survey','메타인지 테스트'+(m.survey||svOf(m)?' ✓':'')],['log','변경내역']];
+  let body='';if(mTab==='lrec')body=lrTab(id);
   if(mTab==='home'){
     const[y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
     const vset=new Set(vis.filter(v=>v.day.startsWith(calM)).map(v=>v.day)),lset=new Set(les.filter(x=>x.day.startsWith(calM)&&x.st==='출석').map(x=>x.day));
@@ -4260,6 +4335,172 @@ function gsOpen(){GS.w=window.open(GS_URL,'bmsheet');if(!GS.w)toast('팝업이 �
 function gsPill(){const p=document.getElementById('bc-pill');if(!p)return;let g=document.getElementById('gs-pill');if(!g){g=document.createElement('a');g.id='gs-pill';g.href='#';g.style.cssText='font-weight:700;margin-left:10px';p.after(g);g.onclick=e=>{e.preventDefault();if(!GS.last)gsOpen();else toast(GS.err||'구글폼 연동 정상')}}
   g.style.color=GS.last&&!GS.err&&Date.now()-GS.last<180000?'#b9ffcf':'#ffd0d0';g.textContent=GS.last?(GS.err?'● 구글폼 확인 필요':`● 구글폼 ${new Date(GS.last).toTimeString().slice(0,5)}`):'○ 구글폼 연동 창 열기'}
 setInterval(()=>{if(window.BC&&BC.on)gsPill()},5000);
+
+/* ---------- 레슨 기록: VAS 통증 · ROM 관절가동범위 · MMT 근력 · 오늘 운동+RPE · 사진/영상/링크 (직전 기록 자동 불러오기) ---------- */
+const LR_PARTS=[['head','머리',100,30],['neck','목',100,66],['shR','오른쪽 어깨',66,86],['shL','왼쪽 어깨',134,86],['chest','가슴',100,108],['ub','등(날개뼈)',100,96],['elR','오른쪽 팔꿈치',52,140],['elL','왼쪽 팔꿈치',148,140],['wrR','오른쪽 손목',44,188],['wrL','왼쪽 손목',156,188],
+ ['lb','허리',100,160],['pel','골반·엉덩이',100,196],['hipR','오른쪽 고관절',80,206],['hipL','왼쪽 고관절',120,206],['thR','오른쪽 허벅지',82,246],['thL','왼쪽 허벅지',118,246],['knR','오른쪽 무릎',82,288],['knL','왼쪽 무릎',118,288],
+ ['caR','오른쪽 종아리',82,326],['caL','왼쪽 종아리',118,326],['anR','오른쪽 발목',82,362],['anL','왼쪽 발목',118,362],['ftR','오른쪽 발',80,386],['ftL','왼쪽 발',120,386]];
+const LR_PN=Object.fromEntries(LR_PARTS.map(p=>[p[0],p[1]]));
+const LR_ROM0=[['목','굴곡(숙이기)',45,0],['목','신전(젖히기)',45,0],['목','측굴(옆으로)',45,1],['목','회전',70,1],
+ ['어깨','굴곡(앞으로 들기)',180,1],['어깨','신전(뒤로)',60,1],['어깨','외전(옆으로 들기)',180,1],['어깨','외회전',90,1],['어깨','내회전',70,1],
+ ['팔꿈치','굴곡',150,1],['손목','굴곡',80,1],['손목','신전',70,1],
+ ['허리','굴곡(숙이기)',80,0],['허리','신전(젖히기)',25,0],['허리','측굴',35,1],['허리','회전',45,1],
+ ['고관절','굴곡',120,1],['고관절','신전',30,1],['고관절','외전',45,1],['고관절','내전',30,1],['고관절','외회전',45,1],['고관절','내회전',45,1],
+ ['무릎','굴곡',135,1],['무릎','신전',0,1],['발목','배측굴곡(당기기)',20,1],['발목','저측굴곡(밀기)',50,1],['발목','내번',35,1],['발목','외번',15,1]];
+const LR_MMT0=[['목','굴곡',0],['목','신전',0],['어깨','굴곡',1],['어깨','외전',1],['어깨','외회전',1],['어깨','내회전',1],['팔꿈치','굴곡',1],['팔꿈치','신전',1],['손목','굴곡',1],['손목','신전',1],
+ ['체간','굴곡(복근)',0],['체간','신전(척추기립근)',0],['고관절','굴곡',1],['고관절','신전(둔근)',1],['고관절','외전(중둔근)',1],['고관절','내전',1],['무릎','굴곡(햄스트링)',1],['무릎','신전(대퇴사두)',1],['발목','배측굴곡',1],['발목','저측굴곡(종아리)',1]];
+const LR_FAV0=['브릿지','데드버그','버드독','클램쉘','스쿼트','런지','플랭크','사이드 플랭크','힙힌지','로우','랫풀다운','체스트 프레스','숄더 프레스','캣카우','폼롤러 이완','호흡 운동'];
+const LR_G=['0','1','2-','2','2+','3-','3','3+','4-','4','4+','5'];
+const lrCfg=()=>{const c=(S.settings&&S.settings.assess)||{};return{rom:c.rom||LR_ROM0,mmt:c.mmt||LR_MMT0,fav:c.fav||LR_FAV0}};
+const lrK=(j,mv)=>j+'|'+mv;
+function lrOf(mid){return Object.entries(S.lrec||{}).filter(([,r])=>r.mid===mid).sort((a,b)=>((b[1].date||'')+(b[1].at||0)).localeCompare((a[1].date||'')+(a[1].at||0)))}
+const lrVc=v=>v>=7?'#e0322b':v>=4?'#f08a24':v>=1?'#f6bf26':'#9aa6b8';
+const lrPc=p=>p===''||p==null?'#c9d1de':p>=90?'#22a06b':p>=70?'#f0a020':'#e0322b';
+function lrGauge(p){const v=Math.max(0,Math.min(100,+p||0)),a=Math.PI*(1-v/100),x=22+18*Math.cos(a),y=22-18*Math.sin(a);
+  return `<svg class="lrg" viewBox="0 0 44 26" aria-hidden="true"><path d="M4 22 A18 18 0 0 1 40 22" fill="none" stroke="#e6ebf3" stroke-width="5" stroke-linecap="round"/>${p===''||p==null?'':`<path d="M4 22 A18 18 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${lrPc(+p)}" stroke-width="5" stroke-linecap="round"/>`}</svg>`}
+function lrBody(vas){const m=Object.fromEntries((vas||[]).map(v=>[v.p,v.s]));
+  return `<svg class="lrbody" viewBox="0 0 200 400" role="img" aria-label="몸 그림"><g fill="#eef3fb" stroke="#c5d3ea" stroke-width="2">
+  <circle cx="100" cy="32" r="22"/><rect x="90" y="52" width="20" height="16" rx="6"/><path d="M62 74 Q100 64 138 74 L132 190 Q100 200 68 190 Z"/>
+  <path d="M62 76 Q48 84 46 120 L40 190 L50 192 L60 124 L66 100 Z"/><path d="M138 76 Q152 84 154 120 L160 190 L150 192 L140 124 L134 100 Z"/>
+  <path d="M68 188 L98 196 L96 300 L90 372 L72 372 L70 300 Z"/><path d="M132 188 L102 196 L104 300 L110 372 L128 372 L130 300 Z"/>
+  <ellipse cx="80" cy="384" rx="13" ry="7"/><ellipse cx="120" cy="384" rx="13" ry="7"/></g>
+  <text x="18" y="16" class="lrside">R</text><text x="172" y="16" class="lrside">L</text>
+  ${LR_PARTS.map(([k,n,x,y])=>{const s=m[k];const on=s!==undefined;return `<g class="lrpt${on?' on':''}" data-lrp="${k}" tabindex="0" role="button" aria-label="${n}${on?' '+s+'점':''}"><circle cx="${x}" cy="${y}" r="${on?11:8}" fill="${on?lrVc(s):'#fff'}" stroke="${on?'#fff':'#7d93b8'}" stroke-width="2"/>${on?`<text x="${x}" y="${y+4}" text-anchor="middle">${s}</text>`:''}<title>${n}</title></g>`}).join('')}</svg>`}
+function lrSpark(series,yMax,unit){/* series [{n,c,pts:[[d,v]]}] */const all=series.flatMap(s=>s.pts.map(p=>p[0]));const ds=[...new Set(all)].sort();if(ds.length<1)return '<div class="empty">아직 기록이 없어요.</div>';
+  const W=560,H=170,L=34,B=24,T=10,R=10,xs=d=>ds.length===1?L+(W-L-R)/2:L+(W-L-R)*ds.indexOf(d)/(ds.length-1),ys=v=>T+(H-T-B)*(1-v/yMax);
+  const grid=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${ys(yMax*f)}" y2="${ys(yMax*f)}" stroke="#eef1f6"/><text x="${L-6}" y="${ys(yMax*f)+4}" text-anchor="end" class="lrax">${Math.round(yMax*f)}${unit||''}</text>`).join('');
+  const xl=ds.map((d,i)=>(ds.length<=8||i%Math.ceil(ds.length/8)===0)?`<text x="${xs(d)}" y="${H-6}" text-anchor="middle" class="lrax">${d.slice(5).replace('-','/')}</text>`:'').join('');
+  const lines=series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" points="${s.pts.map(p=>xs(p[0])+','+ys(p[1])).join(' ')}"/>${s.pts.map(p=>`<circle cx="${xs(p[0])}" cy="${ys(p[1])}" r="3.5" fill="#fff" stroke="${s.c}" stroke-width="2"><title>${esc(s.n)} ${p[0]} : ${p[1]}${unit||''}</title></circle>`).join('')}`).join('');
+  return `<svg class="lrchart" viewBox="0 0 ${W} ${H}">${grid}${xl}${lines}</svg><div class="lrleg">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`}
+const LR_C=['#1f6bff','#e0322b','#22a06b','#f0a020','#8e24aa','#039be5','#e67c73','#616161'];
+let lrView='list';
+function lrTab(mid){const L=lrOf(mid);
+  const head=`<div class="lrhead"><div class="seg"><button class="sm" data-lrv="list" aria-pressed="${lrView==='list'}">기록 목록</button><button class="sm" data-lrv="chart" aria-pressed="${lrView==='chart'}">변화 그래프</button></div><button class="pri" data-lrnew="${esc(mid)}">＋ 오늘 레슨 기록</button></div>`;
+  if(!L.length)return head+`<div class="lrempty"><b>아직 레슨 기록이 없어요.</b><span>통증(VAS), 관절 가동범위(ROM), 근력(MMT), 오늘 한 운동과 RPE를 남기면 다음 레슨 때 그대로 불러와요.</span></div>`;
+  if(lrView==='chart'){const rs=[...L].reverse().map(x=>x[1]);
+    const parts=[...new Set(rs.flatMap(r=>(r.vas||[]).map(v=>v.p)))].slice(0,8);
+    const vS=parts.map((p,i)=>({n:LR_PN[p]||p,c:LR_C[i%8],pts:rs.filter(r=>(r.vas||[]).some(v=>v.p===p)).map(r=>[r.date,+(r.vas.find(v=>v.p===p).s)])}));
+    const romK=[...new Set(rs.flatMap(r=>(r.rom||[]).filter(x=>x.r!==''&&x.r!=null||x.l!==''&&x.l!=null).map(x=>x.k)))].slice(0,8);
+    const pc=(x,side)=>{const v=x[side];return v===''||v==null?null:+v};
+    const rS=romK.map((k,i)=>({n:k.replace('|',' '),c:LR_C[i%8],pts:rs.map(r=>{const x=(r.rom||[]).find(y=>y.k===k);if(!x)return null;const a=[pc(x,'rp'),pc(x,'lp')].filter(v=>v!==null);return a.length?[r.date,Math.round(a.reduce((s,v)=>s+v,0)/a.length)]:null}).filter(Boolean)}));
+    const eS=[{n:'평균 RPE',c:'#8e24aa',pts:rs.filter(r=>(r.ex||[]).some(e=>e.rpe!==''&&e.rpe!=null)).map(r=>{const a=r.ex.filter(e=>e.rpe!==''&&e.rpe!=null).map(e=>+e.rpe);return[r.date,+(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)]})}];
+    const mK=[...new Set(rs.flatMap(r=>(r.mmt||[]).filter(x=>x.r||x.l).map(x=>x.k)))].slice(0,8);const gv=g=>g?parseFloat(g)+(/\+/.test(g)?.3:/-/.test(g)?-.3:0):null;
+    const mS=mK.map((k,i)=>({n:k.replace('|',' '),c:LR_C[i%8],pts:rs.map(r=>{const x=(r.mmt||[]).find(y=>y.k===k);if(!x)return null;const a=[gv(x.r),gv(x.l)].filter(v=>v!==null);return a.length?[r.date,+(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)]:null}).filter(Boolean)}));
+    return head+`<div class="lrcards"><div class="lrcard"><h4>통증 VAS <span>0 없음 · 10 가장 심함</span></h4>${lrSpark(vS,10)}</div><div class="lrcard"><h4>관절 가동범위 ROM <span>정상 대비 %</span></h4>${lrSpark(rS,120,'%')}</div>
+      <div class="lrcard"><h4>근력 MMT <span>0~5등급</span></h4>${lrSpark(mS,5)}</div><div class="lrcard"><h4>운동 강도 RPE <span>0~10</span></h4>${lrSpark(eS,10)}</div></div>`}
+  return head+`<div class="lrlist">${L.map(([rid,r])=>{const vas=(r.vas||[]).filter(v=>v.s!==''&&v.s!=null).sort((a,b)=>b.s-a.s);const low=(r.rom||[]).filter(x=>[x.rp,x.lp].some(v=>v!==''&&v!=null&&+v<80)).length;
+    const ex=(r.ex||[]).filter(e=>e.n),rp=ex.filter(e=>e.rpe!==''&&e.rpe!=null);
+    return `<div class="lritem"><div class="lrdate"><b>${esc((r.date||'').slice(5).replace('-','/'))}</b><span>${esc(wd(r.date||today()))}요일</span></div><div class="grow">
+      <div class="lrchips">${vas.slice(0,4).map(v=>`<span class="lrchip" style="--c:${lrVc(v.s)}">${esc(LR_PN[v.p]||v.p)} ${esc(v.s)}</span>`).join('')}${low?`<span class="lrchip" style="--c:#e0322b">ROM 80% 미만 ${low}곳</span>`:''}${ex.length?`<span class="lrchip" style="--c:#1f6bff">운동 ${ex.length}개${rp.length?' · RPE '+(rp.reduce((s,e)=>s+(+e.rpe),0)/rp.length).toFixed(1):''}</span>`:''}${(r.media||[]).length?`<span class="lrchip" style="--c:#039be5">사진·영상 ${r.media.length}</span>`:''}</div>
+      <div class="note">${esc(sname(r.staff)||'')}${r.note?' · '+esc(r.note.slice(0,80)):''}</div></div><button class="sm" data-lred="${esc(rid)}">열기</button></div>`}).join('')}</div>`}
+/* ----- 기록 창 ----- */
+let LR=null;
+function lrOpen(mid,rid,date){const cfg=lrCfg();let r;
+  if(rid&&S.lrec[rid])r=JSON.parse(JSON.stringify(S.lrec[rid]));
+  else{const prev=lrOf(mid).find(([,x])=>(x.date||'')<=(date||today()));const p=prev&&prev[1];
+    r={mid,date:date||today(),staff:meId||'',vas:p?JSON.parse(JSON.stringify(p.vas||[])):[],rom:p?JSON.parse(JSON.stringify(p.rom||[])):[],mmt:p?JSON.parse(JSON.stringify(p.mmt||[])):[],ex:p?(p.ex||[]).map(e=>({...e})):[],note:'',media:[],from:prev?prev[0]:null}}
+  const prevRec=lrOf(mid).find(([k,x])=>k!==rid&&(x.date||'')<=(r.date||today())&&(!rid||(x.date+(x.at||0))<(r.date+(r.at||0))));
+  LR={mid,rid:rid||null,r,prev:prevRec?prevRec[1]:null,cfg,tab:'vas'};
+  modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');lrDraw()}
+function lrPrevV(kind,k,side){const p=LR.prev;if(!p)return'';const x=(p[kind]||[]).find(y=>y.k===k);if(!x)return'';const v=x[side];return v===''||v==null?'':v}
+function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.getElementById('lrw');if(!w)return;
+  const romMap=Object.fromEntries((r.rom||[]).map(x=>[x.k,x])),mmtMap=Object.fromEntries((r.mmt||[]).map(x=>[x.k,x]));
+  const tabs=[['vas','통증 VAS',(r.vas||[]).length],['rom','관절 ROM',(r.rom||[]).filter(x=>[x.r,x.l].some(v=>v!==''&&v!=null)).length],['mmt','근력 MMT',(r.mmt||[]).filter(x=>x.r||x.l).length],['ex','오늘 운동 · RPE',(r.ex||[]).filter(e=>e.n).length],['media','사진·영상·메모',(r.media||[]).length]];
+  let body='';
+  if(LR.tab==='vas')body=`<div class="lrvas">${lrBody(r.vas)}<div class="grow"><p class="lrhint">그림에서 아픈 곳을 누르고, 0~10 중 회원이 말한 점수를 눌러 주세요. 그림의 왼쪽이 회원의 <b>오른쪽(R)</b>이에요.</p>
+    ${(r.vas||[]).length?(r.vas||[]).map((v,i)=>{const pv=prev&&(prev.vas||[]).find(x=>x.p===v.p);return `<div class="lrvrow"><div class="lrvn"><b>${esc(LR_PN[v.p]||v.p)}</b>${pv?`<span>직전 ${esc(pv.s)}</span>`:''}</div><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-lrvs="${i}|${n}" aria-pressed="${+v.s===n}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lrvd="${i}" aria-label="빼기">×</button></div>`}).join(''):'<div class="lrempty sm">아직 고른 부위가 없어요.</div>'}</div></div>`;
+  if(LR.tab==='rom'){const g={};cfg.rom.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
+    body=`<p class="lrhint">각도(°)나 정상 대비 %(예: 80) 중 편한 쪽만 넣으면 다른 쪽은 자동으로 계산돼요. 반원 그래프 색: <b style="color:#22a06b">90% 이상</b> · <b style="color:#f0a020">70~89%</b> · <b style="color:#e0322b">70% 미만</b></p>
+    <div class="lrtblw"><table class="lrtbl"><thead><tr><th>관절 · 동작</th><th>정상</th><th>오른쪽 R</th><th></th><th>왼쪽 L</th><th></th></tr></thead><tbody>${Object.entries(g).map(([j,L])=>`<tr class="lrgrp"><td colspan="6">${esc(j)}</td></tr>`+L.map(([jj,mv,n,sd])=>{const k=lrK(jj,mv),x=romMap[k]||{};
+      const cell=s=>{const deg=x[s],p=x[s+'p'],pv=lrPrevV('rom',k,s);return `<td><div class="lrin"><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|d|${n}" value="${deg??''}" placeholder=""><span>°</span><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|p|${n}" value="${p??''}" placeholder=""><span>%</span></div>${pv!==''?`<div class="lrprev">직전 ${esc(pv)}°</div>`:''}</td><td>${lrGauge(p)}</td>`};
+      return `<tr><td class="lrmv">${esc(mv)}</td><td class="lrnorm">0~${n}°</td>${cell('r')}${sd?cell('l'):'<td class="lrna" colspan="2">양쪽 구분 없음</td>'}</tr>`}).join('')).join('')}</tbody></table></div>`}
+  if(LR.tab==='mmt'){body=`<p class="lrhint">0 수축 없음 · 1 수축만 · 2 중력 없이 움직임 · 3 중력 이기고 전범위 · 4 약한 저항 이김 · 5 정상</p><div class="lrtblw"><table class="lrtbl"><thead><tr><th>부위 · 동작</th><th>오른쪽 R</th><th>왼쪽 L</th></tr></thead><tbody>${cfg.mmt.map(([j,mv,sd])=>{const k=lrK(j,mv),x=mmtMap[k]||{};
+      const sel=s=>{const pv=lrPrevV('mmt',k,s);return `<td><div class="lrmmt">${LR_G.map(gd=>`<button type="button" data-lrm="${esc(k)}|${s}|${gd}" aria-pressed="${x[s]===gd}">${gd}</button>`).join('')}</div>${pv?`<div class="lrprev">직전 ${esc(pv)}</div>`:''}</td>`};
+      return `<tr><td class="lrmv"><b>${esc(j)}</b> ${esc(mv)}</td>${sel('r')}${sd?sel('l'):'<td class="lrna">양쪽 구분 없음</td>'}</tr>`}).join('')}</tbody></table></div>`}
+  if(LR.tab==='ex'){body=`<p class="lrhint">자주 하는 운동을 누르면 바로 추가돼요. 없는 운동은 이름을 직접 쓰고 ☆를 누르면 자주 하는 운동에 저장돼요. RPE는 회원에게 "얼마나 힘들었어요? 0~10"으로 물어보고 눌러 주세요.</p>
+    <div class="lrfav">${cfg.fav.map(f=>`<button type="button" data-lrfa="${esc(f)}">＋ ${esc(f)}</button>`).join('')}</div>
+    <datalist id="lr-dl">${cfg.fav.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+    <div class="lrex">${(r.ex||[]).map((e,i)=>`<div class="lrexr"><div class="lrexn"><input list="lr-dl" data-lre="${i}|n" value="${esc(e.n||'')}" placeholder="운동 이름"><button type="button" class="lrstar" data-lrst="${i}" title="자주 하는 운동에 저장" aria-pressed="${cfg.fav.includes(e.n)}">${cfg.fav.includes(e.n)?'★':'☆'}</button></div>
+      <div class="lrexm"><label>세트<input type="number" inputmode="numeric" data-lre="${i}|s" value="${esc(e.s??'')}"></label><label>횟수<input type="number" inputmode="numeric" data-lre="${i}|c" value="${esc(e.c??'')}"></label><label>무게 kg<input type="number" inputmode="decimal" data-lre="${i}|kg" value="${esc(e.kg??'')}"></label></div>
+      <div class="lrrpe"><span>RPE</span>${[...Array(11)].map((_,n)=>`<button type="button" data-lrrp="${i}|${n}" aria-pressed="${e.rpe!==''&&e.rpe!=null&&+e.rpe===n}" style="--c:${n>=9?'#e0322b':n>=7?'#f08a24':n>=4?'#1f6bff':'#22a06b'}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lred2="${i}" aria-label="빼기">×</button></div>`).join('')||'<div class="lrempty sm">아직 추가한 운동이 없어요.</div>'}</div>
+    <button type="button" class="lradd" data-lradd>＋ 운동 직접 추가</button>`}
+  if(LR.tab==='media'){body=`<label class="lrlab">레슨 메모<textarea id="lr-note" rows="4" placeholder="오늘 레슨에서 본 것, 다음에 할 것">${esc(r.note||'')}</textarea></label>
+    <div class="lrmed">${(r.media||[]).map((x,i)=>`<div class="lrmi">${x.t==='link'?`<a href="${esc(x.u)}" target="_blank" rel="noopener" class="lrlink"><b>${esc(x.title||lrHost(x.u))}</b><span>${esc(lrHost(x.u))}</span></a>`:`<div class="lrth" data-lrpath="${esc(x.p)}" data-lrt="${esc(x.t)}">${x.t==='video'?'▶ 영상':'사진'} 불러오는 중…</div>`}<button type="button" class="lrx" data-lrmd="${i}" aria-label="빼기">×</button></div>`).join('')}</div>
+    <div class="lrup"><label class="lrbtn">📷 사진·영상 올리기<input type="file" id="lr-file" accept="image/*,video/*" multiple hidden></label><div class="lrlinkin"><input id="lr-url" placeholder="노션·구글 드라이브·유튜브 공유 링크 붙여넣기"><button type="button" class="sm" id="lr-addurl">링크 추가</button></div></div>
+    <p class="note">사진·영상은 무료 저장 공간(1GB)에 올라가요. 긴 영상은 구글 드라이브나 유튜브에 올리고 링크를 붙이는 게 좋아요.</p>`}
+  w.innerHTML=`<div class="lrtop"><div><h2>${esc(m.name||'')} 레슨 기록</h2><div class="lrsub"><input type="date" id="lr-date" value="${esc(r.date)}"> <select id="lr-staff">${staffOpts(r.staff)}</select>${LR.r.from&&!LR.rid?`<span class="lrfrom">↺ 직전 기록(${esc((S.lrec[LR.r.from]||{}).date||'')})을 불러왔어요. 바뀐 것만 고치세요.</span>`:''}</div></div>
+    <div class="lrtopb">${IS_OWN()?'<button type="button" class="sm" id="lr-cfg">항목 편집</button>':''}${LR.rid&&IS_OWN()?'<button type="button" class="sm dan" id="lr-del">삭제</button>':''}<button type="button" class="sm" data-x>닫기</button><button type="button" id="lr-save" class="lrsave">✔ 저장</button></div></div>
+    <div class="lrtabs">${tabs.map(([k,l,n])=>`<button type="button" data-lrtab="${k}" aria-pressed="${LR.tab===k}">${l}${n?`<i>${n}</i>`:''}</button>`).join('')}</div><div class="lrbody">${body}</div>`;
+  if(LR.tab==='media')lrThumbs()}
+const lrHost=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /notion/.test(h)?'노션':/drive|docs\.google/.test(h)?'구글 드라이브':/youtu/.test(h)?'유튜브':h}catch(e){return '링크'}};
+async function lrThumbs(){for(const el of document.querySelectorAll('#lrw [data-lrpath]')){if(el.dataset.done)continue;el.dataset.done=1;try{const u=await window.BM_PHOTO_URL(el.dataset.lrpath);el.innerHTML=el.dataset.lrt==='video'?`<video src="${esc(u)}" controls playsinline preload="metadata"></video>`:`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="레슨 사진"></a>`}catch(e){el.textContent='열 수 없어요'}}}
+function lrSet(kind,k,side,field,val){const arr=LR.r[kind]=LR.r[kind]||[];let x=arr.find(y=>y.k===k);if(!x){x={k};arr.push(x)}x[side+(field||'')]=val;return x}
+document.addEventListener('click',e=>{const t=e.target;
+  const nw=t.closest('[data-lrnew]');if(nw){lrOpen(nw.dataset.lrnew);return}
+  const ed=t.closest('[data-lred]');if(ed){const r=S.lrec[ed.dataset.lred];if(r)lrOpen(r.mid,ed.dataset.lred);return}
+  const vv=t.closest('[data-lrv]');if(vv){lrView=vv.dataset.lrv;drawMember();return}
+  if(!LR||!t.closest('#lrw'))return;
+  const tb=t.closest('[data-lrtab]');if(tb){lrCollect();LR.tab=tb.dataset.lrtab;lrDraw();return}
+  const pt=t.closest('[data-lrp]');if(pt){const k=pt.dataset.lrp,a=LR.r.vas=LR.r.vas||[];const i=a.findIndex(v=>v.p===k);if(i<0)a.push({p:k,s:5});lrDraw();return}
+  const vs=t.closest('[data-lrvs]');if(vs){const[i,n]=vs.dataset.lrvs.split('|');LR.r.vas[+i].s=+n;lrDraw();return}
+  const vd=t.closest('[data-lrvd]');if(vd){LR.r.vas.splice(+vd.dataset.lrvd,1);lrDraw();return}
+  const mm=t.closest('[data-lrm]');if(mm){const[k1,k2,s,g]=mm.dataset.lrm.split('|');const k=k1+'|'+k2;const x=(LR.r.mmt||[]).find(y=>y.k===k);lrSet('mmt',k,s,'',x&&x[s]===g?'':g);lrDraw();return}
+  const fa=t.closest('[data-lrfa]');if(fa){lrCollect();(LR.r.ex=LR.r.ex||[]).push({n:fa.dataset.lrfa,s:'',c:'',kg:'',rpe:''});lrDraw();return}
+  if(t.closest('[data-lradd]')){lrCollect();(LR.r.ex=LR.r.ex||[]).push({n:'',s:'',c:'',kg:'',rpe:''});lrDraw();const L=document.querySelectorAll('#lrw [data-lre$="|n"]');if(L.length)L[L.length-1].focus();return}
+  const rp=t.closest('[data-lrrp]');if(rp){lrCollect();const[i,n]=rp.dataset.lrrp.split('|');const e2=LR.r.ex[+i];e2.rpe=(e2.rpe!==''&&e2.rpe!=null&&+e2.rpe===+n)?'':+n;lrDraw();return}
+  const de=t.closest('[data-lred2]');if(de){lrCollect();LR.r.ex.splice(+de.dataset.lred2,1);lrDraw();return}
+  const st=t.closest('[data-lrst]');if(st){lrCollect();const e2=LR.r.ex[+st.dataset.lrst];if(!e2||!e2.n)return toast('운동 이름을 먼저 써 주세요.');const c=lrCfg();const fav=c.fav.includes(e2.n)?c.fav.filter(f=>f!==e2.n):[...c.fav,e2.n];put('settings','assess',{...((S.settings||{}).assess||{}),fav});LR.cfg={...LR.cfg,fav};lrDraw();return}
+  const md2=t.closest('[data-lrmd]');if(md2){lrCollect();LR.r.media.splice(+md2.dataset.lrmd,1);lrDraw();return}
+  if(t.id==='lr-addurl'){lrCollect();const u=(document.getElementById('lr-url').value||'').trim();if(!/^https?:\/\//.test(u))return toast('https:// 로 시작하는 링크를 붙여 주세요.');(LR.r.media=LR.r.media||[]).push({t:'link',u,title:''});lrDraw();return}
+  if(t.id==='lr-save'){lrSave();return}
+  if(t.id==='lr-del'){ask('이 레슨 기록을 지울까요?',()=>{del('lrec',LR.rid);LR=null;close();toast('지웠어요.')},'지우기');return}
+  if(t.id==='lr-cfg'){lrCfgEdit();return}
+});
+document.addEventListener('input',e=>{const t=e.target;if(!LR||!t.closest||!t.closest('#lrw'))return;const d=t.dataset.lrr;if(!d)return;
+  const[k1,k2,s,f,n]=d.split('|');const k=k1+'|'+k2,N=+n,v=t.value;const other=document.querySelector(`#lrw [data-lrr="${CSS.escape(k+'|'+s+'|'+(f==='d'?'p':'d')+'|'+n)}"]`);
+  let deg='',p='';if(v!==''){if(f==='d'){deg=+v;p=N>0?Math.round(deg/N*100):''}else{p=+v;deg=N>0?Math.round(N*p/100):''}}
+  if(other)other.value=f==='d'?p:deg;lrSet('rom',k,s,'',deg);lrSet('rom',k,s,'p',p);const g=t.closest('td').nextElementSibling;if(g)g.innerHTML=lrGauge(p)});
+document.addEventListener('change',async e=>{const t=e.target;if(!LR||t.id!=='lr-file')return;if(!window.SB)return toast('사진은 웹 주소(서버 저장)에서만 올릴 수 있어요.');lrCollect();
+  const rid=LR.rid||(LR.rid0=LR.rid0||uid());for(const f of t.files){if(f.size>50*1024*1024){toast(f.name+': 50MB가 넘어서 못 올려요. 링크로 붙여 주세요.');continue}
+    const vid=/^video/.test(f.type),ext=(f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'')||(vid?'mp4':'jpg'),path=`lrec/${LR.r.mid}/${rid}/${Date.now()}.${ext}`;
+    toast('올리는 중… '+f.name);try{let blob=f;if(!vid&&f.size>1.5e6)blob=await lrShrink(f);const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:vid?f.type:'image/jpeg',upsert:false});if(error)throw error;
+      (LR.r.media=LR.r.media||[]).push({t:vid?'video':'img',p:path,n:f.name,at:Date.now()});toast('올렸어요.')}catch(x){toast('올리지 못했어요: '+(x.message||x))}}
+  lrDraw()});
+function lrShrink(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
+function lrCollect(){if(!LR)return;const w=document.getElementById('lrw');if(!w)return;
+  const dt=document.getElementById('lr-date'),sf=document.getElementById('lr-staff'),nt=document.getElementById('lr-note');if(dt)LR.r.date=dt.value||today();if(sf)LR.r.staff=sf.value;if(nt)LR.r.note=nt.value;
+  w.querySelectorAll('[data-lre]').forEach(i=>{const[ix,f]=i.dataset.lre.split('|');const e2=LR.r.ex[+ix];if(e2)e2[f]=f==='n'?i.value.trim():(i.value===''?'':+i.value)})}
+function lrSave(){lrCollect();const r=LR.r;r.ex=(r.ex||[]).filter(e=>e.n);r.rom=(r.rom||[]).filter(x=>['r','l','rp','lp'].some(s=>x[s]!==''&&x[s]!=null));r.mmt=(r.mmt||[]).filter(x=>x.r||x.l);
+  const id=LR.rid||LR.r0id||LR.rid0||uid();delete r.from;r.at=r.at||Date.now();r.upd=Date.now();r.by=r.by||meId;put('lrec',id,r);
+  const mid=r.mid;LR=null;close();toast('레슨 기록을 저장했어요.');if(typeof openMember==='function'){openMember(mid);setTimeout(()=>{mTab='lrec';drawMember()},30)}}
+function lrCfgEdit(){const c=lrCfg();lrCollect();const keep=LR;
+  modal(`<h2>평가 항목 편집</h2><p class="note">한 줄에 하나씩 써 주세요. 바꾸면 다음 기록부터 적용돼요.</p>
+  <label>관절 가동범위(ROM): 관절 | 동작 | 정상 각도 | 양쪽(1) 또는 한쪽(0)<textarea id="ce-rom" rows="10">${esc(c.rom.map(x=>x.join(' | ')).join('\n'))}</textarea></label>
+  <label>근력(MMT): 부위 | 동작 | 양쪽(1) 또는 한쪽(0)<textarea id="ce-mmt" rows="8">${esc(c.mmt.map(x=>x.join(' | ')).join('\n'))}</textarea></label>
+  <label>자주 하는 운동<textarea id="ce-fav" rows="4">${esc(c.fav.join('\n'))}</textarea></label>
+  <div class="row"><button type="button" id="ce-reset">기본값으로</button><button type="button" id="ce-x">취소</button><button type="button" class="pri" id="ce-ok">저장</button></div>`);
+  const back=()=>{LR=keep;modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');LR.cfg=lrCfg();lrDraw()};
+  const rows=(id,n)=>document.getElementById(id).value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]).map(a=>n===4?[a[0],a[1],+a[2]||0,a[3]==='0'?0:1]:[a[0],a[1],a[2]==='0'?0:1]);
+  document.getElementById('ce-x').onclick=back;
+  document.getElementById('ce-reset').onclick=()=>{put('settings','assess',{fav:lrCfg().fav});setTimeout(back,50)};
+  document.getElementById('ce-ok').onclick=()=>{put('settings','assess',{rom:rows('ce-rom',4),mmt:rows('ce-mmt',3),fav:document.getElementById('ce-fav').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('항목을 저장했어요.');setTimeout(back,50)}}
+/* 일정 세부 창에 "레슨 기록" 버튼 */
+(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');if(!b||!S.members[b.m])return;
+  const seg=document.querySelector('#box .btop .seg');if(!seg||seg.querySelector('[data-lrit]'))return;const has=lrOf(b.m).find(([,r])=>r.date===d);
+  seg.insertAdjacentHTML('afterbegin',`<button type="button" class="sm lritb" data-lrit="1">📋 ${has?'레슨 기록 보기':'레슨 기록 쓰기'}</button>`);
+  seg.querySelector('[data-lrit]').onclick=()=>has?lrOpen(b.m,has[0]):lrOpen(b.m,null,d)}catch(e){}}})();
+/* 메타인지 테스트(사전설문) 한눈에 보기 */
+function svCompact(s){if(!s)return '<div class="lrempty sm">이 회원의 메타인지 테스트(사전설문)가 아직 없어요.</div>';const G=[],ix={};
+  s.q.forEach((q,i)=>{const a=String(s.a[i]||'').trim();if(!a||/타임스탬프|timestamp/i.test(q))return;const mm=String(q).match(/^([\s\S]*?)\s*\[([^\]]+)\]\s*$/);
+    const base=(mm?mm[1]:q).replace(/^\s*\d+\s*[.)]\s*/,'').replace(/\s+/g,' ').trim(),sub=mm?mm[2].trim():'';
+    if(!(base in ix)){ix[base]=G.length;G.push({b:base,L:[]})}G[ix[base]].L.push({sub,a})});
+  const wide=g=>g.L.length>2||g.L.some(x=>x.a.length>40);
+  return `<div class="svc"><div class="svch"><b>🧠 메타인지 테스트</b><span>${esc(s.ts||'')} 응답${s.n>1?` · 총 ${s.n}회`:''}</span></div><div class="svcg">${G.map(g=>`<div class="svci${wide(g)?' w':''}"><div class="svq">${esc(g.b)}</div>${g.L.length===1&&!g.L[0].sub?`<div class="sva">${esc(g.L[0].a)}</div>`:`<div class="svsub">${g.L.map(x=>`<span><em>${esc(x.sub)}</em>${esc(x.a)}</span>`).join('')}</div>`}</div>`).join('')}</div></div>`}
+(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');const m=b&&S.members[b.m];if(!m)return;
+  const seg=document.querySelector('#box .btop .seg');if(!seg||seg.querySelector('[data-svbtn]'))return;const s=m.survey||svOf(m);
+  seg.insertAdjacentHTML('afterbegin',`<button type="button" class="sm svbtn" data-svbtn="1" ${s?'':'title="사전설문 없음"'}>🧠 메타인지 테스트${s?'':' 없음'}</button>`);
+  seg.querySelector('[data-svbtn]').onclick=ev=>{const ex=document.getElementById('svpanel');if(ex){ex.parentNode.removeChild(ex);ev.currentTarget.setAttribute('aria-pressed','false');return}
+    ev.currentTarget.setAttribute('aria-pressed','true');const top=document.querySelector('#box .btop');top.insertAdjacentHTML('afterend',`<div id="svpanel">${svCompact(s)}</div>`)}}catch(e){}}})();
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
