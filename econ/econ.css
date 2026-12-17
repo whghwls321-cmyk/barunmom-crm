@@ -317,3 +317,4 @@ body{letter-spacing:-.01em}
 @media(max-width:900px){.ihg{grid-template-columns:1fr}.ihbig{font-size:32px}}
 .tsubc{margin-top:8px;border-top:1px solid #f2f4f6;padding-top:6px}.tsubc>span{font-size:12.5px}.tsubc em{font-style:normal;margin-left:6px}
 body.trmode .ehy{display:none}body.trmode #glabox{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.chip{background:#f2f4f6;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer}.chip small{font-weight:500;color:var(--mut)}.chip.b{background:#fff0f1;color:#f04452}.chip.s{background:#eef5ff;color:#3182f6}.obig[disabled]{background:#d1d6db;cursor:default}
