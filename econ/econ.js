@@ -59,7 +59,7 @@ const I=[
  {k:'rate',g:1,n:'기준금리',sub:'한국은행이 정하는 금리 (연말)',u:'%',dp:2,good:0,d:'모든 금리의 기준. 물가가 많이 오르면 올리고, 경기가 나쁘면 내려요. 대출·예금 이자가 따라 움직여요. 1999년부터 지금 방식.',get:(y)=>{const v=bokYear(y);return v==null?null:G('bok',v,{note:y>=TY?'오늘 기준':'연말 기준'})},rel:['cpi','bond','house','fx','stock']},
  {k:'fx',g:1,n:'원/달러 환율',sub:'1달러 = 몇 원 (연평균)',u:'원',dp:1,good:0,d:'1달러를 사려면 몇 원이 드나. 오르면 수입품·해외여행이 비싸지고 수출 기업은 유리해요.',get:y=>pickFred('EXKOUS',y,'PA.NUS.FCRF'),rel:['exp','ca','cpi','stock']},
  {k:'reer',g:1,n:'실질 실효환율',sub:'원화의 진짜 힘, 2020년=100',u:'',dp:1,good:0,d:'달러뿐 아니라 무역하는 모든 나라 돈과 비교하고 물가 차이까지 맞춘 원화 값. 100보다 낮으면 2020년보다 원화가 약해진 것(수출엔 유리, 수입품은 비쌈).',get:y=>pickFred('RBKRBIS',y),rel:['fx','exp','ca']},
- {k:'dep',g:1,n:'예금 금리',sub:'은행 예금 평균 금리',u:'%',dp:2,good:0,d:'은행에 맡기면 1년에 받는 이자율 평균.',get:y=>pickFred('INTDSRKRM193N',y,'FR.INR.DPST'),rel:['rate','cpi']},
+ {k:'dep',g:1,n:'예금 금리',sub:'은행 예금 평균 금리',u:'%',dp:2,good:0,d:'은행에 맡기면 1년에 받는 이자율 평균.',get:y=>{const b=wbv('FR.INR.DPST',y);return b==null?null:G('wb:FR.INR.DPST',b)},rel:['rate','cpi']},
  {k:'lend',g:1,n:'대출 금리',sub:'은행 대출 평균 금리',u:'%',dp:2,good:-1,d:'은행에서 돈을 빌릴 때 1년에 내는 이자율 평균.',wcmp:'FR.INR.LEND',get:(y,c)=>pickWb('FR.INR.LEND',y,c),rel:['rate','house']},
  {k:'stock',g:2,n:'주가지수',sub:'한국 전체 주식, 2015년=100',u:'',dp:1,good:1,d:'우리나라 주식 전체 값의 흐름(OECD가 집계, 코스피와 같이 움직임). 2015년 평균을 100으로 놓고 몇 배인지.',get:y=>pickFred('SPASTT01KRM661N',y),rel:['gdpg','rate','fx','exp']},
  {k:'kospi',g:2,n:'코스피',sub:'한국 주식 대표 지수 (연평균)',u:'',dp:0,good:1,d:'유가증권시장 전체 주식값을 1980년 1월 4일=100으로 놓고 계산한 지수. 연평균값. 자세한 일별 차트는 "증권" 탭.',get:y=>{const a=yannual('^KS11',y);return a?G('yh:^KS11',a.v,{part:a.n<12&&y>=TY?a.n:0}):null},rel:['stock','gdpg','rate','fx']},
@@ -245,7 +245,7 @@ function world(){const m=$('#m');const ind=[['NGDPDPC','1인당 GDP ($)'],['NGDP
   setTimeout(()=>{const r=m.querySelector('tr.me');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})},50)}
 
 let MO={span:10};
-function month(){const m=$('#m');const F=[['EXKOUS','원/달러 환율','원',1],['IRSTCI01KRM156N','콜금리','%',2],['QKRHAM770A','가계부채 ÷ GDP (분기)','%',1],['LREM64TTKRM156S','고용률 15~64세','%',1],['RBKRBIS','실질 실효환율 (2020=100)','',1],['SPASTT01KRM661N','주가지수 (2015=100)','',1],['IRLTLT01KRM156N','국채 10년 금리','%',2],['IR3TIB01KRM156N','3개월 금리 (CD)','%',2],['INTDSRKRM193N','예금 금리','%',2],['QKRN628BIS','집값 지수 (분기, 2010=100)','',1]];
+function month(){const m=$('#m');const F=[['EXKOUS','원/달러 환율','원',1],['IRSTCI01KRM156N','콜금리','%',2],['QKRHAM770A','가계부채 ÷ GDP (분기)','%',1],['LREM64TTKRM156S','고용률 15~64세','%',1],['RBKRBIS','실질 실효환율 (2020=100)','',1],['SPASTT01KRM661N','주가지수 (2015=100)','',1],['IRLTLT01KRM156N','국채 10년 금리','%',2],['IR3TIB01KRM156N','3개월 금리 (CD)','%',2],['QKRN628BIS','집값 지수 (분기, 2010=100)','',1]];
   const last=k=>{const a=ED.fm[k];return a&&a.length?a[a.length-1]:null};const from=MO.span?TY-MO.span:1960;const fx=ym=>{const[y,mm]=ym.split('-').map(Number);return y+(mm-1)/12};
   const br=bokAt(NOW.toISOString().slice(0,10));const lastCh=BOK.at(-1);
   m.innerHTML=`<h1>월별 최근 흐름</h1><div class="row" style="margin:6px 0 10px"><span class="meta">기간:</span><div class="seg">${[[1,'1년'],[3,'3년'],[10,'10년'],[30,'30년'],[0,'전체']].map(([v,l])=>`<button data-ms="${v}" class="${MO.span===v?'on':''}">${l}</button>`).join('')}</div></div>
@@ -313,6 +313,24 @@ function heat(){const per={d1:['하루',s=>{const l=ylast(s);return l&&l.pv?(l.v
   const secs=SEC.map(([n,L])=>{const v=L.filter(s=>YH()[s]).map(s=>[s,per[1](s)]);const ok=v.filter(q=>q[1]!=null);return{n,v,avg:ok.length?ok.reduce((a,q)=>a+q[1],0)/ok.length:null}}).sort((a,b)=>(b.avg??-999)-(a.avg??-999));
   return`<div class="grp" style="margin-top:20px">업종 지도 <small>빨강 = 오름, 파랑 = 내림, 진할수록 많이 · 업종은 평균 등락률 순</small><div class="seg" style="margin-left:8px">${['d1','r1m','r1y'].map(k=>`<button data-hm="${k}" class="${HM===k?'on':''}">${{d1:'하루',r1m:'1개월',r1y:'1년'}[k]}</button>`).join('')}</div></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px">${secs.map(sc=>`<div class="ins" style="padding:8px 10px"><b>${esc(sc.n)}</b> <span class="meta">평균</span> ${pchg(sc.avg)}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${sc.v.map(([s,v])=>`<div data-ys="${esc(s)}" style="cursor:pointer;flex:1 0 86px;background:${col(v)};color:${v!=null&&Math.abs(v)/per[2]>0.45?'#fff':'#14295a'};border-radius:7px;padding:6px 7px;font-size:12.5px"><b>${esc((YN[s]||[s])[0])}</b><br>${v==null?'—':(v>0?'+':'')+nf(v,2)+'%'}</div>`).join('')}</div></div>`).join('')}</div>`}
+/* ---------- 돈 굴리기 비교: 그때 넣었으면 지금 얼마 ---------- */
+let INV={y0:TY-10,amt:1e7};
+function moAt(s,ym){const y=YH()[s];if(!y)return null;let v=null;for(const q of y.mo){if(q[0].slice(0,7)<=ym)v=q[1];else break}return v}
+function fredAt(k,ym){const a=ED.fm[k];if(!a)return null;let v=null;for(const q of a){if(q[0]<=ym)v=q[1];else break}return v}
+function invest(){const y0=INV.y0,amt=INV.amt,ym0=y0+'-01',last=ylast('^KS11'),ymN=last?last.dt.slice(0,7):NOW.toISOString().slice(0,7);const yrs=(new Date(ymN+'-01')-new Date(ym0+'-01'))/(365.25*864e5);
+  const fx0=fredAt('EXKOUS',ym0)||moAt('KRW=X',ym0),fxN=(ylast('KRW=X')||{}).v||fredAt('EXKOUS',ymN);
+  const R=[];const add=(n,f,note,src)=>{if(f!=null&&isFinite(f))R.push({n,f,note,src})};
+  const k0=moAt('^KS11',ym0);add('코스피 (한국 주식)',k0&&last?last.v/k0:null,'지수만(배당 빼고)','yh');
+  const s0=moAt('^GSPC',ym0),sN=ylast('^GSPC');add('미국 S&P 500 (원화로)',s0&&sN&&fx0&&fxN?(sN.v*fxN)/(s0*fx0):null,'달러로 사서 원화로 바꿈, 배당 빼고','yh');
+  const g0=moAt('GC=F',ym0),gN=ylast('GC=F');add('금 (원화로)',g0&&gN&&fx0&&fxN?(gN.v*fxN)/(g0*fx0):null,'금 선물 가격 기준','yh');
+  const h0=fredAt('QKRN628BIS',ym0.slice(0,4)+'-01'),hN=ED.fm.QKRN628BIS?ED.fm.QKRN628BIS.at(-1)[1]:null;add('집 (전국 평균 집값)',h0&&hN?hN/h0:null,'집값 지수만(세금·이자·월세 빼고)','fred');
+  let dep=1,n=0;for(let y=y0;y<TY;y++){const r=val(IK.dep,y);if(r){dep*=1+r.v/100*(y===y0?1:1);n++}}const curY=val(IK.dep,TY)||valNear(IK.dep,TY);if(curY)dep*=1+curY.v/100*((NOW.getMonth()+1)/12);add('은행 예금 (이자 복리)',n?dep:null,'해마다 평균 예금 금리로 굴림, 세금 빼기 전','fred');
+  let inf=1;for(let y=y0;y<TY;y++){const r=val(IK.cpi,y);if(r)inf*=1+r.v/100}const cN=val(IK.cpi,TY);if(cN)inf*=1+cN.v/100*((NOW.getMonth()+1)/12);
+  R.sort((a,b)=>b.f-a.f);const mx=Math.max(...R.map(r=>r.f),inf);
+  return`<div class="grp" style="margin-top:20px">돈 굴리기 비교 <small>그때 넣었으면 지금 얼마?</small></div>
+  <div class="ins"><div class="row"><label>시작 <select id="iv-y">${Array.from({length:TY-1985},(_,i)=>TY-1-i).map(y=>`<option ${y===y0?'selected':''}>${y}</option>`).join('')}</select>년 1월에</label><label><input id="iv-a" type="number" step="1000000" value="${amt}" style="width:140px;padding:5px;border:1.5px solid #e3e8f0;border-radius:7px"> 원</label><span class="meta">→ ${ymN.replace('-','년 ')}월 (${nf(yrs,1)}년)</span></div>
+  <table class="t" style="margin-top:8px"><thead><tr><th>어디에</th><th>지금 돈</th><th>몇 배</th><th>1년 평균</th><th>물가 뺀 실제 가치</th><th style="width:28%"></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.n)}</b><br><small class="meta">${esc(r.note)}</small></td><td><b>${won(amt*r.f)}</b></td><td>${nf(r.f,2)}배</td><td>${pchg((Math.pow(r.f,1/yrs)-1)*100)}</td><td>${won(amt*r.f/inf)}</td><td><div class="bar"><i style="width:${r.f/mx*100}%"></i></div></td></tr>`).join('')}<tr style="background:#fffbe6"><td><b>물가 (같은 물건 값)</b><br><small class="meta">소비자물가 누적</small></td><td>${won(amt*inf)}</td><td>${nf(inf,2)}배</td><td>${pchg((Math.pow(inf,1/yrs)-1)*100)}</td><td>—</td><td><div class="bar"><i style="width:${inf/mx*100};background:#f08a24"></i></div></td></tr></tbody></table>
+  <p class="meta">"물가 뺀 실제 가치" = 지금 돈 ÷ 물가 상승 배수. 이 값이 처음 넣은 ${won(amt)}보다 적으면 실제로는 손해. 수수료·세금·배당은 빼고 계산한 단순 비교이고 투자 권유가 아니에요. 출처: Yahoo Finance(지수·금·환율), BIS(집값), 세계은행(예금 금리), IMF·세계은행(물가).</p></div>`}
 let ST={s:null,per:'1y',sort:'r1y',dir:-1,cmp:[]};
 function stocks(){const m=$('#m');const H=YH();if(!Object.keys(H).length){m.innerHTML='<p>증권 자료를 아직 못 받았어요.</p>';return}
   const k=ylast('^KS11'),q=ylast('^KQ11'),sp=ylast('^GSPC');const dt=k?k.dt:'';
@@ -327,10 +345,12 @@ function stocks(){const m=$('#m');const H=YH();if(!Object.keys(H).length){m.inne
   ${YG.map(([g,L])=>`<div class="grp">${esc(g)}</div><div class="tiles">${L.map(card).join('')}</div>`).join('')}
   <div id="ysd"></div>
   ${heat()}
+  ${invest()}
   <div class="grp" style="margin-top:20px">한국 대형주 ${rows.length}개 <small>제목을 누르면 정렬 · 종목을 누르면 차트</small></div>
   <div class="tw"><table class="t"><thead><tr>${th('n','종목')}<th>하는 일</th>${th('p','현재가')}${th('d1','하루')}${th('r1m','1개월')}${th('r3m','3개월')}${th('r1y','1년')}${th('r3y','3년')}${th('r5y','5년')}${th('r10y','10년')}<th>1년 흐름</th></tr></thead><tbody>${rows.map(r=>`<tr class="${ST.s===r.s?'sel':''}" data-ys="${esc(r.s)}" style="cursor:pointer"><td><b>${esc(r.n)}</b></td><td class="meta" style="text-align:left">${esc(r.f)}</td><td>${yfmt(r.s,r.p)}</td><td>${pchg(r.d1)}</td><td>${pchg(r.r1m)}</td><td>${pchg(r.r3m)}</td><td>${pchg(r.r1y)}</td><td>${pchg(r.r3y)}</td><td>${pchg(r.r5y)}</td><td>${pchg(r.r10y)}</td><td style="width:120px">${ysp(r.s).replace('class="tsp"','class="tsp" style="height:24px;width:110px"')}</td></tr>`).join('')}</tbody></table></div>
   <p class="meta">수익률 = 그 기간 첫날 종가 대비 지금 종가(배당 제외). 시가총액 순위는 <a href="https://data.krx.co.kr" target="_blank" rel="noopener">한국거래소 정보데이터시스템 ↗</a>에서 확인. 이 화면은 투자 권유가 아니라 흐름을 보는 용도예요. 시세 출처: Yahoo Finance(원자료 한국거래소·각국 거래소). 자료 받은 날 ${esc((ED.at||{}).yh||'')}.</p>`;
   m.querySelectorAll('[data-ys]').forEach(e=>e.onclick=()=>{ST.s=e.dataset.ys;ST.cmp=[];stocks();saveHash();setTimeout(()=>{const d=$('#ysd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},30)});
+  const ivy=$('#iv-y'),iva=$('#iv-a');if(ivy){ivy.onchange=()=>{INV.y0=+ivy.value;stocks()};iva.onchange=()=>{INV.amt=+iva.value||1e7;stocks()}}
   m.querySelectorAll('[data-hm]').forEach(e=>e.onclick=()=>{HM=e.dataset.hm;stocks()});
   m.querySelectorAll('[data-sk]').forEach(e=>e.onclick=()=>{const k=e.dataset.sk;if(ST.sort===k)ST.dir*=-1;else{ST.sort=k;ST.dir=k==='n'?1:-1}stocks()});
   if(ST.s)ydetail()}
