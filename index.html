@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797477423"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797477804"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -3329,6 +3329,7 @@ const vatAdj=(a,v)=>v==='ex'?a/1.1:a;
 const extraAdj=(a,ex,method)=>{if(!ex||ex.t==='none')return a;if(ex.t==='all')return a*(1-(+ex.all||0)/100);const r=method==='현금'||method==='계좌이체'?+ex.cash||0:+ex.card||0;return a*(1-r/100)};
 const tierOf=(tiers,x)=>{let t=null;(tiers||[]).forEach((r,i)=>{if(x>=(+r.min||0)&&(r.max===''||r.max==null||x<=+r.max))t=t||{...r,i}});return t||(tiers&&tiers.length?{...tiers[tiers.length-1],i:tiers.length-1}:null)};
 /* 정산 계산 */
+function payIsNew(pid){if(!pid)return true;const L=Object.values(S.pays).filter(p=>p.pid===pid&&+p.amount>0);return !L.length||L.some(p=>(p.type||'')==='신규')}
 function payroll2(sid,ym){
   const h=payAt(sid,ym),R={ym,sid,h,base:0,comm:0,commRows:[],commByCat:{},lesson:0,lessonRows:[],lessonN:0,absN:0,group:0,groupRows:[],sales:0};
   if(!h)return R;R.base=+h.base||0;
@@ -3346,14 +3347,14 @@ function payroll2(sid,ym){
   // 개인레슨 수당
   if(h.lesson&&h.lesson.on){const l=h.lesson,rows=[];
     Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).sort().forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='pt'||i.cx||i.staff!==sid)return;
-      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석'].includes(st))return;const ps=S.passes[b.p];if(!ps)return;rows.push({d,i,b,st,ps})})}));
+      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석'].includes(st))return;const ps=S.passes[b.p]||(b.bcu?{name:b.bcu[0],total:+b.bcu[1]||0,price:+b.bcu[2]||0,unpaid:0,_bc:1}:null);if(!ps)return;rows.push({d,i,b,st,ps})})}));
     const ownSales=pays.filter(([,p])=>p.staff===sid).reduce((a,[,p])=>a+(+p.amount||0),0);
     let n=0;rows.forEach(r=>{const pid=prodOfPass(r.ps),cf=l.prods[pid]||l.prods['name:'+r.ps.name];n+=r.st==='출석'?1:0;
-      const tb=l.tierBy==='count'?n:ownSales,ti=tierOf(l.tiers,tb),v=cf&&ti?(+((cf.v||[])[ti.i])||0):0;
+      const tb=l.tierBy==='count'?n:ownSales,ti=tierOf(l.tiers,tb),isN=payIsNew(r.b.p),rs=cf?(((!isN&&cf.rv)?cf.rv:cf.v)||[]):[],v=cf&&ti?(+rs[ti.i]||0):0;
       const gross=l.basis==='paid'?(+r.ps.price||0)-(+r.ps.unpaid||0):+r.ps.price||0,unit=r.ps.total?extraAdj(vatAdj(gross,l.vat),l.extra,'카드')/r.ps.total:0;
       let pay=l.mode==='rate'?unit*v/100:v;if(r.st!=='출석')pay=l.absent&&l.absent.on?pay*(+l.absent.pct||0)/100:0;
       let ot=false;if(l.ot&&l.ot.on){const wdn=pd(r.d).getDay();ot=!(l.ot.days||[]).includes(wdn)||r.i.time<l.ot.s||r.i.time>=l.ot.e;if(ot)pay*=+l.ot.mult||1}
-      if(r.st==='출석')R.lessonN++;else R.absN++;R.lesson+=pay;R.lessonRows.push({...r,unit,rate:cf?v:null,pay,ot,isNew:(r.ps.saleType||'')==='신규'})})}
+      if(r.st==='출석')R.lessonN++;else R.absN++;R.lesson+=pay;R.lessonRows.push({...r,unit,rate:cf?v:null,pay,ot,isNew:isN})})}
   // 그룹수업 수당
   if(h.group&&h.group.on){const g=h.group;Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='group'||i.cx||i.staff!==sid)return;
     const att=(i.bk||[]).filter(b=>{const s=bst(b,d,i);return g.att==='all'?['출석','결석','자동결석'].includes(s):g.att==='att'?s==='출석':['출석','결석'].includes(s)}).length;
