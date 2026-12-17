@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797485865"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797489523"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -887,6 +887,18 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .cma{margin-top:14px;background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:12px 14px}
 .cma summary{cursor:pointer;font-size:15px}.cma h4{margin:16px 0 6px;font-size:14px}
 .cmak{display:flex;flex-wrap:wrap;gap:6px}.cmak span{border-left:4px solid var(--c);background:#f6f9ff;padding:4px 10px;border-radius:6px;font-size:13px}
+.bdd{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:10px}
+.bddbar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.bdcr{font-size:12px;color:#556}.bdcr a{cursor:pointer;color:#1f6bff}
+.bdcs{display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;padding-bottom:6px;min-height:380px}
+.bdc{flex:0 0 300px;background:#f6f9ff;border:1px solid #e3e8f0;border-radius:10px;padding:10px;max-height:560px;overflow-y:auto}
+.bdc.new{animation:bdin .35s ease-out}@keyframes bdin{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.bdh b{font-size:15px}.bdh p{font-size:12px;color:#445;margin:6px 0}.bdamt{font-size:20px;font-weight:700;color:#1f6bff;margin-top:4px}.bdfull{font-size:11px;color:#889}.bdprev{font-size:12px;color:#334;margin-top:2px}
+.bdsrc{font-size:11px;color:#1f6bff}.bdctr{display:inline-block;background:#e6f7ee;color:#1a7f4b;border-radius:6px;padding:1px 8px;font-size:11px;margin:2px 0}
+.bdl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bdi{background:#fff;border:1px solid #e3e8f0;border-radius:8px;padding:7px 9px;cursor:pointer}.bdi:hover{border-color:#1f6bff}.bdi.on{border-color:#1f6bff;background:#eaf1ff}.bdi.rest{opacity:.8}
+.bdi1{display:flex;justify-content:space-between;font-size:13px}.bdi1 i{color:#1f6bff;font-style:normal}
+.bdi2{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin:2px 0 4px}.bdi2 b{font-size:13px}.bdi2 span{color:#667}.bdi small{font-size:10px;color:#a66}
+.bdend{font-size:12px;color:#667;margin-top:14px;text-align:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -6264,6 +6276,100 @@ RENDER.budget=()=>{const b=document.getElementById('bd-b');if(!b)return;if(!IS_O
   <p class="meta">* 분야별 금액은 기금·회계 사이 주고받는 돈(내부거래) 처리 기준이 총지출과 달라서, 분야 합계(${f1(fs)}조)가 총지출과 딱 맞지 않아요. 비중은 분야 합계 기준. 확정 분야 금액은 보도된 6개만 있고, 나머지는 기획재정부 확정 자료가 나오면 바꿔요.</p>
   <h3 style="margin:16px 0 6px">출처</h3><ul class="ixlog">${BUD.S.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`};
 try{window.BM_PN=Object.fromEntries(LR_PARTS.map(p=>[p[0],p[1]]))}catch(e){}
+/* v5m: 예산 흐름 드릴다운 — 클릭하면 오른쪽으로 한 칸씩 깊게, 뒤로 가기. 금액은 억 원 단위로 정확히. */
+const BDS={kg:0,mtn:2,mcst:4,iss:1};
+const BDU=['https://gonggam.korea.kr/newsContentView.es?b_list=9&code_cd=0101000000&content=NC002&mid=a12503000000&nPage=1&news_id=958c1579-a34b-4d81-be6d-46c98d02bd96&section_id=NCCD_POLICY','https://www.issueon.co.kr/news/articleView.html?idxno=14571','https://news.mtn.co.kr/article/2026120311050064567','https://mohw.go.kr/board.es?act=view&bid=0027&list_no=1492776&mid=a10503010100&nPage=1','https://supple.kr/news/cmx6vb29ibbe8qv7i886t3zil'];
+const BDN=['정책주간지 K-공감 (정부안)','이슈온 (국회 확정)','MTN (복지부 확정)','보건복지부 보도자료','서플 (문체부 체육 예산 확정)'];
+/* 노드: [이름, 억원, 출처번호, 설명, 자식, 옵션{prev, fin, ov(겹칠 수 있음), center}] */
+const N=(n,v,s,d,c,o)=>({n,v,s,d,c:c||[],o:o||{}});
+const BDT=N('2027 나라 살림',null,1,'들어오는 돈과 나가는 돈. 아래에서 고르세요.',[
+ N('들어오는 돈 (총수입)',8808000,0,'2027 정부안 총수입. 2026 본예산보다 205조 6,000억 원(30.4%) 늘어요.',[
+  N('국세 (세금)',5844000,0,'법인세·소득세가 크게 늘어서 2026 본예산 390조 2,000억 원보다 194조 2,000억 원(49.8%) 많아요. 이 중 추가 세수 162조 3,000억 원이 미래대응기금 재원이에요.',[],{prev:3902000}),
+  N('세외수입·기금 수입',2964000,0,'총수입에서 국세를 뺀 값(계산). 기사에 세부 금액은 없어요.',[])]),
+ N('나가는 돈 (총지출, 국회 확정)',8250260,1,'2026.12.2 국회 본회의 확정. 정부안 820조 9,000억 원에서 감액 6조 2,000억, 증액 10조 3,000억 원. 아래 분야 금액은 정부안 기준이고, 국회 확정 금액이 보도된 분야는 따로 적었어요. 분야 합계는 내부거래 처리 때문에 총지출과 딱 맞지 않아요.',[
+  N('보건·복지·고용',2890000,0,'12개 분야 중 가장 커요. 전년 대비 +9.3%.',[
+   N('보건복지부',1533397,2,'국회 확정 153조 3,397억 원(역대 최대). 정부안 148조 7,697억 원에서 국회가 약 4조 5,700억 원 늘렸어요. 2026 본예산 137조 4,949억 원보다 15조 8,447억 원 증가.',[
+    N('기초생활보장 4대 급여',271000,0,'생계·의료·주거·교육 급여. 2026년 22조 4,000억 원에서 늘어요 (정부안).',[],{prev:224000}),
+    N('지역필수의료 지원',13000,0,'2026년 8,000억 원에서 늘어요 (정부안).',[],{prev:8000}),
+    N('지역주도 의료공백 해소',3600,0,'정부안 신규.',[]),
+    N('국회에서 늘린 복지부 사업 (일부)',346,2,'기사에 나온 국회 증액 항목만 합한 값이에요.',[
+     N('바이오헬스 R&D',60,2,'한국형 ARPA-H 35억, 마이크로 의료로봇 20억, 지역 의료혁신 5억.',[]),
+     N('디지털 헬스',60,2,'비대면 진료 체계 43억, 의료데이터 플랫폼 AI 실증 17억.',[]),
+     N('공공의대 설립',43,2,'설계 41억, 교육과정 연구 2억.',[]),
+     N('수도권 전공의 지원',41,2,'',[]),
+     N('국립대병원',34,2,'부산 12억, 제주 8억, 강원 14억.',[]),
+     N('지역필수의료 AI 모델',30,2,'',[]),
+     N('의사과학자 양성',29,2,'',[]),
+     N('의료기기 인증센터·AI 바이오 인재',20,2,'',[]),
+     N('지역의사 지원센터',3,2,'',[])]),
+    N('피지컬AI 돌봄로봇 확산 (미래대응기금)',377,2,'153조 3,397억 원 밖에 따로 잡힌 돈이에요.',[],{out:1})]),
+   N('고용노동부 등 그 밖의 부처·기금',null,0,'분야 289조 원 − 복지부 정부안 148조 7,697억 원 = 140조 2,303억 원(계산). 세부 금액은 기사에 없어요.',[],{calc:2890000-1487697})]),
+  N('일반·지방행정',1490000,0,'전년 대비 +22.8%. 국회 확정 149조 8,000억 원.',[
+   N('지방주도성장 투자',330000,0,'2026년 16조 1,000억 원에서 2배 넘게 늘어요.',[],{prev:161000}),
+   N('농어촌 기본소득',12000,0,'2026년 2,000억 원에서 늘어요.',[],{prev:2000}),
+   N('국회: 지방재정 보강',158000,1,'세계잉여금 10조 8,000억 + 정부안 5조 원. 국회 확정 단계에서 정해진 금액이라 정부안 분야 금액과 겹칠 수 있어요.',[],{ov:1})],{fin:1498000}),
+  N('교육',1107000,0,'전년 대비 +10.8%. 국회 확정 112조 4,000억 원.',[
+   N('지방 국립대 등록금 전액 지원',2000,0,'정부안 신규.',[]),
+   N('국회: 지역인재장학금 증액',1600,1,'국회에서 늘린 금액.',[],{ov:1})],{fin:1124000}),
+  N('국방',733000,0,'전년 대비 +8.2%. 국회 확정 72조 7,000억 원.',[
+   N('KF-21 전투기 양산',33000,0,'2026년 1조 4,000억 원에서 늘어요.',[],{prev:14000}),
+   N('핵추진잠수함 관련',1000,0,'정부안 신규.',[])],{fin:727000}),
+  N('산업·중소기업·에너지',412000,0,'전년 대비 +29.7%. 국회 확정 41조 원.',[
+   N('반도체 투자',34000,0,'2026년 1조 3,000억 원에서 늘어요.',[],{prev:13000}),
+   N('서남권 반도체 클러스터',15000,0,'기사에 따로 나온 금액. 위 반도체 투자와 겹치는지는 기사에 없어요.',[],{ov:1}),
+   N('한국전력 출자',5000,0,'',[])],{fin:410000}),
+  N('연구개발(R&D)',395000,0,'전년 대비 +11.2%. 국회 확정 39조 4,000억 원.',[
+   N('첨단바이오',17000,0,'2026년 1조 4,000억 원에서 늘어요.',[],{prev:14000}),
+   N('달 착륙선·발사체',6000,0,'2026년 2,000억 원에서 늘어요.',[],{prev:2000})],{fin:394000}),
+  N('농림·수산·식품',307000,0,'전년 대비 +9.5%. 분야 안 세부 금액은 기사에 없어요.',[]),
+  N('사회간접자본(SOC)',289000,0,'전년 대비 +4.0%.',[
+   N('호우예방 인프라',13000,0,'2026년 1조 1,000억 원에서 늘어요. SOC·환경 중 어디에 잡혔는지는 기사에 없어요.',[],{prev:11000,ov:1})]),
+  N('공공질서·안전',288000,0,'전년 대비 +5.3%.',[
+   N('화재·폭발 취약사업장 지원',401,0,'',[])]),
+  N('환경',146000,0,'전년 대비 +5.2%.',[
+   N('녹조 개선',2030,0,'2026년 272억 원에서 약 7.5배.',[],{prev:272})]),
+  N('문화·체육·관광',116000,0,'전년 대비 +20.4%. 12개 분야 중 증가율 3위.',[
+   N('체육 예산 (문체부, 국회 확정)',18304,4,'전년 대비 +7.8%. 우리 센터와 가장 가까운 돈이에요.',[
+    N('노후 공공체육시설 개·보수',2558,4,'올해보다 1,605억 원 늘어요.',[],{prev:953}),
+    N('스포츠강좌이용권',1375,4,'올해보다 253억 원 늘어요. 유·청소년·저소득층이 쓰는 이용권이라, 센터가 가맹시설이면 매출로 이어질 수 있어요(가맹 조건은 국민체육진흥공단 공고 확인 필요).',[],{prev:1122,center:1}),
+    N('충청 U대회 (하계세계대학경기대회)',469,4,'',[]),
+    N('유·청소년 체육활동 지원',424,4,'올해보다 369억 원 늘어요.',[],{prev:55,center:1}),
+    N('심판 양성·지원',134,4,'올해보다 63억 원 늘어요.',[],{prev:71})]),
+   N('문화강국 투자',37000,0,'2026년 2조 8,000억 원에서 늘어요 (정부안, 여러 사업 묶음).',[],{prev:28000,ov:1}),
+   N('콘텐츠산업 정책금융',22000,0,'2026년 1조 5,000억 원에서 늘어요.',[],{prev:15000,ov:1}),
+   N('메가관광권',659,0,'',[])]),
+  N('외교·통일',71000,0,'전년 대비 +1.1%. 분야 안 세부 금액은 기사에 없어요.',[])])]);
+const bdWon=v=>{if(v==null)return'—';v=Math.round(v);const j=Math.floor(v/10000),e=v%10000;return (j?j.toLocaleString()+'조'+(e?' ':''):'')+(e?e.toLocaleString()+'억':'')+' 원'};
+const bdFull=v=>v==null?'':(BigInt(Math.round(v))*100000000n).toLocaleString()+'원';
+const bdVal=x=>x.v!=null?x.v:(x.o.calc!=null?x.o.calc:null);
+/* 나머지(기사에 세부 없음) 자동 추가: 자식이 겹치지 않을 때만 */
+const bdKids=x=>{const k=x.c.slice(),pv=bdVal(x);if(!k.length||pv==null)return k;const sum=k.filter(c=>!c.o.ov&&!c.o.out).reduce((a,c)=>a+(bdVal(c)||0),0);
+  if(!x.o.noRest&&pv-sum>0&&x!==BDT)k.push(N('그 밖의 사업 (세부 보도 없음)',null,x.s,'위에 적힌 사업을 뺀 나머지(계산). 기사에 세부 금액이 없어요.',[],{calc:pv-sum,rest:1}));return k};
+let BDP=[];
+const bdNode=p=>{let x=BDT;for(const i of p)x=bdKids(x)[i];return x};
+const bdPct=(a,b)=>{if(a==null||!b)return'';const r=a/b*100;return (r>=1?r.toFixed(1):r>=0.01?r.toFixed(2):r.toFixed(4))+'%'};
+const bdDraw=(anim)=>{const w=document.getElementById('bdd');if(!w)return;const TOT=BDT.c[1].v;
+  const cols=[];let x=BDT;cols.push({x,p:[]});for(let d=0;d<BDP.length;d++){x=bdKids(x)[BDP[d]];cols.push({x,p:BDP.slice(0,d+1)})}
+  const crumbs=cols.map((c,i)=>`<a data-bdj="${i}">${esc(c.x.n)}</a>`).join(' › ');
+  const col=(c,i)=>{const x=c.x,pv=bdVal(x),ks=bdKids(x),sel=BDP[i];
+    const head=i?`<div class="bdh"><b>${esc(x.n)}</b><div class="bdamt">${bdWon(pv)}</div><div class="bdfull">${bdFull(pv)}</div>${x.o.prev!=null?`<div class="bdprev">2026년 ${bdWon(x.o.prev)} → ${pv!=null&&x.o.prev?((pv/x.o.prev-1)*100>=0?'+':'')+((pv/x.o.prev-1)*100).toFixed(1)+'%':''}</div>`:''}${x.o.fin?`<div class="bdprev">국회 확정 ${bdWon(x.o.fin)}</div>`:''}<p>${esc(x.d)}</p>${x.o.center?'<div class="bdctr">우리 센터와 관련</div>':''}<a class="bdsrc" href="${esc(BDU[x.s])}" target="_blank" rel="noopener">출처: ${esc(BDN[x.s])} ↗</a></div>`:`<div class="bdh"><b>${esc(x.n)}</b><p>${esc(x.d)}</p></div>`;
+    const list=ks.length?`<div class="bdl">${ks.map((k,j)=>{const kv=bdVal(k);return `<div class="bdi${sel===j?' on':''}${k.o.rest?' rest':''}" data-bdi="${i}:${j}"><div class="bdi1"><span>${esc(k.n)}</span><i>›</i></div><div class="bdi2"><b>${bdWon(kv)}</b><span>${i?'위의 '+bdPct(kv,pv):''}${i>=1&&i?' · ':''}${i?'전체 '+bdPct(kv,TOT):''}</span></div><div class="cmvb"><i style="width:${pv&&kv?Math.min(100,kv/pv*100):0}%"></i></div>${k.o.ov?'<small>다른 항목과 겹칠 수 있음</small>':''}${k.o.out?'<small>위 합계 밖 별도</small>':''}</div>`}).join('')}</div>`:`<div class="bdend">여기가 마지막 단계예요.<br>더 자세한 사업별 금액은 기사에 없어요.</div>`;
+    return `<div class="bdc${anim&&i===cols.length-1?' new':''}">${head}${list}</div>`};
+  w.innerHTML=`<div class="bddbar"><button class="btn" data-bdb ${BDP.length?'':'disabled'}>← 뒤로</button><button class="btn" data-bdh ${BDP.length?'':'disabled'}>처음으로</button><div class="bdcr">${crumbs}</div></div><div class="bdcs">${cols.map(col).join('')}</div>`;
+  const cs=w.querySelector('.bdcs');requestAnimationFrame(()=>cs.scrollTo({left:cs.scrollWidth,behavior:anim?'smooth':'auto'}));
+  w.querySelectorAll('[data-bdi]').forEach(e=>e.onclick=()=>{const[i,j]=e.dataset.bdi.split(':').map(Number);BDP=BDP.slice(0,i).concat(j);bdDraw(1)});
+  w.querySelectorAll('[data-bdj]').forEach(e=>e.onclick=()=>{BDP=BDP.slice(0,+e.dataset.bdj);bdDraw()});
+  const bb=w.querySelector('[data-bdb]');if(bb)bb.onclick=()=>{BDP.pop();bdDraw()};
+  const bh=w.querySelector('[data-bdh]');if(bh)bh.onclick=()=>{BDP=[];bdDraw()}};
+const bdGo=p=>{BDP=p;bdDraw(1);const w=document.getElementById('bdd');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})};
+{const _r=RENDER.budget;RENDER.budget=()=>{_r();const b=document.getElementById('bd-b');if(!b||!IS_OWN())return;
+  const fl=b.querySelector('.bdflow');if(!fl)return;
+  fl.insertAdjacentHTML('afterend',`<h3 style="margin:16px 0 6px">자세히 보기 <small class="meta">항목을 누르면 오른쪽으로 한 칸씩 더 깊이 열려요. 금액은 억 원까지, 아래 작은 글씨는 원 단위.</small></h3><div id="bdd" class="bdd"></div>`);
+  const bars=fl.querySelectorAll('.bdbar');const nIn=2;
+  bars.forEach((e,k)=>{e.style.cursor='pointer';e.title='눌러서 자세히';e.onclick=()=>bdGo(k<nIn?[0,k]:[1,k-nIn])});
+  const mid=fl.querySelector('.bdmid');if(mid){mid.style.cursor='pointer';mid.onclick=()=>bdGo([1])}
+  b.querySelectorAll('table.hrt tbody tr').forEach((tr,k)=>{tr.style.cursor='pointer';tr.onclick=()=>bdGo([1,k])});
+  bdDraw()}}
 /* v5k: 센터 지도 2D 분석 — 순위·격차·거리권 경쟁·자료 채움률·할 일(근거 포함) */
 const CMA={sort:'tot',dir:-1,open:true};
 function cmaKm(a,b){if(!a||!b||!a.lat||!b.lat)return null;const R=6371,r=x=>x*Math.PI/180,dA=r(b.lat-a.lat),dO=r(b.lng-a.lng);const h=Math.sin(dA/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dO/2)**2;return +(2*R*Math.asin(Math.sqrt(h))).toFixed(1)}
