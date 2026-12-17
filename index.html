@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797485526"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797485790"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -877,6 +877,13 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .cm3d-h .meta{flex:1}
 #cm3-map{flex:1;min-height:0}
 .cm3pin{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
+.bdflow{display:flex;gap:12px;align-items:stretch;height:460px;background:#f6f9ff;border:1px solid #e3e8f0;border-radius:12px;padding:12px}
+.bdcol{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.bdcol.wide{flex:1.6}
+.bdcol h4{margin:0 0 6px;font-size:13px}
+.bdbar{color:#fff;border-radius:6px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;font-size:12px;overflow:hidden;min-height:14px;white-space:nowrap}
+.bdbar b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.bdmid{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:26px;color:#1f6bff;width:120px;text-align:center}
+.bdmid small{font-size:12px;color:#334}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -998,7 +1005,7 @@ window.BM_PHOTO=async(path,blob)=>{const {error}=await sb.storage.from('photos')
 window.BM_PHOTO_URL=async path=>{const {data,error}=await sb.storage.from('photos').createSignedUrl(path,3600);if(error)throw error;return data.signedUrl};
 window.BM_PW_RESET=null;
 /* ---- 회원용 화면 (이름+휴대폰으로 본인 정보만) ---- */
-const mcss=`.mbg h3{margin:0 0 10px}.mbg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mbgi{background:#f3f7ff;border-radius:12px;padding:10px}.mbgi span,.mbch>span{display:block;font-size:12px;color:#6b7a93}.mbgi b{display:block;font-size:15px;color:#1b2a44;margin:3px 0}.mbgi em,.mbax em{font-style:normal;font-size:11.5px;color:#6b7a93}.mbch{margin-top:12px}.mbbars{display:flex;gap:4px;align-items:flex-end;height:56px;margin-top:6px}.mbbars i{flex:1;height:100%;background:#eef2f8;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}.mbbars u{display:block;width:100%;background:#004FEC;border-radius:4px;text-decoration:none}.mbax{display:flex;justify-content:space-between;margin-top:3px}@media(max-width:420px){.mbg2{grid-template-columns:1fr 1fr}}#mbp{position:fixed;inset:0;z-index:9998;background:#f3f6fd;overflow:auto;font-family:inherit;color:#1d2433}
+const mcss=`.mbstg{display:flex;gap:3px}.mbstg i{flex:1;font-style:normal;text-align:center}.mbstg u{display:block;height:10px;border-radius:5px;background:#e3e8f0}.mbstg i.on u{background:#7aa7ff}.mbstg i.cur u{background:#004FEC}.mbstg em{font-style:normal;font-size:10px;color:#667;display:block;margin-top:3px;word-break:keep-all}.mbstg i.cur em{color:#004FEC;font-weight:700}.mbex{display:grid;gap:6px}.mbex>div{background:#f4f7ff;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:15px}.mbex span{color:#556;font-size:13px}.mbsns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.mbsns a{color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:22px;font-size:14px}.mbg h3{margin:0 0 10px}.mbg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mbgi{background:#f3f7ff;border-radius:12px;padding:10px}.mbgi span,.mbch>span{display:block;font-size:12px;color:#6b7a93}.mbgi b{display:block;font-size:15px;color:#1b2a44;margin:3px 0}.mbgi em,.mbax em{font-style:normal;font-size:11.5px;color:#6b7a93}.mbch{margin-top:12px}.mbbars{display:flex;gap:4px;align-items:flex-end;height:56px;margin-top:6px}.mbbars i{flex:1;height:100%;background:#eef2f8;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}.mbbars u{display:block;width:100%;background:#004FEC;border-radius:4px;text-decoration:none}.mbax{display:flex;justify-content:space-between;margin-top:3px}@media(max-width:420px){.mbg2{grid-template-columns:1fr 1fr}}#mbp{position:fixed;inset:0;z-index:9998;background:#f3f6fd;overflow:auto;font-family:inherit;color:#1d2433}
 #mbp .w{max-width:760px;margin:0 auto;padding:16px 14px 60px}
 #mbp .top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-bottom:12px}#mbp .top b.l{background:#004FEC;color:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center}
 #mbp .top .sp{flex:1}#mbp .top button{font:inherit;font-size:13px;font-weight:600;border:1px solid #d5dbe6;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -1033,13 +1040,38 @@ function mbCalc(d){const t=mtoday(),used={},resv={},rows=[],absD=((d.center||{})
     if(p.refunded)st='환불';else if((p.holds||[]).some(h=>h.s<=t&&t<=h.e))st='정지중';else if(p.start>t)st='예정';else if((p.end&&p.end<t)||(rem!==null&&rem<=0))st='만료';else if((dl!==null&&dl<=7)||(rem!==null&&rem<=3))st='임박';else st='이용중';
     return{id,...p,u,r,rem,dl,st}}).sort((a,b)=>{const o=x=>['이용중','임박','정지중','예정'].includes(x.st)?0:1;return o(a)-o(b)||(b.end||'').localeCompare(a.end||'')});
   return{ps,rows,t}}
-function mbShow(k){const s=((MB.d||{}).cfg||{}).show||{};return s[k]!==false}
+function mbShow(k){const s=((MB.d||{}).cfg||{}).show||{};return ['nj','lrnote'].includes(k)?s[k]===true:s[k]!==false}
+const MB_STG0=['인식','이해','액션','피드백','반복','체화','자연스러움','협응'];
+function mbPN(k){return (window.BM_PN||{})[k]||k}
+function mbRomAvg(r){const v=(r.rom||[]).flatMap(x=>[x.r,x.l]).filter(x=>x!==''&&x!=null).map(Number).filter(x=>!isNaN(x));return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}
+function mbVasMax(r){const v=(r.vas||[]).map(x=>+x.s).filter(x=>!isNaN(x));return v.length?Math.max(...v):null}
+const MMTG={Z:0,T:1,P:2,F:3,G:4,N:5};function mbMmtAvg(r){const v=(r.mmt||[]).flatMap(x=>[x.r,x.l]).filter(Boolean).map(g=>{const b=MMTG[String(g)[0]];return b==null?null:b+(/\+/.test(g)?.3:/-/.test(g)?-.3:0)}).filter(x=>x!=null);return v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):null}
+function mbSpark(P,lowGood,unit){if(P.length<1)return '<div class="mt">기록이 아직 없어요.</div>';const vs=P.map(p=>p[1]),mx=Math.max(...vs),mn=Math.min(...vs),W=300,H=70,x=i=>P.length<2?W/2:8+i*(W-16)/(P.length-1),y=v=>mx===mn?H/2:8+(1-(v-mn)/(mx-mn))*(H-16);
+  const f=vs[0],l=vs[vs.length-1],d=l-f,good=lowGood?d<0:d>0;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:70px"><polyline fill="none" stroke="#004FEC" stroke-width="2.5" points="${P.map((p,i)=>x(i)+','+y(p[1])).join(' ')}"/>${P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="3.5" fill="#004FEC"/>`).join('')}</svg><div class="mt">${esc(P[0][0])} <b>${f}${unit}</b> → ${esc(P[P.length-1][0])} <b>${l}${unit}</b> ${P.length>1&&d?`<span style="color:${good?'#0b8f5a':'#d02b2b'};font-weight:700">${good?'▲ 좋아졌어요':'▼ 조금 낮아졌어요'} (${d>0?'+':''}${+d.toFixed(1)}${unit})</span>`:''}</div>`}
+function mbTop(L,d){if(!L.length||!(mbShow('body')||mbShow('plan')))return '';const last=L[L.length-1],S0=(d.stg&&d.stg.length?d.stg:MB_STG0),st=last.stg===''||last.stg==null?null:+last.stg;
+  const pl=mbShow('plan')&&last.plan&&last.plan.calc;const rr=pl&&Array.isArray(pl.rr)?pl.rr:null;
+  return `<div class="card"><h3 style="margin:0 0 8px">지금 나는 어디쯤?</h3>${st!=null&&mbShow('body')?`<div class="mbstg">${S0.map((n,i)=>`<i class="${i<st?'on':i===st?'cur':''}"><u></u><em>${esc(n)}</em></i>`).join('')}</div><div class="mt" style="margin-top:6px">${S0.length}단계 중 <b style="color:#004FEC">${st+1}단계 · ${esc(S0[st]||'')}</b> (${Math.round((st+1)/S0.length*100)}%)</div>`:''}
+   ${pl?`<div class="mt" style="margin-top:10px"><b>다음 수업 계획</b>${rr?` · 운동 강도(RPE) ${rr[0]}~${rr[1]}`:''}${pl.zone?` · ${esc(pl.zone)}`:''}${(pl.why||[]).length?`<br>${(pl.why||[]).slice(0,2).map(esc).join('<br>')}`:''}</div>`:''}
+   <div class="mt" style="margin-top:8px">마지막 레슨 기록 ${esc(last.date||'')}</div></div>`}
+function mbBody(L,d){const vas=L.map(r=>[r.date.slice(5).replace('-','/'),mbVasMax(r)]).filter(p=>p[1]!=null),rom=L.map(r=>[r.date.slice(5).replace('-','/'),mbRomAvg(r)]).filter(p=>p[1]!=null),mmt=L.map(r=>[r.date.slice(5).replace('-','/'),mbMmtAvg(r)]).filter(p=>p[1]!=null);
+  const last=L[L.length-1],pain=(last.vas||[]).filter(v=>v.s!==''&&v.s!=null).sort((a,b)=>b.s-a.s).slice(0,5);
+  return `<h3>통증 (0~10, 낮을수록 좋아요)</h3>${mbSpark(vas.slice(-12),true,'')}
+  ${pain.length?`<div class="mt" style="margin:6px 0 14px">최근 아픈 곳: ${pain.map(v=>`${esc(mbPN(v.p))} <b>${v.s}</b>`).join(' · ')}</div>`:'<div style="height:10px"></div>'}
+  <h3>움직임 범위 (평균 %, 높을수록 좋아요)</h3>${mbSpark(rom.slice(-12),false,'%')}
+  <h3 style="margin-top:14px">근력 (평균 0~5, 높을수록 좋아요)</h3>${mbSpark(mmt.slice(-12),false,'')}
+  <p class="mt" style="margin-top:12px">레슨 때 선생님이 잰 값이에요. 의학적 진단이 아니에요. 궁금한 건 다음 수업 때 물어봐 주세요.</p>`}
+function mbLr(L,d){const R=L.slice().reverse(),lim=MB.lim.lr||10,S0=(d.stg&&d.stg.length?d.stg:MB_STG0);const last=R[0],done=(last.ex||[]).filter(e=>e.n);
+  return `${done.length?`<h3>지난 수업에서 한 운동 (집에서도 해 보세요)</h3><div class="mbex">${done.map(e=>`<div><b>${esc(e.n)}</b><span>${[e.s&&e.s+'세트',e.c&&e.c+'회',e.kg&&e.kg+'kg',e.rpe&&'강도 '+e.rpe].filter(Boolean).map(esc).join(' · ')}</span></div>`).join('')}</div>`:''}
+  <h3 style="margin-top:14px">레슨 기록 ${L.length}회</h3>${R.slice(0,lim).map(r=>{const md=(r.media||[]).filter(m=>/^https?:/.test(m.url||m.u||''));return `<div class="ps"><div class="n">${esc(r.date||'')}${r.stg!==''&&r.stg!=null?` <span class="chip">${esc(S0[+r.stg]||'')}</span>`:''}</div>
+   <div class="mt">${(r.ex||[]).filter(e=>e.n).map(e=>esc(e.n)).join(', ')||'운동 기록 없음'}</div>${mbVasMax(r)!=null?`<div class="mt">통증 최고 ${mbVasMax(r)} · 움직임 ${mbRomAvg(r)??'-'}%</div>`:''}${r.note&&mbShow('lrnote')?`<div class="nt" style="margin-top:6px">${esc(r.note)}</div>`:''}${md.length?`<div class="mt">${md.map((m,i)=>`<a href="${esc(m.url||m.u)}" target="_blank" rel="noopener">사진·영상 ${i+1}</a>`).join(' · ')}</div>`:''}</div>`}).join('')}${L.length>lim?`<button class="more" data-more="lr">더 보기</button>`:''}`}
 function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
   hide();const c=mbCalc(d),m=d.member||{},cen=d.center||{},live=c.ps.filter(p=>['이용중','임박','정지중'].includes(p.st));
   const pays=Object.values(d.pays||{}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),paid=pays.filter(p=>(+p.amount||0)>0),tot=pays.reduce((a,p)=>a+(+p.amount||0),0);
   const att=c.rows.filter(r=>r.st==='출석'),up=c.rows.filter(r=>r.st==='예약'&&r.day>=c.t);
   const remSum=live.filter(p=>p.rem!==null).reduce((a,p)=>a+Math.max(0,p.rem),0);
-  const tabs=[['pass','이용권',mbShow('passes')],['res','예약·출석',mbShow('sched')],['pay','결제 내역',mbShow('pays')],['ct','계약서',mbShow('contracts')],['nt','공지',mbShow('notices')],['me','내 정보',true]].filter(x=>x[2]);
+  const LRs=(d.lrec||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')),EVs=(d.events||[]).filter(e=>(!e.e||e.e>=c.t));
+  const tabs=[['body','내 몸 변화',mbShow('body')&&LRs.length>0],['lr','레슨 기록',mbShow('lrec')&&LRs.length>0],['pass','이용권',mbShow('passes')],['res','예약·출석',mbShow('sched')],['ev','이벤트',mbShow('events')&&EVs.length>0],['nj','레슨일지',mbShow('nj')&&!!(d.nj&&d.nj.ses&&d.nj.ses.length)],['pay','결제 내역',mbShow('pays')],['ct','계약서',mbShow('contracts')],['nt','공지',mbShow('notices')],['me','내 정보',true]].filter(x=>x[2]);
   if(!tabs.some(x=>x[0]===MB.tab))MB.tab=tabs[0][0];
   const chip=st=>`<span class="chip ${st==='이용중'?'':st==='임박'?'o':st==='정지중'||st==='예정'?'':st==='환불'?'r':'g'}">${esc(st)}</span>`;
   let body='';
@@ -1048,6 +1080,10 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
       return `<div class="ps"><div class="n">${esc(p.name)}${chip(p.st)}${p.famOf?` <span class="meta">가족 공유 · ${esc(p.famOf)}님 이용권</span>`:(p.fam&&p.fam.length?' <span class="meta">가족과 같이 써요</span>':'')}</div><div class="mt">${esc(p.start||'')} ~ ${esc(p.end||'')}${p.dl!==null&&['이용중','임박','정지중'].includes(p.st)?` · 만료까지 ${p.dl}일`:''}${p.trainer&&(d.staff||{})[p.trainer]?` · 담당 ${esc(d.staff[p.trainer])}`:''}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="mt">${p.kind==='count'?`전체 <b>${esc(p.total)}회</b> · 사용 <b>${p.u}회</b>${p.r?` · 예약 <b>${p.r}회</b>`:''} · 남은 횟수 <b style="color:#004FEC">${Math.max(0,p.rem)}회</b>`:'기간제 이용권'}${hold.length?` · 정지 ${hold.map(h=>esc(h.s)+'~'+esc(h.e)).join(', ')}`:''}</div></div>`}).join(''):'<div class="em">이용권이 없어요.</div>'}
+  else if(MB.tab==='body')body=mbBody(LRs,d);
+  else if(MB.tab==='lr')body=mbLr(LRs,d);
+  else if(MB.tab==='ev')body=EVs.map(e=>`<div class="ps" style="border-left:4px solid ${esc(e.color||'#004FEC')}"><div class="n">${esc(e.name||'')}</div><div class="mt">${esc(e.s||'')}${e.e?' ~ '+esc(e.e):''}</div>${e.desc?`<div class="nt" style="margin-top:6px">${esc(e.desc)}</div>`:''}</div>`).join('')||'<div class="em">진행 중인 이벤트가 없어요.</div>';
+  else if(MB.tab==='nj'){const L=((d.nj||{}).ses||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,MB.lim.nj||10);body=L.map(x=>`<div class="ps"><div class="n">${esc(x.d||'')} 레슨일지</div>${['state','do','fb','next'].map(k=>x[k]&&x[k].length?`<div class="mt" style="margin-top:6px"><b>${({state:'오늘의 상태',do:'한 것',fb:'피드백',next:'다음 단계'})[k]}</b><br>${(Array.isArray(x[k])?x[k]:[x[k]]).map(esc).join('<br>')}</div>`:'').join('')}</div>`).join('')||'<div class="em">레슨일지가 없어요.</div>'}
   else if(MB.tab==='res'){const hist=c.rows.filter(r=>!(r.st==='예약'&&r.day>=c.t)).reverse(),lim=MB.lim.res||30;
     const line=r=>`<tr><td>${esc(r.day.slice(2))} (${mdow(r.day)}) ${esc(r.it.time||'')}</td><td>${esc(r.it.name||(r.it.type==='group'?'그룹수업':'개인레슨'))}${(d.staff||{})[r.it.staff]?`<div class="mt">${esc(d.staff[r.it.staff])}</div>`:''}</td><td>${r.seq?r.seq+'회차':'-'}</td><td class="r"><span class="chip ${r.st==='출석'?'gr':r.st==='예약'?'':r.st==='결석'?'r':'g'}">${esc(r.st)}</span></td></tr>`;
     body=`<h3>다가오는 예약 ${up.length}건</h3>${up.length?`<table><tr><th>일시</th><th>수업</th><th>회차</th><th class="r">상태</th></tr>${up.map(line).join('')}</table>`:'<div class="em">예약된 수업이 없어요.</div>'}
@@ -1068,8 +1104,9 @@ ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i-
   <div class="mbgi"><span>이용권</span>${urg?`<b>${urg.rem!==null?'남은 '+Math.max(0,urg.rem)+'회':esc(urg.name)}</b><em>${urg.dl!==null?'만료까지 '+urg.dl+'일':''}${urg.st==='임박'?' · 곧 끝나요':''}</em>`:'<b>없음</b><em></em>'}</div>
   <div class="mbgi"><span>이번 달 출석</span><b>${mon}회</b><em>${last?'마지막 '+esc(last.slice(5).replace('-','/')):''}</em></div></div>
   <div class="mbch"><span>최근 12주 출석</span><div class="mbbars">${wk.map(w=>`<i title="${w.l} 주 ${w.n}회"><u style="height:${Math.round(w.n/mx*100)}%"></u></i>`).join('')}</div><div class="mbax"><em>${wk[0].l}</em><em>이번 주</em></div></div></div>`})()}
+  ${mbTop(LRs,d)}
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tb="${k}" class="${MB.tab===k?'on':''}">${l}</button>`).join('')}</div>
-  <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p></div>`;
+  <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
   g.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{MB.tab=b.dataset.tb;mbRender()});
   g.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{MB.lim[b.dataset.more]=(MB.lim[b.dataset.more]||30)+50;mbRender()});
   g.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>mbCt(b.dataset.ct));
@@ -1287,7 +1324,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도']]],
+ ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','2027 정부 예산']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -3703,14 +3740,14 @@ SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(ca
 <p class="note">장소·운영 시간·휴일은 아래 「운영 관리」에서, 예약 규칙은 센터관리 › 예약정책에서 정해요.</p><div class="row"><button class="pri">저장</button></div></form>${opsHtml()}
 ${window.BM_WEB&&BOSS()?'<div class="panel"><h2>자동 백업 연결 키</h2><p>매일 밤 구글 시트 백업과 구글 폼 설문 가져오기를 Claude가 대신 하려면 이 키가 필요해요. 키 원문은 서버에 저장되지 않아요(지문만 저장).</p><p class="note" id="bot-st">확인 중…</p><button class="pri" id="bot-new">새 키 만들기</button></div>':''}${window.BM_WEB&&BOSS()?`<div class="panel" id="mbx"><h2>회원용 화면</h2><p>회원이 같은 주소에서 <b>회원</b>을 고르고 이름+휴대폰 번호를 넣으면 자기 정보만 봐요. 다른 회원 정보는 서버에서 막혀요.</p>
 <label class="ck"><input type="checkbox" id="mb-on"> 회원 조회 켜기</label><label class="ck"><input type="checkbox" id="mb-pin"> 비밀번호(PIN) 추가로 받기 <span class="meta">(처음 들어올 때 회원이 직접 정함)</span></label>
-<h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
+<h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지'],['body','내 몸 변화(통증·가동범위·근력·학습 단계)'],['lrec','레슨 기록·한 운동'],['plan','다음 수업 계획'],['events','이벤트'],['sns','센터 유튜브·인스타'],['lrnote','선생님 레슨 메모(기본 꺼짐)'],['nj','노션 레슨일지(기본 꺼짐)']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
 <label style="margin-top:8px">회원 화면 맨 위 안내 문구<textarea id="mb-nt" maxlength="500" placeholder="예: 예약 변경은 하루 전까지 카톡으로 알려 주세요."></textarea></label>
 <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="pri" type="button" id="mb-sv">저장</button><button type="button" id="mb-ln">회원용 링크 복사</button><button type="button" id="mb-lg">접속 기록</button><button type="button" id="mb-pl">PIN 초기화</button></div><p class="note">회원용 링크: 로그인 화면이 <b>회원</b> 탭으로 열려요. 공지를 회원에게 보이려면 공지 등록 때 "회원 화면에도 보이기"를 체크하세요.</p></div>`:''}<div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원이 직접 예약·홀딩 신청 (회원 화면은 조회만)</li></ul></div></div>`;
 BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:Date.now(),cols:{}};COLS.forEach(c=>{if(!['pw','joinreq','staffself'].includes(c))o.cols[c]=S[c]});let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
   const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;opsBind();$('#ce-tel').value=c.tel||'';$('#ce-addr').value=c.addr||'';
   $('#cf2').onsubmit=e=>{e.preventDefault();put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,tel:val('ce-tel'),addr:val('ce-addr')});toast('저장했어요.')};
-  if($('#mbx')){const mc=S.settings.member||{},sh=mc.show||{};$('#mb-on').checked=!!mc.on;$('#mb-pin').checked=!!mc.pin;$('#mb-nt').value=mc.notice||'';$$('[data-mbs]').forEach(x=>x.checked=sh[x.dataset.mbs]!==false);
+  if($('#mbx')){const mc=S.settings.member||{},sh=mc.show||{};$('#mb-on').checked=!!mc.on;$('#mb-pin').checked=!!mc.pin;$('#mb-nt').value=mc.notice||'';$$('[data-mbs]').forEach(x=>x.checked=['nj','lrnote'].includes(x.dataset.mbs)?sh[x.dataset.mbs]===true:sh[x.dataset.mbs]!==false);
     $('#mb-sv').onclick=()=>{const show={};$$('[data-mbs]').forEach(x=>show[x.dataset.mbs]=x.checked);put('settings','member',{...(S.settings.member||{}),on:$('#mb-on').checked,pin:$('#mb-pin').checked,show,notice:$('#mb-nt').value.trim(),at:Date.now()});toast($('#mb-on').checked?'저장했어요. 회원 조회가 켜져 있어요.':'저장했어요. 회원 조회는 꺼져 있어요.')};
     $('#mb-ln').onclick=()=>copy(location.origin+location.pathname+'?m','회원용 링크를 복사했어요.');
     $('#mb-lg').onclick=async()=>{const r=await window.SB.rpc('member_log');if(r.error)return toast('불러오지 못했어요: '+r.error.message);const L=r.data||[];
@@ -6202,6 +6239,28 @@ RENDER.predacc=async()=>{const b=document.getElementById('pa-b');if(!b)return;if
   <h3 style="margin:16px 0 6px">회원별</h3><div class="tbl"><table class="hrt"><thead><tr><th>회원</th><th class="num">피드백</th><th class="num">적중</th><th class="num">개인 보정</th><th>마지막 변경</th></tr></thead><tbody>${A.mem.map(m=>{const F=fb.filter(f=>f.mid===m.mid),r=F.length?Math.round(F.reduce((a,f)=>a+(f.v==='hit'?1:f.v==='meh'?.5:0),0)/F.length*100):null,l=m.log[m.log.length-1];return `<tr><td>${mn(m.mid)}</td><td class="num">${F.length}</td><td class="num">${r==null?'–':r+'%'}</td><td class="num">×${(+m.cal).toFixed(2)}</td><td><small>${l?esc(l.at+' '+l.ch):'-'}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">없음</td></tr>'}</tbody></table></div>
   <h3 style="margin:16px 0 6px">고친 이력 ${logs.length}건</h3><ul class="ixlog">${logs.map(l=>`<li><b>${esc(l.at||'')}</b> ${mn(l.mid)} · ${esc(l.ch||'')}<br><small>${esc(l.why||'')}</small></li>`).join('')||'<li class="meta">아직 고친 내역이 없어요.</li>'}</ul>
   <p class="meta">계산 방법: 종류별 피드백이 3건 이상이면 반응 시간 = 1 + 0.2×틀림비율 + 0.07×애매비율 − 0.1×맞음비율 (0.9~1.3배). 센터 전체 값은 절반만 개인 시간표에 섞어요. 근거: 선생님 피드백 기록(aifb)과 노션 일지 예측(pred).</p>`};
+/* v5l: 2027 정부 예산 편성·흐름 (대표 전용, 공식 발표·언론 보도 기준, 2026-12-17 확인) */
+const BUD={at:'2026-12-17',
+ tot:{gov:820.9,final:825.026,prev:727.9,inc:6.2+0,dec:6.2,add:10.3},
+ rev:{tot:880.8,tax:584.4,taxPrev:390.2},
+ F:[['보건·복지·고용',289.0,9.3,290.3],['일반·지방행정',149.0,22.8,149.8],['교육',110.7,10.8,112.4],['국방',73.3,8.2,72.7],['산업·중소기업·에너지',41.2,29.7,41.0],['연구개발(R&D)',39.5,11.2,39.4],['농림·수산·식품',30.7,9.5,null],['사회간접자본(SOC)',28.9,4.0,null],['공공질서·안전',28.8,5.3,null],['환경',14.6,5.2,null],['문화·체육·관광',11.6,20.4,null],['외교·통일',7.1,1.1,null]],
+ S:[['정부안(2026.9.3 국회 제출) — 정책주간지 K-공감','https://gonggam.korea.kr/newsContentView.es?b_list=9&code_cd=0101000000&content=NC002&mid=a12503000000&nPage=1&news_id=958c1579-a34b-4d81-be6d-46c98d02bd96&section_id=NCCD_POLICY'],['국회 확정(2026.12.2 본회의) — 이슈온','https://www.issueon.co.kr/news/articleView.html?idxno=14571'],['보건복지부 2027 예산 153조3,397억 확정 — 보건복지부 보도자료','https://mohw.go.kr/board.es?act=view&bid=0027&list_no=1492776&mid=a10503010100&nPage=1'],['상반기 75% 배정 — 이슈온','https://www.issueon.co.kr/news/articleView.html?idxno=14573']]};
+SHELL.budget=()=>`<div class="head"><div><h1>2027 정부 예산 한눈에</h1><div class="sub">나라 돈이 어디서 들어와서 어디로 나가는지. 단위 조 원. 공식 발표·보도 기준, ${BUD.at} 확인.</div></div></div><div id="bd-b"></div>`;
+BIND.budget=()=>{};
+RENDER.budget=()=>{const b=document.getElementById('bd-b');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
+  const T=BUD.tot,R=BUD.rev,F=BUD.F,fs=F.reduce((a,x)=>a+x[1],0),mx=F[0][1],f1=x=>x.toFixed(1);
+  const sk=`<div class="bdflow"><div class="bdcol"><h4>들어오는 돈 (총수입 ${f1(R.tot)})</h4><div class="bdbar" style="height:${R.tax/R.tot*100}%;background:#1f6bff"><b>국세 ${f1(R.tax)}</b><span>${Math.round(R.tax/R.tot*100)}%</span></div><div class="bdbar" style="height:${(R.tot-R.tax)/R.tot*100}%;background:#7aa7ff"><b>세외수입·기금 ${f1(R.tot-R.tax)}</b><span>${Math.round((R.tot-R.tax)/R.tot*100)}%</span></div></div>
+   <div class="bdmid">→<small>쓰는 돈<br><b>${f1(T.final)}</b><br>(국회 확정)</small>→<small style="margin-top:8px">남는 돈 약 ${f1(R.tot-T.final)}<br>→ 미래대응기금·<br>채무 관리</small></div>
+   <div class="bdcol wide"><h4>나가는 돈 (분야별, 정부안 합계 ${f1(fs)}*)</h4>${F.map(x=>`<div class="bdbar" style="height:${x[1]/fs*100}%;background:hsl(${210+F.indexOf(x)*12},70%,${45+F.indexOf(x)*3}%)"><b>${esc(x[0])} ${f1(x[1])}</b><span>${(x[1]/fs*100).toFixed(1)}%</span></div>`).join('')}</div></div>`;
+  b.innerHTML=`<div class="prsum"><div><b>${f1(T.final)}조</b><span>총지출 (국회 확정)</span></div><div><b>+${((T.final/T.prev-1)*100).toFixed(1)}%</b><span>올해 본예산 ${f1(T.prev)}조 대비</span></div><div><b>${f1(R.tot)}조</b><span>총수입 (정부안)</span></div><div><b>+${((R.tax/R.taxPrev-1)*100).toFixed(1)}%</b><span>국세수입 ${f1(R.taxPrev)}→${f1(R.tax)}조</span></div><div><b>48.3%</b><span>국가채무 / GDP (정부안)</span></div><div><b>−0.1%</b><span>관리재정수지 / GDP</span></div></div>
+  <h3 style="margin:16px 0 6px">돈의 흐름</h3>${sk}
+  <h3 style="margin:16px 0 6px">분야별 편성 (12개 분야)</h3><div class="tbl"><table class="hrt"><thead><tr><th>분야</th><th class="num">정부안</th><th class="num">비중</th><th class="num">전년 대비</th><th class="num">국회 확정</th><th></th></tr></thead><tbody>${F.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td class="num">${f1(x[1])}</td><td class="num">${(x[1]/fs*100).toFixed(1)}%</td><td class="num">+${x[2]}%</td><td class="num">${x[3]==null?'<small>보도 없음</small>':f1(x[3])}</td><td style="width:30%"><div class="cmvb"><i style="width:${x[1]/mx*100}%"></i></div></td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">국회에서 바뀐 것 (정부안 ${f1(T.gov)} → 확정 ${f1(T.final)}, +4.1조)</h3>
+  <ul class="ixlog"><li>감액 6.2조, 증액 10.3조</li><li>지역사랑상품권·온누리상품권 37.6조 (정부안 30.1조보다 +7.5조)</li><li>지방재정 보강 15.8조 (세계잉여금 10.8조 + 정부안 5조)</li><li>3대 민생 프로젝트 +2.9조 (일자리 20.8만 개 목표)</li><li>어린이집 3~5세 급·간식비 1,541억 신규, 지역인재장학금 +1,600억, 참전명예수당 월 49→59만 원</li></ul>
+  <h3 style="margin:16px 0 6px">우리 센터와 가까운 돈</h3><ul class="ixlog"><li><b>보건복지부 153.3조 확정</b> — 보건의료 약 20.6조(지역·필수의료, 바이오헬스). 운동·재활과 이어지는 건강증진·노인 돌봄 사업 공고를 지켜볼 만해요.</li><li><b>문화·체육·관광 11.6조 (+20.4%)</b> — 12개 분야 중 증가율 3위. 생활체육·국민체력 관련 지원사업이 늘 가능성.</li><li><b>산업·중소기업 41조 (+29%)</b> — 소상공인 지원·지역상품권(37.6조) 결제 매출 기회.</li><li><b>상반기 75% 배정 (637.2조)</b> — 지원사업 공고가 1~6월에 몰려요.</li></ul>
+  <p class="meta">* 분야별 금액은 기금·회계 사이 주고받는 돈(내부거래) 처리 기준이 총지출과 달라서, 분야 합계(${f1(fs)}조)가 총지출과 딱 맞지 않아요. 비중은 분야 합계 기준. 확정 분야 금액은 보도된 6개만 있고, 나머지는 기획재정부 확정 자료가 나오면 바꿔요.</p>
+  <h3 style="margin:16px 0 6px">출처</h3><ul class="ixlog">${BUD.S.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`};
+try{window.BM_PN=Object.fromEntries(LR_PARTS.map(p=>[p[0],p[1]]))}catch(e){}
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
