@@ -16,6 +16,7 @@ const GLA=[
  ['ARPA-H','Advanced Research Projects Agency for Health','보건고등연구계획국','미국의 혁신 의료 연구 기관. 한국형은 이를 본뜬 연구 사업.'],
  ['IRP','Individual Retirement Pension','개인형 퇴직연금','퇴직금·개인 돈을 모아 노후에 받는 연금 계좌. 세액공제 혜택이 있어요.'],
  ['AI','Artificial Intelligence','인공지능','사람처럼 배우고 판단하는 컴퓨터 기술.'],
+ ['MACD','Moving Average Convergence Divergence','이동평균 수렴·확산','짧은 평균(12)과 긴 평균(26)의 차이로 오르는 힘·내리는 힘을 보는 지표. 신호선(9)과 비교해요.'],
  ['RSI','Relative Strength Index','상대강도지수','최근 오른 폭과 내린 폭을 비교한 0~100 숫자. 30 아래면 "많이 떨어짐(과매도)", 70 위면 "많이 오름(과매수)"으로 봐요.'],
  ['MDD','Maximum Drawdown','최대 낙폭','가장 높았던 때에서 가장 많이 떨어진 비율. 투자하다 겪을 수 있는 가장 큰 손실 폭.'],
  ['HTS','Home Trading System','홈 트레이딩 시스템','증권사가 컴퓨터용으로 주는 주식 거래 프로그램. 시세·차트·호가·주문 창을 한 화면에 여러 개 띄워 봐요.'],

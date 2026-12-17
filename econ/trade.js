@@ -37,6 +37,20 @@ function bindChart(box,rows){const c=box.querySelector('.tch');if(!c)return;cons
     tip.style.display='block';tip.innerHTML=`<b>${E(r.full||r.lab)}</b><br>시작 ${PX(r.o)} · 최고 <span class="tu">${PX(r.h)}</span><br>최저 <span class="td">${PX(r.l)}</span> · 끝 <b>${PX(r.c)}</b> <span class="${CL(ch)}">${PCT(ch)}</span><br>거래량 ${N(r.v,r.v<100?3:0)}`;const L=e.clientX-R.left;tip.style.left=(L>R.width-210?L-200:L+14)+'px';tip.style.top='8px'};
   c.onmouseleave=()=>{tip.style.display='none';vl.setAttribute('x1',-10);vl.setAttribute('x2',-10)}}
 
+
+/* 보조 지표 (RSI·MACD) */
+let SUB=LS.get('tr-sub','rsi');
+function ema(c,n){const k=2/(n+1);let e=null;return c.map(v=>e=e==null?v:v*k+e*(1-k))}
+function subSvg(rows,w){if(SUB==='none'||rows.length<30)return'';const W=Math.max(300,Math.round(w||1000)),H=90,n=rows.length,st=W/n,c=rows.map(r=>r.c);
+  if(SUB==='rsi'){const R=rsi(c,14),y=v=>(H-4-v/100*(H-8)).toFixed(1);let d='';R.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+(i*st+st/2).toFixed(1)+' '+y(v)});const L=R[n-1];
+    return`<div class="tsubc"><span>RSI(14) <b class="${L>=70?'tu':L<=30?'td':''}">${N(L,1)}</b> <em class="tmut">70 위 = 많이 오름 · 30 아래 = 많이 떨어짐</em></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px"><rect x="0" y="${y(70)}" width="${W}" height="${y(30)-y(70)}" fill="#f2f4f6"/><line x1="0" x2="${W}" y1="${y(70)}" y2="${y(70)}" stroke="#f04452" stroke-dasharray="3 3" opacity=".5"/><line x1="0" x2="${W}" y1="${y(30)}" y2="${y(30)}" stroke="#3182f6" stroke-dasharray="3 3" opacity=".5"/><path d="${d}" fill="none" stroke="#a259ff" stroke-width="1.5"/></svg></div>`}
+  const e12=ema(c,12),e26=ema(c,26),m=c.map((_,i)=>e12[i]-e26[i]),sg=ema(m,9),h=m.map((v,i)=>v-sg[i]),mx=Math.max(...m.map(Math.abs),...h.map(Math.abs))||1,y=v=>(H/2-v/mx*(H/2-4)).toFixed(1);
+  const bars=h.map((v,i)=>`<rect x="${(i*st+st*.15).toFixed(1)}" y="${Math.min(y(v),H/2)}" width="${(st*.7).toFixed(1)}" height="${Math.abs(y(v)-H/2).toFixed(1)}" fill="${v>=0?'#f04452':'#3182f6'}" opacity=".45"/>`).join('');
+  const ln=(a,col)=>`<path d="${a.map((v,i)=>(i?'L':'M')+(i*st+st/2).toFixed(1)+' '+y(v)).join('')}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+  return`<div class="tsubc"><span>MACD <b class="${h[n-1]>=0?'tu':'td'}">${h[n-1]>=0?'사는 힘이 더 셈':'파는 힘이 더 셈'}</b> <em class="tmut">주황 선이 초록 선 위로 가면 오르는 힘, 아래면 내리는 힘</em></span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#e5e8eb"/>${bars}${ln(m,'#ff9f0a')}${ln(sg,'#00b386')}</svg></div>`}
+const subSeg=()=>`<div class="seg2 sm">${[['none','지표 없음'],['rsi','RSI'],['macd','MACD']].map(([k,n])=>`<button data-sub="${k}" class="${SUB===k?'on':''}">${n}</button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sub]');if(!t)return;SUB=t.dataset.sub;LS.set('tr-sub',SUB);$$('[data-sub]').forEach(b=>b.classList.toggle('on',b.dataset.sub===SUB));const a=$('#cch');if(a&&tabIs('coin'))coinPaint(1);if($('#sch')&&tabIs('kstock'))stock()});
+
 /* ---------------- 모의 계좌 ---------------- */
 function acct(k,init){const a=LS.get(k,null);if(a&&a.cash!=null)return a;const n={cash:init,init,pos:{},hist:[],ord:[]};LS.set(k,n);return n}
 function trade(k,a,sym,side,price,qty,fee,tax,why){qty=+qty;price=+price;if(!(qty>0&&price>0))return'수량과 가격을 확인해 주세요.';
@@ -102,7 +116,7 @@ function acctBar(){const a=CA();let ev=a.cash;for(const[m,p]of Object.entries(a.
   return`<div class="tacc"><div><span>모의 계좌 총자산</span><b>${N(ev)}원</b></div><div><span>수익률</span><b class="${CL(r)}">${PCT(r)}</b></div><div><span>원화</span><b>${N(a.cash)}원</b></div><div><span>보유 코인</span><b>${Object.keys(a.pos).length}개</b></div><button class="lnk" id="arst">모의 계좌 처음부터 (1,000만 원)</button></div>`}
 function coinShell(){const m=$('#m');m.innerHTML=`<div class="tx tc">
   <div class="tmain"><div class="tcard" id="chd"></div>
-   <div class="tcard"><div class="tbar"><div class="seg2 sm">${IVS.map(([k,l])=>`<button data-iv="${k}" class="${C.iv===k?'on':''}">${l}</button>`).join('')}</div><span class="tmut">빨강 = 오른 봉, 파랑 = 내린 봉 · 마우스를 올리면 값</span></div><div id="cch"></div></div>
+   <div class="tcard"><div class="tbar"><div class="seg2 sm">${IVS.map(([k,l])=>`<button data-iv="${k}" class="${C.iv===k?'on':''}">${l}</button>`).join('')}</div>${subSeg()}<span class="tmut">빨강 = 오른 봉, 파랑 = 내린 봉 · 마우스를 올리면 값</span></div><div id="cch"></div><div id="csub"></div></div>
    <div class="tg2"><div class="tcard"><div class="tt">호가 <small>누르면 그 가격이 주문 칸에 들어가요</small></div><div id="cob"></div></div>
     <div class="tcard"><div class="seg3">${[['buy','매수'],['sell','매도'],['hist','내 기록']].map(([k,l])=>`<button data-sd="${k}" class="${C.side===k?'on '+k:''}">${l}</button>`).join('')}</div><div id="cod"></div></div></div>
    <div class="tg2"><div class="tcard"><div class="tt">체결 <small>방금 사고판 것 (빨강 = 산 사람이 먼저)</small></div><div id="ctr"></div></div><div class="tcard" id="cacc"></div></div>
@@ -111,7 +125,7 @@ function coinShell(){const m=$('#m');m.innerHTML=`<div class="tx tc">
    <div class="mhd"><span></span><span data-so="nm">이름</span><span data-so="px">현재가</span><span data-so="chg">전일대비</span><span data-so="acc">거래대금</span></div><div id="cls" class="mls"></div></aside></div>`;
   m.onclick=coinClick;$('#cq').oninput=e=>{C.q=e.target.value;$('#cls').innerHTML=coinRows()}}
 function coinPaint(force){if(!$('#chd'))return;$('#chd').innerHTML=headHtml();$('#cob').innerHTML=obHtml();$('#ctr').innerHTML=trHtml();$('#cacc').innerHTML=acctBar();const ls=$('#cls');if(ls&&(force||!ls.matches(':hover')))ls.innerHTML=coinRows();
-  const ch=$('#cch');if(ch&&(force||!ch.matches(':hover'))){ch.innerHTML=candleSvg(C.cd,{w:ch.clientWidth,h:360,marks:botMarks(C.mk,C.iv,C.cd)});bindChart(ch,C.cd)}
+  const ch=$('#cch');if(ch&&(force||!ch.matches(':hover'))){ch.innerHTML=candleSvg(C.cd,{w:ch.clientWidth,h:360,marks:botMarks(C.mk,C.iv,C.cd)});bindChart(ch,C.cd);const cs=$('#csub');if(cs)cs.innerHTML=subSvg(C.cd,ch.clientWidth)}
   const od=$('#cod');if(od&&(force||!od.contains(document.activeElement))){od.innerHTML=ordHtml();ordBind()}document.title=`${PX((C.tk[C.mk]||{}).trade_price)} ${C.mk.slice(4)} · 바른몸 경제 보기`}
 function ordBind(){const q=$('#oq'),px=$('#opx'),tot=$('#otot');if(!q)return;const calc=()=>{const p=C.otype==='market'?(C.tk[C.mk]||{}).trade_price:+px.value;tot.textContent=q.value&&p?N(p*q.value)+'원':'—';C._q=q.value;if(px&&C.otype==='limit')C._px=+px.value};q.oninput=calc;if(px)px.oninput=calc;calc()}
 function coinClick(e){const t=e.target.closest('[data-mk],[data-fv],[data-iv],[data-sd],[data-ot],[data-pc],[data-px],[data-so],[data-lt],[data-cx],#ogo,#arst');if(!t)return;
@@ -164,7 +178,7 @@ function stock(){coinStop();const m=$('#m'),s=S.sym,rows=srows(s);
    <aside class="tcard tside"><input id="sq" class="tq" placeholder="종목 이름·번호 찾기" value="${E(S.q)}"><select id="sgrp" class="tsel">${[...SG(),['own','내 보유']].map(([k,n])=>`<option value="${E(k)}" ${S.grp===k?'selected':''}>${E(n)}</option>`).join('')}</select><div class="shd"><span>종목</span><span>현재가</span><span>등락률</span><span>거래량</span></div><div class="mls" id="sls">${sListHtml()}</div></aside>
    <div class="tmain"><div class="tcard"><div class="thd"><div><div class="tnm">${E(SN(s))} <small>${E(s)}</small> <span class="lv">일봉 · ${E(l.t||'')} 종가</span></div><div class="tbig ${CL(l.ch)}">${sfmt(s,l.c)}<small>${isK?'원':''}</small></div><div class="tchg ${CL(l.ch)}">${PCT(l.ch)} ${l.d>0?'▲':l.d<0?'▼':''} ${sfmt(s,Math.abs(l.d||0))} <span class="tmut">전날 대비</span></div></div>
      <div class="tst"><div><span>시작가</span><b>${sfmt(s,l.o)}</b></div><div><span>최고</span><b class="tu">${sfmt(s,l.h)}</b></div><div><span>최저</span><b class="td">${sfmt(s,l.l)}</b></div><div><span>거래량</span><b>${N(l.v)}</b></div><div><span>1년 최고</span><b class="tu">${sfmt(s,hi)}</b></div><div><span>1년 최저</span><b class="td">${sfmt(s,lo)}</b></div></div></div></div>
-    <div class="tcard"><div class="tbar"><div class="seg2 sm">${[[20,'1개월'],[60,'3개월'],[120,'6개월'],[250,'1년']].map(([k,n])=>`<button data-per="${k}" class="${S.per===k?'on':''}">${n}</button>`).join('')}</div><span class="tmut">하루 = 막대 1개 · 이동평균 5·20·60·120일</span></div><div id="sch">${candleSvg(per,{h:380,ma:[5,20,60,120],marks:botMarks(s,'days',per)})}</div></div>
+    <div class="tcard"><div class="tbar"><div class="seg2 sm">${[[20,'1개월'],[60,'3개월'],[120,'6개월'],[250,'1년']].map(([k,n])=>`<button data-per="${k}" class="${S.per===k?'on':''}">${n}</button>`).join('')}</div>${subSeg()}<span class="tmut">하루 = 막대 1개 · 이동평균 5·20·60·120일</span></div><div id="sch">${candleSvg(per,{h:380,ma:[5,20,60,120],marks:botMarks(s,'days',per)})}</div></div>
     <div class="tcard"><div class="tt">일별 시세 <small>최근 20일</small></div><table class="ttab"><tr><th>날짜</th><th>종가</th><th>전날 대비</th><th>등락률</th><th>시가</th><th>고가</th><th>저가</th><th>거래량</th></tr>${rows.slice(-21).map((r,i,A)=>i?{r,pc:A[i-1].c}:null).filter(Boolean).reverse().map(({r,pc})=>{const c=(r.c/pc-1)*100;return`<tr><td>${r.t}</td><td class="${CL(c)}"><b>${sfmt(s,r.c)}</b></td><td class="${CL(c)}">${r.c>pc?'▲':r.c<pc?'▼':''} ${sfmt(s,Math.abs(r.c-pc))}</td><td class="${CL(c)}">${PCT(c)}</td><td>${sfmt(s,r.o)}</td><td>${sfmt(s,r.h)}</td><td>${sfmt(s,r.l)}</td><td>${N(r.v)}</td></tr>`}).join('')}</table></div>
     <p class="tmut tsrc">시세: <a href="https://finance.yahoo.com/quote/${encodeURIComponent(s)}" target="_blank" rel="noopener">Yahoo Finance 일봉 ↗</a>${isK?' · 원자료 <a href="https://data.krx.co.kr" target="_blank" rel="noopener">한국거래소 KRX ↗</a>':''} · 받은 때 ${E((ED.yoAt||'').slice(0,16).replace('T',' '))} UTC · 실시간 아님(하루 1번 갱신). 주문은 모두 모의이고 투자 권유가 아니에요.</p></div>
    <div class="tcard tord"><div class="seg3"><button data-ss="buy" class="${S.side!=='sell'?'on buy':''}">매수</button><button data-ss="sell" class="${S.side==='sell'?'on sell':''}">매도</button></div>
@@ -175,7 +189,7 @@ function stock(){coinStop();const m=$('#m'),s=S.sym,rows=srows(s);
     <div class="ofr tmut"><span>수수료 0.015% · 팔 때 세금 <input id="stax" type="number" step="0.01" value="${(TAX_S*100).toFixed(2)}" style="width:52px">%</span></div>
     <button class="obig ${S.side==='sell'?'s':'b'}" id="sgo">모의 ${S.side==='sell'?'매도':'매수'}</button>
     <div class="tt" style="margin-top:16px">모의 잔고</div>${sBal()}<button class="lnk" id="srst">모의 계좌 처음부터 (1,000만 원)</button></div></div>`;
-  $('#sch').innerHTML=candleSvg(per,{w:$('#sch').clientWidth,h:380,ma:[5,20,60,120],marks:botMarks(s,'days',per)});bindChart($('#sch'),per);
+  $('#sch').innerHTML=candleSvg(per,{w:$('#sch').clientWidth,h:380,ma:[5,20,60,120],marks:botMarks(s,'days',per)});bindChart($('#sch'),per);$('#sch').insertAdjacentHTML('afterend','<div id="ssub">'+subSvg(per,$('#sch').clientWidth)+'</div>');
   $('#sq').oninput=e=>{S.q=e.target.value;$('#sls').innerHTML=sListHtml()};$('#sgrp').onchange=e=>{S.grp=e.target.value;$('#sls').innerHTML=sListHtml()};
   const tot=()=>{$('#stot').textContent=N(+$('#spx').value*+$('#sqn').value)+'원'};$('#spx').oninput=tot;$('#sqn').oninput=tot;tot();
   $('#stax').onchange=e=>{TAX_S=Math.max(0,+e.target.value||0)/100;LS.set('ts-tax',TAX_S)};
