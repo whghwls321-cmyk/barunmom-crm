@@ -16,10 +16,14 @@ def get(url, tries=4):
     return None
 
 old = {}
+YHF = os.path.join(ROOT, 'yh.js')
+oldyh = {}
+if os.path.exists(YHF):
+    t = open(YHF).read(); oldyh = json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))
 if os.path.exists(OUT):
     s = open(OUT).read(); old = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
 out = {'at': dict(old.get('at', {})), 'imf': old.get('imf', {}), 'wb': old.get('wb', {}), 'fm': old.get('fm', {}),
-       'fa': old.get('fa', {}), 'wbc': old.get('wbc', {}), 'yh': old.get('yh', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
+       'fa': old.get('fa', {}), 'wbc': old.get('wbc', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
 today = datetime.date.today().isoformat()
 
 # --- IMF WEO (DataMapper) ---
@@ -102,7 +106,8 @@ if ok: out['at']['fred'] = today
 YS = ['^KS11','^KQ11','^KS200','^GSPC','^IXIC','^DJI','^N225','000001.SS','^HSI','^GDAXI','^FTSE','^TWII','^VIX','KRW=X','GC=F','CL=F','^TNX',
       '005930.KS','000660.KS','373220.KS','207940.KS','005380.KS','000270.KS','068270.KS','105560.KS','055550.KS','035420.KS','005490.KS','012450.KS',
       '329180.KS','035720.KS','051910.KS','006400.KS','028260.KS','012330.KS','034020.KS','042660.KS','086790.KS','015760.KS','032830.KS','066570.KS',
-      '003550.KS','247540.KQ','196170.KQ','028300.KQ']
+      '003550.KS','247540.KQ','196170.KQ','028300.KQ','JPYKRW=X','EURKRW=X','CNYKRW=X','^SOX','323410.KS','000810.KS','096770.KS',
+      '017670.KS','033780.KS','003670.KS','011200.KS','259960.KS','000100.KS','128940.KS','090430.KS','352820.KS','010130.KS','009540.KS','267260.KS','138040.KS']
 def ych(sym, rng, iv):
     t = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={iv}')
     try:
@@ -119,7 +124,7 @@ ok = 0
 for sym in YS:
     m1, mo = ych(sym, 'max', '1mo'); m2, d = ych(sym, '2y', '1d')
     if mo or d:
-        out['yh'][sym] = {'m': m2 or m1, 'mo': mo or [], 'd': d or []}; ok += 1
+        oldyh[sym] = {'m': m2 or m1, 'mo': mo or [], 'd': d or []}; ok += 1
     time.sleep(0.5)
 if ok: out['at']['yh'] = today
 
@@ -130,6 +135,8 @@ if h:
     if len(rows) > 30:
         out['bok'] = [[f'{y}-{mo}-{d}', float(v)] for y, mo, d, v in rows]; out['at']['bok'] = today
 
+open(YHF, 'w').write('window.ED.yh=' + json.dumps(oldyh, ensure_ascii=False, separators=(',', ':')) + ';\n')
+out.pop('yh', None)
 js = 'window.ED=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(OUT, 'w').write(js)
 print('ok', len(js), out['at'])
