@@ -3991,6 +3991,86 @@ function famPick(elId,list,ownerMid){const el=document.getElementById(elId);if(!
 function famGet(elId){const el=document.getElementById(elId);try{return el?JSON.parse(el.dataset.fam||'[]'):[]}catch(e){return[]}}
 function famLbl(p,id){if(p.mid&&p.mid!==id)return ` <span class="chip" style="background:#eef4ff;color:#2a5bd7">가족 공유 · ${esc(mname(p.mid))}님 결제</span>`;if(p.fam&&p.fam.length)return ` <span class="chip" style="background:#eef4ff;color:#2a5bd7">가족 공유 · ${p.fam.map(k=>esc(mname(k))).join(', ')}</span>`;return''}
 
+/* ---------- 개인레슨 스케줄: 구글 캘린더처럼 바로 수정·끌어서 옮기기·반복 ---------- */
+const QE_DN=['일','월','화','수','목','금','토'];
+function qeConf(d,time,dur,sf,mid,exId){const a=tmin(time),b=a+(+dur||50),out=[];
+  for(const y of((S.sched[d]&&S.sched[d].items)||[])){if(y.id===exId||y.cx)continue;const ya=tmin(y.time),yb=ya+(+y.dur||50);if(!(ya<b&&a<yb))continue;
+    const bks=(y.bk||[]).filter(k=>k.st!=='취소'&&k.st!=='대기');
+    if(mid&&bks.some(k=>k.m===mid)){out.push(`회원 본인 다른 예약 ${y.time}`);continue}
+    if(sf&&y.staff===sf){if(y.type!=='pt')out.push(`${y.time} ${y.name||'그룹수업'}`);else if(y.guest)out.push(`${y.time} ${y.name||'미등록'}`);else if(bks.length)out.push(`${y.time} ${bks.map(k=>mname(k.m)).join(', ')}`);else out.push(`${y.time} ${y.name||'기타 일정'}`)}}
+  return out}
+const qeMid=it=>{const b=(it.bk||[]).find(k=>k.st!=='취소');return b?b.m:null};
+const qeWho=it=>it.guest?(it.name||'미등록 회원'):(qeMid(it)?mname(qeMid(it)):(it.name||'일정'));
+function qeSeries(it,from){const L=[];if(!it.rg)return L;for(const[d,doc]of Object.entries(S.sched))for(const y of(doc.items||[]))if(y.rg===it.rg&&!y.cx&&(!from||d>=from))L.push({d,it:y});return L.sort((a,b)=>a.d.localeCompare(b.d))}
+/* 옮기기 실행: ch = [{d,it,nd,patch}] */
+function qeApply(ch,msg){for(const c of ch){const nit={...c.it,...c.patch};if(c.nd!==c.d)removeItem(c.d,c.it.id);saveItem(c.nd,nit)}toast(msg||'일정을 바꿨어요.')}
+/* 범위(이 일정만/이후 전체)와 겹침을 보여 주고 확인 */
+function qeConfirm(key,nd,patch,title){const{d,it}=findItem(key);if(!it)return;const mid=qeMid(it),ser=qeSeries(it,d);
+  const build=scope=>{const base=scope==='after'&&ser.length>1?ser:[{d,it}];const shift=diff(d,nd);
+    return base.map(s=>{const dd=s.d===d?nd:addD(s.d,shift);const p={...patch};const pid=(s.it.bk||[]).find(k=>k.st!=='취소');const ps=pid&&S.passes[pid.p];
+      return{d:s.d,it:s.it,nd:dd,patch:p,conf:qeConf(dd,p.time||s.it.time,p.dur||s.it.dur,p.staff!==undefined?p.staff:s.it.staff,qeMid(s.it),s.it.id),late:ps&&ps.end&&dd>ps.end}})};
+  let scope='one';
+  const draw=()=>{const R=build(scope),nc=R.filter(r=>r.conf.length).length,nl=R.filter(r=>r.late).length;
+    modal(`<h2>${esc(title||'일정 변경')}</h2><p class="sub">${esc(qeWho(it))} · ${esc(d)}(${QE_DN[pd(d).getDay()]}) ${esc(it.time)} → <b>${esc(nd)}(${QE_DN[pd(nd).getDay()]}) ${esc(patch.time||it.time)}</b>${patch.staff!==undefined&&patch.staff!==it.staff?' · 담당 '+esc(sname(patch.staff)||'미지정'):''}</p>
+      ${ser.length>1?`<div class="seg" style="margin:8px 0"><button class="sm" data-qs="one" aria-pressed="${scope==='one'}">이 일정만</button><button class="sm" data-qs="after" aria-pressed="${scope==='after'}">이 일정과 이후 반복 일정 ${ser.length}개</button></div>`:''}
+      ${nc?`<div class="note" style="color:#d14">⚠ ${nc}건이 다른 일정과 시간이 겹쳐요.</div><ul class="list" style="max-height:30vh;overflow:auto">${R.filter(r=>r.conf.length).map(r=>`<li>${esc(r.nd)} ${esc(patch.time||r.it.time)} · 겹침: ${esc(r.conf.join(' / '))}</li>`).join('')}</ul>`:'<p class="note" style="color:#2a8a4a">겹치는 일정이 없어요.</p>'}
+      ${nl?`<div class="note" style="color:#d14">⚠ ${nl}건은 이용권 만료일이 지나서 옮길 수 없어요. 그 건은 빼고 옮겨요.</div>`:''}
+      <div class="row" style="margin-top:10px"><button data-x>취소</button><button class="pri" id="qe-ok">${R.length-nl}건 바꾸기</button></div>`,null,1);
+    $$('#box [data-qs]').forEach(b=>b.onclick=()=>{scope=b.dataset.qs;draw()});
+    $('#qe-ok').onclick=()=>{const ok=R.filter(r=>!r.late);if(!ok.length)return close();close();qeApply(ok,`${ok.length}건을 바꿨어요.`)}};
+  draw()}
+/* 일정 창 안에서 바로 수정 */
+function qePanel(key){const{d,it}=findItem(key);if(!it||it.type!=='pt')return'';const durs=[...new Set([30,40,50,60,80,90,120,+it.dur||50])].sort((a,b)=>a-b);const ser=qeSeries(it);const idx=ser.findIndex(s=>s.it.id===it.id);
+  return `<div class="panel qe" style="margin:10px 0;padding:12px;background:#f7faff;border:1px solid #dbe6fb;border-radius:10px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b>✎ 바로 수정</b><span class="meta">시간표에서 끌어서 옮길 수도 있어요</span></div>
+   <div class="grid2" style="margin-top:8px"><label>날짜<input type="date" id="qe-d" value="${esc(d)}"></label><label>시작 시간<input type="time" id="qe-t" step="600" value="${esc(it.time)}"></label>
+   <label>수업 시간<select id="qe-dur">${durs.map(x=>`<option value="${x}" ${x===(+it.dur||50)?'selected':''}>${x}분</option>`).join('')}</select></label><label>담당자<select id="qe-sf"><option value="">미지정</option>${staffOpts(it.staff)}</select></label></div>
+   <label style="margin-top:6px">메모<textarea id="qe-m" rows="2">${esc(it.memo||'')}</textarea></label>
+   <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="pri sm" id="qe-save">변경 저장</button></div>
+   <div style="margin-top:10px;border-top:1px dashed #cfdcf5;padding-top:8px"><b>반복</b> ${ser.length>1?`<span class="meta">반복 일정 ${ser.length}개 중 ${idx+1}번째</span><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="sm" id="qe-rcx">이 일정과 이후 반복 일정 취소</button></div>`:`<span class="meta">반복 없음</span>
+    <div id="qe-rp" style="margin-top:6px"><div class="seg" style="flex-wrap:wrap">${[[1,'월'],[2,'화'],[3,'수'],[4,'목'],[5,'금'],[6,'토'],[0,'일']].map(([k,l])=>`<label class="ck" style="margin-right:8px"><input type="checkbox" data-qrd="${k}" ${pd(d).getDay()===k?'checked':''}> ${l}</label>`).join('')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><select id="qe-ru">${qeMid(it)?'<option value="pass">이용권이 끝날 때까지</option>':''}<option value="date">끝나는 날짜</option><option value="n">횟수</option></select><input type="date" id="qe-rdt" hidden><input type="number" id="qe-rn" min="1" placeholder="회" style="width:80px" hidden><button class="sm" id="qe-rgo">반복 일정 만들기</button></div><div class="note" id="qe-ri"></div></div>`}</div></div>`}
+function qeBind(key){const{d,it}=findItem(key);if(!it||!$('#qe-save'))return;
+  $('#qe-save').onclick=()=>{const nd=val('qe-d'),t=val('qe-t');if(!nd||!t)return toast('날짜와 시간을 넣어 주세요.');const patch={time:t,dur:+val('qe-dur')||50,staff:val('qe-sf'),memo:val('qe-m')};
+    if(nd===d&&t===it.time&&patch.dur===(+it.dur||50)&&patch.staff===(it.staff||'')&&patch.memo===(it.memo||''))return toast('바뀐 내용이 없어요.');
+    qeConfirm(key,nd,patch,'일정 수정')};
+  if($('#qe-rcx'))$('#qe-rcx').onclick=()=>{const L=qeSeries(it,d);ask(`${qeWho(it)}님 ${d}부터 반복 일정 ${L.length}개를 취소할까요? 묶였던 횟수는 풀려요.`,()=>{L.forEach(s=>{if(s.it.guest||!(s.it.bk||[]).length)removeItem(s.d,s.it.id);else saveItem(s.d,{...s.it,bk:s.it.bk.map(k=>k.st==='예약'||k.st==='대기'?{...k,st:'취소'}:k)})});toast(`반복 일정 ${L.length}개를 취소했어요.`)},'반복 일정 취소')};
+  if($('#qe-rgo')){const sync=()=>{$('#qe-rdt').hidden=val('qe-ru')!=='date';$('#qe-rn').hidden=val('qe-ru')!=='n';const r=qeRpDates(key);$('#qe-ri').textContent=r.L.length?`총 ${r.L.length}회 · ${r.L[0]} ~ ${r.L[r.L.length-1]}${r.why?' ('+r.why+')':''}`:(r.why||'')};
+    ['qe-ru','qe-rdt','qe-rn'].forEach(k=>$('#'+k).addEventListener('input',sync));$$('#box [data-qrd]').forEach(c=>c.onchange=sync);sync();
+    $('#qe-rgo').onclick=()=>{const r=qeRpDates(key);if(!r.L.length)return toast(r.why||'만들 날짜가 없어요.');const mid=qeMid(it);
+      const R=r.L.map(x=>({x,c:qeConf(x,it.time,it.dur,it.staff,mid,null)}));const nc=R.filter(q=>q.c.length).length;
+      modal(`<h2>${esc(qeWho(it))} 반복 일정 만들기</h2><p class="note">${R.length}회 중 <b style="color:${nc?'#d14':'inherit'}">${nc}회는 다른 일정과 겹쳐요.</b> 겹치는 날은 기본으로 빠져 있어요.</p><div id="qr-l" style="max-height:50vh;overflow:auto;border:1px solid #e3e8f0;border-radius:8px">${R.map((q,i)=>`<label class="ck" style="display:flex;gap:8px;padding:7px 10px;border-bottom:1px solid #eef2f7;${q.c.length?'background:#fff4f4':''}"><input type="checkbox" data-qr="${i}" ${q.c.length?'':'checked'}><span style="min-width:120px">${q.x} (${QE_DN[pd(q.x).getDay()]}) ${esc(it.time)}</span><span style="color:${q.c.length?'#d14':'#2a8a4a'}">${q.c.length?'겹침: '+esc(q.c.join(' / ')):'가능'}</span></label>`).join('')}</div><div class="row" style="margin-top:10px"><button data-x>취소</button><button class="pri" id="qr-go">예약하기</button></div>`);
+      $('#qr-go').onclick=()=>{const ok=$$('#qr-l [data-qr]').filter(c=>c.checked).map(c=>R[+c.dataset.qr].x);if(!ok.length)return;const grp=it.rg||uid();const bk0=(it.bk||[]).find(k=>k.st!=='취소');
+        saveItem(d,{...it,rg:grp});ok.forEach(x=>saveItem(x,{...it,id:uid(),rg:grp,bk:bk0?[{id:uid(),m:bk0.m,p:bk0.p,st:'예약',at:Date.now()}]:[]}));close();toast(`반복 일정 ${ok.length}개를 만들었어요.`)}}}}
+function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]').filter(c=>c.checked).map(c=>+c.dataset.qrd);if(!days.length)return{L:[],why:'요일을 골라 주세요.'};
+  const mode=val('qe-ru');const bk=(it.bk||[]).find(k=>k.st!=='취소');const p0=bk&&bk.p&&(D.byM[bk.m]||[]).find(x=>x.id===bk.p);
+  let until=mode==='date'?val('qe-rdt'):'9999-12-31',lim=mode==='n'?Math.max(0,parseInt(val('qe-rn'))||0):Infinity;if(mode==='date'&&!until)return{L:[],why:'끝나는 날짜를 골라 주세요.'};if(mode==='n'&&!lim)return{L:[],why:'횟수를 적어 주세요.'};
+  let why='',left=Infinity;if(p0){if(p0.end&&p0.end<until){until=p0.end;why='이용권 만료일 '+p0.end+'까지'}if(p0.kind==='count'){left=Math.max(0,(p0.info.rem||0)-(p0.info.resv||0));if(left<lim){lim=left;why='남은 횟수 '+left+'회까지'}}}
+  if(until==='9999-12-31'&&lim===Infinity)return{L:[],why:'끝나는 날짜나 횟수를 정해 주세요.'};if(!lim)return{L:[],why:'이용권 남은 횟수가 없어요.'};
+  const L=[];for(let x=addD(d,1),i=0;x<=until&&L.length<lim&&i<40000;x=addD(x,1),i++){if(!days.includes(pd(x).getDay()))continue;if(p0&&(x<p0.start||(p0.holds||[]).some(h=>h.s<=x&&x<=h.e)))continue;L.push(x)}if(why.startsWith('이용권')&&L.length>=lim)why='';return{L,why}}
+/* drawItem 감싸기: 개인레슨이면 바로 수정 칸 넣기 */
+{const _dI=drawItem;drawItem=function(key){_dI(key);try{const{it}=findItem(key);if(!it||it.type!=='pt')return;const top=$('#box .btop');if(!top)return;top.insertAdjacentHTML('afterend',qePanel(key));qeBind(key)}catch(e){console.error(e)}}}
+/* 끌어서 옮기기 (마우스: 바로, 터치: 꾹 누른 뒤) */
+{let DG=null,justDragged=0;const TOUCHBLOCK=e=>{if(DG&&DG.on)e.preventDefault()};
+  const colAt=(x,y)=>document.elementsFromPoint(x,y).find(el=>el.classList&&el.classList.contains('col')&&el.dataset.d);
+  const start=()=>{DG.on=true;const r=DG.ev.getBoundingClientRect();DG.offY=DG.y0-r.top;DG.offX=DG.x0-r.left;const g=DG.ev.cloneNode(true);g.removeAttribute('data-item');g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:300;pointer-events:none;opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.25)`;
+    g.insertAdjacentHTML('afterbegin','<div class="dglbl" style="position:absolute;right:4px;top:-20px;background:#1f5ae0;color:#fff;font-size:12px;padding:1px 6px;border-radius:6px"></div>');document.body.appendChild(g);DG.g=g;DG.ev.style.opacity='.35';document.documentElement.style.userSelect='none';if(navigator.vibrate&&DG.touch)try{navigator.vibrate(15)}catch(e){}};
+  const move=(x,y)=>{if(!DG.on)return;DG.g.style.left=(x-DG.offX)+'px';DG.g.style.top=(y-DG.offY)+'px';const col=colAt(x,y);if(!col){DG.tgt=null;DG.g.querySelector('.dglbl').textContent='여기에는 못 놓아요';return}
+    const r=col.getBoundingClientRect(),c=cfg();let m=c.open*60+Math.round(((y-DG.offY)-r.top)/52*60/10)*10;m=Math.max(c.open*60,Math.min(c.closeH*60-10,m));DG.tgt={d:col.dataset.d,t:mt(m)};DG.g.querySelector('.dglbl').textContent=`${+DG.tgt.d.slice(5,7)}/${+DG.tgt.d.slice(8)}(${QE_DN[pd(DG.tgt.d).getDay()]}) ${DG.tgt.t}`};
+  const end=()=>{if(!DG)return;clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});if(DG.on){DG.g.remove();DG.ev.style.opacity='';document.documentElement.style.userSelect='';justDragged=Date.now();const{d,it}=findItem(DG.key);
+      if(DG.tgt&&it&&(DG.tgt.d!==d||DG.tgt.t!==it.time))qeConfirm(DG.key,DG.tgt.d,{time:DG.tgt.t},'일정 옮기기')}DG=null};
+  document.addEventListener('pointerdown',e=>{if(e.button>0)return;const ev=e.target.closest('#cal .ev[data-item]');if(!ev||schF.type!=='pt'||schView==='month')return;const{it}=findItem(ev.dataset.item);if(!it||it.type!=='pt')return;
+    DG={ev,key:ev.dataset.item,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
+    if(DG.touch){document.addEventListener('touchmove',TOUCHBLOCK,{passive:false});DG.tm=setTimeout(()=>{if(DG&&!DG.on)start()},420)}});
+  document.addEventListener('pointermove',e=>{if(!DG||e.pointerId!==DG.id)return;const dx=e.clientX-DG.x0,dy=e.clientY-DG.y0,dist=Math.hypot(dx,dy);
+    if(!DG.on){if(DG.touch){if(dist>10){clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});DG=null}return}if(dist>6)start();else return}
+    move(e.clientX,e.clientY)});
+  document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)end()});document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id){if(DG.on&&DG.touch)return;end()}});
+  document.addEventListener('touchmove',e=>{if(DG&&DG.on&&DG.touch&&e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});document.addEventListener('touchend',()=>{if(DG&&DG.touch)end()});
+  window.addEventListener('click',e=>{if(Date.now()-justDragged<400&&e.target.closest('#cal')){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',e=>{if(DG&&DG.touch)e.preventDefault()});
+  const st=document.createElement('style');st.textContent='#cal .ev{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#cal .ev[data-item]{cursor:grab}';document.head.appendChild(st)}
+
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();
