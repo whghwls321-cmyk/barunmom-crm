@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797470263"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797470865"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -569,6 +569,103 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 @media(max-width:760px){.lrarr{display:none}.lrstgsel button{font-size:12px;padding:6px 10px 6px 6px}.lrsg span{font-size:10px}}
 .lrtr{font-style:normal;font-size:11px;font-weight:700;margin-left:4px;padding:1px 6px;border-radius:999px}
 .lrtr.up{color:#0b8f5a;background:#e6f6ee}.lrtr.dn{color:#e0322b;background:#fdecea}.lrtr.eq{color:#8a97ab;background:#f1f4f9}
+/* 연락 문구 */
+.ctw h2{margin:0}.ctchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ctchips button{border:1.5px solid #dfe6f2;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#44536a;cursor:pointer}
+.ctchips button[aria-pressed=true]{background:#1f6bff;border-color:#1f6bff;color:#fff}.ctchips .ghost{border-style:dashed;color:#6b7a90}
+#ct-txt{width:100%;min-height:130px;border-radius:12px}
+.ctbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+.ctb{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:12px;font-weight:700;font-size:14px;border:0;cursor:pointer;text-decoration:none}
+.ctb.sms{background:#1f6bff;color:#fff}.ctb.kko{background:#fee500;color:#191919}.ctb.cp{background:#eef2f8;color:#2b3a52}
+.ctl{display:flex;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap}.ctl .sm{padding:2px 8px;font-size:12px}
+/* 상담 녹음 */
+.crbox{max-width:860px!important}
+.crtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.crtop h2{margin:0}
+.crwarn{background:#fff6e5;border:1px solid #ffd58a;color:#8a5a00;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px}
+.crbar{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#f4f8ff,#eef3ff);border:1px solid #e1e9fb;flex-wrap:wrap}
+.crgo{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px 0 14px;border-radius:999px;border:0;background:#1f6bff;color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 16px rgba(31,107,255,.28)}
+.crgo i{width:14px;height:14px;border-radius:50%;background:#fff}
+.crgo.on{background:#e0322b;box-shadow:0 6px 16px rgba(224,50,43,.3)}.crgo.on i{border-radius:3px;animation:crp 1.2s infinite}
+@keyframes crp{50%{opacity:.35}}
+.crgo:disabled{background:#b8c3d6;box-shadow:none}
+.crtime{font:700 22px/1 ui-monospace,Menlo,monospace;color:#1b2a44;letter-spacing:1px}.crmeta{font-size:12px;color:#6b7a90;flex:1;min-width:180px}
+.crlab textarea{width:100%;border-radius:12px}.crlive{min-height:18px;color:#8a97ab;font-size:13px;margin:4px 2px 10px;font-style:italic}
+.crsum{border:1px solid #e3e9f4;border-radius:16px;padding:14px;background:#fff}
+.crsh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.crsh b{font-size:15px}
+.crgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crgrid label{display:flex;flex-direction:column;gap:4px;margin:0}.crgrid label span{font-weight:700;font-size:13px;color:#1b2a44}
+.crgrid label em{font-style:normal;font-weight:500;color:#8a97ab;font-size:11.5px;margin-left:6px}
+.crgrid textarea{border-radius:10px;min-height:70px}
+.crobtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:12px 0;padding:14px 16px;border-radius:14px;border:1.5px solid #d7e3ff;background:linear-gradient(135deg,#f5f8ff,#eaf1ff);cursor:pointer;text-align:left}
+.crobtn b{font-size:15px;color:#1f4fd6}.crobtn span{font-size:12.5px;color:#5b6b85}
+@media(max-width:760px){.crgrid{grid-template-columns:1fr}.ctbtns{grid-template-columns:1fr}}
+/* ROM 마우스 입력 */
+.lrrc{min-width:210px;padding:4px 0}
+.lrrt{display:flex;align-items:center;gap:8px}
+.lrgw{cursor:pointer;display:inline-flex}.lrgw .lrg{width:58px;height:34px}
+.lrgw:hover .lrg path:first-child{stroke:#d5deec}
+.lrrv{display:flex;flex-direction:column;line-height:1.1;min-width:52px}.lrrv b{font-size:16px;color:#1b2a44}.lrrv span{font-size:11.5px;color:#8a97ab}
+.lrrpm{display:flex;gap:4px;margin-left:auto}
+.lrrpm button{width:30px;height:30px;border-radius:9px;border:1.5px solid #dfe6f2;background:#fff;font-size:16px;font-weight:700;color:#1f6bff;cursor:pointer;padding:0}
+.lrrpm button:hover{background:#f1f6ff}.lrrpm .lrrx{color:#b0bccd}
+.lrrange{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:6px;margin:10px 0 8px;background:linear-gradient(90deg,var(--c) var(--v),#e9eef6 var(--v));outline:none;cursor:pointer;padding:0;border:0}
+.lrrange::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 2px 6px rgba(20,40,80,.2)}
+.lrrange::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--c)}
+.lrrqk{display:flex;gap:4px}.lrrqk button{flex:1;height:28px;border-radius:8px;border:1.5px solid #e3e9f4;background:#f8faff;font-size:12px;font-weight:700;color:#5b6b85;cursor:pointer;padding:0}
+.lrrqk button[aria-pressed=true]{background:#1f6bff;border-color:#1f6bff;color:#fff}
+/* MMT 등급 */
+.lrmg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;min-width:280px}
+.lrmg button{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;border-radius:10px;border:1.5px solid #e3e9f4;background:#fff;cursor:pointer;line-height:1.15}
+.lrmg button b{font-size:15px;color:#1b2a44}.lrmg button span{font-size:10px;color:#6b7a90}.lrmg button i{font-style:normal;font-size:9.5px;color:#a3afc0}
+.lrmg button[aria-pressed=true]{border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(20,40,80,.18)}
+.lrmg button[aria-pressed=true] *{color:#fff}
+.lrmg .g5[aria-pressed=true]{background:#0b8f5a}.lrmg .g4[aria-pressed=true]{background:#22a06b}.lrmg .g3[aria-pressed=true]{background:#1f6bff}
+.lrmg .g2[aria-pressed=true]{background:#f08a24}.lrmg .g1[aria-pressed=true]{background:#e0322b}.lrmg .g0[aria-pressed=true]{background:#7a1f1b}
+.lrmsf{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.lrmsf button{height:26px;padding:0 10px;border-radius:999px;border:1.5px solid #e3e9f4;background:#fff;font-size:12px;font-weight:600;color:#5b6b85;cursor:pointer}
+.lrmsf button[aria-pressed=true]{background:#1b2a44;color:#fff;border-color:#1b2a44}.lrmsf button:disabled{opacity:.4;cursor:default}
+.lrmcur{font-size:12px;font-weight:700;color:#1f6bff}
+/* 운동 ＋/− */
+.lrexm label{position:relative}.lrstp{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
+.lrstp button{width:26px;height:26px;border-radius:8px;border:1.5px solid #dfe6f2;background:#fff;font-weight:700;color:#1f6bff;cursor:pointer;padding:0}
+/* ROM 기본값·한꺼번에 */
+.lrrc.def .lrrv b{color:#9aa7ba}.lrrc.def .lrrv span{color:#b0bccd}
+.lrrpm button.w{width:36px;font-size:12px}
+.lrbulk,.lrrec,.lrsets{border:1px solid #e3e9f4;border-radius:14px;padding:12px 14px;margin:0 0 12px;background:linear-gradient(180deg,#fbfdff,#f5f8ff)}
+.lrbh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.lrbh b{font-size:14px;color:#1b2a44}.lrbh span{font-size:12px;color:#6b7a90}
+.lrbsc{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.lrbsc button{border:1.5px solid #dfe6f2;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:#44536a;cursor:pointer}
+.lrbsc button.grp{border-style:dashed}.lrbsc button[aria-pressed=true]{background:#1f6bff;border-color:#1f6bff;color:#fff;border-style:solid}
+.lrbrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lrbrow .lrrange{flex:1;min-width:140px;margin:0 4px}.lrbvv{min-width:44px;font-size:15px;color:#1b2a44}
+.lrmg button.def{border-style:dashed;border-color:#0b8f5a}.lrmdef{font-size:12px;color:#8a97ab}
+/* 추천·세트·순서 */
+.lrrec.none{font-size:12.5px;color:#8a97ab;background:#fafbfd}
+.lrrg{padding:8px 0;border-top:1px dashed #e3e9f4}.lrrg:first-of-type{border-top:0}
+.lrrgh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.lrrgh b{font-size:13px;color:#e0322b}.lrrgh span{font-size:11.5px;color:#8a97ab}
+.lrrgx{display:flex;flex-wrap:wrap;gap:5px}
+.lrrgx button{border:1.5px solid #ffd2cf;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#c0392b;cursor:pointer}
+.lrrgx button.on{background:#0b8f5a;border-color:#0b8f5a;color:#fff}
+.lrsetl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.lrset{display:inline-flex;align-items:stretch;border:1.5px solid #cfdcf7;border-radius:12px;overflow:hidden;background:#fff}
+.lrset button{border:0;background:transparent;cursor:pointer;padding:6px 10px;display:flex;gap:6px;align-items:baseline}
+.lrset button b{color:#1f4fd6;font-size:13.5px}.lrset button i{font-style:normal;font-size:11px;color:#8a97ab}
+.lrset .lrsetx{border-left:1px solid #e3e9f4;color:#b0bccd;padding:6px 8px}
+.lrsetsv{display:flex;gap:6px;flex-wrap:wrap}.lrsetsv input{flex:1;min-width:160px}
+.lrno{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#eef2f8;color:#5b6b85;font-size:12px;font-weight:700;margin-right:6px}
+.lrdone{height:28px;padding:0 10px;border-radius:999px;border:1.5px dashed #c7d0de;background:#fff;color:#8a97ab;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;white-space:nowrap}
+.lrdone[aria-pressed=true]{background:#0b8f5a;border:1.5px solid #0b8f5a;color:#fff}
+.lrexr.done{border-color:#bfe6d2!important;background:#f6fcf9}
+.lrmv2{display:flex;flex-direction:column;gap:2px}.lrmv2 button{width:26px;height:20px;border-radius:6px;border:1px solid #e3e9f4;background:#fff;color:#6b7a90;font-size:9px;cursor:pointer;padding:0}.lrmv2 button:disabled{opacity:.3}
+.lrrange{height:8px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:6px!important;box-shadow:none!important;background:linear-gradient(90deg,var(--c) var(--v),#e9eef6 var(--v))!important}
+.lrexr{grid-template-columns:minmax(220px,1.3fr) auto minmax(260px,1.5fr) auto auto}
+.lrexm input{width:74px;padding-right:26px}
+.lrstp{position:absolute;right:3px;bottom:3px;flex-direction:column;gap:1px;margin:0}
+.lrstp button{width:20px;height:13px;border-radius:4px;font-size:10px;line-height:1;border-width:1px}
+@media(max-width:760px){.lrexr{grid-template-columns:1fr auto auto}.lrexr .lrmv2{grid-row:1;grid-column:2}.lrexr .lrx{grid-row:1;grid-column:3}}
+.lrexm input{padding-right:6px}
+.lrstp{position:static;flex-direction:row;gap:3px;margin-top:3px}
+.lrstp button{flex:1;width:auto;height:22px!important;min-height:0!important;padding:0!important;border-radius:6px;font-size:13px;border:1px solid #dfe6f2}
+.lrdone{flex-shrink:0;min-width:66px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4392,7 +4489,23 @@ const LR_MMT0=[['목','굴곡',0],['목','신전',0],['어깨','굴곡',1],['어
  ['체간','굴곡(복근)',0],['체간','신전(척추기립근)',0],['고관절','굴곡',1],['고관절','신전(둔근)',1],['고관절','외전(중둔근)',1],['고관절','내전',1],['무릎','굴곡(햄스트링)',1],['무릎','신전(대퇴사두)',1],['발목','배측굴곡',1],['발목','저측굴곡(종아리)',1]];
 const LR_FAV0=['브릿지','데드버그','버드독','클램쉘','스쿼트','런지','플랭크','사이드 플랭크','힙힌지','로우','랫풀다운','체스트 프레스','숄더 프레스','캣카우','폼롤러 이완','호흡 운동'];
 const LR_G=['0','1','2-','2','2+','3-','3','3+','4-','4','4+','5'];
-const lrCfg=()=>{const c=(S.settings&&S.settings.assess)||{};return{rom:c.rom||LR_ROM0,mmt:c.mmt||LR_MMT0,fav:c.fav||LR_FAV0,stg:(c.stg&&c.stg.length)?c.stg:LR_STG0}};
+const lrCfg=()=>{const c=(S.settings&&S.settings.assess)||{};return{rom:c.rom||LR_ROM0,mmt:c.mmt||LR_MMT0,fav:c.fav||LR_FAV0,stg:(c.stg&&c.stg.length)?c.stg:LR_STG0,rec:c.rec||LR_REC0}};
+const LR_REC0={'목':['턱 당기기(친 턱)','상부 승모근 스트레칭','견갑 후인','경추 회전 스트레칭','폼롤러 흉추 신전'],
+ '어깨':['밴드 외회전','Y-T-W 레이즈','월 슬라이드','슬리퍼 스트레칭','견갑 푸시업','밴드 풀어파트'],
+ '등':['오픈북 흉추 회전','캣카우','폼롤러 흉추 신전','로우'],
+ '팔꿈치':['손목 굴곡근 스트레칭','편심 손목 신전','그립 강화'],
+ '손목':['손목 굴곡·신전 스트레칭','리스트 컬','네발 체중 이동'],
+ '허리':['호흡 운동','데드버그','버드독','맥길 컬업','사이드 플랭크','캣카우','힙힌지'],
+ '고관절':['브릿지','클램쉘','90/90 고관절 회전','고관절 굴곡근 스트레칭','사이드 라잉 힙 어브덕션','힙힌지'],
+ '무릎':['박스 스쿼트','스텝다운','TKE(밴드 무릎 펴기)','월 싯','햄스트링 컬'],
+ '발목':['카프 레이즈','무릎 벽 대기(발목 가동성)','밴드 발목 4방향','한발 서기','숏풋']};
+const LR_PREG={head:'목',neck:'목',shR:'어깨',shL:'어깨',chest:'등',ub:'등',elR:'팔꿈치',elL:'팔꿈치',wrR:'손목',wrL:'손목',lb:'허리',pel:'고관절',hipR:'고관절',hipL:'고관절',thR:'고관절',thL:'고관절',knR:'무릎',knL:'무릎',caR:'발목',caL:'발목',anR:'발목',anL:'발목',ftR:'발목',ftL:'발목'};
+const LR_JREG={'목':'목','어깨':'어깨','팔꿈치':'팔꿈치','손목':'손목','허리':'허리','체간':'허리','흉추':'등','고관절':'고관절','무릎':'무릎','발목':'발목'};
+function lrIssues(r){const o={};const add=(g,why)=>{if(!g)return;(o[g]=o[g]||[]).push(why)};
+  (r.vas||[]).forEach(v=>{if(+v.s>=3)add(LR_PREG[v.p],`${LR_PN[v.p]||v.p} 통증 ${v.s}`)});
+  (r.rom||[]).forEach(x=>{const [j,mv]=x.k.split('|');[['r','R'],['l','L']].forEach(([s,S2])=>{const p=x[s+'p'];if(p!==''&&p!=null&&+p<80)add(LR_JREG[j],`${j} ${mv} ${S2} ${p}%`)})});
+  (r.mmt||[]).forEach(x=>{const [j,mv]=x.k.split('|');[['r','R'],['l','L']].forEach(([s,S2])=>{const g=x[s];if(g&&+g[0]<4)add(LR_JREG[j],`${j} ${mv} ${S2} ${lrMl(g)}`)})});
+  return o}
 const LR_STG0=['인식','이해','액션','피드백','반복','체화','자연스러움','협응'];
 const LR_SC=['#90a4c8','#5b8def','#1f6bff','#7c4dff','#f08a24','#22a06b','#0b8f5a'];
 function lrStgBar(i,names,sm){const n=names.length,cur=(i===''||i==null)?-1:+i;return `<div class="lrstg${sm?' sm':''}">${names.map((nm,k)=>`<div class="lrsg${k<=cur?' on':''}${k===cur?' cur':''}" style="--c:${LR_SC[Math.round(k*(LR_SC.length-1)/Math.max(1,n-1))]}"><i>${k+1}</i><span>${esc(nm)}</span></div>`).join('')}</div>`}
@@ -4448,6 +4561,22 @@ function lrOpen(mid,rid,date){const cfg=lrCfg();let r;
   LR={mid,rid:rid||null,r,prev:prevRec?prevRec[1]:null,cfg,tab:'vas'};
   modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');lrDraw()}
 function lrTr(cur,pv,lowGood){if(cur===''||cur==null||pv===''||pv==null)return '';const g=x=>typeof x==='string'?parseFloat(x)+(/\+/.test(x)?.3:/-/.test(x)?-.3:0):+x;const d=g(cur)-g(pv);if(!d)return '<em class="lrtr eq">그대로</em>';const up=lowGood?d<0:d>0;return `<em class="lrtr ${up?'up':'dn'}">${up?'▲ 좋아짐':'▼ 낮아짐'}</em>`}
+const LR_MG=[['5','N','Normal'],['4','G','Good'],['3','F','Fair'],['2','P','Poor'],['1','T','Trace'],['0','Z','Zero']];
+const lrMl=g=>{if(!g)return '';const b=g[0],m=LR_MG.find(x=>x[0]===b);return m?m[1]+g.slice(1):g};
+function lrRomCell(k,s,n,x){const p=x[s+'p'],deg=x[s],has=p!==''&&p!=null,pv=lrPrevV('rom',k,s),K=esc(k)+'|'+s+'|'+n,v=has?+p:100;
+  return `<div class="lrrc${has?'':' def'}" data-lrrc="${K}"><div class="lrrt"><span class="lrgw" data-lrrg="${K}" title="반원을 눌러 각도 고르기">${lrGauge(v)}</span><div class="lrrv"><b>${v}%</b><span>${has?(deg!==''&&deg!=null?esc(deg)+'°':''):'기본(정상)'}</span></div>
+  <div class="lrrpm"><button type="button" data-lrrq="${K}|-5" aria-label="5% 낮추기" class="w">−5</button><button type="button" data-lrrq="${K}|-1" aria-label="1% 낮추기">−</button><button type="button" data-lrrq="${K}|+1" aria-label="1% 올리기">＋</button>${has?`<button type="button" class="lrrx" data-lrrq="${K}|x" aria-label="기본으로" title="기본(100%)으로">↺</button>`:''}</div></div>
+  <input type="range" class="lrrange" min="0" max="100" step="1" value="${v}" data-lrrs="${K}" style="--v:${v}%;--c:${has?lrPc(v):'#c7d0de'}" aria-label="정상 대비 %">
+  <div class="lrrqk">${[50,60,70,80,90,100].map(q=>`<button type="button" data-lrrq="${K}|${q}" aria-pressed="${has&&+p===q}">${q}</button>`).join('')}</div>
+  ${pv!==''?`<div class="lrprev">직전 ${esc(pv)}° ${lrTr(deg,pv)}</div>`:''}</div>`}
+const LR_UP=['목','어깨','팔꿈치','손목'],LR_LO=['고관절','무릎','발목'],LR_SP=['목','허리','체간','흉추'];
+const lrInSc=(j,sc)=>sc==='전체'||(sc==='상체'?LR_UP.includes(j):sc==='하체'?LR_LO.includes(j):sc==='척추'?LR_SP.includes(j):j===sc);
+function lrBulk(op){const sc=LR.rsc||'전체',sd=LR.rsd||'b',bv=LR.rbv??100;LR.cfg.rom.filter(x=>lrInSc(x[0],sc)).forEach(([j,mv,n,two])=>{const k=lrK(j,mv);const sides=two?(sd==='b'?['r','l']:[sd]):['r'];
+  sides.forEach(s=>{const x=(LR.r.rom||[]).find(y=>y.k===k)||{};const cur=x[s+'p']===''||x[s+'p']==null?100:+x[s+'p'];lrRomSet(k+'|'+s+'|'+n,op==='x'?'':op==='set'?bv:cur+(+op))})})}
+function lrRomSet(K,p){const a=K.split('|'),n=+a.pop(),s=a.pop(),k=a.join('|');if(p===''){lrSet('rom',k,s,'','');lrSet('rom',k,s,'p','');return}
+  p=Math.max(0,Math.min(100,Math.round(p)));lrSet('rom',k,s,'p',p);lrSet('rom',k,s,'',n>0?Math.round(n*p/100):'')}
+function lrRomLive(el,p){const c=el.closest('.lrrc');if(!c)return;const K=c.dataset.lrrc,n=+K.split('|').pop();c.querySelector('.lrrv b').textContent=p+'%';c.querySelector('.lrrv span').textContent=Math.round(n*p/100)+'°';
+  c.classList.remove('def');c.querySelector('.lrgw').innerHTML=lrGauge(p);el.style.setProperty('--v',p+'%');el.style.setProperty('--c',lrPc(p))}
 function lrPrevV(kind,k,side){const p=LR.prev;if(!p)return'';const x=(p[kind]||[]).find(y=>y.k===k);if(!x)return'';const v=x[side];return v===''||v==null?'':v}
 function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.getElementById('lrw');if(!w)return;
   const romMap=Object.fromEntries((r.rom||[]).map(x=>[x.k,x])),mmtMap=Object.fromEntries((r.mmt||[]).map(x=>[x.k,x]));
@@ -4455,20 +4584,31 @@ function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.g
   let body='';
   if(LR.tab==='vas')body=`<div class="lrvas">${lrBody(r.vas)}<div class="grow"><p class="lrhint">그림에서 아픈 곳을 누르고, 0~10 중 회원이 말한 점수를 눌러 주세요. 그림의 왼쪽이 회원의 <b>오른쪽(R)</b>이에요.</p>
     ${(r.vas||[]).length?(r.vas||[]).map((v,i)=>{const pv=prev&&(prev.vas||[]).find(x=>x.p===v.p);return `<div class="lrvrow"><div class="lrvn"><b>${esc(LR_PN[v.p]||v.p)}</b>${pv?`<span>직전 ${esc(pv.s)}</span>${lrTr(v.s,pv.s,1)}`:''}</div><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-lrvs="${i}|${n}" aria-pressed="${+v.s===n}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lrvd="${i}" aria-label="빼기">×</button></div>`}).join(''):'<div class="lrempty sm">아직 고른 부위가 없어요.</div>'}</div></div>`;
-  if(LR.tab==='rom'){const g={};cfg.rom.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
-    body=`<p class="lrhint">각도(°)나 정상 대비 %(예: 80) 중 편한 쪽만 넣으면 다른 쪽은 자동으로 계산돼요. 반원 그래프 색: <b style="color:#22a06b">90% 이상</b> · <b style="color:#f0a020">70~89%</b> · <b style="color:#e0322b">70% 미만</b></p>
-    <div class="lrtblw"><table class="lrtbl"><thead><tr><th>관절 · 동작</th><th>정상</th><th>오른쪽 R</th><th></th><th>왼쪽 L</th><th></th></tr></thead><tbody>${Object.entries(g).map(([j,L])=>`<tr class="lrgrp"><td colspan="6">${esc(j)}</td></tr>`+L.map(([jj,mv,n,sd])=>{const k=lrK(jj,mv),x=romMap[k]||{};
-      const cell=s=>{const deg=x[s],p=x[s+'p'],pv=lrPrevV('rom',k,s);return `<td><div class="lrin"><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|d|${n}" value="${deg??''}" placeholder=""><span>°</span><input type="number" inputmode="decimal" data-lrr="${esc(k)}|${s}|p|${n}" value="${p??''}" placeholder=""><span>%</span></div>${pv!==''?`<div class="lrprev">직전 ${esc(pv)}° ${lrTr(deg,pv)}</div>`:''}</td><td>${lrGauge(p)}</td>`};
-      return `<tr><td class="lrmv">${esc(mv)}</td><td class="lrnorm">0~${n}°</td>${cell('r')}${sd?cell('l'):'<td class="lrna" colspan="2">양쪽 구분 없음</td>'}</tr>`}).join('')).join('')}</tbody></table></div>`}
-  if(LR.tab==='mmt'){body=`<p class="lrhint">0 수축 없음 · 1 수축만 · 2 중력 없이 움직임 · 3 중력 이기고 전범위 · 4 약한 저항 이김 · 5 정상</p><div class="lrtblw"><table class="lrtbl"><thead><tr><th>부위 · 동작</th><th>오른쪽 R</th><th>왼쪽 L</th></tr></thead><tbody>${cfg.mmt.map(([j,mv,sd])=>{const k=lrK(j,mv),x=mmtMap[k]||{};
-      const sel=s=>{const pv=lrPrevV('mmt',k,s);return `<td><div class="lrmmt">${LR_G.map(gd=>`<button type="button" data-lrm="${esc(k)}|${s}|${gd}" aria-pressed="${x[s]===gd}">${gd}</button>`).join('')}</div>${pv?`<div class="lrprev">직전 ${esc(pv)} ${lrTr(x[s],pv)}</div>`:''}</td>`};
+  if(LR.tab==='rom'){const g={};const sc=LR.rsc||'전체',sd0=LR.rsd||'b';cfg.rom.filter(x=>lrInSc(x[0],sc)).forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));
+    const joints=[...new Set(cfg.rom.map(x=>x[0]))];
+    const bulk=`<div class="lrbulk"><div class="lrbh"><b>한꺼번에 조정</b><span>고른 범위의 모든 ROM에 한 번에 적용돼요. 아래 표도 고른 부위만 보여요.</span></div>
+      <div class="lrbsc">${['전체','상체','하체','척추',...joints].map(j=>`<button type="button" data-lrsc="${esc(j)}" aria-pressed="${sc===j}" class="${['전체','상체','하체','척추'].includes(j)?'grp':''}">${esc(j)}</button>`).join('')}</div>
+      <div class="lrbrow"><div class="seg">${[['b','양쪽'],['r','오른쪽 R'],['l','왼쪽 L']].map(([k,l])=>`<button type="button" class="sm" data-lrsd="${k}" aria-pressed="${sd0===k}">${l}</button>`).join('')}</div>
+      <input type="range" class="lrrange" id="lr-bv" min="0" max="100" step="1" value="${LR.rbv??100}" style="--v:${LR.rbv??100}%;--c:${lrPc(LR.rbv??100)}"><b class="lrbvv" id="lr-bvv">${LR.rbv??100}%</b>
+      <button type="button" class="sm pri" data-lrbk="set">이 값으로 모두</button><button type="button" class="sm" data-lrbk="-5">−5</button><button type="button" class="sm" data-lrbk="-1">−1</button><button type="button" class="sm" data-lrbk="+1">＋1</button><button type="button" class="sm" data-lrbk="+5">＋5</button><button type="button" class="sm" data-lrbk="x">↺ 기본으로</button></div></div>`;
+    body=bulk+`<p class="lrhint">막대를 끌거나 % 버튼, ＋·− 버튼(1%씩), 마우스 휠, 반원 그림을 눌러서 정상 대비 %를 고르면 각도는 자동으로 계산돼요. 키보드는 필요 없어요. 반원 그래프 색: <b style="color:#22a06b">90% 이상</b> · <b style="color:#f0a020">70~89%</b> · <b style="color:#e0322b">70% 미만</b></p>
+    <div class="lrtblw"><table class="lrtbl"><thead><tr><th>관절 · 동작</th><th>정상</th><th>오른쪽 R</th><th>왼쪽 L</th></tr></thead><tbody>${Object.entries(g).map(([j,L])=>`<tr class="lrgrp"><td colspan="6">${esc(j)}</td></tr>`+L.map(([jj,mv,n,sd])=>{const k=lrK(jj,mv),x=romMap[k]||{};
+      const cell=s=>`<td>${lrRomCell(k,s,n,x)}</td>`;
+      return `<tr><td class="lrmv">${esc(mv)}</td><td class="lrnorm">0~${n}°</td>${cell('r')}${sd?cell('l'):'<td class="lrna">양쪽 구분 없음</td>'}</tr>`}).join('')).join('')}</tbody></table></div>`}
+  if(LR.tab==='mmt'){body=`<p class="lrhint"><b>N</b> Normal 강한 저항 이김 · <b>G</b> Good 약간의 저항 이김 · <b>F</b> Fair 중력 이기고 전범위 · <b>P</b> Poor 중력 없이 움직임 · <b>T</b> Trace 수축만 · <b>Z</b> Zero 수축 없음. 필요하면 ＋/−를 눌러요.</p><div class="lrtblw"><table class="lrtbl"><thead><tr><th>부위 · 동작</th><th>오른쪽 R</th><th>왼쪽 L</th></tr></thead><tbody>${cfg.mmt.map(([j,mv,sd])=>{const k=lrK(j,mv),x=mmtMap[k]||{};
+      const sel=s=>{const pv=lrPrevV('mmt',k,s),v=x[s]||'',b=v[0]||'',sf=v.slice(1),K=esc(k)+'|'+s;return `<td><div class="lrmg">${LR_MG.map(([g,a,l])=>`<button type="button" data-lrm="${K}|${g}" aria-pressed="${b===g}" class="g${g}${!b&&g==='5'?' def':''}"><b>${a}</b><span>${l}</span><i>${g}</i></button>`).join('')}</div>
+        <div class="lrmsf"><button type="button" data-lrmf="${K}|-" aria-pressed="${sf==='-'}" ${b?'':'disabled'}>− 마이너스</button><button type="button" data-lrmf="${K}|+" aria-pressed="${sf==='+'}" ${b?'':'disabled'}>＋ 플러스</button>${v?`<span class="lrmcur">${esc(lrMl(v))} (${esc(v)})</span>`:'<span class="lrmdef">기본 Normal</span>'}</div>${pv?`<div class="lrprev">직전 ${esc(lrMl(pv))} ${lrTr(x[s],pv)}</div>`:''}</td>`};
       return `<tr><td class="lrmv"><b>${esc(j)}</b> ${esc(mv)}</td>${sel('r')}${sd?sel('l'):'<td class="lrna">양쪽 구분 없음</td>'}</tr>`}).join('')}</tbody></table></div>`}
-  if(LR.tab==='ex'){body=`<p class="lrhint">자주 하는 운동을 누르면 바로 추가돼요. 없는 운동은 이름을 직접 쓰고 ☆를 누르면 자주 하는 운동에 저장돼요. RPE는 회원에게 "얼마나 힘들었어요? 0~10"으로 물어보고 눌러 주세요.</p>
+  if(LR.tab==='ex'){const iss=lrIssues(r),mem=S.members[r.mid]||{},rts=mem.rt||[],done=new Set((r.ex||[]).map(e=>e.n));
+    const recH=Object.keys(iss).length?`<div class="lrrec"><div class="lrbh"><b>추천 운동</b><span>오늘 통증 3 이상 · ROM 80% 미만 · MMT Good 미만인 곳이에요. 누르면 '했음'으로 추가되고 RPE를 바로 고를 수 있어요.</span></div>${Object.entries(iss).map(([g,w])=>`<div class="lrrg"><div class="lrrgh"><b>${esc(g)}</b><span>${esc(w.slice(0,4).join(' · '))}${w.length>4?' 외 '+(w.length-4):''}</span></div><div class="lrrgx">${(cfg.rec[g]||[]).map(n=>`<button type="button" data-lrrc2="${esc(n)}" class="${done.has(n)?'on':''}">${done.has(n)?'✔ ':'＋ '}${esc(n)}</button>`).join('')}</div></div>`).join('')}</div>`:'<div class="lrrec none">VAS·ROM·MMT에 이상으로 표시된 곳이 없어서 추천 운동이 없어요.</div>';
+    const setH=`<div class="lrsets"><div class="lrbh"><b>${esc(mem.name||'')}님 운동 세트</b><span>자주 하는 묶음을 저장해 두고 한 번에 불러와요. 여러 세트를 이어 붙여 조합할 수 있어요.</span></div><div class="lrsetl">${rts.map((t,i)=>`<span class="lrset"><button type="button" data-lrsl="${i}"><b>${esc(t.n)}</b><i>${t.ex.length}개</i></button><button type="button" class="lrsetx" data-lrsx="${i}" aria-label="세트 지우기">×</button></span>`).join('')||'<span class="meta">아직 저장한 세트가 없어요.</span>'}</div>
+      <div class="lrsetsv"><input id="lr-setn" placeholder="세트 이름 (예: ${String.fromCharCode(65+rts.length)} 세트)"><button type="button" class="sm" data-lrss>지금 운동 목록을 세트로 저장</button></div></div>`;
+    body=recH+setH+`<p class="lrhint">자주 하는 운동을 누르면 바로 추가돼요. 없는 운동은 이름을 직접 쓰고 ☆를 누르면 자주 하는 운동에 저장돼요. RPE는 회원에게 "얼마나 힘들었어요? 0~10"으로 물어보고 눌러 주세요.</p>
     <div class="lrfav">${cfg.fav.map(f=>`<button type="button" data-lrfa="${esc(f)}">＋ ${esc(f)}</button>`).join('')}</div>
     <datalist id="lr-dl">${cfg.fav.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
-    <div class="lrex">${(r.ex||[]).map((e,i)=>`<div class="lrexr"><div class="lrexn"><input list="lr-dl" data-lre="${i}|n" value="${esc(e.n||'')}" placeholder="운동 이름"><button type="button" class="lrstar" data-lrst="${i}" title="자주 하는 운동에 저장" aria-pressed="${cfg.fav.includes(e.n)}">${cfg.fav.includes(e.n)?'★':'☆'}</button></div>
-      <div class="lrexm"><label>세트<input type="number" inputmode="numeric" data-lre="${i}|s" value="${esc(e.s??'')}"></label><label>횟수<input type="number" inputmode="numeric" data-lre="${i}|c" value="${esc(e.c??'')}"></label><label>무게 kg<input type="number" inputmode="decimal" data-lre="${i}|kg" value="${esc(e.kg??'')}"></label></div>
-      <div class="lrrpe"><span>RPE</span>${[...Array(11)].map((_,n)=>`<button type="button" data-lrrp="${i}|${n}" aria-pressed="${e.rpe!==''&&e.rpe!=null&&+e.rpe===n}" style="--c:${n>=9?'#e0322b':n>=7?'#f08a24':n>=4?'#1f6bff':'#22a06b'}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lred2="${i}" aria-label="빼기">×</button></div>`).join('')||'<div class="lrempty sm">아직 추가한 운동이 없어요.</div>'}</div>
+    <div class="lrex">${(r.ex||[]).map((e,i)=>`<div class="lrexr${e.done?' done':''}"><div class="lrexn"><span class="lrno">${i+1}</span><button type="button" class="lrdone" data-lrdn="${i}" aria-pressed="${!!e.done}">${e.done?'✔ 했음':'했음?'}</button><input list="lr-dl" data-lre="${i}|n" value="${esc(e.n||'')}" placeholder="운동 이름"><button type="button" class="lrstar" data-lrst="${i}" title="자주 하는 운동에 저장" aria-pressed="${cfg.fav.includes(e.n)}">${cfg.fav.includes(e.n)?'★':'☆'}</button></div>
+      <div class="lrexm"><label>세트<input type="number" inputmode="numeric" data-lre="${i}|s" value="${esc(e.s??'')}"><span class="lrstp"><button type="button" data-lrsp="${i}|s|-1">−</button><button type="button" data-lrsp="${i}|s|1">＋</button></span></label><label>횟수<input type="number" inputmode="numeric" data-lre="${i}|c" value="${esc(e.c??'')}"><span class="lrstp"><button type="button" data-lrsp="${i}|c|-1">−</button><button type="button" data-lrsp="${i}|c|1">＋</button></span></label><label>무게 kg<input type="number" inputmode="decimal" data-lre="${i}|kg" value="${esc(e.kg??'')}"><span class="lrstp"><button type="button" data-lrsp="${i}|kg|-2.5">−</button><button type="button" data-lrsp="${i}|kg|2.5">＋</button></span></label></div>
+      <div class="lrrpe"><span>RPE</span>${[...Array(11)].map((_,n)=>`<button type="button" data-lrrp="${i}|${n}" aria-pressed="${e.rpe!==''&&e.rpe!=null&&+e.rpe===n}" style="--c:${n>=9?'#e0322b':n>=7?'#f08a24':n>=4?'#1f6bff':'#22a06b'}">${n}</button>`).join('')}</div><div class="lrmv2"><button type="button" data-lrmv="${i}|-1" aria-label="위로" ${i?'':'disabled'}>▲</button><button type="button" data-lrmv="${i}|1" aria-label="아래로" ${i<(r.ex||[]).length-1?'':'disabled'}>▼</button></div><button type="button" class="lrx" data-lred2="${i}" aria-label="빼기">×</button></div>`).join('')||'<div class="lrempty sm">아직 추가한 운동이 없어요.</div>'}</div>
     <button type="button" class="lradd" data-lradd>＋ 운동 직접 추가</button>`}
   if(LR.tab==='media'){body=`<label class="lrlab">레슨 메모<textarea id="lr-note" rows="4" placeholder="오늘 레슨에서 본 것, 다음에 할 것">${esc(r.note||'')}</textarea></label>
     <div class="lrmed">${(r.media||[]).map((x,i)=>`<div class="lrmi">${x.t==='link'?`<a href="${esc(x.u)}" target="_blank" rel="noopener" class="lrlink"><b>${esc(x.title||lrHost(x.u))}</b><span>${esc(lrHost(x.u))}</span></a>`:`<div class="lrth" data-lrpath="${esc(x.p)}" data-lrt="${esc(x.t)}">${x.t==='video'?'▶ 영상':'사진'} 불러오는 중…</div>`}<button type="button" class="lrx" data-lrmd="${i}" aria-label="빼기">×</button></div>`).join('')}</div>
@@ -4492,10 +4632,26 @@ document.addEventListener('click',e=>{const t=e.target;
   const pt=t.closest('[data-lrp]');if(pt){const k=pt.dataset.lrp,a=LR.r.vas=LR.r.vas||[];const i=a.findIndex(v=>v.p===k);if(i<0)a.push({p:k,s:5});lrDraw();return}
   const vs=t.closest('[data-lrvs]');if(vs){const[i,n]=vs.dataset.lrvs.split('|');LR.r.vas[+i].s=+n;lrDraw();return}
   const vd=t.closest('[data-lrvd]');if(vd){LR.r.vas.splice(+vd.dataset.lrvd,1);lrDraw();return}
-  const mm=t.closest('[data-lrm]');if(mm){const[k1,k2,s,g]=mm.dataset.lrm.split('|');const k=k1+'|'+k2;const x=(LR.r.mmt||[]).find(y=>y.k===k);lrSet('mmt',k,s,'',x&&x[s]===g?'':g);lrDraw();return}
+  const mm=t.closest('[data-lrm]');if(mm){const[k1,k2,s,g]=mm.dataset.lrm.split('|');const k=k1+'|'+k2;const x=(LR.r.mmt||[]).find(y=>y.k===k);lrSet('mmt',k,s,'',x&&x[s]&&x[s][0]===g?'':g);lrDraw();return}
+  const mf=t.closest('[data-lrmf]');if(mf){const[k1,k2,s,f]=mf.dataset.lrmf.split('|');const k=k1+'|'+k2;const x=(LR.r.mmt||[]).find(y=>y.k===k);const v=x&&x[s];if(!v)return;const b=v[0];lrSet('mmt',k,s,'',v.slice(1)===f?b:b+f);lrDraw();return}
+  const scb=t.closest('[data-lrsc]');if(scb){LR.rsc=scb.dataset.lrsc;lrDraw();return}
+  const sdb=t.closest('[data-lrsd]');if(sdb){LR.rsd=sdb.dataset.lrsd;lrDraw();return}
+  const bk=t.closest('[data-lrbk]');if(bk){lrBulk(bk.dataset.lrbk);lrDraw();toast('한꺼번에 바꿨어요.');return}
+  const rq=t.closest('[data-lrrq]');if(rq){const a=rq.dataset.lrrq.split('|'),op=a.pop(),K=a.join('|');const c=rq.closest('.lrrc');const cur=+(c.querySelector('[data-lrrs]').value);
+    lrRomSet(K,op==='x'?'':op[0]==='+'||op[0]==='-'?cur+(+op):+op);lrDraw();return}
+  const rg=t.closest('[data-lrrg]');if(rg){const sv=rg.querySelector('svg');if(!sv)return;const bb=sv.getBoundingClientRect();const X=(e.clientX-bb.left)/bb.width*44,Y=(e.clientY-bb.top)/bb.height*26;let a=Math.atan2(22-Y,X-22);if(a<0)a=X<22?Math.PI:0;lrRomSet(rg.dataset.lrrg,Math.round((1-a/Math.PI)*100));lrDraw();return}
   const fa=t.closest('[data-lrfa]');if(fa){lrCollect();(LR.r.ex=LR.r.ex||[]).push({n:fa.dataset.lrfa,s:'',c:'',kg:'',rpe:''});lrDraw();return}
   if(t.closest('[data-lradd]')){lrCollect();(LR.r.ex=LR.r.ex||[]).push({n:'',s:'',c:'',kg:'',rpe:''});lrDraw();const L=document.querySelectorAll('#lrw [data-lre$="|n"]');if(L.length)L[L.length-1].focus();return}
-  const rp=t.closest('[data-lrrp]');if(rp){lrCollect();const[i,n]=rp.dataset.lrrp.split('|');const e2=LR.r.ex[+i];e2.rpe=(e2.rpe!==''&&e2.rpe!=null&&+e2.rpe===+n)?'':+n;lrDraw();return}
+  const rc2=t.closest('[data-lrrc2]');if(rc2){lrCollect();const n=rc2.dataset.lrrc2;const ex=LR.r.ex=LR.r.ex||[];let e2=ex.find(x=>x.n===n);if(e2)e2.done=!e2.done;else ex.push({n,s:'',c:'',kg:'',rpe:'',done:true,src:'추천'});lrDraw();
+    const rows=document.querySelectorAll('#lrw .lrexr');const ix=ex.findIndex(x=>x.n===n);if(rows[ix])rows[ix].scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const dn=t.closest('[data-lrdn]');if(dn){lrCollect();const e2=LR.r.ex[+dn.dataset.lrdn];if(e2)e2.done=!e2.done;lrDraw();return}
+  const mv=t.closest('[data-lrmv]');if(mv){lrCollect();const[i,d]=mv.dataset.lrmv.split('|').map(Number);const ex=LR.r.ex;const j=i+d;if(j<0||j>=ex.length)return;[ex[i],ex[j]]=[ex[j],ex[i]];lrDraw();return}
+  const sl=t.closest('[data-lrsl]');if(sl){lrCollect();const m=S.members[LR.r.mid]||{};const st=(m.rt||[])[+sl.dataset.lrsl];if(!st)return;(LR.r.ex=LR.r.ex||[]).push(...st.ex.map(x=>({n:x.n,s:x.s??'',c:x.c??'',kg:x.kg??'',rpe:'',set:st.n})));lrDraw();toast(st.n+'를 불러왔어요.');return}
+  const sx=t.closest('[data-lrsx]');if(sx){const m=S.members[LR.r.mid];if(!m)return;const rt=[...(m.rt||[])];const it=rt[+sx.dataset.lrsx];if(!it||!confirm(it.n+' 세트를 지울까요?'))return;rt.splice(+sx.dataset.lrsx,1);put('members',LR.r.mid,{...m,rt});setTimeout(lrDraw,50);return}
+  if(t.closest('[data-lrss]')){lrCollect();const m=S.members[LR.r.mid];if(!m)return;const ex=(LR.r.ex||[]).filter(e=>e.n);if(!ex.length)return toast('운동을 먼저 추가해 주세요.');const rt=[...(m.rt||[])];const nm=(document.getElementById('lr-setn').value||'').trim()||(String.fromCharCode(65+rt.length)+' 세트');
+    const i=rt.findIndex(x=>x.n===nm);const it={n:nm,ex:ex.map(e=>({n:e.n,s:e.s,c:e.c,kg:e.kg}))};if(i>=0)rt[i]=it;else rt.push(it);put('members',LR.r.mid,{...m,rt});toast(nm+'로 저장했어요.');setTimeout(lrDraw,50);return}
+  const sp=t.closest('[data-lrsp]');if(sp){e.preventDefault();lrCollect();const[i,f,d]=sp.dataset.lrsp.split('|');const e2=LR.r.ex[+i];if(!e2)return;const cur=e2[f]===''||e2[f]==null?0:+e2[f];e2[f]=Math.max(0,Math.round((cur+(+d))*10)/10);lrDraw();return}
+  const rp=t.closest('[data-lrrp]');if(rp){lrCollect();const[i,n]=rp.dataset.lrrp.split('|');const e2=LR.r.ex[+i];e2.rpe=(e2.rpe!==''&&e2.rpe!=null&&+e2.rpe===+n)?'':+n;if(e2.rpe!=='')e2.done=true;lrDraw();return}
   const de=t.closest('[data-lred2]');if(de){lrCollect();LR.r.ex.splice(+de.dataset.lred2,1);lrDraw();return}
   const st=t.closest('[data-lrst]');if(st){lrCollect();const e2=LR.r.ex[+st.dataset.lrst];if(!e2||!e2.n)return toast('운동 이름을 먼저 써 주세요.');const c=lrCfg();const fav=c.fav.includes(e2.n)?c.fav.filter(f=>f!==e2.n):[...c.fav,e2.n];put('settings','assess',{...((S.settings||{}).assess||{}),fav});LR.cfg={...LR.cfg,fav};lrDraw();return}
   const md2=t.closest('[data-lrmd]');if(md2){lrCollect();LR.r.media.splice(+md2.dataset.lrmd,1);lrDraw();return}
@@ -4504,7 +4660,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='lr-del'){ask('이 레슨 기록을 지울까요?',()=>{del('lrec',LR.rid);LR=null;close();toast('지웠어요.')},'지우기');return}
   if(t.id==='lr-cfg'){lrCfgEdit();return}
 });
-document.addEventListener('input',e=>{const t=e.target;if(!LR||!t.closest||!t.closest('#lrw'))return;const d=t.dataset.lrr;if(!d)return;
+document.addEventListener('input',e=>{const t=e.target;if(!LR||!t.closest||!t.closest('#lrw'))return;if(t.dataset.lrrs){const p=+t.value;lrRomSet(t.dataset.lrrs,p);lrRomLive(t,p);return}if(t.id==='lr-bv'){LR.rbv=+t.value;t.style.setProperty('--v',t.value+'%');t.style.setProperty('--c',lrPc(+t.value));const b=document.getElementById('lr-bvv');if(b)b.textContent=t.value+'%';return}const d=t.dataset.lrr;if(!d)return;
   const[k1,k2,s,f,n]=d.split('|');const k=k1+'|'+k2,N=+n,v=t.value;const other=document.querySelector(`#lrw [data-lrr="${CSS.escape(k+'|'+s+'|'+(f==='d'?'p':'d')+'|'+n)}"]`);
   let deg='',p='';if(v!==''){if(f==='d'){deg=+v;p=N>0?Math.round(deg/N*100):''}else{p=+v;deg=N>0?Math.round(N*p/100):''}}
   if(other)other.value=f==='d'?p:deg;lrSet('rom',k,s,'',deg);lrSet('rom',k,s,'p',p);const g=t.closest('td').nextElementSibling;if(g)g.innerHTML=lrGauge(p)});
@@ -4526,13 +4682,14 @@ function lrCfgEdit(){const c=lrCfg();lrCollect();const keep=LR;
   <label>관절 가동범위(ROM): 관절 | 동작 | 정상 각도 | 양쪽(1) 또는 한쪽(0)<textarea id="ce-rom" rows="10">${esc(c.rom.map(x=>x.join(' | ')).join('\n'))}</textarea></label>
   <label>근력(MMT): 부위 | 동작 | 양쪽(1) 또는 한쪽(0)<textarea id="ce-mmt" rows="8">${esc(c.mmt.map(x=>x.join(' | ')).join('\n'))}</textarea></label>
   <label>학습 단계(순서대로 한 줄에 하나)<textarea id="ce-stg" rows="7">${esc(c.stg.join('\n'))}</textarea></label>
+  <label>추천 운동: 부위 | 운동, 운동, … (부위: 목 어깨 등 팔꿈치 손목 허리 고관절 무릎 발목)<textarea id="ce-rec" rows="9">${esc(Object.entries(c.rec).map(([g,l])=>g+' | '+l.join(', ')).join('\n'))}</textarea></label>
   <label>자주 하는 운동<textarea id="ce-fav" rows="4">${esc(c.fav.join('\n'))}</textarea></label>
   <div class="row"><button type="button" id="ce-reset">기본값으로</button><button type="button" id="ce-x">취소</button><button type="button" class="pri" id="ce-ok">저장</button></div>`);
   const back=()=>{LR=keep;modal('<div id="lrw"></div>',null,1);document.getElementById('box').classList.add('lrbox');LR.cfg=lrCfg();lrDraw()};
   const rows=(id,n)=>document.getElementById(id).value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]).map(a=>n===4?[a[0],a[1],+a[2]||0,a[3]==='0'?0:1]:[a[0],a[1],a[2]==='0'?0:1]);
   document.getElementById('ce-x').onclick=back;
   document.getElementById('ce-reset').onclick=()=>{put('settings','assess',{fav:lrCfg().fav});setTimeout(back,50)};
-  document.getElementById('ce-ok').onclick=()=>{put('settings','assess',{rom:rows('ce-rom',4),mmt:rows('ce-mmt',3),fav:document.getElementById('ce-fav').value.split('\n').map(s=>s.trim()).filter(Boolean),stg:document.getElementById('ce-stg').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('항목을 저장했어요.');setTimeout(back,50)}}
+  document.getElementById('ce-ok').onclick=()=>{put('settings','assess',{rom:rows('ce-rom',4),mmt:rows('ce-mmt',3),fav:document.getElementById('ce-fav').value.split('\n').map(s=>s.trim()).filter(Boolean),rec:Object.fromEntries(document.getElementById('ce-rec').value.split('\n').map(l=>l.split('|')).filter(a=>a.length>1&&a[0].trim()).map(a=>[a[0].trim(),a[1].split(',').map(x=>x.trim()).filter(Boolean)])),stg:document.getElementById('ce-stg').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('항목을 저장했어요.');setTimeout(back,50)}}
 /* 일정 세부 창에 "레슨 기록" 버튼 */
 (function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');if(!b||!S.members[b.m])return;
   const seg=document.querySelector('#box .btop .seg');if(!seg||seg.querySelector('[data-lrit]'))return;const has=lrOf(b.m).find(([,r])=>r.date===d);
@@ -4550,6 +4707,8 @@ function svCompact(s){if(!s)return '<div class="lrempty sm">이 회원의 메타
   seg.insertAdjacentHTML('afterbegin',`<button type="button" class="sm svbtn" data-svbtn="1" ${s?'':'title="사전설문 없음"'}>🧠 메타인지 테스트${s?'':' 없음'}</button>`);
   seg.querySelector('[data-svbtn]').onclick=ev=>{const ex=document.getElementById('svpanel');if(ex){ex.parentNode.removeChild(ex);ev.currentTarget.setAttribute('aria-pressed','false');return}
     ev.currentTarget.setAttribute('aria-pressed','true');const top=document.querySelector('#box .btop');top.insertAdjacentHTML('afterend',`<div id="svpanel">${svCompact(s)}</div>`)}}catch(e){}}})();
+
+document.addEventListener('wheel',e=>{const t=e.target;if(!LR||!t.closest)return;const rg=t.closest('[data-lrrs],#lr-bv');if(!rg)return;e.preventDefault();const d=e.deltaY<0?1:-1;const v=Math.max(0,Math.min(100,+rg.value+d));rg.value=v;rg.dispatchEvent(new Event('input',{bubbles:true}))},{passive:false});
 
 /* ---------- 이벤트 관리: 만들기·수정·종료, 진행 현황(자동으로 조건 맞는 결제 찾기)·참여자 ---------- */
 const EV_TG=[['all','전체 회원'],['new','신규 회원'],['re','기존 회원(재등록)'],['lead','잠재고객'],['ref','지인 소개']];
@@ -4628,6 +4787,106 @@ function mtEdit(){if(!IS_OWN())return;modal(`<h2>맨 위 명언</h2><p class="no
   $('#mt-ok').onclick=()=>{const list=$('#mt-l').value.split('\n').map(s=>s.trim()).filter(Boolean);put('settings','motto',{list,at:Date.now()});close();toast('명언을 저장했어요.');mtI=0;setTimeout(mtShow,100)}}
 (function mtBoot(){const m=document.getElementById('quote');if(!m||typeof S==='undefined'||!S.settings){setTimeout(mtBoot,1500);return}
   m.title='눌러서 명언 편집(대표)';m.onclick=mtEdit;let last='';setInterval(()=>{const k=JSON.stringify(mtList());if(k!==last){last=k;mtI=0;mtShow()}},3000);mtShow()})();
+/* ===== 회원 여정: 연락 문구(문자·카톡·복사), 상담 녹음 → 첫 방문 상담일지, 알림 카톡 버튼 ===== */
+const CT_TPL0=[
+ ['첫 연락','안녕하세요 #{이름}님, #{센터}입니다. 상담 문의 주셔서 감사해요. 편하신 방문 날짜와 시간을 알려 주시면 맞춰서 준비해 둘게요.'],
+ ['사전 설문','#{이름}님, 방문 전에 몸 상태를 미리 알면 상담이 훨씬 정확해져요. 아래 설문을 5분만 작성해 주세요.\n#{설문}'],
+ ['방문 예약 확인','#{이름}님, #{일시}에 첫 상담 예약됐어요. 편한 복장으로 오시면 돼요. 오시는 길: #{주소}'],
+ ['상담 감사','#{이름}님, 오늘 상담 와 주셔서 감사해요. 궁금한 점은 언제든 편하게 연락 주세요.'],
+ ['재방문 안내','#{이름}님, 지난번 상담 이후 몸은 좀 어떠세요? 다음 레슨 일정 잡아 드릴까요?']];
+const ctCfg=()=>{const c=(S.settings&&S.settings.msgtpl)||{};return{list:(c.list&&c.list.length)?c.list:CT_TPL0,form:c.form||'',addr:c.addr||''}};
+function ctFill(t,v){const c=ctCfg();const V={센터:cfg().name||APP,설문:c.form,주소:c.addr,...v};return t.replace(/#\{([^}]+)\}/g,(_,k)=>V[k]!=null?V[k]:'')}
+function ctOpen(o){/* o={name,phone,mid,lid,vars} */const c=ctCfg();let cur=0;const ph=digits(o.phone||'');
+  const draw=()=>{const t=ctFill(c.list[cur][1],{이름:o.name||'',...(o.vars||{})});
+    modal(`<div class="ctw"><h2>${esc(o.name||'')}님께 보내기</h2><p class="sub">${esc(phone(ph))||'번호 없음'}</p>
+    <div class="ctchips">${c.list.map(([l],i)=>`<button type="button" data-ctt="${i}" aria-pressed="${i===cur}">${esc(l)}</button>`).join('')}${IS_OWN()?'<button type="button" class="ghost" id="ct-ed">✎ 문구 편집</button>':''}</div>
+    <textarea id="ct-txt" rows="6">${esc(t)}</textarea>
+    <div class="ctbtns"><a class="ctb sms" id="ct-sms" href="#">📱 문자 보내기</a><button type="button" class="ctb kko" id="ct-kko">💬 카톡으로 보내기</button><button type="button" class="ctb cp" id="ct-cp">📋 복사</button></div>
+    <p class="note">문자는 휴대폰 문자앱이 열리고, 카톡은 공유 창에서 카카오톡 → 받는 사람을 고르면 돼요. 직접 누르기 전에는 아무것도 보내지지 않아요.</p>
+    <div class="row"><button type="button" data-x>닫기</button></div></div>`,null,1);
+    const tx=()=>document.getElementById('ct-txt').value,sep=/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?';
+    document.querySelectorAll('[data-ctt]').forEach(b=>b.onclick=()=>{cur=+b.dataset.ctt;draw()});
+    document.getElementById('ct-sms').onclick=e=>{if(!ph){e.preventDefault();return toast('휴대폰 번호가 없어요.')}e.currentTarget.href=`sms:${ph}${sep}body=${encodeURIComponent(tx())}`;ctLog(o,'문자',tx())};
+    document.getElementById('ct-kko').onclick=async()=>{const t=tx();if(navigator.share){try{await navigator.share({text:t});ctLog(o,'카카오톡',t);return}catch(e){if(e&&e.name==='AbortError')return}}
+      copy(t,'복사했어요. 카카오톡 대화창에 붙여넣어 주세요.');ctLog(o,'카카오톡',t)};
+    document.getElementById('ct-cp').onclick=()=>copy(tx());
+    const ed=document.getElementById('ct-ed');if(ed)ed.onclick=()=>ctEdit(()=>draw())};
+  draw()}
+function ctLog(o,how,t){try{if(o.lid&&S.leads[o.lid]){const l=S.leads[o.lid];put('leads',o.lid,{...l,ct:[...(l.ct||[]),{d:today(),at:Date.now(),how,t:t.slice(0,300),by:meId}].slice(-30)})}
+  else if(o.mid&&S.members[o.mid]){const m=S.members[o.mid];put('members',o.mid,{...m,consults:[...(m.consults||[]),{d:today(),k:'기타',t:`[${how}로 보냄] `+t,by:sname(meId)||''}]})}}catch(e){}}
+function ctEdit(back){const c=ctCfg();
+  modal(`<h2>보내기 문구 편집</h2><p class="note">한 줄에 "이름 | 문구" 하나씩. 줄바꿈은 \\n 으로 쓰세요. #{이름} #{센터} #{설문} #{주소} #{일시}가 자동으로 바뀌어요.</p>
+  <label>문구<textarea id="cte-l" rows="10">${esc(c.list.map(([a,b])=>a+' | '+b.replace(/\n/g,'\\n')).join('\n'))}</textarea></label>
+  <label>사전 설문 링크 #{설문}<input id="cte-f" value="${esc(c.form)}" placeholder="https://forms.gle/..."></label>
+  <label>센터 주소·오시는 길 #{주소}<input id="cte-a" value="${esc(c.addr)}"></label>
+  <div class="row"><button type="button" id="cte-x">취소</button><button type="button" class="pri" id="cte-ok">저장</button></div>`);
+  document.getElementById('cte-x').onclick=back;
+  document.getElementById('cte-ok').onclick=()=>{const list=document.getElementById('cte-l').value.split('\n').map(s=>s.split('|')).filter(a=>a.length>1&&a[0].trim()).map(a=>[a[0].trim(),a.slice(1).join('|').trim().replace(/\\n/g,'\n')]);
+    put('settings','msgtpl',{list,form:document.getElementById('cte-f').value.trim(),addr:document.getElementById('cte-a').value.trim()});toast('문구를 저장했어요.');setTimeout(back,60)}}
+
+/* ----- 상담 녹음 → 첫 방문 상담일지 (브라우저 무료 음성 인식) ----- */
+const CS_SEC=[['주호소','오늘 온 이유 · 불편한 점',/(아프|아파|통증|불편|저리|결리|뻐근|디스크|수술|다쳤|부상|시리|붓)/],
+ ['통증·병력','언제부터 · 어디가 · 진단',/(년 전|개월|달 전|부터|병원|진단|수술|약|주사|물리치료|엑스레이|MRI|디스크|협착)/],
+ ['생활·직업','하루 생활 · 자세 · 직업',/(회사|직장|앉아|서서|컴퓨터|운전|아이|육아|출근|일을|직업|잠|수면)/],
+ ['운동 경험','해 본 운동 · 빈도',/(필라테스|요가|헬스|PT|피티|수영|골프|러닝|등산|운동을|운동은|해봤|했었)/],
+ ['목표','원하는 변화',/(목표|원하|되고 싶|하고 싶|싶어|싶다|바라|좋아지|빠지|다이어트|체형|자세 교정)/],
+ ['제안·계획','추천 프로그램 · 횟수 · 가격',/(주 ?[1-5]회|회권|[0-9]+개월 ?(권|등록|과정)|프로그램|추천|레슨|가격|비용|할인|등록)/],
+ ['다음 약속','다음 방문 · 연락',/(다음|예약|연락|문자|카톡|생각해|고민|상의)/]];
+let CR=null;
+function csRecOpen(o){/* o={mid,lid,name} */const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  CR={...o,txt:'',live:'',on:false,rec:null,t0:0,sec:Object.fromEntries(CS_SEC.map(s=>[s[0],'']))};
+  modal(`<div class="crw"><div class="crtop"><div><h2>🎙 첫 방문 상담 녹음</h2><div class="sub">${esc(o.name||'')} · ${esc(today())}</div></div><button type="button" class="sm" data-x>닫기</button></div>
+  ${SR?'':'<div class="crwarn">이 브라우저는 음성 인식을 지원하지 않아요. 크롬(PC·안드로이드)이나 아이폰 사파리에서 열어 주세요. 아래 칸에 직접 적어도 돼요.</div>'}
+  <div class="crbar"><button type="button" id="cr-go" class="crgo" ${SR?'':'disabled'}><i></i><span>녹음 시작</span></button><div class="crtime" id="cr-time">00:00</div><div class="crmeta">말한 내용이 글자로 바뀌어요. 녹음 파일은 저장되지 않아요.</div></div>
+  <label class="crlab">받아 적은 내용<textarea id="cr-txt" rows="6" placeholder="녹음을 시작하면 여기에 글자가 채워져요."></textarea></label><div class="crlive" id="cr-live"></div>
+  <div class="crsum"><div class="crsh"><b>첫 방문 상담일지</b><button type="button" class="sm" id="cr-auto">↻ 받아 적은 내용으로 자동 정리</button></div>
+  <div class="crgrid">${CS_SEC.map(([k,h])=>`<label><span>${esc(k)}<em>${esc(h)}</em></span><textarea data-crs="${esc(k)}" rows="3"></textarea></label>`).join('')}</div></div>
+  <div class="row"><button type="button" data-x>취소</button><button type="button" class="pri" id="cr-save">상담일지 저장</button></div>
+  <p class="note">자동 정리는 문장 속 단어(아프다, 목표, 회권 등)로 나눠 넣는 무료 방식이에요. 확인하고 고쳐서 저장해 주세요.</p></div>`,null,1);
+  document.getElementById('box').classList.add('crbox');
+  const txt=document.getElementById('cr-txt'),go=document.getElementById('cr-go');
+  let timer=null;const tick=()=>{const s=Math.floor((Date.now()-CR.t0)/1000);const el=document.getElementById('cr-time');if(el)el.textContent=pad(Math.floor(s/60))+':'+pad(s%60)};
+  const stop=()=>{if(!CR)return;CR.on=false;try{CR.rec&&CR.rec.stop()}catch(e){}clearInterval(timer);go.classList.remove('on');go.querySelector('span').textContent='다시 녹음';document.getElementById('cr-live').textContent='';csAuto()};
+  go.onclick=()=>{if(CR.on)return stop();const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;CR.rec=r;CR.on=true;CR.t0=Date.now();timer=setInterval(tick,500);
+    go.classList.add('on');go.querySelector('span').textContent='녹음 멈추기';
+    r.onresult=e=>{let fin='',itm='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=s.trim()+'. ';else itm+=s}
+      if(fin){txt.value=(txt.value?txt.value.replace(/\s*$/,' '):'')+fin}const lv=document.getElementById('cr-live');if(lv)lv.textContent=itm};
+    r.onerror=e=>{if(e.error==='not-allowed'){toast('마이크 사용을 허용해 주세요.');stop()}};
+    r.onend=()=>{if(CR&&CR.on){try{r.start()}catch(e){}}};/* 말이 끊겨도 계속 */
+    try{r.start()}catch(e){toast('녹음을 시작하지 못했어요.');stop()}};
+  document.getElementById('cr-auto').onclick=csAuto;
+  document.getElementById('cr-save').onclick=()=>{const parts=CS_SEC.map(([k])=>[k,(document.querySelector(`[data-crs="${k}"]`).value||'').trim()]).filter(([,v])=>v);
+    const raw=txt.value.trim();if(!parts.length&&!raw)return toast('내용이 비어 있어요.');
+    const body=parts.map(([k,v])=>`■ ${k}\n${v}`).join('\n\n')+(raw?`\n\n— 받아 적은 원문 —\n${raw}`:'');stop();
+    if(o.mid&&S.members[o.mid]){const m=S.members[o.mid];put('members',o.mid,{...m,consults:[...(m.consults||[]),{d:today(),k:'첫 방문 상담',t:body,by:sname(meId)||'',sum:Object.fromEntries(parts)}]})}
+    else if(o.lid&&S.leads[o.lid]){const l=S.leads[o.lid];put('leads',o.lid,{...l,consult:{d:today(),t:body,sum:Object.fromEntries(parts),by:meId},memo:((l.memo||'')+(l.memo?'\n\n':'')+'[첫 방문 상담 '+today()+']\n'+body).slice(0,8000)})}
+    CR=null;close();toast('첫 방문 상담일지를 저장했어요.');if(o.mid&&typeof openMember==='function'){openMember(o.mid);setTimeout(()=>{mTab='consult';drawMember()},30)}};
+  const ox=document.querySelectorAll('#box [data-x]');ox.forEach(b=>b.addEventListener('click',()=>{if(CR&&CR.on){CR.on=false;try{CR.rec.stop()}catch(e){}}CR=null},true))}
+function csAuto(){const t=(document.getElementById('cr-txt')||{}).value||'';const ss=t.split(/(?<=[.?!。])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>1);
+  const out=Object.fromEntries(CS_SEC.map(s=>[s[0],[]]));ss.forEach(s=>{let hit=false;CS_SEC.forEach(([k,,re])=>{if(re.test(s)){out[k].push(s);hit=true}});if(!hit)out['주호소'].length<1&&out['주호소'].push(s)});
+  CS_SEC.forEach(([k])=>{const el=document.querySelector(`[data-crs="${k}"]`);if(el&&(!el.value.trim()||el.dataset.auto==='1')){el.value=[...new Set(out[k])].slice(0,6).join('\n');el.dataset.auto='1'}})}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-crs]'))e.target.dataset.auto='0'});
+
+/* ----- 화면에 버튼 붙이기 ----- */
+setTimeout(function(){
+  const dm=typeof drawMember==='function'?drawMember:null;
+  if(dm){window.drawMember=drawMember=function(){const r=dm.apply(this,arguments);try{const id=MID();const m=S.members[id];if(!m)return r;
+    const sb=document.getElementById('mm-sms');if(sb){sb.textContent='문자·카톡';sb.onclick=()=>ctOpen({name:m.name,phone:m.phone,mid:id})}
+    if(mTab==='consult'){const f=document.getElementById('cf');if(f&&!document.getElementById('cr-open')){f.insertAdjacentHTML('beforebegin',`<button type="button" class="crobtn" id="cr-open"><b>🎙 첫 방문 상담 녹음</b><span>말하면 글자로 받아 적고 상담일지 양식으로 정리해요</span></button>`);document.getElementById('cr-open').onclick=()=>csRecOpen({mid:id,name:m.name})}}
+  }catch(e){}return r}}
+  const MID=()=>openMid;
+  const rl=RENDER.leads;if(rl)RENDER.leads=function(){const r=rl.apply(this,arguments);try{document.querySelectorAll('#l-tb tr[data-lrow]').forEach(tr=>{const k=tr.dataset.lrow,l=S.leads[k];if(!l||tr.querySelector('.ctl'))return;const td=tr.children[4];if(!td)return;
+    td.insertAdjacentHTML('beforeend',`<div class="ctl"><button type="button" class="sm" data-ctl="${esc(k)}">💬 연락</button><button type="button" class="sm" data-crl="${esc(k)}">🎙 상담</button>${(l.ct||[]).length?`<span class="meta">${esc(l.ct[l.ct.length-1].how)} ${esc(l.ct[l.ct.length-1].d.slice(5))}</span>`:''}</div>`)})}catch(e){}return r};
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-ctl],[data-crl]');if(!a)return;e.stopPropagation();e.preventDefault();
+    if(a.dataset.ctl){const l=S.leads[a.dataset.ctl];if(l)ctOpen({name:l.name,phone:l.phone,lid:a.dataset.ctl,vars:l.visit?{일시:l.visit+' '+(l.visitT||'')}:{}})}
+    else{const l=S.leads[a.dataset.crl];if(l)csRecOpen({lid:a.dataset.crl,name:l.name})}},true);
+  /* 알림 발송 대기함: 카톡 버튼 */
+  const rn=RENDER.notify;if(rn)RENDER.notify=function(){const r=rn.apply(this,arguments);try{document.querySelectorAll('#ob-body a[data-obs]').forEach(a=>{if(a.nextElementSibling&&a.nextElementSibling.dataset.obkk)return;
+    a.insertAdjacentHTML('afterend',` <button type="button" class="sm" data-obkk="${esc(a.dataset.obs)}">💬 카톡</button>`)})}catch(e){}return r};
+  document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-obkk]');if(!b)return;const k=b.dataset.obkk,o=S.outbox[k];if(!o)return;
+    let ok=false;if(navigator.share){try{await navigator.share({text:o.text});ok=true}catch(er){if(er&&er.name==='AbortError')return}}
+    if(!ok)await copy(o.text,'복사했어요. 카카오톡 대화창에 붙여넣어 주세요.');put('outbox',k,{...o,st:'발송',sent:Date.now(),how:'카카오톡',by:meId})});
+},0);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
