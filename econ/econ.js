@@ -308,8 +308,8 @@ function srcTab(){const m=$('#m');const L=new Map();for(const x of I)for(let y=Y
   <h3>계산 규칙</h3><ul><li>IMF 자료는 ${IMF_EST}년부터 추정·전망(주황 표시). 다음 판(4월·10월)이 나오면 바뀌어요.</li><li>환율·주가·금리 연간 값 = 그해 월평균의 평균. 올해는 나온 달까지만 평균(카드에 "N개월 평균").</li><li>기준금리 연간 값 = 그해 12월 31일(올해는 오늘) 기준.</li><li>한 해 값이 없으면 최대 6년 전까지 가장 가까운 값을 보여 주고 "○○년 값"이라고 표시.</li><li>상관계수 r = 실제 연간 자료(전망 제외)로 계산한 피어슨 상관.</li></ul>`}
 
 function budget(){const m=$('#m');m.innerHTML=`<div id="bd-b"></div>`;if(typeof RENDER.budget!=='function'){m.innerHTML='<p>나라 살림 화면을 불러오는 중…</p>';return}
-  try{if(typeof BY!=='undefined')BY=Math.max(1960,Math.min(2027,Y));RENDER.budget()}catch(e){m.innerHTML+=`<p class="meta">나라 살림 화면 오류: ${esc(e.message)}</p>`}
-  const n=document.createElement('div');n.className='meta';n.style.margin='0 0 10px';n.innerHTML=`연도는 1960~2027년만 있어요(예산은 2027년까지 확정). 세목·사업별 자료는 열린재정 공식 자료(2007~2027년 사업 약 8천 개씩)를 이 프로그램 안에 넣어 둬서 로그인 없이 열려요.`;m.prepend(n)}
+  try{if(typeof BY!=='undefined')BY=2027;RENDER.budget()}catch(e){m.innerHTML+=`<p class="meta">나라 살림 화면 오류: ${esc(e.message)}</p>`}
+}
 
 /* ---------- 용어 자동 풀이 ---------- */
 function glaU(){const seen=new Set();return GLA.filter(g=>!seen.has(g[0])&&seen.add(g[0]))}
@@ -420,7 +420,7 @@ function searchInit(){const inp=$('#eq'),box=$('#eqr');let L=[],sel=0;
 /* ---------- 연도 · 탭 ---------- */
 function setY(y){Y=Math.max(YMIN,Math.min(YMAX,y));saveHash();$('#ey').value=Y;$('#eyr').value=Y;$('#eyt').textContent=Y>=IMF_EST?'IMF 전망 포함':Y===TY-1?'잠정':'실적';$('#eyt').className='tag'+(Y>=IMF_EST?' est':'');
   if(tab==='budget'&&typeof bxSetY==='function'){try{bxSetY(Math.min(2027,Y))}catch(e){}}else render();glaRun()}
-function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));if(window.TR&&tab!=='coin'&&tab!=='hts')TR.stop();{const tr=['ihome','hts','kstock','coin','bot'].includes(tab);document.body.classList.toggle('trmode',tr)}const f={home,budget,stocks,charts,two,net,world,month,center,gloss:glossTab,src:srcTab,coin:()=>TR.coin(),kstock:()=>TR.stock(),bot:()=>TR.bot(),hts:()=>TR.hts(),ihome:()=>TR.ihome()}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
+function render(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));if(window.TR&&tab!=='coin'&&tab!=='hts')TR.stop();{const tr=['ihome','hts','kstock','coin','bot','budget'].includes(tab);document.body.classList.toggle('trmode',tr)}const f={home,budget,stocks,charts,two,net,world,month,center,gloss:glossTab,src:srcTab,coin:()=>TR.coin(),kstock:()=>TR.stock(),bot:()=>TR.bot(),hts:()=>TR.hts(),ihome:()=>TR.ihome()}[tab]||home;if(tab!=='home'){const w=$('#dd');if(w)w.remove();}f();if(tab==='home'&&DD.length)ddDraw();glaRun()}
 function boot(){if(!window.ED){$('#m').innerHTML='<p>자료 파일(econ/data.js)을 못 불러왔어요.</p>';return}
   const s=$('#ey');for(let y=YMAX;y>=YMIN;y--)s.insertAdjacentHTML('beforeend',`<option value="${y}">${y}년${y>=IMF_EST?' (전망)':''}</option>`);s.onchange=()=>setY(+s.value);
   const r=$('#eyr');r.oninput=()=>setY(+r.value);document.querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>setY(Y+(+b.dataset.yd)));

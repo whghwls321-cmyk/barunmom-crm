@@ -6493,6 +6493,169 @@ function bxTop(){const ys=[];for(let y=2027;y>=1960;y--)ys.push(y);
   const sel=document.getElementById('bx-y');sel.onchange=()=>bxSetY(+sel.value);b.querySelectorAll('[data-bxd]').forEach(e=>e.onclick=()=>bxSetY(Math.max(1960,Math.min(2027,BY+(+e.dataset.bxd)))));
   document.getElementById('bx-log').onclick=e=>{e.preventDefault();BXLOG=BXLOG?0:1;e.target.textContent=BXLOG?'일반 눈금으로 보기':'작은 해도 보이게(10배 눈금)';bxCharts()};
   bxCards();bxCharts();bxLoad('tax').then(()=>{bxCards();bxCharts()}).catch(()=>{})}}
+/* v5o: 나라 살림 다시 만들기 (12/17 저녁, 대표 요청)
+   - 모든 칸: 아래 항목을 더하면 위 금액과 정확히 같음(안 맞는 몫은 "차이" 줄로 따로 보여 줌)
+   - 번 돈(GDP) → 산업별/쓰임별, 들어온 돈(세금) → 회계 → 세목, 쓴 돈 → 분야 → 부문 → 부처 → 프로그램 → 단위사업 → 세부사업 → 회계
+   - 그래프는 하나만: 누른 항목의 해마다 흐름
+   - 금액은 정수(백만 원 단위)로 계산해 합이 1원도 안 틀리게 */
+const NB={y:2027,path:[],gv:0,step:null,tok:0};
+const NBG={"ind":[["농림어업","논밭·바다·숲에서 만든 값 (농업·임업·어업)"],["제조업","공장에서 만든 값 (반도체·자동차·조선·화학 등)"],["서비스업","가게·병원·학교·금융·운동센터 등 서비스로 만든 값"],["건설·광업·전기 등 + 상품 세금","건설업·광업·전기·가스·수도에서 만든 값과, 물건값에 붙은 세금(보조금 뺀 것). 세계은행 자료에서 따로 나뉘지 않아 한 줄로 묶었어요"]],"exp":[["가계가 쓴 돈","집집마다 먹고 입고 사는 데 쓴 돈 (민간 소비)"],["투자","회사·나라가 건물·공장·기계·재고에 쓴 돈"],["수출","외국에 팔아서 번 돈"],["수입 (빼기)","외국에서 사 온 몫은 우리나라가 만든 게 아니라서 빼요",-1],["정부가 쓴 돈 (+ 통계 차이)","나라·지자체가 공무원 월급·복지 서비스 등에 쓴 돈. 세계은행 자료에서 통계상 불일치와 함께 남는 몫으로 계산했어요"]],"s":{"2000":[3.706,26.591,52.451,17.252,54.601,33.018,32.864,31.195,10.712],"2001":[3.427,25.138,53.719,17.716,55.467,31.867,30.863,29.565,11.368],"2002":[3.08,24.777,54.221,17.921,56.277,31.306,28.869,27.8,11.348],"2003":[2.845,24.432,54.463,18.26,54.45,32.397,30.445,28.98,11.687],"2004":[2.836,26.414,53.687,17.063,52.053,32.685,35.61,32.317,11.97],"2005":[2.506,26.092,54.415,16.987,52.81,32.714,34.127,32.042,12.39],"2006":[2.388,25.722,55.153,16.737,53.621,33.004,34.446,33.929,12.858],"2007":[2.179,25.924,55.507,16.39,53.14,33.249,36.042,35.283,12.852],"2008":[2.042,26.079,56.589,15.29,53.292,33.704,45.847,46.236,13.393],"2009":[2.138,26.304,56.287,15.271,52.542,29.558,43.511,39.614,14.004],"2010":[2.044,28.099,54.879,14.978,51.201,32.779,45.272,42.756,13.504],"2011":[2.108,29.001,54.691,14.201,52.148,33.261,51.281,50.399,13.708],"2012":[2.082,28.741,54.98,14.197,52.253,31.215,52.024,49.494,14.003],"2013":[1.995,28.866,54.934,14.205,51.541,29.899,49.234,44.934,14.26],"2014":[1.952,28.276,55.196,14.577,51.083,29.789,45.788,41.147,14.487],"2015":[1.899,27.822,55.112,15.168,49.793,29.312,40.968,34.42,14.347],"2016":[1.739,27.513,54.977,15.771,49.25,29.982,38.113,31.787,14.442],"2017":[1.715,28.032,54.566,15.687,48.955,31.965,38.849,34.343,14.574],"2018":[1.599,27.767,55.385,15.248,49.414,31.249,39.452,35.255,15.14],"2019":[1.507,26.37,56.937,15.186,50.106,31.196,37.041,34.406,16.063],"2020":[1.578,25.7,56.919,15.802,47.807,31.525,34.615,30.93,16.983],"2021":[1.664,26.308,56.854,15.174,47.075,32.539,39.63,36.254,17.011],"2022":[1.446,26.636,57.962,13.956,48.951,33.485,45.454,45.496,17.605],"2023":[1.448,25.421,58.912,14.219,50.016,31.649,41.335,40.783,17.783],"2024":[1.427,26.707,57.419,14.447,48.56,29.842,44.618,40.473,17.452],"2025":[1.401,27.796,56.968,13.835,48.062,28.911,45.988,40.521,17.561]}};
+const NBNM={'일반공공행정':'일반·지방행정','수송및교통':'교통·물류','교통및물류':'교통·물류','농림해양수산':'농림·수산','농림수산':'농림·수산','산업·중소기업':'산업·중소기업·에너지','산업·중소기업및에너지':'산업·중소기업·에너지','공공질서및안전':'공공질서·안전','환경보호':'환경','지역개발':'국토·지역개발','국토및지역개발':'국토·지역개발','문화및관광':'문화·관광','외교·통일':'통일·외교'};
+const NBLV=['분야','부문','부처','프로그램','단위사업','세부사업','회계·기금'];
+const NB27=[['보건·복지·고용',['사회복지','보건']],['일반·지방행정',['일반·지방행정','예비비']],['교육',['교육']],['국방',['국방']],['산업·중소기업·에너지',['산업·중소기업·에너지','통신']],['연구개발(R&D)',['과학기술']],['농림·수산·식품',['농림·수산']],['사회간접자본(SOC)',['교통·물류','국토·지역개발']],['공공질서·안전',['공공질서·안전']],['환경',['환경']],['문화·체육·관광',['문화·관광']],['외교·통일',['통일·외교']]];
+const NBX={wbs:['세계은행 WDI 국민계정 (원자료 한국은행) — 산업별 부가가치·지출 항목 비중','https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS?locations=KR'],
+ ecos:['한국은행 경제통계시스템 ECOS — 국민계정 (더 자세한 산업·지출 항목)','https://ecos.bok.or.kr/'],
+ nts:['국세청 국세통계포털 TASIS — 세목별·업종별·지역별 세수','https://tasis.nts.go.kr/'],
+ sabiz:['열린재정 「세부사업 예산 편성 현황」 — 사업 이름으로 검색','https://www.openfiscaldata.go.kr/op/ko/bs/UOPKOBSA01'],
+ net:['열린재정 「총지출과 총계의 차이」 설명 (재정통계 용어)','https://www.openfiscaldata.go.kr/op/ko/sm/UOPKOSMA08']};
+const nbSrcO=k=>BXS[k]||NBX[k];
+/* 금액: 모든 v는 "백만 원" 정수 */
+const nbWon=m=>{if(m==null)return'—';const neg=m<0;let man=Math.round(Math.abs(m)*100);const jo=Math.floor(man/1e8),ek=Math.floor((man%1e8)/1e4),mn=man%1e4;
+  const p=[];if(jo)p.push(jo.toLocaleString()+'조');if(ek)p.push(ek.toLocaleString()+'억');if(mn&&!jo)p.push(mn.toLocaleString()+'만');if(!p.length)p.push('0');return (neg?'−':'')+p.join(' ')+' 원'};
+const nbShort=m=>{if(m==null)return'—';const a=Math.abs(m),s=m<0?'−':'';if(a>=1e6)return s+(a/1e6>=100?Math.round(a/1e6).toLocaleString():(a/1e6).toFixed(1))+'조';if(a>=100)return s+Math.round(a/100).toLocaleString()+'억';return s+Math.round(a*100).toLocaleString()+'만'};
+const nbFull=m=>m==null?'':(m<0?'−':'')+(BigInt(Math.round(Math.abs(m)))*1000000n).toLocaleString()+'원';
+const nbP=(a,b)=>{if(a==null||!b)return'';const r=a/b*100;const x=Math.abs(r);return (x>=10?r.toFixed(1):x>=0.1?r.toFixed(2):x>=0.001?r.toFixed(3):r.toFixed(5))+'%'};
+const nbJ0=0;const nbJ=x=>Math.round(x*10)*100000; /* 조(소수 1자리) → 백만 원 */
+const nbE=x=>Math.round(x)*100;        /* 억 → 백만 원 */
+/* 남는 몫을 "차이" 줄로: 아래 합 = 위 금액 */
+function nbFix(v,kids,lab,d,src){const s=kids.reduce((a,k)=>a+k.v,0),df=v-s;if(df!==0)kids.push({n:lab,v:df,d,src,rest:1,leaf:d});return kids}
+/* ===== 번 돈 (명목 GDP) ===== */
+function nbGdpV(y){const g=bxGdp(y);return g?{v:nbE(g.v),est:g.est}:null}
+function nbGShare(y){const ys=Object.keys(NBG.s).map(Number).sort((a,b)=>a-b);if(NBG.s[y])return{s:NBG.s[y],ey:y,est:0};const ly=ys.filter(q=>q<=y).pop()||ys[ys.length-1];return{s:NBG.s[ly],ey:ly,est:1}}
+function nbGItems(y,vi){const g=nbGdpV(y);if(!g)return[];const sh=nbGShare(y),L=vi?NBG.exp:NBG.ind,off=vi?NBG.ind.length:0;
+  const kids=L.map(([n,d,sg],i)=>{const pct=sh.s[off+i];return{n,v:Math.round(g.v*pct/100)*(sg||1),d:d+(sh.est?` (${y}년 비중은 아직 발표 전이라 ${sh.ey}년 비중 ${pct.toFixed(1)}%를 썼어요 — 추정)`:` · 번 돈의 ${pct.toFixed(1)}%`),src:'wbs',gk:[vi,i],leaf:'세계은행 자료는 여기까지 나눠져 있어요. 더 자세한 산업·항목은 한국은행 ECOS 국민계정에 있어요.',leafSrc:'ecos'}});
+  return nbFix(g.v,kids,'통계상 차이 (비중 반올림·자료 기준 차이)','세계은행 비중(소수점)과 GDP 금액 기준이 조금 달라 생기는 차이예요. 이 줄까지 더하면 위 금액과 정확히 같아요.','wbs')}
+function nbGdpTree(y){const g=nbGdpV(y),p=nbGdpV(y-1);if(!g)return{n:'번 돈',v:0,d:'자료 없음',c:[]};
+  return{n:'번 돈 (명목 GDP)',v:g.v,pv:p?p.v:null,src:g.est?'nabo':'gdp',gdp:1,ser:'gdp',
+   d:(g.est?'추정: 2025년 실제 값에 국회예산정책처 명목성장률을 곱했어요(한국은행 확정치는 다음 해 3월 이후). ':'')+'우리나라 안에서 한 해 동안 새로 만든 물건·서비스 값을 모두 더한 돈.',
+   views:[{n:'어디서 벌었나',c:()=>nbGItems(y,0)},{n:'어디에 썼나',c:()=>nbGItems(y,1)}]}}
+/* ===== 들어온 돈 (국세) ===== */
+const NBTXD=Object.assign({},TXD,{'법인세':'회사가 번 이익에 매기는 세금. 기업별 납부액은 법으로 비공개(국세기본법 제81조의13)라 상장사는 DART 공시의 "법인세비용"으로만 볼 수 있어요.'});
+function nbTaxTree(y){const R=BXC.tax.rows,g=k=>R[k]&&R[k][y]!=null?nbJ(R[k][y]):null,gp=k=>R[k]&&R[k][y-1]!=null?nbJ(R[k][y-1]):null;
+  const RD='공식 표가 0.1조(1,000억 원) 단위로 반올림돼 있어서 생기는 차이예요. 이 줄까지 더하면 위 금액과 정확히 같아요.';
+  const leaf=(k,n)=>({n,v:g(k)||0,pv:gp(k),d:NBTXD[n]||'',src:'tx',tk:k,leaf:n==='법인세'?'기업별 납부액은 비공개예요. 상장사는 DART 사업보고서의 법인세비용으로 볼 수 있어요.':'세목 아래(업종·지역·규모별)는 국세청 국세통계포털에 있어요.',leafSrc:n==='법인세'?'dart':'nts'});
+  const iT=['소득세','법인세','부가가치세','상속세','개별소비세','증권거래세','인지세','기타'];
+  const tot=g('합계||'),gen=g('일반회계|일반회계소계|'),inn=g('일반회계|내국세|내국세 소계'),spc=g('특별회계|특별회계소계|');
+  return{n:'들어온 돈 (국세)',v:tot,pv:gp('합계||'),src:'tx',tk:'합계||',d:`나라(중앙정부)가 걷은 세금. ${(BXC.tax.lab[y]||'')} 기준. 지방세(취득세·재산세 등)는 시·도가 따로 걷어서 빠져 있어요.`,
+   c:()=>nbFix(tot,[
+    {n:'일반회계 세금',v:gen,pv:gp('일반회계|일반회계소계|'),src:'tx',tk:'일반회계|일반회계소계|',d:'나라 살림의 기본 지갑으로 들어가는 세금.',c:()=>nbFix(gen,[
+      {n:'내국세',v:inn,pv:gp('일반회계|내국세|내국세 소계'),src:'tx',tk:'일반회계|내국세|내국세 소계',d:'나라 안에서 걷는 세금(관세 빼고).',c:()=>nbFix(inn,iT.map(n=>leaf('일반회계|내국세|'+n,n)).sort((a,b)=>b.v-a.v),'반올림 차이',RD,'tx')},
+      ...['교통·에너지·환경세','교육세','관세','종합부동산세'].map(n=>leaf('일반회계|'+n+'|',n))],'반올림 차이',RD,'tx')},
+    {n:'특별회계 세금',v:spc,pv:gp('특별회계|특별회계소계|'),src:'tx',tk:'특별회계|특별회계소계|',d:'정해진 목적에만 쓰도록 따로 모으는 세금.',c:()=>nbFix(spc,['주세','농어촌특별세'].map(n=>leaf('특별회계|'+n+'|',n)),'반올림 차이',RD,'tx')}],'반올림 차이',RD,'tx')}}
+/* ===== 쓴 돈 (총지출) ===== */
+const NBT={};
+async function nbTotal(y){if(NBT[y])return NBT[y];const[D,R]=await Promise.all([bxLoad('dict'),bxLoad('y'+y)]);
+  const root={m:new Map(),v:0};for(const r of R){const v=r[7];let nd=root;nd.v+=v;const nm=[NBNM[D[r[0]]]||D[r[0]],D[r[1]],D[r[2]],D[r[4]],D[r[5]],D[r[6]],D[r[3]]];
+    for(let i=0;i<7;i++){const k=nm[i]||'(이름 없음)';let ch=nd.m.get(k);if(!ch){ch={n:k,v:0,m:new Map(),lv:i};nd.m.set(k,ch)}ch.v+=v;nd=ch}}
+  return NBT[y]=root}
+function nbBiz(x,path,y){const kids=[...x.m.values()].sort((a,b)=>b.v-a.v);return kids.map(k=>{const p=path.concat(k.n);const o={n:k.n,v:k.v,src:'sa',bp:p,lv:k.lv,
+   d:NBLV[k.lv]+(k.lv===6?' — 이 돈이 어느 지갑(일반회계·특별회계·기금)에서 나가는지':'')+(y===2027?' · 2027 정부안 기준':' · 본예산 기준')};
+  if(k.lv<6)o.c=()=>nbBiz(k,p,y);else{o.leaf='열린재정에 공개된 가장 작은 단위예요. 인건비·운영비 같은 비목별 내역은 각 부처 예산서(사업설명자료)에 있어요.';o.leafSrc='sabiz'}return o})}
+const NBOV='회계와 기금 사이에 주고받는 돈(내부거래), 기금 여유자금 굴리기, 빚 갚기처럼 실제로 밖으로 나가지 않는 돈이 사업별 예산(총계)에는 들어가 있어요. 그만큼 빼야 실제로 쓰는 돈(총지출)이 돼요. 이 줄까지 더하면 위 금액과 정확히 같아요.';
+function nbFld(y,names,v){return async()=>{const T=await nbTotal(y);const sub=names.map(n=>T.m.get(n)).filter(Boolean);let kids;
+  if(sub.length===1)kids=nbBiz(sub[0],[sub[0].n],y);else kids=sub.map(s=>({n:s.n,v:s.v,src:'sa',bp:[s.n],lv:0,d:'분야 · 사업별 예산(총계) 기준',c:()=>nbBiz(s,[s.n],y)})).sort((a,b)=>b.v-a.v);
+  return nbFix(v,kids,'겹쳐 세어진 돈 빼기',NBOV,'net')}}
+function nbSpendTree(y){
+  if(y===2027){const F=BUD.F,gov=nbJ(BUD.tot.gov),fin=Math.round(BUD.tot.final*1e6);
+    const kids=F.map(x=>{const m=NB27.find(q=>q[0]===x[0]);const v=nbJ(x[1]);return{n:x[0],v,pv:Math.round(v/(1+x[2]/100)),src:'fin',f27:x,d:`2027 정부안 분야 금액 (전년보다 +${x[2]}%)`+(x[3]!=null?` · 국회 확정 ${x[3]}조`:''),c:m?nbFld(2027,m[1],v):null}});
+    const s=kids.reduce((a,k)=>a+k.v,0);
+    kids.push({n:'연구개발(R&D) 겹친 몫 빼기',v:gov-s,rest:1,src:'fin',leaf:'연구개발(R&D) 예산은 다른 분야(산업·국방 등) 안에도 들어 있어서, 12개 분야를 그냥 더하면 정부안 총액보다 커져요. 그 겹친 몫을 뺀 줄이에요.',d:'정부안 12개 분야 합 '+nbShort(s)+' − 정부안 총지출 '+nbShort(gov)});
+    kids.push({n:'국회에서 늘린 몫',v:fin-gov,rest:1,src:'fin',leaf:'정부안 820.9조에서 국회 심사로 깎고(−6.2조) 늘려서(+10.3조) 최종 825조 260억 원으로 확정됐어요(2026.12.2 본회의). 분야별 확정 금액은 아직 일부만 보도됐어요.',d:'국회 확정 − 정부안'});
+    return{n:'쓴 돈 (총지출)',v:fin,pv:nbJ(BUD.tot.prev),src:'fin',ser:'sp',d:'2027년 나라가 실제로 쓸 돈 (국회 확정). 분야별은 정부안 기준이고, 국회에서 바뀐 몫은 맨 아래 줄에 따로 있어요.',c:()=>kids}}
+  const f=BX.fld[y];if(!f){const s=bxSpend(y);return{n:'쓴 돈',v:s?nbE(s.v):0,src:s?s.src:'fd',d:'분야별 자료는 2007년부터 있어요.',c:null,leaf:'2006년 이전은 합계만 있어요.'}}
+  const v=f.reduce((a,x)=>a+nbJ(x),0),pf=BX.fld[y-1];
+  return{n:'쓴 돈 (총지출)',v,pv:pf?pf.reduce((a,x)=>a+nbJ(x),0):null,src:'fd',ser:'sp',d:`${y}년 본예산 총지출. 나라가 한 해에 실제로 밖으로 쓰는 돈이에요.`,
+   c:()=>BXF.map((n,i)=>({n,v:nbJ(f[i]),pv:pf?nbJ(pf[i]):null,src:'fd',fi:i,d:'분야 총지출 (본예산)',c:nbFld(y,[n],nbJ(f[i]))})).sort((a,b)=>b.v-a.v)}}
+/* ===== 해마다 흐름 (누른 항목) ===== */
+async function nbSeries(x){const out=[];const Y0=2007,Y1=2027;
+  if(x.rest)return null;
+  if(x.ser==='gdp'){for(let y=Y0;y<=Y1;y++){const g=nbGdpV(y);if(g)out.push([y,g.v,g.est])}return out}
+  if(x.gk){for(let y=Y0;y<=Y1;y++){const g=nbGdpV(y);if(!g)continue;const sh=nbGShare(y),L=x.gk[0]?NBG.exp:NBG.ind,off=x.gk[0]?NBG.ind.length:0;out.push([y,Math.round(g.v*sh.s[off+x.gk[1]]/100)*(L[x.gk[1]][2]||1),sh.est||g.est])}return out}
+  if(x.tk){const R=BXC.tax.rows[x.tk]||{};for(let y=Y0;y<=Y1;y++)if(R[y]!=null)out.push([y,nbJ(R[y])]);return out}
+  if(x.ser==='sp'){for(let y=Y0;y<=2026;y++)if(BX.fld[y])out.push([y,BX.fld[y].reduce((a,q)=>a+nbJ(q),0)]);out.push([2027,Math.round(BUD.tot.final*1e6)]);return out}
+  if(x.fi!=null){for(let y=Y0;y<=2026;y++)if(BX.fld[y])out.push([y,nbJ(BX.fld[y][x.fi])]);return out}
+  if(x.f27)return[[2026,x.pv,1],[2027,x.v]];
+  if(x.bp){for(let y=Y0;y<=Y1;y++){let T;try{T=await nbTotal(y)}catch(e){continue}let nd=T;for(const k of x.bp){nd=nd&&nd.m.get(k)}if(nd)out.push([y,nd.v])}return out}
+  return null}
+function nbChart(pts,y){if(!pts||!pts.length)return'<p class="nbg0">이 줄은 위 금액에 맞추려고 계산한 차이라서 해마다 그래프가 없어요.</p>';
+  const W=420,H=170,L=6,R=6,T=24,B=22,n=pts.length,mx=Math.max(...pts.map(p=>Math.abs(p[1])),1),bw=Math.min(36,(W-L-R)/n*0.7),X=i=>L+(i+0.5)*(W-L-R)/n;
+  let g='';pts.forEach((p,i)=>{const h=Math.max(2,Math.abs(p[1])/mx*(H-T-B)),on=p[0]===y;g+=`<rect x="${X(i)-bw/2}" y="${H-B-h}" width="${bw}" height="${h}" rx="5" fill="${on?'#3182f6':p[2]?'#c9dcfb':'#e5e8eb'}"><title>${p[0]}년 ${nbWon(p[1])}${p[2]?' (추정)':''}</title></rect>`;
+    if(on||i===0||i===n-1)g+=`<text x="${X(i)}" y="${H-B-h-7}" text-anchor="${i===n-1?'end':i===0?'start':'middle'}" font-size="16" font-weight="${on?700:400}" fill="${on?'#3182f6':'#8b95a1'}">${nbShort(p[1])}</text>`;
+    if(on||i===0||i===n-1||n<=8||p[0]%5===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="14" fill="${on?'#3182f6':'#8b95a1'}">${String(p[0]).slice(2)}년</text>`});
+  const a=pts[0],b=pts.find(p=>p[0]===y)||pts[n-1];const gr=a&&b&&a[1]>0&&b[0]>a[0]?((Math.pow(b[1]/a[1],1/(b[0]-a[0]))-1)*100):null;
+  return `<svg viewBox="0 0 ${W} ${H}" class="nbsvg">${g}</svg><div class="nbgm">${a[0]}년 ${nbShort(a[1])} → ${b[0]}년 ${nbShort(b[1])}${gr!=null?` · 해마다 평균 ${gr>=0?'+':''}${gr.toFixed(1)}%`:''}${pts.some(p=>p[2])?' · 연한 막대는 추정':''}</div>`}
+async function nbGraph(x){const el=document.getElementById('nbg');if(!el)return;const t=++NB.tok;el.innerHTML=`<div class="nbgh"><b>${esc(x.n)}</b><span>해마다 얼마였나</span></div><p class="nbg0">불러오는 중…${x.bp?' (해마다 사업 자료 21개 파일을 읽어요)':''}</p>`;
+  let pts=null;try{pts=await nbSeries(x)}catch(e){}if(t!==NB.tok)return;el.innerHTML=`<div class="nbgh"><b>${esc(x.n)}</b><span>해마다 얼마였나 · 파란 막대가 ${NB.y}년</span></div>`+nbChart(pts,NB.y)}
+/* ===== 화면 ===== */
+async function nbKids(x){if(x._k)return x._k;if(x.views){const vw=x.views[NB.gv];return vw._k||(vw._k=vw.c())}if(typeof x.c==='function'){try{x._k=await x.c()}catch(e){x._k=[];x.err=e.message||String(e)}}else x._k=x.c||[];return x._k}
+function nbSrcA(k){const s=nbSrcO(k);return s?`<a class="nbsrc" href="${esc(s[1])}" target="_blank" rel="noopener">출처: ${esc(s[0])} ↗</a>`:''}
+async function nbDraw(anim){const w=document.getElementById('nbd');if(!w)return;const cols=NB.path;if(!cols.length){w.innerHTML='';return}
+  const html=[];for(let i=0;i<cols.length;i++){const x=cols[i],ks=await nbKids(x),sel=cols[i+1],pos=ks.reduce((a,k)=>a+Math.max(0,k.v),0)||1;const ch=x.pv?((x.v/x.pv-1)*100):null;
+   const seg=x.views?`<div class="nbseg">${x.views.map((v,j)=>`<button data-nbv="${j}" class="${NB.gv===j?'on':''}">${esc(v.n)}</button>`).join('')}</div>`:'';
+   const sum=ks.length?ks.reduce((a,k)=>a+k.v,0):null;
+   const list=ks.length?`<div class="nbl">${ks.map((k,j)=>`<button class="nbi${sel===k?' on':''}${k.rest?' rest':''}" data-nbi="${i}:${j}"><span class="nbn">${esc(k.n)}${k.rest?' <em>계산</em>':''}</span><span class="nbv${k.v<0?' neg':''}">${nbWon(k.v)}</span><span class="nbp">${nbP(k.v,x.v)}</span><span class="nbb"><i style="width:${Math.min(100,Math.abs(k.v)/pos*100)}%"></i></span><i class="nbar">›</i></button>`).join('')}</div>
+     <div class="nbsum">✓ 위 ${ks.length}줄을 더하면 <b>${nbWon(sum)}</b> ${sum===x.v?'= 위 금액과 정확히 같아요':'<span class="neg">(위 금액과 '+nbWon(x.v-sum)+' 차이)</span>'}</div>`
+     :`<div class="nbend">${esc(x.leaf||x.err||'더 나눈 공식 자료가 없어요.')}${x.leafSrc?'<br>'+nbSrcA(x.leafSrc):''}</div>`;
+   html.push(`<div class="nbc${anim&&i===cols.length-1?' new':''}"><div class="nbh"><small>${x.lv!=null?NBLV[x.lv]:''}</small><b>${esc(x.n)}</b><div class="nbamt${x.v<0?' neg':''}">${nbWon(x.v)}</div><div class="nbfull">${nbFull(x.v)}</div>${ch!=null&&isFinite(ch)?`<div class="nbch ${ch>=0?'up':'dn'}">전년보다 ${ch>=0?'+':''}${ch.toFixed(1)}%</div>`:''}<p>${esc(x.d||'')}</p>${nbSrcA(x.src)}</div>${i===cols.length-1?'<div id="nbg" class="nbg"></div>':''}${seg}${list}</div>`)}
+  const cr=cols.map((c,i)=>`<a data-nbj="${i}">${esc(c.n)}</a>`).join('<i>›</i>');
+  w.innerHTML=`<div class="nbbar"><button data-nbb ${cols.length>1?'':'disabled'}>← 뒤로</button><div class="nbcr">${NB.y}년<i>›</i>${cr}</div></div><div class="nbcs">${html.join('')}</div>`;
+  const cs=w.querySelector('.nbcs');requestAnimationFrame(()=>cs.scrollTo({left:cs.scrollWidth,behavior:anim?'smooth':'auto'}));
+  w.querySelectorAll('[data-nbi]').forEach(e=>e.onclick=async()=>{const[i,j]=e.dataset.nbi.split(':').map(Number);const k=(await nbKids(cols[i]))[j];NB.path=cols.slice(0,i+1).concat(k);e.classList.add('busy');await nbDraw(1);nbGraph(k)});
+  w.querySelectorAll('[data-nbj]').forEach(e=>e.onclick=()=>{NB.path=cols.slice(0,+e.dataset.nbj+1);nbDraw().then(()=>nbGraph(NB.path[NB.path.length-1]))});
+  w.querySelectorAll('[data-nbv]').forEach(e=>e.onclick=()=>{NB.gv=+e.dataset.nbv;NB.path=NB.path.slice(0,1);nbDraw().then(()=>nbGraph(NB.path[0]))});
+  const bb=w.querySelector('[data-nbb]');if(bb)bb.onclick=()=>{NB.path=cols.slice(0,-1);nbDraw().then(()=>nbGraph(NB.path[NB.path.length-1]))}}
+function nbRoot(step,y){return step==='gdp'?nbGdpTree(y):step==='tx'?nbTaxTree(y):nbSpendTree(y)}
+async function nbOpen(step,keep){NB.step=step;if(step==='tx'){try{await bxLoad('tax')}catch(e){}}const names=keep?NB.path.slice(1).map(x=>x.n):[];const root=nbRoot(step,NB.y);NB.path=[root];
+  for(const n of names){const ks=await nbKids(NB.path[NB.path.length-1]);const k=ks.find(q=>q.n===n);if(!k)break;NB.path.push(k)}
+  document.querySelectorAll('.nbk').forEach(e=>e.classList.toggle('on',e.dataset.nbs===step));await nbDraw(!keep);nbGraph(NB.path[NB.path.length-1])}
+function nbCards(){const el=document.getElementById('nb3');if(!el)return;const y=NB.y,g=nbGdpV(y),t=BXC.tax&&BXC.tax.rows['합계||'][y]!=null?nbJ(BXC.tax.rows['합계||'][y]):null,s=nbSpendTree(y).v;
+  const card=(k,ttl,v,sub)=>`<button class="nbk${NB.step===k?' on':''}" data-nbs="${k}"><span class="nbkt">${ttl}</span><span class="nbkv">${v!=null?nbShort(v)+' 원':'—'}</span><span class="nbks">${sub}</span></button>`;
+  el.innerHTML=card('gdp','번 돈 <small>나라 전체 (GDP)</small>',g&&g.v,g&&g.est?'추정 · 눌러서 어디서 벌었나':'눌러서 어디서 벌었나')+
+   card('tx','들어온 돈 <small>세금</small>',t,t&&g?`번 돈의 ${nbP(t,g.v)} · 눌러서 세목별`:'눌러서 세목별')+
+   card('sp','쓴 돈 <small>나라 예산</small>',s,s&&g?`번 돈의 ${nbP(s,g.v)} · 눌러서 분야·사업별`:'눌러서 분야·사업별');
+  el.querySelectorAll('.nbk').forEach(e=>e.onclick=()=>nbOpen(e.dataset.nbs))}
+function nbSetY(y){NB.y=Math.max(2007,Math.min(2027,y));const s=document.getElementById('nb-y');if(s)s.textContent=NB.y+'년';
+  const pv=document.querySelector('[data-nby="-1"]'),nx=document.querySelector('[data-nby="1"]');if(pv)pv.disabled=NB.y<=2007;if(nx)nx.disabled=NB.y>=2027;
+  nbCards();if(NB.step)nbOpen(NB.step,1)}
+const NBCSS=`.nbw{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191f28;max-width:100%}
+.nbw h2{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}.nbw .nbsub{color:#6b7684;font-size:15px;margin:0 0 16px}
+.nbyr{display:flex;align-items:center;gap:10px;margin:0 0 14px}.nbyr button{border:0;background:#f2f4f6;border-radius:12px;width:44px;height:44px;font-size:18px;cursor:pointer;color:#333d4b}.nbyr button:disabled{opacity:.35;cursor:default}
+.nbyr b{font-size:24px;min-width:92px;text-align:center}.nbyr span{color:#8b95a1;font-size:13px}
+.nb3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.nbk{border:0;background:#f9fafb;border-radius:20px;padding:18px 18px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s;font:inherit;color:inherit}
+.nbk:hover{background:#f2f4f6}.nbk.on{background:#e8f3ff;box-shadow:inset 0 0 0 2px #3182f6}
+.nbkt{font-size:15px;color:#4e5968;font-weight:600}.nbkt small{font-weight:400;color:#8b95a1;font-size:12px}.nbkv{font-size:28px;font-weight:700;letter-spacing:-.6px}.nbks{font-size:13px;color:#3182f6}
+.nbg{background:#f9fafb;border-radius:14px;padding:10px 12px 8px;margin:10px 0 4px}.nbgh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.nbgh b{display:none}.nbgh span{color:#8b95a1;font-size:13px}
+.nbsvg{width:100%;height:auto;display:block;margin-top:6px}.nbgm{color:#4e5968;font-size:13px;margin-top:4px}.nbg0{color:#8b95a1;font-size:14px;margin:10px 0 2px}
+.nbbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.nbbar button{border:0;background:#f2f4f6;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}.nbbar button:disabled{opacity:.4}
+.nbcr{font-size:13px;color:#6b7684;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.nbcr a{cursor:pointer;color:#3182f6}.nbcr i{font-style:normal;color:#b0b8c1}
+.nbcs{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.nbc{flex:0 0 360px;max-width:88vw;background:#fff;border:1px solid #eef0f3;border-radius:20px;padding:16px;scroll-snap-align:end}.nbc.new{animation:nbin .25s ease-out}@keyframes nbin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.nbh small{color:#8b95a1;font-size:12px}.nbh b{display:block;font-size:17px;margin-top:2px}.nbamt{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:4px}.nbfull{font-size:11px;color:#8b95a1}
+.nbch{font-size:13px;margin-top:4px}.nbch.up{color:#f04452}.nbch.dn{color:#3182f6}.nbh p{font-size:13px;color:#4e5968;line-height:1.55;margin:8px 0 6px}.nbsrc{font-size:11px;color:#8b95a1;text-decoration:none}.nbsrc:hover{text-decoration:underline}
+.nbseg{display:flex;background:#f2f4f6;border-radius:12px;padding:3px;margin:12px 0 4px}.nbseg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px;font:inherit;font-size:14px;cursor:pointer;color:#6b7684}.nbseg button.on{background:#fff;color:#191f28;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.nbl{margin-top:10px;display:flex;flex-direction:column}
+.nbi{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 14px;grid-template-areas:"n v a" "b p a";gap:3px 8px;padding:11px 8px;border-radius:12px;cursor:pointer;width:100%}
+.nbi:hover{background:#f9fafb}.nbi.on{background:#e8f3ff}.nbi.busy{opacity:.6}.nbn{grid-area:n;font-size:15px;line-height:1.35;word-break:keep-all}.nbn em{font-style:normal;font-size:11px;color:#8b95a1;background:#f2f4f6;border-radius:6px;padding:1px 5px;margin-left:3px}
+.nbv{grid-area:v;font-size:15px;font-weight:600;text-align:right;white-space:nowrap}.nbp{grid-area:p;font-size:12px;color:#8b95a1;text-align:right}.nbb{grid-area:b;height:6px;background:#f2f4f6;border-radius:3px;align-self:center;overflow:hidden}.nbb i{display:block;height:100%;background:#3182f6;border-radius:3px}
+.nbi.rest .nbn{color:#6b7684}.nbi.rest .nbb i{background:#b0b8c1}.neg{color:#f04452!important}.nbar{grid-area:a;font-style:normal;color:#b0b8c1;align-self:center}
+.nbsum{font-size:13px;color:#03b26c;background:#f0faf6;border-radius:10px;padding:9px 10px;margin-top:8px;line-height:1.5}.nbsum b{color:#191f28}
+.nbend{font-size:14px;color:#4e5968;background:#f9fafb;border-radius:12px;padding:12px;margin-top:12px;line-height:1.55}
+.nbfoot{margin-top:14px;font-size:12px;color:#8b95a1;line-height:1.6}.nbfoot summary{cursor:pointer}
+@media(max-width:700px){.nb3{grid-template-columns:1fr}.nbkv{font-size:24px}.nbc{flex-basis:86vw}}`;
+function nbTop(){return `<div class="nbw"><h2>나라 살림</h2><p class="nbsub">나라가 번 돈 → 세금으로 들어온 돈 → 쓴 돈. 누르면 오른쪽으로 끝까지 열려요.</p>
+  <div class="nbyr"><button data-nby="-1">◀</button><b id="nb-y">${NB.y}년</b><button data-nby="1">▶</button><span>2007~2027년</span></div>
+  <div id="nb3" class="nb3"></div><div id="nbd"><p class="nbg0">위 카드 3개 중 하나를 누르세요. 누른 항목의 해마다 그래프가 그 칸 안에 나와요.</p></div>
+  <details class="nbfoot"><summary>자료 출처와 기준</summary><ul>${[...Object.values(BXS),...Object.values(NBX)].map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}
+  <li>쓴 돈: 2007~2026년은 본예산 총지출(열린재정 분야별), 2027년은 국회 확정 총액 + 정부안 분야. 분야 아래 사업은 "총계"(내부거래 포함)라서 "겹쳐 세어진 돈 빼기" 줄로 맞췄어요.</li>
+  <li>번 돈: 2026·2027년은 국회예산정책처 성장률로 추정, 산업·쓰임 비중은 발표된 마지막 해 비중을 썼어요.</li></ul></details></div>`}
+RENDER.budget=()=>{const b=document.getElementById('bd-b');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
+  if(!document.getElementById('nbcss')){const st=document.createElement('style');st.id='nbcss';st.textContent=NBCSS;document.head.appendChild(st)}
+  if(typeof BY!=='undefined'&&BY>=2007&&BY<=2027)NB.y=BY;b.innerHTML=nbTop();
+  b.querySelectorAll('[data-nby]').forEach(e=>e.onclick=()=>nbSetY(NB.y+(+e.dataset.nby)));nbSetY(NB.y);
+  bxLoad('tax').then(()=>{nbCards();if(NB.step==='tx')nbOpen('tx',1)}).catch(()=>{})};
+bxSetY=function(y){nbSetY(y)};
+SHELL.budget=()=>'<div id="bd-b"></div>';
 /* ===== 영어 약자 자동 풀이 시스템: 풀네임 · 한국어 · 설명. 대표가 항목별로 뺄 수 있음(settings/gloss.off) ===== */
 const GLA=[
  ['GDP','Gross Domestic Product','국내총생산','한 해 동안 나라 안에서 새로 만든 물건·서비스 값을 모두 더한 것. "나라 전체가 번 돈".'],
