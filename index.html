@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797472388"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797472583"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -896,7 +896,7 @@ window.BM_PHOTO=async(path,blob)=>{const {error}=await sb.storage.from('photos')
 window.BM_PHOTO_URL=async path=>{const {data,error}=await sb.storage.from('photos').createSignedUrl(path,3600);if(error)throw error;return data.signedUrl};
 window.BM_PW_RESET=null;
 /* ---- 회원용 화면 (이름+휴대폰으로 본인 정보만) ---- */
-const mcss=`#mbp{position:fixed;inset:0;z-index:9998;background:#f3f6fd;overflow:auto;font-family:inherit;color:#1d2433}
+const mcss=`.mbg h3{margin:0 0 10px}.mbg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mbgi{background:#f3f7ff;border-radius:12px;padding:10px}.mbgi span,.mbch>span{display:block;font-size:12px;color:#6b7a93}.mbgi b{display:block;font-size:15px;color:#1b2a44;margin:3px 0}.mbgi em,.mbax em{font-style:normal;font-size:11.5px;color:#6b7a93}.mbch{margin-top:12px}.mbbars{display:flex;gap:4px;align-items:flex-end;height:56px;margin-top:6px}.mbbars i{flex:1;height:100%;background:#eef2f8;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}.mbbars u{display:block;width:100%;background:#004FEC;border-radius:4px;text-decoration:none}.mbax{display:flex;justify-content:space-between;margin-top:3px}@media(max-width:420px){.mbg2{grid-template-columns:1fr 1fr}}#mbp{position:fixed;inset:0;z-index:9998;background:#f3f6fd;overflow:auto;font-family:inherit;color:#1d2433}
 #mbp .w{max-width:760px;margin:0 auto;padding:16px 14px 60px}
 #mbp .top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-bottom:12px}#mbp .top b.l{background:#004FEC;color:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center}
 #mbp .top .sp{flex:1}#mbp .top button{font:inherit;font-size:13px;font-weight:600;border:1px solid #d5dbe6;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -959,6 +959,13 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   <div class="card"><h2>${esc(m.name)} 회원님</h2><div class="mt">${esc(mph(m.phone))} · 오늘 ${esc(c.t)}</div></div>
   ${d.cfg&&d.cfg.notice?`<div class="card" style="border-left:4px solid #004FEC"><div class="nt">${esc(d.cfg.notice)}</div></div>`:''}
   <div class="card"><div class="sum"><div><b>${live.length}개</b><span>이용 중 이용권</span></div><div><b>${remSum}회</b><span>남은 횟수</span></div><div><b>${up.length}건</b><span>다가오는 예약</span></div>${mbShow('pays')?`<div><b>${paid.length}회</b><span>결제 · ${mwon(tot)}</span></div>`:`<div><b>${att.length}회</b><span>출석</span></div>`}</div></div>
+${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i--){const e=new Date(new Date(c.t).getTime()-i*7*864e5),s0=new Date(e.getTime()-6*864e5),f=x=>x.toISOString().slice(0,10);wk.push({l:f(e).slice(5).replace('-','/'),n:att.filter(r=>r.day>=f(s0)&&r.day<=f(e)).length})}
+  const mx=Math.max(1,...wk.map(w=>w.n)),mon=att.filter(r=>r.day.slice(0,7)===c.t.slice(0,7)).length,last=att.length?att[att.length-1].day:'',urg=live.filter(p=>p.st==='임박')[0]||live[0];
+  return `<div class="card mbg"><h3>한눈에 보기</h3><div class="mbg2">
+  <div class="mbgi"><span>다음 수업</span>${nx?`<b>${esc(nx.day.slice(5).replace('-','/'))} (${mdow(nx.day)}) ${esc(nx.it.time||'')}</b><em>${md(nx.day)===0?'오늘':'D-'+md(nx.day)}${(d.staff||{})[nx.it.staff]?' · '+esc(d.staff[nx.it.staff]):''}</em>`:'<b>예약 없음</b><em>센터에 문의해 주세요</em>'}</div>
+  <div class="mbgi"><span>이용권</span>${urg?`<b>${urg.rem!==null?'남은 '+Math.max(0,urg.rem)+'회':esc(urg.name)}</b><em>${urg.dl!==null?'만료까지 '+urg.dl+'일':''}${urg.st==='임박'?' · 곧 끝나요':''}</em>`:'<b>없음</b><em></em>'}</div>
+  <div class="mbgi"><span>이번 달 출석</span><b>${mon}회</b><em>${last?'마지막 '+esc(last.slice(5).replace('-','/')):''}</em></div></div>
+  <div class="mbch"><span>최근 12주 출석</span><div class="mbbars">${wk.map(w=>`<i title="${w.l} 주 ${w.n}회"><u style="height:${Math.round(w.n/mx*100)}%"></u></i>`).join('')}</div><div class="mbax"><em>${wk[0].l}</em><em>이번 주</em></div></div></div>`})()}
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tb="${k}" class="${MB.tab===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p></div>`;
   g.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{MB.tab=b.dataset.tb;mbRender()});
