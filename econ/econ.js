@@ -8,10 +8,11 @@ const EC=(()=>{
 const NOW=new Date(),TY=NOW.getFullYear();
 let Y=Math.min(TY,2030);const YMIN=1960,YMAX=2030;
 const $=s=>document.querySelector(s);
-const CN={KOR:'한국',USA:'미국',JPN:'일본',CHN:'중국',DEU:'독일',GBR:'영국',FRA:'프랑스',ITA:'이탈리아',CAN:'캐나다',AUS:'호주',IND:'인도',TWN:'대만',SGP:'싱가포르',VNM:'베트남',ADVEC:'선진국 평균',WEOWORLD:'세계 평균',OEMDC:'신흥·개도국 평균',ESP:'스페인',NLD:'네덜란드',CHE:'스위스',SWE:'스웨덴',NOR:'노르웨이',IDN:'인도네시아',BRA:'브라질',RUS:'러시아',MEX:'멕시코',SAU:'사우디아라비아',TUR:'튀르키예',POL:'폴란드',BEL:'벨기에',IRL:'아일랜드',ISR:'이스라엘',ARE:'아랍에미리트',THA:'태국',MYS:'말레이시아',PHL:'필리핀',NZL:'뉴질랜드',HKG:'홍콩',LUX:'룩셈부르크',QAT:'카타르',DNK:'덴마크',AUT:'오스트리아',FIN:'핀란드',PRT:'포르투갈',GRC:'그리스',ZAF:'남아프리카공화국',ARG:'아르헨티나',EGY:'이집트',NGA:'나이지리아',PAK:'파키스탄',BGD:'방글라데시',CHL:'칠레',COL:'콜롬비아',KAZ:'카자흐스탄',MAC:'마카오',ISL:'아이슬란드'};
-const CCOL={KOR:'#1f6bff',USA:'#e04b4b',JPN:'#7a5cff',CHN:'#f08a24',DEU:'#14a06b',GBR:'#00a3c4',FRA:'#c2410c',ITA:'#65a30d',CAN:'#db2777',AUS:'#0891b2',IND:'#a16207',TWN:'#4338ca',SGP:'#0f766e',VNM:'#be123c',ADVEC:'#64748b',WEOWORLD:'#111827',OEMDC:'#94a3b8'};
+const CN={KOR:'한국',USA:'미국',JPN:'일본',CHN:'중국',DEU:'독일',GBR:'영국',FRA:'프랑스',ITA:'이탈리아',CAN:'캐나다',AUS:'호주',IND:'인도',TWN:'대만',SGP:'싱가포르',VNM:'베트남',ADVEC:'선진국 평균',OED:'OECD 평균',WLD:'세계 평균',WEOWORLD:'세계 평균',OEMDC:'신흥·개도국 평균',ESP:'스페인',NLD:'네덜란드',CHE:'스위스',SWE:'스웨덴',NOR:'노르웨이',IDN:'인도네시아',BRA:'브라질',RUS:'러시아',MEX:'멕시코',SAU:'사우디아라비아',TUR:'튀르키예',POL:'폴란드',BEL:'벨기에',IRL:'아일랜드',ISR:'이스라엘',ARE:'아랍에미리트',THA:'태국',MYS:'말레이시아',PHL:'필리핀',NZL:'뉴질랜드',HKG:'홍콩',LUX:'룩셈부르크',QAT:'카타르',DNK:'덴마크',AUT:'오스트리아',FIN:'핀란드',PRT:'포르투갈',GRC:'그리스',ZAF:'남아프리카공화국',ARG:'아르헨티나',EGY:'이집트',NGA:'나이지리아',PAK:'파키스탄',BGD:'방글라데시',CHL:'칠레',COL:'콜롬비아',KAZ:'카자흐스탄',MAC:'마카오',ISL:'아이슬란드'};
+const CCOL={KOR:'#1f6bff',USA:'#e04b4b',JPN:'#7a5cff',CHN:'#f08a24',DEU:'#14a06b',GBR:'#00a3c4',FRA:'#c2410c',ITA:'#65a30d',CAN:'#db2777',AUS:'#0891b2',IND:'#a16207',TWN:'#4338ca',SGP:'#0f766e',VNM:'#be123c',ADVEC:'#64748b',OED:'#64748b',WLD:'#111827',WEOWORLD:'#111827',OEMDC:'#94a3b8'};
 const cname=c=>CN[c]||(ED.names&&ED.names[c])||c;
 const CMP0=['KOR','USA','JPN','CHN','DEU','WEOWORLD'];
+const WBALL=['KOR','USA','JPN','CHN','DEU','GBR','FRA','ITA','CAN','AUS','IND','SGP','VNM','OED','WLD'],WB0=['KOR','USA','JPN','CHN','DEU','OED'];
 const CMPALL=['KOR','USA','JPN','CHN','DEU','GBR','FRA','ITA','CAN','AUS','TWN','SGP','IND','VNM','ADVEC','WEOWORLD','OEMDC'];
 
 /* ---------- 출처 ---------- */
@@ -29,6 +30,8 @@ const srcA=s=>{const x=srcOf(s);return x?`<a href="${esc(x[1])}" target="_blank"
 /* ---------- 값 꺼내기 ---------- */
 const imfv=(k,c,y)=>{const s=ED.imf[k];const v=s&&s.d[c]&&s.d[c][y];return v==null||v===''?null:+v};
 const wbv=(k,y)=>{const s=ED.wb[k];return s&&s.d[y]!=null?+s.d[y]:null};
+const wbcv=(k,c,y)=>{const s=ED.wbc&&ED.wbc[k];const v=s&&s[c]&&s[c][y];return v==null?null:+v};
+function pickWb(k,y,c){if(c&&c!=='KOR'){const v=wbcv(k,c,y);return v==null?null:G('wb:'+k,v)}const b=wbv(k,y);return b==null?null:G('wb:'+k,b)}
 const fav=(k,y)=>{const a=ED.fa[k]&&ED.fa[k][y];return a?{v:a[0],n:a[1]}:null};
 const IMF_EST=2026; /* IMF 2026년 10월판: 2026년부터 추정·전망 */
 const BOK=(ED.bok||[]).slice().sort((a,b)=>a[0]<b[0]?-1:1);
@@ -49,7 +52,7 @@ const I=[
  {k:'rate',g:1,n:'기준금리',sub:'한국은행이 정하는 금리 (연말)',u:'%',dp:2,good:0,d:'모든 금리의 기준. 물가가 많이 오르면 올리고, 경기가 나쁘면 내려요. 대출·예금 이자가 따라 움직여요. 1999년부터 지금 방식.',get:(y)=>{const v=bokYear(y);return v==null?null:G('bok',v,{note:y>=TY?'오늘 기준':'연말 기준'})},rel:['cpi','bond','house','fx','stock']},
  {k:'fx',g:1,n:'원/달러 환율',sub:'1달러 = 몇 원 (연평균)',u:'원',dp:1,good:0,d:'1달러를 사려면 몇 원이 드나. 오르면 수입품·해외여행이 비싸지고 수출 기업은 유리해요.',get:y=>pickFred('EXKOUS',y,'PA.NUS.FCRF'),rel:['exp','ca','cpi','stock']},
  {k:'dep',g:1,n:'예금 금리',sub:'은행 예금 평균 금리',u:'%',dp:2,good:0,d:'은행에 맡기면 1년에 받는 이자율 평균.',get:y=>pickFred('INTDSRKRM193N',y,'FR.INR.DPST'),rel:['rate','cpi']},
- {k:'lend',g:1,n:'대출 금리',sub:'은행 대출 평균 금리',u:'%',dp:2,good:-1,d:'은행에서 돈을 빌릴 때 1년에 내는 이자율 평균.',get:y=>{const b=wbv('FR.INR.LEND',y);return b==null?null:G('wb:FR.INR.LEND',b)},rel:['rate','house']},
+ {k:'lend',g:1,n:'대출 금리',sub:'은행 대출 평균 금리',u:'%',dp:2,good:-1,d:'은행에서 돈을 빌릴 때 1년에 내는 이자율 평균.',wcmp:'FR.INR.LEND',get:(y,c)=>pickWb('FR.INR.LEND',y,c),rel:['rate','house']},
  {k:'stock',g:2,n:'주가지수',sub:'한국 전체 주식, 2015년=100',u:'',dp:1,good:1,d:'우리나라 주식 전체 값의 흐름(OECD가 집계, 코스피와 같이 움직임). 2015년 평균을 100으로 놓고 몇 배인지.',get:y=>pickFred('SPASTT01KRM661N',y),rel:['gdpg','rate','fx','exp']},
  {k:'house',g:2,n:'집값 지수',sub:'전국 주택, 2010년=100',u:'',dp:1,good:0,d:'우리나라 집값 평균 흐름(BIS가 한국부동산원 자료로 집계). 2010년을 100으로 놓고 비교. 아래 "실질"은 물가 오른 만큼 뺀 값.',get:y=>pickFred('QKRN628BIS',y),rel:['rate','lend','cpi']},
  {k:'housr',g:2,n:'실질 집값 지수',sub:'물가 뺀 집값, 2010년=100',u:'',dp:1,good:0,d:'집값에서 물가 상승분을 뺀 값. 이게 오르면 "물가보다 집값이 더 올랐다".',get:y=>pickFred('QKRR628BIS',y),rel:['house','cpi','rate']},
@@ -58,15 +61,15 @@ const I=[
  {k:'debt',g:3,n:'국가채무',sub:'정부 빚 ÷ GDP',u:'%',dp:1,good:-1,cmp:'GGXWDG_NGDP',d:'중앙·지방정부 빚을 모두 더해 나라가 1년 번 돈과 비교한 것(IMF 일반정부 기준). 선진국 평균은 100%를 넘어요.',get:(y,c)=>pickImfWb('GGXWDG_NGDP','GC.DOD.TOTL.GD.ZS',y,c),rel:['bal','gdpg','bond']},
  {k:'bal',g:3,n:'재정수지',sub:'정부 수입 − 지출, GDP 대비',u:'%',dp:1,good:1,cmp:'GGXCNL_NGDP',d:'정부가 1년에 번 돈보다 더 썼으면 마이너스(적자). IMF 일반정부 기준.',get:(y,c)=>pickImfWb('GGXCNL_NGDP',null,y,c),rel:['debt','gdpg']},
  {k:'ca',g:5,n:'경상수지',sub:'해외와 거래해서 남은 돈, GDP 대비',u:'%',dp:1,good:1,cmp:'BCA_NGDPD',d:'수출·수입, 해외 투자 이자·배당 등 해외와 주고받은 돈의 차이. 플러스면 외국에서 번 돈이 더 많아요.',get:(y,c)=>pickImfWb('BCA_NGDPD','BN.CAB.XOKA.GD.ZS',y,c),rel:['exp','fx']},
- {k:'exp',g:5,n:'수출 비중',sub:'수출 ÷ GDP',u:'%',dp:1,good:0,d:'나라가 번 돈 중 수출이 차지하는 몫. 한국은 수출 의존이 큰 나라예요.',get:y=>{const b=wbv('NE.EXP.GNFS.ZS',y);return b==null?null:G('wb:NE.EXP.GNFS.ZS',b)},rel:['fx','ca','gdpg']},
- {k:'manuf',g:5,n:'제조업 비중',sub:'제조업 ÷ GDP',u:'%',dp:1,good:0,d:'공장에서 만드는 산업이 나라 경제에서 차지하는 몫.',get:y=>{const b=wbv('NV.IND.MANF.ZS',y);return b==null?null:G('wb:NV.IND.MANF.ZS',b)},rel:['exp','srv']},
- {k:'srv',g:5,n:'서비스업 비중',sub:'서비스업 ÷ GDP',u:'%',dp:1,good:0,d:'운동센터·병원·가게·금융 같은 서비스 산업의 몫.',get:y=>{const b=wbv('NV.SRV.TOTL.ZS',y);return b==null?null:G('wb:NV.SRV.TOTL.ZS',b)},rel:['manuf']},
- {k:'rnd',g:5,n:'R&D 투자',sub:'연구개발비 ÷ GDP',u:'%',dp:2,good:1,d:'나라 전체가 연구개발에 쓴 돈의 비율. 한국은 세계 최상위권.',get:y=>{const b=wbv('GB.XPD.RSDV.GD.ZS',y);return b==null?null:G('wb:GB.XPD.RSDV.GD.ZS',b)},rel:['manuf','gdpg']},
+ {k:'exp',g:5,n:'수출 비중',sub:'수출 ÷ GDP',u:'%',dp:1,good:0,d:'나라가 번 돈 중 수출이 차지하는 몫. 한국은 수출 의존이 큰 나라예요.',wcmp:'NE.EXP.GNFS.ZS',get:(y,c)=>pickWb('NE.EXP.GNFS.ZS',y,c),rel:['fx','ca','gdpg']},
+ {k:'manuf',g:5,n:'제조업 비중',sub:'제조업 ÷ GDP',u:'%',dp:1,good:0,d:'공장에서 만드는 산업이 나라 경제에서 차지하는 몫.',wcmp:'NV.IND.MANF.ZS',get:(y,c)=>pickWb('NV.IND.MANF.ZS',y,c),rel:['exp','srv']},
+ {k:'srv',g:5,n:'서비스업 비중',sub:'서비스업 ÷ GDP',u:'%',dp:1,good:0,d:'운동센터·병원·가게·금융 같은 서비스 산업의 몫.',wcmp:'NV.SRV.TOTL.ZS',get:(y,c)=>pickWb('NV.SRV.TOTL.ZS',y,c),rel:['manuf']},
+ {k:'rnd',g:5,n:'R&D 투자',sub:'연구개발비 ÷ GDP',u:'%',dp:2,good:1,d:'나라 전체가 연구개발에 쓴 돈의 비율. 한국은 세계 최상위권.',wcmp:'GB.XPD.RSDV.GD.ZS',get:(y,c)=>pickWb('GB.XPD.RSDV.GD.ZS',y,c),rel:['manuf','gdpg']},
  {k:'pop',g:4,n:'인구',sub:'총인구',u:'만 명',dp:0,good:0,cmp:'LP',d:'우리나라에 사는 사람 수. 2020년 무렵부터 줄기 시작했어요.',get:(y,c)=>{const a=imfv('LP',c||'KOR',y);if(a!=null)return G('imf:LP',a*100,{est:y>=IMF_EST});if((c||'KOR')!=='KOR')return null;const b=wbv('SP.POP.TOTL',y);return b==null?null:G('wb:SP.POP.TOTL',b/1e4)},rel:['tfr','old','gdppc']},
- {k:'tfr',g:4,n:'합계출산율',sub:'여성 1명이 평생 낳는 아이 수',u:'명',dp:2,good:1,d:'인구가 줄지 않으려면 2.1명이 필요해요. 한국은 세계 최저 수준.',get:y=>{const b=wbv('SP.DYN.TFRT.IN',y);return b==null?null:G('wb:SP.DYN.TFRT.IN',b)},rel:['pop','old']},
- {k:'old',g:4,n:'65세 이상 비중',sub:'노인 인구 ÷ 전체',u:'%',dp:1,good:0,d:'14%를 넘으면 "고령사회", 20%를 넘으면 "초고령사회". 재활·건강관리 수요와 바로 이어져요.',get:y=>{const b=wbv('SP.POP.65UP.TO.ZS',y);return b==null?null:G('wb:SP.POP.65UP.TO.ZS',b)},rel:['hx','tfr','le']},
- {k:'le',g:4,n:'기대수명',sub:'태어난 아기가 평균 몇 살까지',u:'세',dp:1,good:1,d:'지금 태어난 아기가 평균적으로 살 것으로 보는 나이.',get:y=>{const b=wbv('SP.DYN.LE00.IN',y);return b==null?null:G('wb:SP.DYN.LE00.IN',b)},rel:['old','hx']},
- {k:'hx',g:4,n:'의료비 지출',sub:'나라 전체 의료비 ÷ GDP',u:'%',dp:1,good:0,d:'병원·약·건강관리에 쓴 돈이 나라 전체 번 돈에서 차지하는 몫(정부+개인).',get:y=>{const b=wbv('SH.XPD.CHEX.GD.ZS',y);return b==null?null:G('wb:SH.XPD.CHEX.GD.ZS',b)},rel:['old','le']}
+ {k:'tfr',g:4,n:'합계출산율',sub:'여성 1명이 평생 낳는 아이 수',u:'명',dp:2,good:1,d:'인구가 줄지 않으려면 2.1명이 필요해요. 한국은 세계 최저 수준.',wcmp:'SP.DYN.TFRT.IN',get:(y,c)=>pickWb('SP.DYN.TFRT.IN',y,c),rel:['pop','old']},
+ {k:'old',g:4,n:'65세 이상 비중',sub:'노인 인구 ÷ 전체',u:'%',dp:1,good:0,d:'14%를 넘으면 "고령사회", 20%를 넘으면 "초고령사회". 재활·건강관리 수요와 바로 이어져요.',wcmp:'SP.POP.65UP.TO.ZS',get:(y,c)=>pickWb('SP.POP.65UP.TO.ZS',y,c),rel:['hx','tfr','le']},
+ {k:'le',g:4,n:'기대수명',sub:'태어난 아기가 평균 몇 살까지',u:'세',dp:1,good:1,d:'지금 태어난 아기가 평균적으로 살 것으로 보는 나이.',wcmp:'SP.DYN.LE00.IN',get:(y,c)=>pickWb('SP.DYN.LE00.IN',y,c),rel:['old','hx']},
+ {k:'hx',g:4,n:'의료비 지출',sub:'나라 전체 의료비 ÷ GDP',u:'%',dp:1,good:0,d:'병원·약·건강관리에 쓴 돈이 나라 전체 번 돈에서 차지하는 몫(정부+개인).',wcmp:'SH.XPD.CHEX.GD.ZS',get:(y,c)=>pickWb('SH.XPD.CHEX.GD.ZS',y,c),rel:['old','le']}
 ];
 const IK=Object.fromEntries(I.map(x=>[x.k,x]));
 const SHOW_HOME=['gdpg','unemp','gdppc','gdpusd','cpi','rate','fx','bond','stock','house','debt','bal','pop','tfr','old','hx','ca','exp','manuf','rnd'];
@@ -111,6 +114,7 @@ function spark(x,y){const p=series(x,'KOR',y-19,y);if(p.length<2)return'';const 
   return`<svg class="tsp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${p.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Yf(q[1]).toFixed(1)).join('')}" fill="none" stroke="#1f6bff" stroke-width="1.6"/><circle cx="${X(p.at(-1)[0])}" cy="${Yf(p.at(-1)[1])}" r="2.5" fill="#1f6bff"/></svg>`}
 
 /* ---------- 나라 순위 ---------- */
+function rankWb(k,y){const L=WBALL.filter(c=>!['OED','WLD'].includes(c)).map(c=>[c,wbcv(k,c,y)]).filter(q=>q[1]!=null).sort((a,b)=>b[1]-a[1]);const i=L.findIndex(q=>q[0]==='KOR');return i<0||L.length<5?null:{r:i+1,n:L.length,L}}
 function rankOf(ik,y,c){const s=ED.imf[ik];if(!s)return null;const L=Object.entries(s.d).filter(([k,v])=>/^[A-Z]{3}$/.test(k)&&!['ADVEC','OEMDC','WEOWORLD'].includes(k)&&ED.names[k]&&v[y]!=null).map(([k,v])=>[k,+v[y]]).sort((a,b)=>b[1]-a[1]);const i=L.findIndex(q=>q[0]===(c||'KOR'));return i<0?null:{r:i+1,n:L.length,L}}
 
 /* ---------- 연결: 두 지표가 같이 움직였나 (상관계수) ---------- */
@@ -131,7 +135,7 @@ function ddDraw(anim){const w=$('#dd');if(!w)return;if(!DD.length){w.innerHTML='
 function ddTitle(c){const x=IK[c.k];return c.t==='ind'?x.n:c.t==='chart'?'1960년부터 그래프':c.t==='cmp'?'나라끼리 비교':c.t==='table'?'연도별 표':c.t==='rel'?'같이 움직이는 지표':c.t==='country'?cname(c.c):''}
 function optBtn(t,sub,attr,on){return`<button class="opt${on?' on':''}" ${attr}>${t} <span>${sub||''} ›</span></button>`}
 function ddBody(c,i){const x=IK[c.k],nx=DD[i+1];
-  if(c.t==='ind'){const r=valNear(x,Y),p=r?valNear(x,r.y-1):null,rk=x.cmp?rankOf(x.cmp,r?r.y:Y):null;
+  if(c.t==='ind'){const r=valNear(x,Y),p=r?valNear(x,r.y-1):null,rk=x.cmp?rankOf(x.cmp,r?r.y:Y):x.wcmp&&r?rankWb(x.wcmp,r.y):null;
     const krw=x.k==='gdppc'&&r?(()=>{const f=valNear(IK.fx,r.y);return f?`<div class="meta">원화로 약 <b>${won(r.v*f.v)}</b> (그해 평균 환율 ${nf(f.v,1)}원 적용)</div>`:''})():'';
     const usdk=x.k==='gdpusd'&&r?(()=>{const f=valNear(IK.fx,r.y);return f?`<div class="meta">원화로 약 <b>${won(r.v*1e8*f.v)}</b> (평균 환율 ${nf(f.v,1)}원)</div>`:''})():'';
     const tgt=x.target!=null&&r?`<div class="meta">한국은행 물가 목표 ${x.target}% 와 차이: <b>${r.v-x.target>0?'+':''}${nf(r.v-x.target,1)}%p</b></div>`:'';
@@ -139,17 +143,17 @@ function ddBody(c,i){const x=IK[c.k],nx=DD[i+1];
     return`<div class="tn">${esc(x.sub)}</div><div class="big">${r?fmt(x,r.v):'자료 없음'} <small>${r?r.y+'년':''}${r&&yLab(r)?' · '+yLab(r):''}${r&&r.note?' · '+r.note:''}</small></div>
     ${r&&r.y!==Y?`<div class="meta">${Y}년 자료가 아직 없어서 가장 최근(${r.y}년) 값이에요.</div>`:''}
     ${p?`<div>전년(${p.y}년) ${fmt(x,p.v)} → ${delta(x,r.v,p.v)}</div>`:''}${krw}${usdk}${tgt}
-    ${rk?`<div class="meta" style="margin-top:4px">${rk.n>60?"세계 ":"주요 "}${rk.n}개 나라 중 <b>${rk.r}위</b> (상위 ${Math.max(1,Math.round(rk.r/rk.n*100))}%)</div>`:''}
+    ${rk?`<div class="meta" style="margin-top:4px">${rk.n>60?"세계 ":"주요 "}${rk.n}개 나라 중 높은 순서로 <b>${rk.r}위</b>${x.good===1?` (상위 ${Math.max(1,Math.round(rk.r/rk.n*100))}%)`:x.good===-1?` (낮을수록 좋은 지표)`:''}</div>`:''}
     <div class="exp">${esc(x.d)}</div>
     ${optBtn('1960년부터 그래프로 보기','','data-go="chart"',has('chart'))}
-    ${x.cmp?optBtn('나라끼리 비교','미국·일본·중국…','data-go="cmp"',has('cmp')):''}
+    ${x.cmp||x.wcmp?optBtn('나라끼리 비교','미국·일본·중국…','data-go="cmp"',has('cmp')):''}
     ${optBtn('연도별 표 (정확한 숫자)','','data-go="table"',has('table'))}
     ${x.rel?optBtn('같이 움직이는 지표','연결 '+x.rel.length+'개','data-go="rel"',has('rel')):''}
     <div class="src">출처: ${r?srcA(r.src):'—'}</div>`}
   if(c.t==='chart'){return`<h3 style="margin-top:0">${esc(x.n)} — 한국 ${YMIN}~${YMAX}</h3><div class="ch" id="ddch${i}"></div><div class="meta">그래프를 누르면 그 해로 바뀌어요. 주황 칸 = IMF 전망.</div>${x.k==='house'?`<div class="meta">함께: 물가 뺀 실질 집값</div>`:''}`}
-  if(c.t==='cmp'){const ry=valNear(x,Y)?.y||Y;const rows=CMPALL.map(cc=>[cc,x.get(ry,cc)]).filter(q=>q[1]);const mx=Math.max(...rows.map(q=>Math.abs(q[1].v)));
+  if(c.t==='cmp'){const ry=valNear(x,Y)?.y||Y;const rows=(x.cmp?CMPALL:WBALL).map(cc=>[cc,x.get(ry,cc)]).filter(q=>q[1]);const mx=Math.max(...rows.map(q=>Math.abs(q[1].v)));
     return`<h3 style="margin-top:0">${esc(x.n)} — 나라끼리 (${ry}년)</h3><div class="ch" id="ddch${i}"></div>
-    <div class="tw" style="max-height:340px;margin-top:8px"><table class="t"><thead><tr><th>나라</th><th>${ry}년</th><th></th></tr></thead><tbody>${rows.sort((a,b)=>b[1].v-a[1].v).map(([cc,r])=>`<tr class="${cc==='KOR'?'me':''}${nx&&nx.c===cc?' sel':''}" data-cc="${cc}" style="cursor:pointer"><td>${esc(cname(cc))}</td><td>${fmt(x,r.v)}${r.est?' <span class="tag est">전망</span>':''}</td><td style="width:35%"><div class="bar${r.v<0?' neg':''}"><i style="width:${Math.abs(r.v)/mx*100}%"></i></div></td></tr>`).join('')}</tbody></table></div><div class="meta">나라를 누르면 그 나라의 ${ry}년 모습이 열려요.</div><div class="src">출처: ${srcA('imf:'+x.cmp)}</div>`}
+    <div class="tw" style="max-height:340px;margin-top:8px"><table class="t"><thead><tr><th>나라</th><th>${ry}년</th><th></th></tr></thead><tbody>${rows.sort((a,b)=>b[1].v-a[1].v).map(([cc,r])=>`<tr class="${cc==='KOR'?'me':''}${nx&&nx.c===cc?' sel':''}" data-cc="${cc}" style="cursor:pointer"><td>${esc(cname(cc))}</td><td>${fmt(x,r.v)}${r.est?' <span class="tag est">전망</span>':''}</td><td style="width:35%"><div class="bar${r.v<0?' neg':''}"><i style="width:${Math.abs(r.v)/mx*100}%"></i></div></td></tr>`).join('')}</tbody></table></div><div class="meta">나라를 누르면 그 나라의 ${ry}년 모습이 열려요.</div><div class="src">출처: ${x.cmp?srcA('imf:'+x.cmp):srcA('wb:'+x.wcmp)}</div>`}
   if(c.t==='table'){const p=series(x,'KOR').reverse();return`<h3 style="margin-top:0">${esc(x.n)} — 연도별</h3><div class="tw"><table class="t"><thead><tr><th>연도</th><th>값</th><th>전년 대비</th><th>출처</th></tr></thead><tbody>${p.map((q,j)=>{const pr=p[j+1];const r=val(x,q[0]);return`<tr class="${q[0]===Y?'sel':''}"><td>${q[0]}${q[2]?' <span class="tag est">'+esc(yLab(r))+'</span>':''}</td><td>${fmt(x,q[1])}</td><td>${pr?delta(x,q[1],pr[1]):''}</td><td class="meta" style="text-align:left">${esc((srcOf(r.src)||[''])[0].split(' — ')[0])}</td></tr>`}).join('')}</tbody></table></div>`}
   if(c.t==='rel'){const L=x.rel.map(k=>[IK[k],corr(x,IK[k])]).filter(q=>q[0]);return`<h3 style="margin-top:0">${esc(x.n)}와 같이 움직이는 지표</h3><div class="meta" style="margin-bottom:6px">실제 지난 자료로 계산한 상관계수 r (−1~+1). +1에 가까우면 같이 오르내리고, −1이면 반대. 같이 움직인다고 꼭 원인이라는 뜻은 아니에요.</div>
     ${L.map(([y,cr])=>`<button class="opt${nx&&nx.k===y.k&&nx.t==='ind'?' on':''}" data-rel="${y.k}"><b>${esc(y.n)}</b> <span>${cr?`r = ${cr.r>0?'+':''}${cr.r.toFixed(2)} (${cr.n}년)`:'겹치는 해 부족'} ›</span><br><small class="meta">${cr?corrWord(cr.r):''}</small></button>`).join('')}`}
@@ -162,7 +166,7 @@ function ddBind(c,el,i){const x=IK[c.k];
   const ch=el.querySelector('#ddch'+i);if(!ch)return;
   if(c.t==='chart'){const S=[{n:'한국 '+x.n,c:'#1f6bff',pts:series(x,'KOR')}];if(x.k==='house')S.push({n:'실질 집값',c:'#14a06b',pts:series(IK.housr,'KOR'),dash:1});if(x.k==='rate'){S.push({n:'국채 10년',c:'#7a5cff',pts:series(IK.bond,'KOR'),dash:1});S.push({n:'물가상승률',c:'#f08a24',pts:series(IK.cpi,'KOR',1999),dash:1})}
     chart(ch,S,{sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),band:x.k==='cpi'?[1.5,2.5]:null,bandL:'물가 목표 부근',zero:x.u==='%'||x.u==='명'?undefined:false})}
-  if(c.t==='cmp'){const S=CMP0.map(cc=>({n:cname(cc),c:CCOL[cc]||'#999',pts:series(x,cc,Math.max(1980,Math.min(Y,2026)-25)),w:cc==='KOR'?3:1.6,dash:cc==='WEOWORLD'}));chart(ch,S,{sel:Y,est:IMF_EST,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),x0:Math.max(1980,Math.min(Y,2026)-25),x1:2030})}}
+  if(c.t==='cmp'){const S=(x.cmp?CMP0:WB0).map(cc=>({n:cname(cc),c:CCOL[cc]||'#999',pts:series(x,cc,x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960),w:cc==='KOR'?3:1.6,dash:cc==='WEOWORLD'||cc==='OED'}));chart(ch,S,{sel:Y,est:x.cmp?IMF_EST:null,pick:setY,fv:v=>fmt(x,v),fy:v=>fmtShort(x,v),x0:x.cmp?Math.max(1980,Math.min(Y,2026)-25):1960,x1:x.cmp?2030:TY})}}
 
 /* ---------- 화면들 ---------- */
 const TABS=[['home','3초 요약'],['budget','나라 살림 (번 돈→세금→지출)'],['charts','그래프 겹쳐 보기'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처']];
@@ -171,7 +175,13 @@ function lead(){const g=k=>valNear(IK[k],Y),w=imfv('NGDP_RPCH','WEOWORLD',Y),r=r
   const a=g('gdpg'),c=g('cpi'),u=g('unemp'),rt=g('rate'),fx=g('fx'),pc=g('gdppc');const avg10=(()=>{const p=series(IK.gdpg,'KOR',Y-10,Y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null})();
   let verdict='';if(a&&avg10!=null){const d=a.v-avg10;verdict=d>0.7?'최근 10년 평균보다 <b>빠르게</b> 크는 해':d<-0.7?'최근 10년 평균보다 <b>느리게</b> 크는 해':'최근 10년 평균과 <b>비슷하게</b> 크는 해'}
   return`<div class="lead"><b>${Y}년 한국 경제</b>${Y>=IMF_EST?' <span class="tag est">IMF 전망 포함</span>':''} — ${a?`성장 <b>${nf(a.v,1)}%</b>${w!=null?` (세계 평균 ${nf(w,1)}%)`:''}`:''}${c?` · 물가 <b>${nf(c.v,1)}%</b>`:''}${u?` · 실업 <b>${nf(u.v,1)}%</b>`:''}${rt?` · 기준금리 <b>${nf(rt.v,2)}%</b>`:''}${fx?` · 환율 <b>${nf(fx.v,0)}원</b>`:''}${pc?` · 1인당 GDP <b>$${nf(pc.v,0)}</b>`:''}${r?` (세계 ${r.r}위/${r.n})`:''}${rs?` · 경제 규모 세계 <b>${rs.r}위</b>`:''}.
+  ${lights(a,c,u)}
   ${verdict?`<div class="meta" style="margin-top:4px">한 줄 판단: ${verdict} (10년 평균 ${nf(avg10,1)}% 대비 ${a.v-avg10>0?'+':''}${nf(a.v-avg10,1)}%p). 카드를 누르면 자세히 열려요.</div>`:''}</div>`}
+function lights(a,c,u){const av=(x,y)=>{const p=series(x,'KOR',y-10,y-1).filter(q=>!q[2]);return p.length?p.reduce((s,q)=>s+q[1],0)/p.length:null};const L=[];
+  if(a){const m=av(IK.gdpg,a.y);if(m!=null){const d=a.v-m;L.push(['성장',d>=-0.3?(d>0.7?'🟢':'🟢'):d>-1.2?'🟡':'🔴',`${nf(a.v,1)}% vs 10년 평균 ${nf(m,1)}%`])}}
+  if(c){const d=Math.abs(c.v-2);L.push(['물가',d<=0.7?'🟢':d<=1.5?'🟡':'🔴',`${nf(c.v,1)}% vs 목표 2%`])}
+  if(u){const m=av(IK.unemp,u.y);if(m!=null){const d=u.v-m;L.push(['일자리',d<=0.2?'🟢':d<=0.8?'🟡':'🔴',`실업 ${nf(u.v,1)}% vs 10년 평균 ${nf(m,1)}%`])}}
+  return L.length?`<div class="row" style="margin-top:8px;gap:14px">${L.map(([n,e,t])=>`<span><b>${e} ${n}</b> <span class="meta">${t}</span></span>`).join('')}<details class="meta" style="display:inline-block"><summary style="cursor:pointer">신호등 기준</summary>(🟢 좋음 🟡 보통 🔴 나쁨 — 기준: 성장은 10년 평균과 차이 −0.3%p 이상이면 🟢·−1.2%p까지 🟡, 물가는 2%와 차이 0.7%p 이내 🟢·1.5%p 이내 🟡, 실업은 10년 평균보다 0.2%p 이하 높으면 🟢·0.8%p까지 🟡)</details></div>`:''}
 function tile(x){const r=val(x,Y)||valNear(x,Y);const p=r?valNear(x,r.y-1):null;const on=DD[0]&&DD[0].k===x.k;
   return`<div class="tile${r?'':' na'}${on?' on':''}" data-k="${x.k}">${r&&(r.est||r.part)?`<span class="tag est">${esc(yLab(r))}</span>`:r&&r.y!==Y?`<span class="tag">${r.y}년 값</span>`:''}<div class="tn">${esc(x.n)}</div><div class="tv">${r?fmtShort(x,r.v):'자료 없음'}${x.u==='원'&&r?'<small>원</small>':x.u==='명'&&r?'<small>명</small>':x.u==='세'&&r?'<small>세</small>':''}</div><div class="td">${r&&p?`전년 대비 ${delta(x,r.v,p.v)}`:'&nbsp;'}</div>${spark(x,Y)}<div class="ts">${esc(x.sub)}</div></div>`}
 function home(){const m=$('#m');m.innerHTML=lead()+GR.map((g,gi)=>{const L=SHOW_HOME.map(k=>IK[k]).filter(x=>x.g===gi);if(!L.length)return'';return`<div class="grp">${esc(g[0])} <small>${esc(g[1])}</small></div><div class="tiles">${L.map(tile).join('')}</div><div class="ddslot" data-g="${gi}"></div>`}).join('')+`<p class="meta" style="margin-top:14px">▲▼ 색: 초록 = 좋아진 방향, 빨강 = 나빠진 방향, 회색 = 좋고 나쁨이 상황에 따라 다른 지표. 작은 선 = 최근 20년 흐름.</p>`;
@@ -222,18 +232,20 @@ function month(){const m=$('#m');const F=[['EXKOUS','원/달러 환율','원',1]
 
 function center(){const m=$('#m');const g=k=>valNear(IK[k],Y);const cpiS=(a,b)=>{let f=1,n=0;for(let y=a;y<=b;y++){const r=val(IK.cpi,y);if(r){f*=1+r.v/100;n++}}return{f,n}};
   const c5=cpiS(Y-4,Y),c10=cpiS(Y-9,Y),o=g('old'),o10=valNear(IK.old,(o?o.y:Y)-10),hx=g('hx'),le=g('le'),rt=g('rate'),ld=g('lend'),tfr=g('tfr'),pop=g('pop'),u=g('unemp');
-  const price=50000;
+  const CS=JSON.parse(localStorage.getItem('ec-center')||'{}'),price=+CS.price||50000,loan=+CS.loan||1e7;
   m.innerHTML=`<h1>우리 센터와 연결 — ${Y}년 기준</h1><div class="meta">경제 숫자가 운동·재활 센터 운영에 주는 의미. 모든 숫자는 위 지표에서 계산(출처는 각 지표 카드).</div>
+  <div class="row" style="margin-top:8px"><label class="meta">우리 레슨 1회 가격 <input id="cs-price" type="number" step="1000" value="${price}" style="width:110px;padding:5px;border:1.5px solid #e3e8f0;border-radius:7px"> 원</label><label class="meta">대출(장비·인테리어) <input id="cs-loan" type="number" step="1000000" value="${loan}" style="width:130px;padding:5px;border:1.5px solid #e3e8f0;border-radius:7px"> 원</label><span class="meta">바꾸면 바로 다시 계산 (이 기기에만 저장)</span></div>
   <div class="cards2" style="margin-top:10px">
    <div class="ins"><b class="h">💰 레슨비와 물가</b>최근 5년(${Y-4}~${Y}) 물가가 누적 <b>${nf((c5.f-1)*100,1)}%</b> 올랐어요 (${c5.n}개 연도 곱해서 계산). 10년이면 <b>${nf((c10.f-1)*100,1)}%</b>.
-    <ul><li>5년 전 ${price.toLocaleString()}원 레슨의 지금 가치 = <b>${Math.round(price*c5.f).toLocaleString()}원</b></li><li>가격을 그대로 두면 실제로는 ${nf((1-1/c5.f)*100,1)}% 깎아 준 것과 같아요.</li></ul></div>
+    <ul><li>5년 전 ${price.toLocaleString()}원 레슨과 같은 값어치 = <b>${Math.round(price*c5.f).toLocaleString()}원</b> (지금 가격과 차이 ${Math.round(price*c5.f-price).toLocaleString()}원)</li><li style="display:none"> = <b>${Math.round(price*c5.f).toLocaleString()}원</b></li><li>가격을 그대로 두면 실제로는 ${nf((1-1/c5.f)*100,1)}% 깎아 준 것과 같아요.</li></ul></div>
    <div class="ins"><b class="h">🧓 고령화와 재활 수요</b>${o?`65세 이상이 <b>${nf(o.v,1)}%</b> (${o.y}년)${o10?`, 10년 전 ${nf(o10.v,1)}%보다 <b>+${nf(o.v-o10.v,1)}%p</b>`:''}.`:''}${pop&&o?` 약 <b>${nf(pop.v*o.v/100,0)}만 명</b>.`:''}
     <ul><li>${o&&o.v>=20?'초고령사회(20% 이상) — 관절·근력 재활, 낙상 예방 수요가 계속 커져요.':'고령사회 — 중장년 재활 수요가 커지는 중.'}</li>${le?`<li>기대수명 ${nf(le.v,1)}세 — "오래 건강하게" 관리 수요.</li>`:''}${hx?`<li>나라 의료비 = GDP의 ${nf(hx.v,1)}% (${hx.y}년).</li>`:''}</ul></div>
    <div class="ins"><b class="h">🏦 금리와 대출·예금</b>${rt?`기준금리 <b>${nf(rt.v,2)}%</b>`:''}${ld?` · 은행 대출 평균 <b>${nf(ld.v,2)}%</b> (${ld.y}년)`:''}.
-    <ul><li>장비·인테리어 대출 1,000만 원이면 1년 이자 약 <b>${ld?Math.round(1e7*ld.v/100).toLocaleString():'—'}원</b>.</li><li>금리가 내리면 회원 소비 여력이 늘고, 오르면 줄어드는 경향(과거 자료로 확인은 그래프 탭).</li></ul></div>
+    <ul><li>대출 ${won(loan)}이면 1년 이자 약 <b>${ld?Math.round(loan*ld.v/100).toLocaleString():'—'}원</b> (월 ${ld?Math.round(loan*ld.v/100/12).toLocaleString():'—'}원).</li>${rt&&ld?`<li>기준금리가 0.25%p 바뀌면 대출 이자도 비슷하게 움직인다고 보면 1년 약 <b>${Math.round(loan*0.0025).toLocaleString()}원</b> 차이.</li>`:''}<li>금리가 내리면 회원 소비 여력이 늘고, 오르면 줄어드는 경향(과거 자료로 확인은 그래프 탭).</li></ul></div>
    <div class="ins"><b class="h">👶 인구 변화</b>${tfr?`합계출산율 <b>${nf(tfr.v,2)}명</b> (${tfr.y}년, 유지 기준 2.1명)`:''}${pop?` · 인구 ${nf(pop.v,0)}만 명`:''}.
     <ul><li>젊은 회원 수는 줄고, 40대 이상 비중이 커지는 흐름.</li>${u?`<li>실업률 ${nf(u.v,1)}% — 낮으면 직장인 회원의 지출 여력이 안정적.</li>`:''}</ul></div>
-  </div><p class="meta" style="margin-top:10px">이 화면의 판단 문장은 숫자에 기대어 만든 일반적인 경향이에요. 실제 우리 센터 매출과의 관계는 데이터가 쌓이면 CRM 매출과 연결해 좁혀 갈 수 있어요.</p>`}
+  </div><p class="meta" style="margin-top:10px">이 화면의 판단 문장은 숫자에 기대어 만든 일반적인 경향이에요. 실제 우리 센터 매출과의 관계는 데이터가 쌓이면 CRM 매출과 연결해 좁혀 갈 수 있어요.</p>`;
+  const sv=()=>{localStorage.setItem('ec-center',JSON.stringify({price:+$('#cs-price').value||50000,loan:+$('#cs-loan').value||1e7}));center()};$('#cs-price').onchange=sv;$('#cs-loan').onchange=sv}
 
 function glossTab(){const m=$('#m');m.innerHTML=`<h1>용어 사전</h1><div class="meta">영어 약자마다 영어 풀네임 · 한국어 · 쉬운 설명. 각 화면 아래에도 그 화면에 나온 약자만 자동으로 보여요.</div><div class="glal" style="margin-top:10px">${glaU().map(glaI).join('')}</div>`}
 function srcTab(){const m=$('#m');const L=new Map();for(const x of I)for(let y=YMIN;y<=YMAX;y++){const r=val(x,y);if(r&&!L.has(r.src))L.set(r.src,x.n)}
