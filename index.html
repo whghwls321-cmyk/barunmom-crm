@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797483050"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797483201"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -872,6 +872,11 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 @media(max-width:760px){.snsc{flex-basis:100%}.snsf{grid-template-columns:1fr}}
 .snsup{border:2px solid #ff0033;background:#fff;color:#ff0033;font-weight:800;border-radius:10px;padding:0 14px;cursor:pointer;font-size:13px;white-space:nowrap}.snsup:hover{background:#ff0033;color:#fff}.snsup.ok{display:flex;align-items:center;border-color:#16a34a;color:#16a34a;cursor:default}
 .snsc>i.snsi-yt{border-radius:9px;background:#ff0033}.snsc>i.snsi-ig{border-radius:10px;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.snsc>i.snsi-nb{border-radius:8px;background:#03c75a}
+.cm3d{position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column}
+.cm3d-h{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #e3e8f0}
+.cm3d-h .meta{flex:1}
+#cm3-map{flex:1;min-height:0}
+.cm3pin{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -6186,6 +6191,22 @@ RENDER.predacc=async()=>{const b=document.getElementById('pa-b');if(!b)return;if
   <h3 style="margin:16px 0 6px">회원별</h3><div class="tbl"><table class="hrt"><thead><tr><th>회원</th><th class="num">피드백</th><th class="num">적중</th><th class="num">개인 보정</th><th>마지막 변경</th></tr></thead><tbody>${A.mem.map(m=>{const F=fb.filter(f=>f.mid===m.mid),r=F.length?Math.round(F.reduce((a,f)=>a+(f.v==='hit'?1:f.v==='meh'?.5:0),0)/F.length*100):null,l=m.log[m.log.length-1];return `<tr><td>${mn(m.mid)}</td><td class="num">${F.length}</td><td class="num">${r==null?'–':r+'%'}</td><td class="num">×${(+m.cal).toFixed(2)}</td><td><small>${l?esc(l.at+' '+l.ch):'-'}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">없음</td></tr>'}</tbody></table></div>
   <h3 style="margin:16px 0 6px">고친 이력 ${logs.length}건</h3><ul class="ixlog">${logs.map(l=>`<li><b>${esc(l.at||'')}</b> ${mn(l.mid)} · ${esc(l.ch||'')}<br><small>${esc(l.why||'')}</small></li>`).join('')||'<li class="meta">아직 고친 내역이 없어요.</li>'}</ul>
   <p class="meta">계산 방법: 종류별 피드백이 3건 이상이면 반응 시간 = 1 + 0.2×틀림비율 + 0.07×애매비율 − 0.1×맞음비율 (0.9~1.3배). 센터 전체 값은 절반만 개인 시간표에 섞어요. 근거: 선생님 피드백 기록(aifb)과 노션 일지 예측(pred).</p>`};
+/* v5j: 센터 지도 3D — MapLibre + OpenFreeMap(무료·키 없음), 건물 높이·기울기·회전 */
+function cm3dLoad(){return new Promise((ok,no)=>{if(window.maplibregl)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(c);
+  const s=document.createElement('script');s.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function cm3d(){const w=document.createElement('div');w.className='cm3d';w.innerHTML=`<div class="cm3d-h"><b>🏙 센터 지도 3D</b><span class="meta">마우스 오른쪽 버튼(또는 Ctrl+드래그)으로 기울이고 돌려요 · 점을 누르면 센터 정보</span><button type="button" class="sm" id="cm3-t">기울기 0°/60°</button><button type="button" id="cm3-x" aria-label="닫기">✕</button></div><div id="cm3-map"></div>`;document.body.appendChild(w);
+  const close=()=>{try{w._m&&w._m.remove()}catch(e){}w.remove();document.removeEventListener('keydown',esc3)};const esc3=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc3);w.querySelector('#cm3-x').onclick=close;
+  try{await cm3dLoad()}catch(e){w.querySelector('#cm3-map').innerHTML='<div class="lrempty">3D 지도를 불러오지 못했어요(인터넷 확인).</div>';return}
+  let c0=[126.8466,35.1897],z0=15;try{if(CM.map){const c=CM.map.getCenter();c0=[c.lng,c.lat];z0=Math.max(13,CM.map.getZoom())}}catch(e){}
+  const m=new maplibregl.Map({container:'cm3-map',style:'https://tiles.openfreemap.org/styles/liberty',center:c0,zoom:z0,pitch:60,bearing:-20,antialias:true,attributionControl:{compact:true}});w._m=m;
+  m.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+  m.on('load',()=>{const st=m.getStyle();const has3d=st.layers.some(l=>l.type==='fill-extrusion');
+    if(!has3d){const src=Object.keys(st.sources).find(k=>st.sources[k].type==='vector');if(src)m.addLayer({id:'bm-3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':'#c9d6ea','fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}})}
+    const L=cmList().filter(c=>c.lat);L.forEach(c=>{let s={tot:0};try{s=cmScore(c)}catch(e){}const col=s.tot>=70?'#0b8f5a':s.tot>=40?'#1f6bff':'#8a97ab';const el=document.createElement('div');el.className='cm3pin';el.style.background=col;el.title=c.name;
+      new maplibregl.Marker({element:el}).setLngLat([c.lng,c.lat]).setPopup(new maplibregl.Popup({offset:14}).setHTML(`<b>${esc(c.name)}</b><br><small>${esc(c.kind||'')} · ${esc(c.addr||'')}</small><br>종합 ${s.tot}${c.url?`<br><a href="${esc(c.url)}" target="_blank" rel="noopener">링크</a>`:''}`)).addTo(m)});
+    if(!CM.map&&L.length){const b=new maplibregl.LngLatBounds();L.forEach(c=>b.extend([c.lng,c.lat]));m.fitBounds(b,{padding:60,maxZoom:15,pitch:60})}});
+  w.querySelector('#cm3-t').onclick=()=>m.easeTo({pitch:m.getPitch()>10?0:60,duration:600})}
+{const _r=RENDER.cmap;RENDER.cmap=function(){const r=_r.apply(this,arguments);setTimeout(()=>{const mp=document.getElementById('cm-map');if(mp&&!document.getElementById('cm-3d')){mp.insertAdjacentHTML('beforebegin','<div class="row" style="justify-content:flex-end;margin:0 0 6px"><button type="button" class="sm" id="cm-3d">🏙 3D로 보기</button></div>');document.getElementById('cm-3d').onclick=cm3d}},60);return r}}
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
