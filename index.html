@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797471097"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797471963"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -682,6 +682,67 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .lr3sw{right:auto;left:10px;top:10px;bottom:auto}
 .lr3h{bottom:8px}
 @media(max-width:760px){.lr3w{flex:none!important;width:100%;height:440px}}
+/* ===== 다층 해석 ===== */
+.mlc{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);border-radius:999px;padding:1px 6px;margin:0 2px;text-decoration:none;white-space:nowrap;vertical-align:1px}
+.mlc i{font-style:normal;background:var(--c);color:#fff;border-radius:999px;padding:0 4px;font-size:9.5px}
+.mlcons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 12px}.mlcons>b{font-size:13px;color:#1b2a44;margin-right:4px}
+.mlcb{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #c7d0de;background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;font-size:12.5px}
+.mlcb i{font-style:normal;color:#8a97ab;font-weight:700}.mlcb em{font-style:normal;font-size:11px;color:#8a97ab}
+.mlcb.on{border:1.5px solid #0b8f5a;background:#f3fbf7}.mlcb.on i,.mlcb.on em{color:#0b8f5a}
+.mlwarn{background:#fff6e5;border:1px solid #ffd58a;color:#7a5200;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:10px}
+.mldisc{font-size:11.5px;color:#7a889e;background:#f6f8fb;border-radius:10px;padding:8px 12px;margin-top:12px}
+.mlrng,.mlpred,.mlout{border:1px solid #e1e9f6;border-radius:16px;padding:14px;margin-bottom:12px;background:linear-gradient(180deg,#fbfdff,#f4f8ff)}
+.mlrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.mlrh b{font-size:15px;color:#1b2a44}
+.mlz{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}.mlz.up{background:#e6f6ee;color:#0b8f5a}.mlz.keep{background:#eaf1ff;color:#1f6bff}.mlz.down{background:#fdecea;color:#e0322b}
+.mlconf{font-size:12px;color:#6b7a90}
+.mlbars{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.mlbar{display:grid;grid-template-columns:92px 1fr 110px;align-items:center;gap:10px}.mlbl{font-size:12.5px;color:#44536a;font-weight:600}.mlbar>b{font-size:13.5px;color:#1b2a44;text-align:right}
+.mltr{position:relative;height:14px;border-radius:8px;background:#e9eef6}.mltr i{position:absolute;top:0;bottom:0;border-radius:8px}
+.mltr .rule{background:repeating-linear-gradient(45deg,#c9d6ee,#c9d6ee 4px,#dbe5f6 4px,#dbe5f6 8px)}.mltr .me{background:linear-gradient(90deg,#1f6bff,#5b8def);top:2px;bottom:2px;box-shadow:0 2px 6px rgba(31,107,255,.35)}
+.mlwhy{margin:0 0 10px;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}.mlwhy li{font-size:12.5px;color:#2b3a52;line-height:1.5}
+.mlwhy li>span{display:inline-block;font-size:10.5px;font-weight:700;color:#6b7a90;background:#eef2f8;border-radius:6px;padding:1px 6px;margin-right:6px}.mlwhy li.lrn>span{color:#7c4dff;background:#f1ecff}
+.mlact{display:flex;gap:6px;flex-wrap:wrap}.mlact button{height:40px;border-radius:12px;padding:0 16px;font-weight:700}
+.mldec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;padding:10px 12px;border-radius:12px;background:#fff;border:1.5px solid #dfe6f2}.mldec span{color:#8a97ab;font-size:11.5px}
+.mldec.ok{border-color:#0b8f5a}.mldec.ok b{color:#0b8f5a}.mldec.mod{border-color:#7c4dff}.mldec.mod b{color:#7c4dff}.mldec.hold b{color:#8a97ab}
+.mlgrow{margin-top:10px;font-size:12.5px;color:#2b3a52;background:#fff;border-radius:12px;padding:10px 12px;border:1px dashed #d8c9ff}.mlgrow b{color:#7c4dff;margin-right:6px}.mlgrow span{display:block;font-size:11px;color:#8a97ab;margin-top:3px}
+.mlmid{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}.mlbody .lr3w{width:300px;flex:0 0 300px;height:470px}
+.mlregs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.mlregs button{border:1.5px solid #dfe6f2;background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;color:#44536a;cursor:pointer}
+.mlregs button.bad{border-color:#ffc9c5;color:#c0392b}.mlregs button i{font-style:normal;background:#e0322b;color:#fff;border-radius:999px;padding:0 5px;font-size:10px}
+.mlregs button[aria-pressed=true]{background:#1f6bff;border-color:#1f6bff;color:#fff}
+.mlsh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mlsh b{font-size:15px;color:#1f4fd6}.mlsh button{margin-left:auto}
+.mlstk{perspective:1200px;position:relative}
+.mly{border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff;border:1px solid #e3e9f4;box-shadow:0 6px 18px rgba(20,40,90,.06);transition:transform .45s cubic-bezier(.2,.8,.2,1),margin .45s,opacity .3s;transform-origin:50% 0}
+.mlstack:not(.open) .mly{transform:rotateX(38deg) translateZ(calc(var(--i)*-6px));margin-bottom:-26px}.mlstack:not(.open) .mly:hover{transform:rotateX(0) translateY(-4px);z-index:5;position:relative;margin-bottom:-26px}
+.mlstack:not(.open) .mlstk{padding-bottom:30px}
+.mly.m{border-left:5px solid #0b8f5a}.mly.i{border-left:5px dashed #7c4dff;background:linear-gradient(180deg,#fff,#faf8ff)}.mly.g{border-left:5px dotted #8a97ab;background:#fafbfd}
+.mlyh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}.mlyh b{font-size:13.5px;color:#1b2a44}.mlyh em{font-style:normal;font-size:11px;color:#8a97ab}
+.mlt{margin-left:auto;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px}.mlt.m{background:#e6f6ee;color:#0b8f5a}.mlt.i{background:#f1ecff;color:#7c4dff}.mlt.g{background:#eef2f8;color:#6b7a90}
+.mly ul{margin:0;padding-left:16px}.mly li{font-size:12.5px;line-height:1.55;color:#2b3a52;margin:2px 0}.mly li.lock{color:#8a97ab;list-style:"🔒 "}
+.mlpt{width:100%;border-collapse:collapse;font-size:12.5px}.mlpt th{font-size:11px;color:#8a97ab;text-align:left;padding:4px 6px}.mlpt td{padding:5px 6px;border-top:1px solid #eef2f8}
+.mlck{font-size:12px;padding:4px 8px;border-radius:8px;margin-top:4px}.mlck.hit{background:#e6f6ee;color:#0b6a44}.mlck.miss{background:#fdecea;color:#a8281f}
+.mlchips{display:flex;flex-wrap:wrap;gap:5px}.mlchips span{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}.mlchips .up{background:#e6f6ee;color:#0b6a44}.mlchips .dn{background:#fdecea;color:#a8281f}
+.mlrefs{margin:8px 0;font-size:12.5px}.mlrefs summary{cursor:pointer;font-weight:700;color:#1f4fd6}.mlrefs ol{padding-left:20px;margin:8px 0}.mlrefs li{margin:4px 0;line-height:1.5;color:#2b3a52}
+.mllv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mllv span{font-size:11.5px;color:#44536a}.mllv i,.mllvl{font-style:normal;background:var(--c);color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px;margin-right:4px}
+.mlsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}.mlsum div{background:#f4f8ff;border-radius:12px;padding:12px}.mlsum b{display:block;font-size:22px;color:#1f4fd6}.mlsum span{font-size:12px;color:#6b7a90}
+.mlcf{background:#f6f8fb;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:10px}.mlcf p{margin:4px 0}
+.mlprev{background:#eaf1ff;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}.mlprev b{color:#1f4fd6;margin-right:6px}.mlprev span{color:#6b7a90}
+.mlq{margin-bottom:14px}.mlq h4{margin:0 0 6px;font-size:13.5px;color:#1b2a44}.mlq h4 span{font-weight:500;font-size:11.5px;color:#8a97ab;margin-left:6px}
+.mlseg{display:flex;gap:6px;flex-wrap:wrap}.mlseg button{height:38px;padding:0 16px;border-radius:12px;border:1.5px solid #dfe6f2;background:#fff;font-weight:700;color:#44536a;cursor:pointer}
+.mlseg button[aria-pressed=true]{background:#1f6bff;border-color:#1f6bff;color:#fff}.mlseg .up1[aria-pressed=true]{background:#f08a24;border-color:#f08a24}.mlseg .up3[aria-pressed=true]{background:#e0322b;border-color:#e0322b}.mlseg .same[aria-pressed=true]{background:#0b8f5a;border-color:#0b8f5a}
+.mlload{font-size:13px;color:#44536a}.mlload b{font-size:20px;color:#1f4fd6;margin-right:6px}
+@media(max-width:760px){.mlmid{flex-direction:column}.mlbody,.mlbody .lr3w{width:100%;flex:none}.mlbar{grid-template-columns:70px 1fr 84px}.mlsum{grid-template-columns:1fr 1fr}}
+/* 다학제 가설 */
+.mxtop{background:linear-gradient(135deg,#f4f8ff,#f6f1ff);border:1px solid #e1e3fb;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:12.5px;color:#44536a;line-height:1.6}.mxtop>b{display:block;font-size:15px;color:#1b2a44;margin-bottom:2px}
+.mxc{border:1px solid #e3e9f4;border-radius:16px;padding:14px;margin-bottom:10px;background:#fff;box-shadow:0 4px 14px rgba(20,40,90,.05)}
+.mxc.red{border:1.5px solid #f3b2ad;background:linear-gradient(180deg,#fff,#fff7f6)}.mxc.d-아님{opacity:.55}
+.mxh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mxh b{font-size:14.5px;color:#1b2a44}
+.mxa{font-size:11px;font-weight:700;color:#7c4dff;background:#f1ecff;border-radius:6px;padding:2px 8px}.mxc.red .mxa{color:#fff;background:#e0322b}
+.mxsc{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:160px}.mxsc i{display:block;height:8px;border-radius:6px;background:linear-gradient(90deg,#9ab6ff,#1f6bff);flex:none}.mxc.red .mxsc i{background:linear-gradient(90deg,#f6a39d,#e0322b)}
+.mxsc{background:none}.mxsc span{font-size:12px;font-weight:700;color:#1f4fd6;white-space:nowrap}.mxsc{position:relative}.mxsc::before{content:"";position:absolute;left:0;width:100px;height:8px;border-radius:6px;background:#eef2f8;z-index:0}.mxsc i{position:relative;z-index:1;max-width:100px}
+.mxwhy,.mxhits,.mxref,.mxdept{font-size:12.5px;color:#2b3a52;line-height:1.55;margin-top:6px}.mxwhy b,.mxhits b,.mxref b,.mxdept b{color:#1b2a44;margin-right:6px;font-size:12px}
+.mxhits ul{margin:4px 0 0;padding-left:16px}.mxhits li span{font-size:10.5px;color:#6b7a90;background:#eef2f8;border-radius:5px;padding:0 5px;margin-right:6px}.mxhits mark{background:#fff1b8;border-radius:3px;padding:0 2px}
+.mxref a,.mxdept a{color:#1f6bff;font-size:12px}
+.mxact{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px}.mxact button[aria-pressed=true]{background:#1f6bff;color:#fff;border-color:#1f6bff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4548,8 +4609,10 @@ function lrSpark(series,yMax,unit){/* series [{n,c,pts:[[d,v]]}] */const all=ser
 const LR_C=['#1f6bff','#e0322b','#22a06b','#f0a020','#8e24aa','#039be5','#e67c73','#616161'];
 let lrView='list';
 function lrTab(mid){const L=lrOf(mid);
-  const head=`<div class="lrhead"><div class="seg"><button class="sm" data-lrv="list" aria-pressed="${lrView==='list'}">기록 목록</button><button class="sm" data-lrv="chart" aria-pressed="${lrView==='chart'}">변화 그래프</button></div><button class="pri" data-lrnew="${esc(mid)}">＋ 오늘 레슨 기록</button></div>`;
+  const head=`<div class="lrhead"><div class="seg"><button class="sm" data-lrv="list" aria-pressed="${lrView==='list'}">기록 목록</button><button class="sm" data-lrv="chart" aria-pressed="${lrView==='chart'}">변화 그래프</button><button class="sm" data-lrv="ml" aria-pressed="${lrView==='ml'}">다층 해석 · 다음 범위</button><button class="sm" data-lrv="mx" aria-pressed="${lrView==='mx'}">다학제 가설</button></div><button class="pri" data-lrnew="${esc(mid)}">＋ 오늘 레슨 기록</button></div>`;
   const stN=lrCfg().stg,lastS=L.find(([,r])=>r.stg!==''&&r.stg!=null);const stHead=lastS?`<div class="lrstgcard"><div class="lrstgh"><b>학습 단계</b><span>${esc(stN[+lastS[1].stg]||'')} · ${esc((lastS[1].date||'').slice(5).replace('-','/'))} 기준</span></div>${lrStgBar(lastS[1].stg,stN)}</div>`:'';
+  if(lrView==='ml'&&typeof mlView==='function')return head+mlView(mid);
+  if(lrView==='mx'&&typeof mxView==='function')return head+mxView(mid);
   if(!L.length)return head+`<div class="lrempty"><b>아직 레슨 기록이 없어요.</b><span>통증(VAS), 관절 가동범위(ROM), 근력(MMT), 오늘 한 운동과 RPE를 남기면 다음 레슨 때 그대로 불러와요.</span></div>`;
   if(lrView==='chart'){const rs=[...L].reverse().map(x=>x[1]);
     const parts=[...new Set(rs.flatMap(r=>(r.vas||[]).map(v=>v.p)))].slice(0,8);
@@ -4596,7 +4659,7 @@ function lrRomLive(el,p){const c=el.closest('.lrrc');if(!c)return;const K=c.data
 function lrPrevV(kind,k,side){const p=LR.prev;if(!p)return'';const x=(p[kind]||[]).find(y=>y.k===k);if(!x)return'';const v=x[side];return v===''||v==null?'':v}
 function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.getElementById('lrw');if(!w)return;
   const romMap=Object.fromEntries((r.rom||[]).map(x=>[x.k,x])),mmtMap=Object.fromEntries((r.mmt||[]).map(x=>[x.k,x]));
-  const tabs=[['vas','통증 VAS',(r.vas||[]).length],['rom','관절 ROM',(r.rom||[]).filter(x=>[x.r,x.l].some(v=>v!==''&&v!=null)).length],['mmt','근력 MMT',(r.mmt||[]).filter(x=>x.r||x.l).length],['ex','오늘 운동 · RPE',(r.ex||[]).filter(e=>e.n).length],['media','사진·영상·메모',(r.media||[]).length]];
+  const tabs=[['vas','통증 VAS',(r.vas||[]).length],['rom','관절 ROM',(r.rom||[]).filter(x=>[x.r,x.l].some(v=>v!==''&&v!=null)).length],['mmt','근력 MMT',(r.mmt||[]).filter(x=>x.r||x.l).length],['ex','오늘 운동 · RPE',(r.ex||[]).filter(e=>e.n).length],['load','부하 · 통증 반응',[r.nd,r.srpe].filter(v=>v!==''&&v!=null).length],['media','사진·영상·메모',(r.media||[]).length]];
   let body='';
   if(LR.tab==='vas')body=`<div class="lrvas">${typeof lr3dOn==='function'&&lr3dOn()?lr3dHtml():lrBody(r.vas)+'<button type="button" class="sm lr3back" data-lr3d>3D 몸으로</button>'}<div class="grow"><p class="lrhint">몸을 끌어서 돌리고 아픈 곳의 점을 누른 뒤, 0~10 중 회원이 말한 점수를 눌러 주세요. 여러 곳을 골라도 돼요. 앞에서 볼 때 그림의 왼쪽이 회원의 <b>오른쪽(R)</b>이에요.</p>
     ${(r.vas||[]).length?(r.vas||[]).map((v,i)=>{const pv=prev&&(prev.vas||[]).find(x=>x.p===v.p);return `<div class="lrvrow"><div class="lrvn"><b>${esc(LR_PN[v.p]||v.p)}</b>${pv?`<span>직전 ${esc(pv.s)}</span>${lrTr(v.s,pv.s,1)}`:''}</div><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-lrvs="${i}|${n}" aria-pressed="${+v.s===n}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lrvd="${i}" aria-label="빼기">×</button></div>`}).join(''):'<div class="lrempty sm">아직 고른 부위가 없어요.</div>'}</div></div>`;
@@ -4626,6 +4689,7 @@ function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.g
       <div class="lrexm"><label>세트<input type="number" inputmode="numeric" data-lre="${i}|s" value="${esc(e.s??'')}"><span class="lrstp"><button type="button" data-lrsp="${i}|s|-1">−</button><button type="button" data-lrsp="${i}|s|1">＋</button></span></label><label>횟수<input type="number" inputmode="numeric" data-lre="${i}|c" value="${esc(e.c??'')}"><span class="lrstp"><button type="button" data-lrsp="${i}|c|-1">−</button><button type="button" data-lrsp="${i}|c|1">＋</button></span></label><label>무게 kg<input type="number" inputmode="decimal" data-lre="${i}|kg" value="${esc(e.kg??'')}"><span class="lrstp"><button type="button" data-lrsp="${i}|kg|-2.5">−</button><button type="button" data-lrsp="${i}|kg|2.5">＋</button></span></label></div>
       <div class="lrrpe"><span>RPE</span>${[...Array(11)].map((_,n)=>`<button type="button" data-lrrp="${i}|${n}" aria-pressed="${e.rpe!==''&&e.rpe!=null&&+e.rpe===n}" style="--c:${n>=9?'#e0322b':n>=7?'#f08a24':n>=4?'#1f6bff':'#22a06b'}">${n}</button>`).join('')}</div><div class="lrmv2"><button type="button" data-lrmv="${i}|-1" aria-label="위로" ${i?'':'disabled'}>▲</button><button type="button" data-lrmv="${i}|1" aria-label="아래로" ${i<(r.ex||[]).length-1?'':'disabled'}>▼</button></div><button type="button" class="lrx" data-lred2="${i}" aria-label="빼기">×</button></div>`).join('')||'<div class="lrempty sm">아직 추가한 운동이 없어요.</div>'}</div>
     <button type="button" class="lradd" data-lradd>＋ 운동 직접 추가</button>`}
+  if(LR.tab==='load'&&typeof mlLoadTab==='function')body=mlLoadTab(r);
   if(LR.tab==='media'){body=`<label class="lrlab">레슨 메모<textarea id="lr-note" rows="4" placeholder="오늘 레슨에서 본 것, 다음에 할 것">${esc(r.note||'')}</textarea></label>
     <div class="lrmed">${(r.media||[]).map((x,i)=>`<div class="lrmi">${x.t==='link'?`<a href="${esc(x.u)}" target="_blank" rel="noopener" class="lrlink"><b>${esc(x.title||lrHost(x.u))}</b><span>${esc(lrHost(x.u))}</span></a>`:`<div class="lrth" data-lrpath="${esc(x.p)}" data-lrt="${esc(x.t)}">${x.t==='video'?'▶ 영상':'사진'} 불러오는 중…</div>`}<button type="button" class="lrx" data-lrmd="${i}" aria-label="빼기">×</button></div>`).join('')}</div>
     <div class="lrup"><label class="lrbtn">📷 사진·영상 올리기<input type="file" id="lr-file" accept="image/*,video/*" multiple hidden></label><div class="lrlinkin"><input id="lr-url" placeholder="노션·구글 드라이브·유튜브 공유 링크 붙여넣기"><button type="button" class="sm" id="lr-addurl">링크 추가</button></div></div>
@@ -4691,7 +4755,7 @@ function lrCollect(){if(!LR)return;const w=document.getElementById('lrw');if(!w)
   const dt=document.getElementById('lr-date'),sf=document.getElementById('lr-staff'),nt=document.getElementById('lr-note');if(dt)LR.r.date=dt.value||today();if(sf)LR.r.staff=sf.value;if(nt)LR.r.note=nt.value;
   w.querySelectorAll('[data-lre]').forEach(i=>{const[ix,f]=i.dataset.lre.split('|');const e2=LR.r.ex[+ix];if(e2)e2[f]=f==='n'?i.value.trim():(i.value===''?'':+i.value)})}
 function lrSave(){lrCollect();const r=LR.r;r.ex=(r.ex||[]).filter(e=>e.n);r.rom=(r.rom||[]).filter(x=>['r','l','rp','lp'].some(s=>x[s]!==''&&x[s]!=null));r.mmt=(r.mmt||[]).filter(x=>x.r||x.l);
-  const id=LR.rid||LR.r0id||LR.rid0||uid();delete r.from;r.at=r.at||Date.now();r.upd=Date.now();r.by=r.by||meId;put('lrec',id,r);
+  const id=LR.rid||LR.r0id||LR.rid0||uid();delete r.from;r.at=r.at||Date.now();if(typeof mlPredict==='function'){try{r.pred=mlPredict(r)}catch(e){}}r.upd=Date.now();r.by=r.by||meId;put('lrec',id,r);
   const mid=r.mid;LR=null;close();toast('레슨 기록을 저장했어요.');if(typeof openMember==='function'){openMember(mid);setTimeout(()=>{mTab='lrec';drawMember()},30)}}
 function lrCfgEdit(){const c=lrCfg();lrCollect();const keep=LR;
   modal(`<h2>평가 항목 편집</h2><p class="note">한 줄에 하나씩 써 주세요. 바꾸면 다음 기록부터 적용돼요.</p>
@@ -4925,18 +4989,18 @@ const B3_SPH=(()=>{const o=[];B3_SEG.forEach(([a,b,r1,r2],gi)=>{r2=r2||r1;const 
   for(let i=0;i<=n;i++){const t=i/n;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,r1+(r2-r1)*t,gi])}});return o})();
 let LR3={yaw:0,pitch:-.08,zoom:1,spin:false};
 const lr3dOn=()=>localStorage.getItem('bm-vas2d')!=='1';
-function lr3dHtml(){return `<div class="lr3w"><canvas id="lr3c" aria-label="돌려 볼 수 있는 몸 그림"></canvas><div class="lr3tip" id="lr3tip"></div>
+function lr3dHtml(cid,noSw){return `<div class="lr3w"><canvas id="${cid||'lr3c'}" aria-label="돌려 볼 수 있는 몸 그림"></canvas><div class="lr3tip" id="lr3tip"></div>
   <div class="lr3v">${[['앞',0],['뒤',Math.PI],['오른쪽',Math.PI/2],['왼쪽',-Math.PI/2]].map(([l,a])=>`<button type="button" data-lr3v="${a}">${l}</button>`).join('')}<button type="button" data-lr3s aria-pressed="${LR3.spin}">↻</button></div>
   <div class="lr3z"><button type="button" data-lr3z="1.2" aria-label="확대">＋</button><button type="button" data-lr3z="0.83" aria-label="축소">−</button><button type="button" data-lr3z="0" aria-label="원래 크기">⤢</button></div>
-  <div class="lr3h">끌어서 돌리기 · 휠/두 손가락으로 확대 · 점을 눌러 선택</div><button type="button" class="lr3sw" data-lr2d>2D 그림으로</button></div>`}
-function lr3dInit(){const cv=document.getElementById('lr3c');if(!cv)return;const ctx=cv.getContext('2d');let W=0,H=0,dpr=Math.max(1,window.devicePixelRatio||1),hover=null,raf=0;
+  <div class="lr3h">끌어서 돌리기 · 휠/두 손가락으로 확대 · 점을 눌러 선택</div>${noSw?'':'<button type="button" class="lr3sw" data-lr2d>2D 그림으로</button>'}</div>`}
+function lr3dInit(cid,getSel,onPick,colorOf){const cv=document.getElementById(cid||'lr3c');if(!cv)return;const ctx=cv.getContext('2d');let W=0,H=0,dpr=Math.max(1,window.devicePixelRatio||1),hover=null,raf=0;
   const size=()=>{const b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
-  const sel=()=>Object.fromEntries((LR.r.vas||[]).map(v=>[v.p,v.s]));
+  const sel=getSel||(()=>Object.fromEntries((LR.r.vas||[]).map(v=>[v.p,v.s])));const cOf=colorOf||(v=>lrVc(+v));
   const rot=(p)=>{const cy=Math.cos(LR3.yaw),sy=Math.sin(LR3.yaw),cp=Math.cos(LR3.pitch),sp=Math.sin(LR3.pitch);const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1]-85;return[x,y*cp-z*sp,y*sp+z*cp]};
   const sc=()=>Math.min(W/72,H/215)*LR3.zoom;
   const proj=q=>{const s=sc();return[W/2+q[0]*s,H/2-6-q[1]*s,s]};
   let pts=[];
-  const draw=()=>{if(!cv.isConnected)return;ctx.clearRect(0,0,W,H);const s=sc();
+  const draw=()=>{if(!cv.isConnected)return;{const b=cv.getBoundingClientRect();if(Math.abs(b.width-W)>1||Math.abs(b.height-H)>1)size()}ctx.clearRect(0,0,W,H);const s=sc();
     const g=ctx.createRadialGradient(W/2,H*.55,10,W/2,H*.55,Math.max(W,H)*.7);g.addColorStop(0,'#f7faff');g.addColorStop(1,'#e9f0fb');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     /* 바닥 그림자 */const fl=proj(rot([0,0,0]));ctx.fillStyle='rgba(31,60,120,.08)';ctx.beginPath();ctx.ellipse(fl[0],fl[1]+4,22*s,6*s*Math.max(.25,Math.abs(Math.cos(LR3.pitch+1.2))),0,0,Math.PI*2);ctx.fill();
     const G={};B3_SPH.forEach(p=>{const q=rot(p);(G[p[4]]=G[p[4]]||[]).push([q,p[3]])});
@@ -4946,7 +5010,7 @@ function lr3dInit(){const cv=document.getElementById('lr3c');if(!cv)return;const
     const S0=sel();pts=[];
     B3_PT.forEach(([k,p,n])=>{const q=rot(p),nz=rot([n[0],n[1]+85,n[2]])[2];if(nz<.12)return;const[x,y]=proj(q);const on=S0[k]!=null;const r=Math.max(5,Math.min(13,(on?7.5:5.5)*Math.sqrt(LR3.zoom)));pts.push([k,x,y,r]);
       ctx.globalAlpha=Math.min(1,.35+nz);ctx.beginPath();ctx.arc(x,y,r+(hover===k?2:0),0,Math.PI*2);
-      if(on){ctx.fillStyle=lrVc(+S0[k]);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#fff';ctx.font=`700 ${Math.round(r*1.25)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(S0[k],x,y+.5)}
+      if(on){ctx.fillStyle=cOf(S0[k]);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#fff';ctx.font=`700 ${Math.round(r*1.25)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(S0[k]).slice(0,2),x,y+.5)}
       else{ctx.fillStyle=hover===k?'#1f6bff':'rgba(255,255,255,.92)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1f6bff';ctx.stroke()}ctx.globalAlpha=1});
     if(LR3.spin){LR3.yaw+=.006;raf=requestAnimationFrame(draw)}};
   const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
@@ -4958,7 +5022,7 @@ function lr3dInit(){const cv=document.getElementById('lr3c');if(!cv)return;const
     if(P.size===2){const[a,c]=[...P.values()];const d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(pinch0)LR3.zoom=Math.max(.6,Math.min(4,z0*d/pinch0));moved=99;redraw();return}
     const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){LR3.yaw+=dx*.012;LR3.pitch=Math.max(-.6,Math.min(.6,LR3.pitch+dy*.006));cv.style.cursor='grabbing';redraw()}};
   cv.onpointerup=cv.onpointercancel=e=>{const b=cv.getBoundingClientRect();const was=P.size;P.delete(e.pointerId);if(P.size<2)pinch0=0;cv.style.cursor=hover?'pointer':'grab';
-    if(was===1&&moved<=4&&e.type==='pointerup'){const k=hit(e.clientX-b.left,e.clientY-b.top);if(k){const a=LR.r.vas=LR.r.vas||[];const i=a.findIndex(v=>v.p===k);if(i<0)a.push({p:k,s:5});else a.splice(i,1);lrDraw()}}};
+    if(was===1&&moved<=4&&e.type==='pointerup'){const k=hit(e.clientX-b.left,e.clientY-b.top);if(k){if(onPick)return onPick(k);const a=LR.r.vas=LR.r.vas||[];const i=a.findIndex(v=>v.p===k);if(i<0)a.push({p:k,s:5});else a.splice(i,1);lrDraw()}}};
   cv.onpointerleave=()=>{hover=null;const tp=document.getElementById('lr3tip');if(tp)tp.style.opacity=0;redraw()};
   cv.addEventListener('wheel',e=>{e.preventDefault();LR3.zoom=Math.max(.6,Math.min(4,LR3.zoom*(e.deltaY<0?1.1:1/1.1)));redraw()},{passive:false});
   const w=cv.closest('.lr3w');
@@ -4966,10 +5030,252 @@ function lr3dInit(){const cv=document.getElementById('lr3c');if(!cv)return;const
     const an=now=>{const k=Math.min(1,(now-st)/350),e2=1-Math.pow(1-k,3);LR3.yaw=from+d*e2;LR3.pitch=LR3.pitch*(1-e2)+(-.08)*e2;draw();if(k<1)requestAnimationFrame(an)};requestAnimationFrame(an)});
   const sp=w.querySelector('[data-lr3s]');sp.onclick=()=>{LR3.spin=!LR3.spin;sp.setAttribute('aria-pressed',LR3.spin);redraw()};
   w.querySelectorAll('[data-lr3z]').forEach(b=>b.onclick=()=>{const z=+b.dataset.lr3z;LR3.zoom=z?Math.max(.6,Math.min(4,LR3.zoom*z)):1;redraw()});
-  w.querySelector('[data-lr2d]').onclick=()=>{localStorage.setItem('bm-vas2d','1');lrDraw()};
-  size();draw();
+  const sw=w.querySelector('[data-lr2d]');if(sw)sw.onclick=()=>{localStorage.setItem('bm-vas2d','1');lrDraw()};
+  size();draw();setTimeout(draw,120);setTimeout(draw,500);
   if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!cv.isConnected)return ro.disconnect();size();draw()});ro.observe(cv)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lr3d]');if(!b)return;localStorage.removeItem('bm-vas2d');lrDraw()});
+/* ===== 다층 해석 · 함께 정하는 다음 운동 범위 · 예측과 검증 · 동의 · 연구용 익명 내보내기 =====
+   원칙: 측정값과 추론을 나눠 보여 주고, 추론에는 실제 확인한 논문과 근거 수준을 붙인다. 의료 진단이 아니다. */
+const ML_REF={
+ F2001:['Foster 외, 2001','A new approach to monitoring exercise training. J Strength Cond Res 2001;15(1):109–115.','B','https://pubmed.ncbi.nlm.nih.gov/11708692/'],
+ H2017:['Haddad 외, 2017','Session-RPE Method for Training Load Monitoring: Validity, Ecological Usefulness, and Influencing Factors. Front Neurosci 2017.','R','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5673663/'],
+ G2016:['Gabbett, 2016','The training—injury prevention paradox: should athletes be training smarter and harder? Br J Sports Med 2016;50(5):273–280.','R','https://pmc.ncbi.nlm.nih.gov/articles/PMC4789704'],
+ I2020:['Impellizzeri 외, 2020','Training Load and Its Role in Injury Prevention, Part 2: Conceptual and Methodologic Pitfalls. J Athl Train 2020.','R','https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938'],
+ S2007:['Silbernagel 외, 2007','Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. Am J Sports Med 2007.','B','https://search.pedro.org.au/search-results/record-detail/18389'],
+ N2012:['Naugle 외, 2012','A meta-analytic review of the hypoalgesic effects of exercise. J Pain 2012.','A','https://pmc.ncbi.nlm.nih.gov/articles/PMC3578581'],
+ R2015:['Rio 외, 2015','Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy. Br J Sports Med 2015.','C','https://pubmed.ncbi.nlm.nih.gov/25979840/'],
+ O2008:['Ostelo 외, 2008','Interpreting change scores for pain and functional status in low back pain: towards international consensus regarding minimal important change. Spine 2008.','R','https://research.vu.nl/en/publications/interpreting-change-scores-for-pain-and-functional-status-in-low-/'],
+ A2021:['Afonso 외, 2021','Strength Training versus Stretching for Improving Range of Motion: A Systematic Review and Meta-Analysis. Healthcare 2021.','A','https://pubmed.ncbi.nlm.nih.gov/33917036/'],
+ W2010:['Weppler · Magnusson, 2010','Increasing muscle extensibility: a matter of increasing length or modifying sensation? Phys Ther 2010.','R','https://academic.oup.com/ptj/article/90/3/438/2737895'],
+ F2007:['Folland · Williams, 2007','The adaptations to strength training: morphological and neurological contributions to increased strength. Sports Med 2007.','R','https://pubmed.ncbi.nlm.nih.gov/17241104/'],
+ M2019:['Magnusson · Kjaer, 2019','The impact of loading, unloading, ageing and injury on the human tendon. J Physiol 2019.','R','https://pmc.ncbi.nlm.nih.gov/articles/PMC6395417'],
+ W2011:['Woolf, 2011','Central sensitization: implications for the diagnosis and treatment of pain. Pain 2011.','R','https://pmc.ncbi.nlm.nih.gov/articles/3268359'],
+ G2011:['Gleeson 외, 2011','The anti-inflammatory effects of exercise: mechanisms and implications for the prevention and treatment of disease. Nat Rev Immunol 2011.','R','https://www.pubmed.gov/21818123/'],
+ P2005:['Petersen · Pedersen, 2005','The anti-inflammatory effect of exercise. J Appl Physiol 2005.','R','https://pubmed.ncbi.nlm.nih.gov/15772055/'],
+ B2001:['Bodine 외, 2001','Akt/mTOR pathway is a crucial regulator of skeletal muscle hypertrophy and can prevent muscle atrophy in vivo. Nat Cell Biol 2001.','C','https://www.nature.com/articles/ncb1101-1014'],
+ E2013:['Egan · Zierath, 2013','Exercise metabolism and the molecular regulation of skeletal muscle adaptation. Cell Metab 2013;17(2):162–184.','R',''],
+ BR2001:['Bouchard · Rankinen, 2001','Individual differences in response to regular physical activity. Med Sci Sports Exerc 2001.','R','https://pubmed.ncbi.nlm.nih.gov/11427769/'],
+ BA2012:['Barrès 외, 2012','Acute exercise remodels promoter methylation in human skeletal muscle. Cell Metab 2012.','C','https://www.ipmc.cnrs.fr/en/publication/acute-exercise-remodels-promoter-methylation-in-human-skeletal-muscle/'],
+ WL2016:['Wulf · Lewthwaite, 2016','Optimizing performance through intrinsic motivation and attention for learning: The OPTIMAL theory of motor learning. Psychon Bull Rev 2016.','R','https://pubmed.ncbi.nlm.nih.gov/26833314/']};
+const ML_LV={A:['A','체계적 문헌고찰·메타분석','#0b8f5a'],B:['B','임상시험·검증 연구','#1f6bff'],C:['C','소규모·동물·기전 연구','#f08a24'],R:['R','리뷰·이론·합의','#7c4dff']};
+const ML_DISC='이 화면은 운동 지도를 돕는 참고 정보예요. 의료 진단이나 치료가 아니에요. 통증이 심해지거나 저림·힘 빠짐·밤 통증이 있으면 의료진에게 먼저 확인받도록 안내해 주세요.';
+const mlCfg=()=>({pain:3,minDef:50,...((S.settings||{}).ml||{})});
+const mlCite=ids=>ids.map(id=>{const r=ML_REF[id];if(!r)return'';const l=ML_LV[r[2]];return `<a class="mlc" href="${esc(r[3]||'#mlrefs')}" ${r[3]?'target="_blank" rel="noopener"':''} title="${esc(r[1])}" style="--c:${l[2]}">${esc(r[0])}<i>${l[0]}</i></a>`}).join('');
+const mlNum=v=>v===''||v==null||isNaN(+v)?null:+v;
+const mlAvg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const mlMed=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const mlQ=(a,q)=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),i=(b.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return b[lo]+(b[hi]-b[lo])*(i-lo)};
+const mlD=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+/* 세션 부하 = 세션 RPE × 시간(분) (Foster 2001) */
+function mlRpe(r){const s=mlNum(r.srpe);if(s!=null)return s;const a=(r.ex||[]).map(e=>mlNum(e.rpe)).filter(v=>v!=null);return a.length?Math.max(...a):null}
+function mlLoad(r){const p=mlRpe(r);return p==null?null:Math.round(p*(mlNum(r.min)||mlCfg().minDef))}
+function mlPmax(r){const p=mlNum(r.pmax);if(p!=null)return p;const a=(r.vas||[]).map(v=>mlNum(v.s)).filter(v=>v!=null);return a.length?Math.max(...a):null}
+/* 결과 판정(통증 모니터링 모델, Silbernagel 2007): 다음 날 아침 통증이 원래대로면 좋음 */
+function mlOutcome(next){if(!next)return null;const c=mlCfg();const p=mlPmax(next);if(next.nd==='up3'||(p!=null&&p>c.pain+2))return 'bad';if(next.nd==='up1'||(p!=null&&p>c.pain))return 'warn';if(next.nd==='same'||p!=null)return 'good';return null}
+function mlHist(mid){return lrOf(mid).slice().reverse().map(([id,r])=>({id,r,load:mlLoad(r),rpe:mlRpe(r)}))}
+/* ---- 다음 운동 범위: 규칙 범위 ∩ 회원 개인 데이터로 좁힌 범위 ---- */
+function mlRange(mid){const H=mlHist(mid),c=mlCfg();if(!H.length)return null;const last=H[H.length-1],r=last.r,pm=mlPmax(r),why=[];let zone,lr,rr,gap;
+  const t=r.date||today(),ac=H.filter(h=>h.load!=null&&mlD(h.r.date,t)<7).reduce((s,h)=>s+h.load,0),ch4=H.filter(h=>h.load!=null&&mlD(h.r.date,t)<28).reduce((s,h)=>s+h.load,0)/4,ratio=ch4>0?ac/ch4:null;
+  const lp=last.rpe??5;
+  if(r.nd==='up3'||(pm!=null&&pm>c.pain+2)){zone='down';lr=[.6,.85];rr=[Math.max(1,lp-3),Math.max(2,lp-1)];gap=[72,120];why.push({t:`${r.nd==='up3'?'지난 수업 다음 날 통증이 많이 심해졌어요':'운동 중 통증이 '+pm+'점으로 기준('+c.pain+'점)보다 높았어요'} → 부하를 줄이는 범위`,c:['S2007'],m:1})}
+  else if(r.nd==='up1'||(pm!=null&&pm>c.pain)){zone='keep';lr=[.85,1];rr=[Math.max(1,lp-1),lp];gap=[48,96];why.push({t:'통증이 기준을 조금 넘었거나 다음 날 조금 심해졌어요 → 올리지 않고 유지하는 범위',c:['S2007'],m:1})}
+  else if(ratio!=null&&ratio>1.3){zone='keep';lr=[.85,1];rr=[Math.max(1,lp-1),lp];gap=[48,72];why.push({t:`최근 1주 부하가 4주 평균의 ${ratio.toFixed(2)}배예요 → 급하게 늘린 편이라 유지`,c:['G2016','I2020'],m:1})}
+  else{zone='up';lr=[1,1.1];rr=[lp,Math.min(9,lp+1)];gap=lp>=8?[48,72]:[24,72];why.push({t:'통증이 기준 안이고 다음 날 원래대로예요 → 조금 올려도 되는 범위',c:['S2007'],m:1});if(ratio!=null)why.push({t:`최근 1주 부하 / 4주 평균 = ${ratio.toFixed(2)} (참고용, 이 비율만으로 판단하지 않아요)`,c:['G2016','I2020'],m:1})}
+  if(last.load==null)why.push({t:'지난 수업 RPE가 없어 부하는 계산하지 못했어요. 수업 시간과 세션 RPE를 넣으면 범위가 생겨요.',c:['F2001'],m:0});
+  /* 개인 학습: 이전 결정과 실제 결과로 범위를 좁힌다 */
+  const good=[],bad=[],gR=[],gGap=[];for(let i=1;i<H.length;i++){const a=H[i-1],b=H[i];const oc=i+1<H.length?mlOutcome(H[i+1].r):null;if(!oc)continue;
+    if(a.load&&b.load){const q=b.load/a.load;(oc==='good'?good:oc==='bad'?bad:[]).push(q)}if(oc==='good'){if(b.rpe!=null)gR.push(b.rpe);gGap.push(mlD(a.r.date,b.r.date)*24)}}
+  let conf='낮음',n=good.length;const rule={lr:[...lr],rr:[...rr],gap:[...gap]};
+  if(n>=3){const m=mlMed(good),sp=Math.max(.03,.15/Math.sqrt(n));const pl=[m-sp,m+sp];const L=[Math.max(lr[0],pl[0]),Math.min(lr[1],pl[1])];if(L[0]<L[1]){lr=L;why.push({t:`이 회원은 좋은 결과가 난 ${n}번의 부하 변화(중앙값 ×${m.toFixed(2)})를 보고 범위를 좁혔어요`,c:[],m:2})}
+    else why.push({t:'회원 데이터와 규칙 범위가 맞지 않아 규칙 범위를 그대로 썼어요. 선생님 판단이 특히 중요해요.',c:[],m:2})}
+  if(bad.length){const b=Math.min(...bad)-.02;if(b>lr[0]){lr=[lr[0],Math.min(lr[1],b)];why.push({t:`이전에 ×${Math.min(...bad).toFixed(2)}로 올렸을 때 통증이 심해진 적이 있어 상한을 낮췄어요`,c:[],m:2})}}
+  if(gR.length>=3){const R2=[Math.round(mlQ(gR,.25)),Math.round(mlQ(gR,.75))];const L=[Math.max(rr[0],R2[0]),Math.min(rr[1],R2[1])];if(L[0]<=L[1])rr=L}
+  if(gGap.length>=3){const G=[Math.round(mlQ(gGap,.25)),Math.round(mlQ(gGap,.75))];const L=[Math.max(gap[0],G[0]),Math.min(gap[1],G[1])];if(L[0]<L[1])gap=L}
+  conf=n>=8?'높음':n>=3?'보통':'낮음';
+  return{zone,rule,lr,rr,gap,load:last.load,ld:last.load?[Math.round(last.load*lr[0]),Math.round(last.load*lr[1])]:null,ratio,why,conf,n,from:last.id,date:t}}
+/* ---- 선생님 결정의 결과(같이 성장) ---- */
+function mlDecStats(mid){const H=mlHist(mid);let tot=0,asis=0,inR=0,goodA=0,goodM=0,nA=0,nM=0;
+  H.forEach((h,i)=>{const d=h.r.plan&&h.r.plan.dec;if(!d||d.st==='보류')return;tot++;if(d.st==='승인')asis++;const nx=H[i+1],oc=nx?mlOutcome(nx.r):null;if(!oc)return;
+    const cr=h.r.plan.calc;if(nx.rpe!=null&&cr&&nx.rpe>=d.rr[0]&&nx.rpe<=d.rr[1])inR++;if(d.st==='승인'){nA++;if(oc==='good')goodA++}else{nM++;if(oc==='good')goodM++}});
+  return{tot,asis,inR,goodA,nA,goodM,nM}}
+/* ---- 4주 뒤 예측과 검증 ---- */
+function mlSeries(recs){const S2={};const add=(k,lab,d,v,u)=>{if(v==null)return;(S2[k]=S2[k]||{lab,u,pts:[]}).pts.push([d,v])};
+  recs.forEach(r=>{(r.vas||[]).forEach(v=>add('vas|'+v.p,(LR_PN[v.p]||v.p)+' 통증',r.date,mlNum(v.s),'점'));
+    (r.rom||[]).forEach(x=>[['r','R'],['l','L']].forEach(([s,S3])=>add('rom|'+x.k+'|'+s,x.k.replace('|',' ')+' '+S3,r.date,mlNum(x[s+'p']),'%')));
+    (r.mmt||[]).forEach(x=>[['r','R'],['l','L']].forEach(([s,S3])=>{const g=x[s];add('mmt|'+x.k+'|'+s,x.k.replace('|',' ')+' '+S3+' 근력',r.date,g?parseFloat(g)+(/\+/.test(g)?.3:/-/.test(g)?-.3:0):null,'등급')}))});return S2}
+function mlFit(pts){const t0=pts[0][0],X=pts.map(p=>mlD(t0,p[0])),Y=pts.map(p=>p[1]),n=X.length,mx=mlAvg(X),my=mlAvg(Y);let sxx=0,sxy=0;X.forEach((x,i)=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(Y[i]-my)});const b=sxx?sxy/sxx:0,a=my-b*mx;
+  const res=Math.sqrt(X.reduce((s,x,i)=>s+(Y[i]-(a+b*x))**2,0)/Math.max(1,n-2));return{t0,a,b,res}}
+function mlPredict(r){const recs=[...lrOf(r.mid).filter(([id])=>id!==LR.rid).map(([,x])=>x),r].sort((a,b)=>(a.date||'').localeCompare(b.date||''));const S2=mlSeries(recs),out=[];
+  Object.entries(S2).forEach(([k,s])=>{const P=s.pts;if(P.length<3||mlD(P[0][0],P[P.length-1][0])<7)return;const f=mlFit(P),due=addD(r.date,28),x=mlD(f.t0,due);const kind=k.split('|')[0];
+    const lim=kind==='vas'?[0,10]:kind==='rom'?[0,100]:[0,5],mw=kind==='vas'?1:kind==='rom'?5:.5;let v=f.a+f.b*x;v=Math.max(lim[0],Math.min(lim[1],v));const w=Math.max(mw,2*f.res);
+    out.push({k,lab:s.lab,u:s.u,v:+v.toFixed(1),lo:+Math.max(lim[0],v-w).toFixed(1),hi:+Math.min(lim[1],v+w).toFixed(1),due,base:P[P.length-1][1],sl:f.b})});
+  return out.sort((a,b)=>Math.abs(b.v-b.base)-Math.abs(a.v-a.base)).slice(0,8)}
+function mlCheck(mid){const L=lrOf(mid).map(([,r])=>r),S2=mlSeries(L),res=[];
+  L.forEach(r=>(r.pred||[]).forEach(p=>{if(p.due>today())return res.push({...p,st:'wait',from:r.date});const s=S2[p.k];const near=s&&s.pts.filter(q=>Math.abs(mlD(q[0],p.due))<=7).sort((a,b)=>Math.abs(mlD(a[0],p.due))-Math.abs(mlD(b[0],p.due)))[0];
+    res.push({...p,from:r.date,st:near?(near[1]>=p.lo&&near[1]<=p.hi?'hit':'miss'):'none',act:near?near[1]:null})}));return res}
+/* ---- 실제로 좋아졌나 (최소 의미 변화) ---- */
+function mlChange(mid){const L=lrOf(mid).map(([,r])=>r).reverse();if(L.length<2)return null;const S2=mlSeries(L),o=[];
+  Object.entries(S2).forEach(([k,s])=>{if(s.pts.length<2)return;const a=s.pts[0][1],b=s.pts[s.pts.length-1][1],kind=k.split('|')[0],d=b-a;let st='same';
+    if(kind==='vas'){const mic=Math.max(1.5,a*.3);st=-d>=mic?'better':d>=mic?'worse':'same'}else if(kind==='rom'){st=d>=10?'better':d<=-10?'worse':'same'}else{st=d>=.7?'better':d<=-.7?'worse':'same'}
+    o.push({k,lab:s.lab,u:s.u,a,b,st,kind})});return o}
+/* ---- 다층 해석 (부위별) ---- */
+const ML_LY=[['fn','기능','측정한 값','m'],['ts','조직','근육·힘줄·신경','i'],['ph','생리','심폐·염증·통증 조절','i'],['mo','분자 경로','mTOR·AMPK 등','i'],['ge','유전·후성유전','동의한 경우만','g']];
+function mlLayers(mid,g){const L=lrOf(mid).map(([,r])=>r),r=L[0];if(!r)return null;const iss=lrIssues(r),all=Object.keys(iss),w=iss[g]||[],m=S.members[mid]||{},hc=m.hc||{},o={fn:[],ts:[],ph:[],mo:[],ge:[]};
+  w.forEach(t=>o.fn.push({t,c:[]}));const ch=(mlChange(mid)||[]).filter(x=>x.kind==='vas'&&LR_PREG[x.k.split('|')[1]]===g);ch.forEach(x=>o.fn.push({t:`${x.lab}: ${x.a} → ${x.b}점 ${x.st==='better'?'(의미 있게 줄었어요)':x.st==='worse'?'(의미 있게 늘었어요)':'(의미 있는 변화 아님)'}`,c:['O2008']}));
+  const st=r.stg!==''&&r.stg!=null?lrCfg().stg[+r.stg]:null;if(st)o.fn.push({t:`학습 단계: ${st}. 회원이 스스로 고르게 하고(선택권), 몸 밖 목표에 주의를 두게 하고, 잘하고 있다는 기대를 주면 학습이 빨라진다는 이론이에요.`,c:['WL2016']});
+  const L2=L.length,load=mlLoad(r);if(load!=null)o.fn.push({t:`이번 세션 부하 ${load} (RPE ${mlRpe(r)} × ${mlNum(r.min)||mlCfg().minDef}분)`,c:['F2001','H2017']});
+  const hasR=w.some(t=>/%$/.test(t)),hasM=w.some(t=>/(Good|Fair|Poor|Trace|Zero|G|F|P|T|Z)[+-]?$/.test(t)),hasV=w.some(t=>/통증/.test(t));
+  if(hasR){o.ts.push({t:'가동범위 제한: 짧은 기간의 ROM 향상은 근육 길이보다 "늘어나는 느낌을 견디는 정도(감각 내성)"의 변화로 주로 설명돼요.',c:['W2010']});o.ts.push({t:'근력 운동도 스트레칭만큼 ROM을 늘릴 수 있어요. 가동범위 끝까지 쓰는 근력 운동을 함께 고려하세요.',c:['A2021']})}
+  if(hasM)o.ts.push({t:'처음 몇 주의 근력 향상은 신경 적응(근육을 더 잘 쓰게 되는 것)이 크고, 근육이 커지는 변화는 그 뒤에 더해져요.',c:['F2007']});
+  if(hasV&&['무릎','발목','어깨','팔꿈치'].includes(g))o.ts.push({t:'힘줄 쪽 통증이라면 힘줄은 부하에 몇 달에 걸쳐 천천히 적응해요. 쉬기만 하기보다 견딜 만한 부하를 점진적으로 주는 게 기본이에요.',c:['M2019']});
+  if(hasV){o.ph.push({t:'운동 직후 통증이 줄어드는 현상(운동성 통각 감소)이 있어요. 개인차가 커서 회원마다 확인이 필요해요.',c:['N2012']});if(['무릎','발목'].includes(g))o.ph.push({t:'등척성 운동(버티기)이 일부 힘줄 통증을 바로 줄였다는 소규모 연구가 있어요.',c:['R2015']})}
+  if(all.filter(x=>(iss[x]||[]).some(t=>/통증 ([3-9]|10)/.test(t))).length>=3)o.ph.push({t:'여러 부위에 넓게 통증이 있어요. 신경계가 예민해진 상태가 관여할 수 있다는 신호일 수 있어요. 진단이 아니니 오래가면 의료진 확인을 권해 주세요.',c:['W2011']});
+  if(L2>=4)o.ph.push({t:'규칙적인 운동은 길게 보면 몸의 만성 염증 수준을 낮추는 방향으로 작용해요.',c:['G2011','P2005']});
+  const hiR=(r.ex||[]).some(e=>mlNum(e.rpe)>=7);if(hiR)o.mo.push({t:'힘든(RPE 7 이상) 근력 운동은 mTOR 경로를 거쳐 근육 단백질 합성을 늘리는 쪽으로 신호해요. 동물·세포 연구에서 나온 기전이에요.',c:['B2001','E2013']});
+  if((r.ex||[]).length>=5||L2>=8)o.mo.push({t:'반복되는 운동량과 대사 부하는 AMPK 경로를 거쳐 미토콘드리아 같은 지구력 적응을 이끌어요.',c:['E2013']});
+  if(!o.mo.length)o.mo.push({t:'이 층은 직접 측정하지 않아요. 운동 종류와 강도가 쌓이면 일반적인 기전 설명을 보여 줘요.',c:[]});
+  if(hc.gene){o.ge.push({t:'같은 운동을 해도 효과의 개인차가 크고, 그 일부는 유전적 요인으로 설명돼요. 그래서 이 회원 자신의 기록으로 범위를 좁혀 가요.',c:['BR2001']});o.ge.push({t:'운동은 근육 유전자 주변의 DNA 메틸화를 바꿀 수 있어요(후성유전). 이 앱은 유전자 검사 결과를 받거나 저장하지 않아요.',c:['BA2012']})}
+  else o.ge.push({t:'유전 정보 설명 동의가 없어서 이 층은 보여 주지 않아요.',c:[],lock:1});
+  if(!o.fn.length)o.fn.push({t:'이 부위는 오늘 이상으로 표시된 값이 없어요.',c:[]});
+  if(!o.ts.length)o.ts.push({t:'기능 층에 이상 값이 있어야 조직 층 해석이 생겨요.',c:[]});if(!o.ph.length)o.ph.push({t:'기록이 더 쌓이면 생리 층 해석이 생겨요.',c:[]});
+  return o}
+/* ---- 화면: 회원 레슨 기록 탭의 "다층 해석" ---- */
+let ML={g:null,open:false};
+function mlView(mid){const m=S.members[mid]||{},hc=m.hc||{},L=lrOf(mid);
+  const cons=`<div class="mlcons"><b>동의</b>${[['health','건강정보 수집·이용','통증·가동범위·근력 같은 민감정보를 수업 기록에 쓰는 것'],['research','연구용 익명 활용','이름·연락처·날짜를 지운 기록을 연구·발표에 쓰는 것(선택)'],['gene','유전·후성유전 설명','개인차를 유전 관점으로 설명하는 것(선택, 검사 결과는 받지 않음)']].map(([k,l,d])=>`<button type="button" class="mlcb ${hc[k]?'on':''}" data-mlcon="${k}" title="${esc(d)}"><i>${hc[k]?'✔':'○'}</i><span>${l}</span><em>${hc[k]?esc((hc[k].at||'').slice(0,10))+' 받음':'미동의'}</em></button>`).join('')}</div>`;
+  if(!hc.health)return cons+`<div class="mlwarn">건강정보 수집·이용 동의를 받으면 다층 해석과 다음 운동 범위를 보여 줘요. 동의는 다른 동의와 따로 받아야 해요(개인정보보호법상 민감정보).</div><p class="mldisc">${ML_DISC}</p>`;
+  if(!L.length)return cons+'<div class="lrempty">레슨 기록이 있어야 해석할 수 있어요.</div>';
+  const r=L[0][1],iss=lrIssues(r),regs=Object.keys(iss),g=ML.g&&(iss[ML.g]||ML.g)?ML.g:(regs[0]||'허리');ML.g=g;const ly=mlLayers(mid,g);
+  /* 범위 카드 */
+  const R=mlRange(mid),pl=r.plan||{},dec=pl.dec,ds=mlDecStats(mid);
+  const rng=R?`<div class="mlrng"><div class="mlrh"><b>다음 수업 예측 가능 범위</b><span class="mlz ${R.zone}">${R.zone==='up'?'조금 올려도 되는 범위':R.zone==='keep'?'유지 범위':'줄이는 범위'}</span><span class="mlconf">범위 신뢰도 ${R.conf} · 회원 데이터 ${R.n}번 학습</span></div>
+    <div class="mlbars">${mlBar('강도 RPE',R.rr,[0,10],R.rule.rr,'')}${R.ld?mlBar('세션 부하',R.ld,[0,Math.max(R.ld[1]*1.5,10)],[Math.round(R.load*R.rule.lr[0]),Math.round(R.load*R.rule.lr[1])],''):''}${mlBar('다음 수업까지',R.gap,[0,168],R.rule.gap,'시간')}</div>
+    <ul class="mlwhy">${R.why.map(w=>`<li class="${w.m===2?'lrn':''}"><span>${w.m===2?'회원 학습':'규칙'}</span>${esc(w.t)} ${mlCite(w.c)}</li>`).join('')}</ul>
+    ${dec?`<div class="mldec ${dec.st==='승인'?'ok':dec.st==='보류'?'hold':'mod'}"><b>${esc(dec.st)}</b> RPE ${dec.rr[0]}~${dec.rr[1]} · 간격 ${dec.gap[0]}~${dec.gap[1]}시간${dec.ld?` · 부하 ${dec.ld[0]}~${dec.ld[1]}`:''}${dec.mem?` · 회원 선택: ${esc(dec.mem)}`:''}${dec.note?` · ${esc(dec.note)}`:''} <span>${esc(sname(dec.by)||'')} ${esc((dec.at||'').slice(5,16).replace('T',' '))}</span> <button type="button" class="sm" data-mlre>다시 정하기</button></div>`
+    :`<div class="mlact"><button type="button" class="pri" data-mlok>✔ 이 범위로 승인</button><button type="button" data-mledit>범위 조정해서 결정</button><button type="button" data-mlhold>보류</button></div>`}
+    <div class="mlgrow"><b>같이 성장</b> 결정 ${ds.tot}건 · 그대로 승인 ${ds.asis}건(${ds.tot?Math.round(ds.asis/ds.tot*100):0}%) · 승인한 범위의 좋은 결과 ${ds.nA?Math.round(ds.goodA/ds.nA*100)+'%':'-'} · 선생님이 조정한 범위의 좋은 결과 ${ds.nM?Math.round(ds.goodM/ds.nM*100)+'%':'-'}<span>좋은 결과 = 다음 수업 때 통증이 기준 안이고 다음 날 원래대로였던 경우 ${mlCite(['S2007'])}</span></div></div>`:'';
+  /* 다층 3D */
+  const stack=`<div class="mlstack ${ML.open?'open':''}"><div class="mlsh"><b>${esc(g)}</b> 부위 다층 해석<button type="button" class="sm" data-mlopen>${ML.open?'겹쳐 보기':'펼쳐 보기'}</button></div><div class="mlstk">${ML_LY.map(([k,n,d,t],i)=>`<div class="mly ${t}" style="--i:${i}"><div class="mlyh"><b>${i+1}. ${n}</b><em>${d}</em><span class="mlt ${t}">${t==='m'?'측정':t==='g'?'동의 필요':'추론 · 확인 필요'}</span></div><ul>${ly[k].map(x=>`<li class="${x.lock?'lock':''}">${esc(x.t)} ${mlCite(x.c)}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+  const regsH=`<div class="mlregs">${[...new Set([...regs,'허리','어깨','고관절','무릎','목','발목','등','팔꿈치','손목'])].map(x=>`<button type="button" data-mlg="${esc(x)}" aria-pressed="${x===g}" class="${iss[x]?'bad':''}">${esc(x)}${iss[x]?` <i>${iss[x].length}</i>`:''}</button>`).join('')}</div>`;
+  /* 예측 */
+  const ck=mlCheck(mid),hit=ck.filter(x=>x.st==='hit').length,miss=ck.filter(x=>x.st==='miss').length,wait0=ck.filter(x=>x.st==='wait'),lastFrom=wait0.reduce((m,x)=>x.from>m?x.from:m,''),wait=wait0.filter(x=>x.from===lastFrom);
+  const pr=`<div class="mlpred"><div class="mlrh"><b>4주 뒤 예측과 검증</b><span class="mlconf">맞음 ${hit} · 틀림 ${miss}${hit+miss?` · 적중률 ${Math.round(hit/(hit+miss)*100)}%`:''} · 기다리는 중 ${wait.length}</span></div>
+    ${wait.length?`<table class="mlpt"><thead><tr><th>항목</th><th>지금</th><th>예측(${esc(wait[0].due)})</th><th>범위</th></tr></thead><tbody>${wait.slice(0,8).map(p=>`<tr><td>${esc(p.lab)}</td><td>${esc(p.base)}${esc(p.u)}</td><td><b>${esc(p.v)}${esc(p.u)}</b></td><td>${esc(p.lo)}~${esc(p.hi)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">같은 항목을 7일 넘는 기간에 3번 이상 재면 저장할 때 4주 뒤 값을 예측해요. 그날 전후 7일 안에 다시 재면 맞았는지 자동으로 확인해요.</p>'}
+    ${ck.filter(x=>x.st==='hit'||x.st==='miss').slice(0,6).map(p=>`<div class="mlck ${p.st}">${p.st==='hit'?'✔ 맞음':'✘ 틀림'} ${esc(p.lab)}: 예측 ${esc(p.lo)}~${esc(p.hi)}, 실제 ${esc(p.act)}${esc(p.u)}</div>`).join('')}</div>`;
+  /* 실제로 좋아졌나 */
+  const chg=mlChange(mid)||[],b=chg.filter(x=>x.st==='better'),wo=chg.filter(x=>x.st==='worse');
+  const out=`<div class="mlout"><div class="mlrh"><b>실제로 좋아졌나</b><span class="mlconf">첫 기록 대비 · 좋아짐 ${b.length} · 나빠짐 ${wo.length} · 변화 없음 ${chg.length-b.length-wo.length}</span></div>
+    <div class="mlchips">${b.slice(0,8).map(x=>`<span class="up">▲ ${esc(x.lab)} ${esc(x.a)}→${esc(x.b)}${esc(x.u)}</span>`).join('')}${wo.slice(0,6).map(x=>`<span class="dn">▼ ${esc(x.lab)} ${esc(x.a)}→${esc(x.b)}${esc(x.u)}</span>`).join('')}</div>
+    <p class="note">통증은 1.5점 또는 30% 이상 줄면 의미 있는 변화로 봐요 ${mlCite(['O2008'])}. ROM 10%p, 근력 반 등급 이상은 센터 기준이에요(근거 약함).</p></div>`;
+  const refs=`<details class="mlrefs" id="mlrefs"><summary>근거 논문 ${Object.keys(ML_REF).length}편과 근거 수준</summary><div class="mllv">${Object.values(ML_LV).map(l=>`<span style="--c:${l[2]}"><i>${l[0]}</i>${l[1]}</span>`).join('')}</div><ol>${Object.values(ML_REF).map(r=>`<li><b>${esc(r[0])}</b> ${esc(r[1])} <i class="mllvl" style="--c:${ML_LV[r[2]][2]}">${r[2]}</i> ${r[3]?`<a href="${esc(r[3])}" target="_blank" rel="noopener">원문</a>`:''}</li>`).join('')}</ol></details>`;
+  return cons+rng+`<div class="mlmid"><div class="mlbody">${lr3dHtml('ml3c',1)}</div><div class="grow">${regsH}${stack}</div></div>`+out+pr+refs+(IS_OWN()?`<div class="row" style="justify-content:flex-start"><button type="button" class="sm" data-mlall>센터 전체 결과 · 연구용 익명 내려받기</button><button type="button" class="sm" data-mlset>통증 기준 설정 (지금 ${mlCfg().pain}점)</button></div>`:'')+`<p class="mldisc">${ML_DISC}</p>`}
+function mlBar(lab,v,dom,rule,u){const pc=x=>Math.max(0,Math.min(100,(x-dom[0])/(dom[1]-dom[0])*100));return `<div class="mlbar"><span class="mlbl">${esc(lab)}</span><div class="mltr"><i class="rule" style="left:${pc(rule[0])}%;width:${Math.max(1,pc(rule[1])-pc(rule[0]))}%"></i><i class="me" style="left:${pc(v[0])}%;width:${Math.max(1.5,pc(v[1])-pc(v[0]))}%"></i></div><b>${esc(v[0])}~${esc(v[1])}${esc(u)}</b></div>`}
+function mlInit(mid){const L=lrOf(mid);if(!L.length||!document.getElementById('ml3c'))return;const iss=lrIssues(L[0][1]);
+  const sel=()=>{const o={};B3_PT.forEach(([k])=>{const g=LR_PREG[k];if(iss[g])o[k]=g===ML.g?'◎':String(iss[g].length)});return o};
+  lr3dInit('ml3c',sel,k=>{const g=LR_PREG[k];if(g){ML.g=g;drawMember()}},v=>v==='◎'?'#1f6bff':'#e0322b')}
+function mlDecide(mid,st){const R=mlRange(mid);if(!R)return;const L=lrOf(mid);const[id,r]=L[0];
+  const save=dec=>{put('lrec',id,{...r,plan:{calc:{zone:R.zone,rr:R.rr,lr:R.lr,ld:R.ld,gap:R.gap,rule:R.rule,why:R.why.map(w=>w.t),conf:R.conf,n:R.n,at:new Date().toISOString()},dec:{...dec,st:dec.st,by:meId,at:new Date().toISOString()}}});toast('결정을 기록했어요.');setTimeout(drawMember,60)};
+  if(st!=='edit')return save({st,rr:R.rr,gap:R.gap,ld:R.ld});
+  modal(`<h2>범위 조정해서 결정</h2><p class="note">시스템 범위: RPE ${R.rr[0]}~${R.rr[1]}, 간격 ${R.gap[0]}~${R.gap[1]}시간. 범위를 벗어나면 이유를 꼭 적어 주세요. 다음 수업 결과로 누구 판단이 맞았는지 쌓여요.</p>
+   <div class="grid2"><label>RPE 최소<input type="range" min="0" max="10" step="1" id="md-r0" value="${R.rr[0]}"><b id="md-r0v">${R.rr[0]}</b></label><label>RPE 최대<input type="range" min="0" max="10" step="1" id="md-r1" value="${R.rr[1]}"><b id="md-r1v">${R.rr[1]}</b></label>
+   <label>간격 최소(시간)<input type="range" min="0" max="168" step="12" id="md-g0" value="${R.gap[0]}"><b id="md-g0v">${R.gap[0]}</b></label><label>간격 최대(시간)<input type="range" min="0" max="168" step="12" id="md-g1" value="${R.gap[1]}"><b id="md-g1v">${R.gap[1]}</b></label></div>
+   <label>회원이 고른 것<div class="seg" id="md-mem">${['범위 안에서 낮게','범위 가운데','범위 안에서 높게','회원 의견 없음'].map((x,i)=>`<button type="button" class="sm" data-v="${x}" aria-pressed="${i===3}">${x}</button>`).join('')}</div></label>
+   <label>이유·메모<textarea id="md-note" rows="3" placeholder="예: 오늘 컨디션이 안 좋다고 해서 낮춤"></textarea></label>
+   <div class="row"><button type="button" data-x>취소</button><button type="button" class="pri" id="md-ok">결정 저장</button></div>`);
+  ['r0','r1','g0','g1'].forEach(k=>{const e=document.getElementById('md-'+k);e.oninput=()=>document.getElementById('md-'+k+'v').textContent=e.value});
+  document.getElementById('md-mem').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('#md-mem button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  document.getElementById('md-ok').onclick=()=>{const v=k=>+document.getElementById('md-'+k).value;const rr=[Math.min(v('r0'),v('r1')),Math.max(v('r0'),v('r1'))],gap=[Math.min(v('g0'),v('g1')),Math.max(v('g0'),v('g1'))],note=document.getElementById('md-note').value.trim();
+    const out=rr[0]<R.rr[0]||rr[1]>R.rr[1]||gap[0]<R.gap[0]||gap[1]>R.gap[1];if(out&&!note)return toast('범위를 벗어났어요. 이유를 적어 주세요.');
+    const mem=(document.querySelector('#md-mem [aria-pressed=true]')||{}).dataset;close();save({st:out?'범위 밖 조정':'범위 안 조정',rr,gap,ld:R.load?[Math.round(R.load*R.lr[0]),Math.round(R.load*R.lr[1])]:null,note,mem:mem&&mem.v!=='회원 의견 없음'?mem.v:''})}}
+function mlConsent(mid,k){const m=S.members[mid];if(!m)return;const hc={...(m.hc||{})};const L={health:'건강정보(민감정보) 수집·이용',research:'연구용 익명(가명) 활용',gene:'유전·후성유전 관점 설명'};
+  if(hc[k]){if(!confirm(L[k]+' 동의를 철회로 기록할까요?'))return;hc[k]=null;put('members',mid,{...m,hc});return setTimeout(drawMember,60)}
+  modal(`<h2>${L[k]} 동의 기록</h2><div class="mlcf">${k==='health'?'<p>수집 항목: 통증(VAS), 관절 가동범위(ROM), 근력(MMT), 운동 강도(RPE), 수업 중 사진·영상·메모</p><p>목적: 회원 맞춤 운동 지도와 변화 확인 · 보관: 회원 탈퇴 후 법정 기간</p><p>동의하지 않아도 수업은 받을 수 있지만 맞춤 기록·해석은 제공되지 않아요.</p>':k==='research'?'<p>이름·연락처·생일·실제 날짜를 지우고 임의 번호로 바꾼 기록만 연구·발표·논문에 써요.</p><p>언제든 철회할 수 있고, 철회 후에는 새 내보내기에 들어가지 않아요.</p>':'<p>운동 효과의 개인차를 유전·후성유전 관점에서 일반적으로 설명해요.</p><p>유전자 검사를 하거나 결과를 받지 않아요.</p>'}</div>
+   <label class="chk"><input type="checkbox" id="mc-ok"> 회원에게 위 내용을 설명했고, 다른 동의와 따로 동의를 받았어요.</label>
+   <label>받은 방법<select id="mc-how">${opt(['서면(종이)','전자계약서','구두 후 문자 확인'])}</select></label>
+   <div class="row"><button type="button" data-x>취소</button><button type="button" class="pri" id="mc-save">동의 기록</button></div>`);
+  document.getElementById('mc-save').onclick=()=>{if(!document.getElementById('mc-ok').checked)return toast('확인란을 체크해 주세요.');hc[k]={at:new Date().toISOString(),by:meId,how:document.getElementById('mc-how').value};put('members',mid,{...m,hc});close();toast('동의를 기록했어요.');setTimeout(()=>{openMember(mid);setTimeout(()=>{mTab='lrec';lrView='ml';drawMember()},30)},60)}}
+/* 센터 전체 결과 + 연구용 익명 CSV */
+async function mlAll(){const ids=[...new Set(Object.values(S.lrec||{}).map(r=>r.mid))].filter(id=>S.members[id]);let n2=0,better=0,worse=0,hit=0,miss=0,dt=0,asis=0;
+  ids.forEach(id=>{const c=mlChange(id);if(c&&c.length){n2++;const v=c.filter(x=>x.kind==='vas');if(v.some(x=>x.st==='better'))better++;if(v.some(x=>x.st==='worse'))worse++}const k=mlCheck(id);hit+=k.filter(x=>x.st==='hit').length;miss+=k.filter(x=>x.st==='miss').length;const d=mlDecStats(id);dt+=d.tot;asis+=d.asis});
+  const rs=ids.filter(id=>(S.members[id].hc||{}).research);
+  modal(`<h2>센터 전체 결과</h2><div class="mlsum"><div><b>${ids.length}</b><span>레슨 기록이 있는 회원</span></div><div><b>${n2}</b><span>2번 이상 기록</span></div><div><b>${n2?Math.round(better/n2*100):0}%</b><span>통증이 의미 있게 줄어든 회원</span></div><div><b>${n2?Math.round(worse/n2*100):0}%</b><span>통증이 늘어난 회원</span></div><div><b>${hit+miss?Math.round(hit/(hit+miss)*100)+'%':'-'}</b><span>4주 예측 적중률 (${hit+miss}건)</span></div><div><b>${dt?Math.round(asis/dt*100)+'%':'-'}</b><span>시스템 범위 그대로 승인 (${dt}건)</span></div></div>
+   <h3>연구용 익명 데이터</h3><p class="note">연구용 활용에 동의한 회원 ${rs.length}명만 들어가요. 이름·연락처·생일·메모·사진은 빼고, 회원은 임의 번호, 날짜는 첫 기록부터 지난 날수로 바꿔요. 나이는 10살 단위, 성별만 남겨요.</p>
+   <div class="row"><button type="button" data-x>닫기</button><button type="button" class="pri" id="ml-csv" ${rs.length?'':'disabled'}>CSV 내려받기</button></div>`);
+  const b=document.getElementById('ml-csv');if(b)b.onclick=async()=>{let salt=((S.settings||{}).research||{}).salt;if(!salt){salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');put('settings','research',{salt})}
+    const hash=async s=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+s));return Array.from(new Uint8Array(d)).slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('')};
+    const H=['pid','age10','sex','day','stage','session_rpe','minutes','load','pain_max','next_day','vas','rom_pct','mmt','exercises','plan_status','plan_rpe'],rows=[];
+    for(const id of rs){const m=S.members[id],pid=await hash(id),a=typeof age==='function'?age(m.birth):'',L=lrOf(id).slice().reverse().map(([,r])=>r);if(!L.length)continue;const d0=L[0].date;
+      L.forEach(r=>rows.push([pid,a!==''?Math.floor(a/10)*10:'',m.gender||'',mlD(d0,r.date),r.stg??'',mlRpe(r)??'',r.min??'',mlLoad(r)??'',mlPmax(r)??'',r.nd||'',(r.vas||[]).map(v=>v.p+':'+v.s).join(' '),(r.rom||[]).map(x=>x.k.replace(/\s/g,'_')+':'+(x.rp??'')+'/'+(x.lp??'')).join(' '),(r.mmt||[]).map(x=>x.k.replace(/\s/g,'_')+':'+(x.r||'')+'/'+(x.l||'')).join(' '),(r.ex||[]).map(e=>e.n+(e.rpe!==''&&e.rpe!=null?'@'+e.rpe:'')).join(' | '),(r.plan&&r.plan.dec&&r.plan.dec.st)||'',r.plan&&r.plan.dec?r.plan.dec.rr.join('-'):'']))}
+    dlCsv('barunmom_research_'+today()+'.csv',H,rows);toast(`${rows.length}줄을 내려받았어요.`)}}
+/* ---- 레슨 기록 창: 부하·통증 탭 ---- */
+function mlLoadTab(r){const c=mlCfg(),pv=LR.prev,pd=pv&&pv.plan&&pv.plan.dec;const N=(k,v)=>r[k]!==''&&r[k]!=null&&+r[k]===v;
+  return `${pd?`<div class="mlprev"><b>지난번에 정한 오늘 범위</b> RPE ${pd.rr[0]}~${pd.rr[1]}${pd.ld?` · 부하 ${pd.ld[0]}~${pd.ld[1]}`:''} · 간격 ${pd.gap[0]}~${pd.gap[1]}시간 <span>(${esc(pd.st)})</span></div>`:''}
+  <div class="mlq"><h4>지난 수업 다음 날 아침 통증은요? <span>회원에게 물어보세요 ${mlCite(['S2007'])}</span></h4><div class="mlseg">${[['same','원래대로'],['up1','조금 심해짐'],['up3','많이 심해짐']].map(([k,l])=>`<button type="button" data-mlnd="${k}" aria-pressed="${r.nd===k}" class="${k}">${l}</button>`).join('')}</div></div>
+  <div class="mlq"><h4>오늘 운동 중 가장 심했던 통증 <span>기준 ${c.pain}점 이하면 괜찮은 범위로 봐요(논문 모델은 5점, 센터 기본값이 더 보수적)</span></h4><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-mlpm="${n}" aria-pressed="${N('pmax',n)}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div></div>
+  <div class="mlq"><h4>오늘 수업 전체 강도(세션 RPE) <span>"오늘 수업 전체가 얼마나 힘들었어요?" 0~10 ${mlCite(['F2001'])}</span></h4><div class="lrrpe">${[...Array(11)].map((_,n)=>`<button type="button" data-mlsr="${n}" aria-pressed="${N('srpe',n)}" style="--c:${n>=9?'#e0322b':n>=7?'#f08a24':n>=4?'#1f6bff':'#22a06b'}">${n}</button>`).join('')}</div></div>
+  <div class="mlq"><h4>수업 시간</h4><div class="mlseg">${[30,40,50,60,90].map(v=>`<button type="button" data-mlmin="${v}" aria-pressed="${(mlNum(r.min)||c.minDef)===v}">${v}분</button>`).join('')}</div></div>
+  <div class="mlq"><h4>오늘 세션 부하</h4><div class="mlload">${mlLoad(r)!=null?`<b>${mlLoad(r)}</b> = RPE ${mlRpe(r)} × ${mlNum(r.min)||c.minDef}분`:'세션 RPE를 고르면 계산돼요.'}</div></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(LR&&t.closest('#lrw')){const a=t.closest('[data-mlnd],[data-mlpm],[data-mlsr],[data-mlmin]');if(a){const d=a.dataset;if(d.mlnd)LR.r.nd=LR.r.nd===d.mlnd?'':d.mlnd;if(d.mlpm)LR.r.pmax=+d.mlpm;if(d.mlsr)LR.r.srpe=+d.mlsr;if(d.mlmin)LR.r.min=+d.mlmin;lrDraw();return}}
+  const mid=typeof openMid!=='undefined'?openMid:null;if(!mid)return;
+  const g=t.closest('[data-mlg]');if(g){ML.g=g.dataset.mlg;drawMember();return}
+  if(t.closest('[data-mlopen]')){ML.open=!ML.open;drawMember();return}
+  const cn=t.closest('[data-mlcon]');if(cn)return mlConsent(mid,cn.dataset.mlcon);
+  if(t.closest('[data-mlok]'))return mlDecide(mid,'승인');if(t.closest('[data-mlhold]'))return mlDecide(mid,'보류');if(t.closest('[data-mledit]'))return mlDecide(mid,'edit');
+  if(t.closest('[data-mlre]')){const[id,r]=lrOf(mid)[0];const x={...r};delete x.plan;put('lrec',id,x);setTimeout(drawMember,60);return}
+  if(t.closest('[data-mlall]'))return mlAll();
+  if(t.closest('[data-mlset]')){const v=prompt('운동 중 통증 기준(0~10). 이 점수 이하면 괜찮은 범위로 봐요.',mlCfg().pain);if(v==null)return;const n=Math.max(0,Math.min(10,Math.round(+v)));if(isNaN(n))return;put('settings','ml',{...((S.settings||{}).ml||{}),pain:n});setTimeout(drawMember,60)}});
+setTimeout(function(){const dm=drawMember;window.drawMember=drawMember=function(){const r=dm.apply(this,arguments);try{if(mTab==='lrec'&&lrView==='ml')mlInit(openMid)}catch(e){}return r}},0);
+/* ===== 다학제 가설 · 진료과 상담 권고 (규칙+지식베이스, 무료. 진단 아님) =====
+   입력: 메타인지 테스트(사전설문) 답, 상담일지 글, 레슨 기록(통증 부위·메모). 같은 신호가 여러 출처·여러 번 나오면 신호 강도가 올라간다.
+   모든 제안에 ① 근거(논문/공식 자료) ② 출처 링크 ③ 왜 그렇게 봤는지(찾은 문장)를 함께 보여 준다. */
+Object.assign(ML_REF,{
+ FN2020:['Finucane 외, 2020','International Framework for Red Flags for Potential Serious Spinal Pathologies. J Orthop Sports Phys Ther 2020.','R','https://eprints.lancs.ac.uk/id/eprint/222830'],
+ FI2013:['Finan 외, 2013','The association of sleep and pain: an update and a path forward. J Pain 2013.','R','https://pmc.ncbi.nlm.nih.gov/articles/PMC4046588'],
+ VL2000:['Vlaeyen · Linton, 2000','Fear-avoidance and its consequences in chronic musculoskeletal pain: a state of the art. Pain 2000.','R','https://scilit.com/publications/9759764356b03434c6821f25dba212f6']});
+const MX_SRC={msd:q=>['MSD 매뉴얼(일반인용)에서 찾아보기','https://www.msdmanuals.com/ko/home/searchresults?query='+encodeURIComponent(q)],kdca:['국가건강정보포털','https://health.kdca.go.kr'],hira:['심평원 병원·약국 찾기(공식)','https://www.hira.or.kr/main.do'],back:['MSD 매뉴얼: 허리 통증','https://www.msdmanuals.com/ko/home/뼈-관절-근육-장애/허리-및-목-통증/허리-통증']};
+/* [id, 영역, 가설, 진료과, 신호 정규식들, 근거 논문, 출처 검색어, 위험 신호 여부, 설명] */
+const MX_KB=[
+ ['red','위험 신호','먼저 의료진 확인이 필요한 신호','정형외과·신경외과(급하면 응급실)',[/체중이? ?(갑자기|이유 없이)? ?(빠|줄)/,/암(\s|을|이|투병|수술|치료|병력)/,/열이? ?(나|있)/,/(밤|누워).{0,8}(더|계속).{0,4}아[프파]/,/(소변|대변).{0,6}(못|안|어렵|새|실수)/,/(회음|사타구니|엉덩이 안쪽).{0,6}(감각|저림|무감)/,/(양쪽|두) ?다리.{0,8}(힘이? ?빠|마비|저림)/,/(넘어|사고|떨어).{0,10}(뒤|후).{0,10}(아[프파]|통증)/],['FN2020'],'허리 통증',1,'척추의 심각한 병을 놓치지 않도록 국제 전문가들이 정리한 경고 신호와 겹치는 표현이 있어요. 이 신호가 있으면 운동보다 진료가 먼저예요.'],
+ ['nerve','신경','신경이 눌리거나 예민해진 증상일 가능성','재활의학과·신경과·정형외과',[/저리|저림|찌릿|전기 ?오/,/(다리|팔|손|발)(로|까지|끝까지).{0,6}(뻗|내려|퍼지|당기)/,/감각이? ?(둔|없|이상)/,/(손|발)에? ?힘이? ?(빠|없)/],[],'좌골신경통',0,'저림·뻗치는 통증·감각 변화는 근육보다 신경 쪽 문제를 시사할 수 있어요. 계속되거나 심해지면 진료로 확인하는 게 안전해요.'],
+ ['sleep','수면','수면 부족이 통증을 키우고 있을 가능성','수면클리닉·신경과·정신건강의학과',[/잠(을|이)? ?(못|안|잘 ?못)/,/불면/,/자주 ?깨/,/수면.{0,6}(부족|문제|질)/,/(피곤|피로).{0,6}(심|계속|항상)/,/코골|수면무호흡/],['FI2013'],'불면증',0,'잠과 통증은 서로를 악화시키는 관계라는 연구가 많아요. 잠이 개선되면 통증 반응도 달라질 수 있어 함께 확인할 가치가 있어요.'],
+ ['fear','심리','통증이 무서워 움직임을 피하는 패턴 가능성','(필요 시) 정신건강의학과 · 운동은 점진적 노출',[/(무서|겁|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/,/불안/,/우울|무기력/,/스트레스.{0,6}(많|심)/],['VL2000'],'스트레스',0,'통증을 위험 신호로 크게 해석하면 움직임을 피하게 되고, 그게 회복을 늦춘다는 모델이 있어요. 작은 성공을 쌓는 점진적 노출 방식이 도움이 될 수 있어요.'],
+ ['central','신경계 민감화','여러 곳이 넓게 아픈 패턴','재활의학과·통증 클리닉(마취통증의학과)',[/(온몸|여기저기|전신|다) ?(아[프파]|쑤시)/,/(오래|몇 년|만성).{0,6}(통증|아[프파])/,/조금만 ?(만져|눌러)도/],['W2011'],'만성 통증',0,'통증이 넓게 퍼지고 오래가면 조직 손상보다 신경계가 예민해진 상태가 관여할 수 있어요.'],
+ ['endo','내분비','호르몬·대사 문제가 몸 상태에 관여할 가능성','내분비내과·산부인과',[/갑상선/,/당뇨|혈당/,/(폐경|갱년기)/,/생리.{0,6}(불순|불규칙|통)/,/호르몬/,/쉽게 ?(붓|부어)/],[],'갑상선',0,'피로·부종·체중 변화·관절 불편감은 호르몬 문제와도 관련될 수 있어요. 이미 진단이 있다면 담당 의사와 운동 강도를 상의하게 권해 주세요.'],
+ ['bone','뼈 건강','골밀도 관련 확인이 필요할 가능성','내분비내과·정형외과·가정의학과',[/골다공|골밀도|골감소/,/(폐경|갱년기).{0,20}(골절|뼈)/,/살짝 ?(넘어|부딪)?.{0,6}(골절|부러)/],[],'골다공증',0,'골밀도가 낮다면 충격·비틀림이 큰 동작을 조절해야 해요. 검사 결과가 있는지 확인해 보세요.'],
+ ['nutri','영양','영양 상태가 회복을 늦추고 있을 가능성','가정의학과·내과',[/(입맛|식욕).{0,4}(없|떨어)/,/빈혈|철분/,/어지러/,/(살이|체중).{0,6}(많이|급하게) ?(빠|쪘|늘)/,/끼니.{0,4}(거르|안 먹)/],[],'빈혈',0,'식사·체중 변화·어지럼은 운동 회복과 안전에 영향을 줘요. 계속되면 기본 검사를 권해 주세요.'],
+ ['cardio','심폐','운동 전에 심장·혈압 확인이 필요할 가능성','순환기내과(심장내과)',[/가슴.{0,6}(통증|아프|답답|조이)/,/숨이? ?(차|가쁘|막)/,/(심장|가슴).{0,4}두근/,/(혈압|고혈압).{0,6}(높|약)/,/실신|기절/],[],'흉통',1,'운동 중 가슴 통증·숨참·두근거림·실신은 운동을 멈추고 확인해야 하는 신호예요.'],
+ ['rheum','류마티스','염증성 관절 문제 가능성','류마티스내과',[/아침에? ?.{0,10}(뻣뻣|굳)/,/(여러|양쪽) ?관절.{0,6}(붓|부어|아[프파])/,/손가락 ?관절.{0,6}(붓|아[프파])/,/(관절|무릎|손).{0,4}(붓|부어|열감)/],[],'류마티스 관절염',0,'아침에 오래 뻣뻣하거나 여러 관절이 붓는 건 기계적 통증과 다른 패턴이라 진료로 구분하는 게 좋아요.']];
+function mxTexts(mid){const m=S.members[mid]||{},T=[];const sv=typeof svOf==='function'?svOf(m):null;
+  if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&!/타임스탬프|timestamp|이름|연락처|전화/i.test(q))T.push({src:'메타인지 테스트',d:'',t:String(q).replace(/\s+/g,' ').slice(0,60)+' → '+a})});
+  (m.consults||[]).forEach(c=>{if(c.t)c.t.split(/\n+/).forEach(l=>{if(l.trim())T.push({src:c.k||'상담일지',d:c.d||'',t:l.trim()})})});
+  lrOf(mid).forEach(([,r])=>{if(r.note)T.push({src:'레슨 메모',d:r.date,t:r.note})});
+  const l=Object.values(S.leads||{}).find(x=>digits(x.phone||'').slice(-8)===digits(m.phone||'').slice(-8)&&x.memo);if(l)l.memo.split(/\n+/).forEach(x=>x.trim()&&T.push({src:'첫 상담(잠재고객)',d:l.date||'',t:x.trim()}));
+  return T}
+function mxRun(mid){const T=mxTexts(mid),L=lrOf(mid),out=[];
+  MX_KB.forEach(([id,area,name,dept,res,refs,q,red,why])=>{const hits=[];T.forEach(x=>{res.forEach(re=>{const mm=x.t.match(re);if(mm&&!hits.some(h=>h.t===x.t))hits.push({...x,m:mm[0]})})});
+    let extra=0;if(id==='central'){const regs=new Set();L.slice(0,4).forEach(([,r])=>(r.vas||[]).forEach(v=>+v.s>=3&&regs.add(LR_PREG[v.p])));if(regs.size>=3){extra=1;hits.push({src:'레슨 기록',d:(L[0]&&L[0][1].date)||'',t:`최근 기록에서 통증 3점 이상인 부위가 ${regs.size}곳 (${[...regs].join(', ')})`,m:'여러 부위'})}}
+    if(id==='nerve'){L.slice(0,3).forEach(([,r])=>(r.mmt||[]).forEach(x=>{['r','l'].forEach(s=>{if(x[s]&&+x[s][0]<=2&&!hits.some(h=>h.src==='레슨 기록'))hits.push({src:'레슨 기록',d:r.date,t:`${x.k.replace('|',' ')} ${s.toUpperCase()} 근력 ${lrMl(x[s])}`,m:'근력 크게 낮음'})})}))}
+    if(!hits.length)return;const srcs=new Set(hits.map(h=>h.src)).size,times=new Set(hits.map(h=>h.d||h.src)).size;
+    /* 신호 강도: 찾은 문장 수·출처 수·반복 횟수로 올라간다. 병일 확률이 아니다. */
+    const sc=Math.round(100*(1-Math.exp(-(.45*hits.length+.35*(srcs-1)+.3*(times-1)+(red?.6:0)))));
+    out.push({id,area,name,dept,refs,q,red,why,hits,sc,srcs,times})});
+  return out.sort((a,b)=>(b.red-a.red)||(b.sc-a.sc))}
+function mxView(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.mx||{});
+  if(!hc.health)return '<div class="mlwarn">건강정보 수집·이용 동의를 먼저 기록해 주세요(다층 해석 화면 위쪽).</div>';
+  const card=h=>{const d=dec[h.id]||{},sr=[...(h.refs||[])];const src=[MX_SRC.msd(h.q),MX_SRC.kdca];if(h.id==='red'||/허리/.test(h.q))src.unshift(MX_SRC.back);
+    return `<div class="mxc ${h.red?'red':''} ${d.st?'d-'+d.st:''}"><div class="mxh"><span class="mxa">${esc(h.area)}</span><b>${esc(h.name)}</b><div class="mxsc" title="병일 확률이 아니라 관련 신호가 얼마나 여러 번·여러 곳에서 나왔는지예요"><i style="width:${h.sc}%"></i><span>신호 ${h.sc}%</span></div></div>
+    <div class="mxwhy"><b>왜 이렇게 봤나</b> ${esc(h.why)}</div>
+    <div class="mxhits"><b>찾은 근거 문장 ${h.hits.length}개 · 출처 ${h.srcs}곳 · ${h.times}번에 걸쳐</b><ul>${h.hits.slice(0,6).map(x=>`<li><span>${esc(x.src)}${x.d?' '+esc(String(x.d).slice(5)):''}</span>${esc(x.t.slice(0,140)).replace(esc(x.m),'<mark>'+esc(x.m)+'</mark>')}</li>`).join('')}</ul></div>
+    <div class="mxref"><b>근거·출처</b> ${sr.length?mlCite(sr):'<span class="meta">논문 대신 공식 건강정보를 출처로 둬요</span>'} ${src.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</div>
+    <div class="mxdept"><b>상담을 권할 진료과</b> ${esc(h.dept)} · <a href="${MX_SRC.hira[1]}" target="_blank" rel="noopener">${MX_SRC.hira[0]}</a></div>
+    <div class="mxact">${[['확인','선생님 확인함'],['권함','회원에게 진료 권함'],['선택','회원이 진료 받기로 함'],['아님','해당 없음']].map(([k,l])=>`<button type="button" class="sm" data-mxd="${h.id}|${k}" aria-pressed="${d.st===k}">${l}</button>`).join('')}${d.st?`<span class="meta">${esc(sname(d.by)||'')} ${esc((d.at||'').slice(5,10))}${d.note?' · '+esc(d.note):''}</span>`:''}</div></div>`};
+  return `<div class="mxtop"><b>다학제 가설</b><span>메타인지 테스트·상담일지·레슨 기록에서 신호를 찾아 근골격 밖의 가능성까지 미리 보여 줘요. 같은 신호가 여러 곳·여러 번 나오면 신호가 강해져요. 진단이 아니라 <b>확인해 볼 가설</b>이에요. 선생님이 확인하고 회원이 선택해요.</span></div>
+   ${R.length?R.map(card).join(''):'<div class="lrempty sm">지금 기록에서는 따로 확인할 신호를 찾지 못했어요. 메타인지 테스트와 상담일지가 쌓이면 다시 살펴봐요.</div>'}
+   <p class="mldisc">찾는 방법: 공개된 의학 자료와 논문을 바탕으로 센터가 만든 단어 규칙으로 문장을 찾아요(무료, 외부 전송 없음). 놓친 표현이 있을 수 있으니 선생님 판단이 우선이에요. ${ML_DISC}</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxd]');if(!b)return;const mid=openMid,m=S.members[mid];if(!m)return;const[id,st]=b.dataset.mxd.split('|');const mx={...(m.mx||{})};
+  if(mx[id]&&mx[id].st===st){delete mx[id]}else{const note=st==='아님'||st==='선택'?(prompt(st==='아님'?'해당 없다고 본 이유(선택)':'어느 진료과·언제(선택)','')||''):'';mx[id]={st,by:meId,at:new Date().toISOString(),note,sc:(mxRun(mid).find(x=>x.id===id)||{}).sc}}
+  put('members',mid,{...m,mx});setTimeout(drawMember,60)});
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
