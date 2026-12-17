@@ -19,7 +19,7 @@ old = {}
 if os.path.exists(OUT):
     s = open(OUT).read(); old = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
 out = {'at': dict(old.get('at', {})), 'imf': old.get('imf', {}), 'wb': old.get('wb', {}), 'fm': old.get('fm', {}),
-       'fa': old.get('fa', {}), 'wbc': old.get('wbc', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
+       'fa': old.get('fa', {}), 'wbc': old.get('wbc', {}), 'yh': old.get('yh', {}), 'bok': old.get('bok', []), 'names': old.get('names', {})}
 today = datetime.date.today().isoformat()
 
 # --- IMF WEO (DataMapper) ---
@@ -97,6 +97,31 @@ for k in FRED:
         for ym, v in m: by[ym[:4]].append(v)
         out['fa'][k] = {y: [round(sum(a) / len(a), 4), len(a)] for y, a in by.items()}
 if ok: out['at']['fred'] = today
+
+# --- 증권 시세 (Yahoo Finance, 원자료 한국거래소·각국 거래소) ---
+YS = ['^KS11','^KQ11','^KS200','^GSPC','^IXIC','^DJI','^N225','000001.SS','^HSI','^GDAXI','^FTSE','^TWII','^VIX','KRW=X','GC=F','CL=F','^TNX',
+      '005930.KS','000660.KS','373220.KS','207940.KS','005380.KS','000270.KS','068270.KS','105560.KS','055550.KS','035420.KS','005490.KS','012450.KS',
+      '329180.KS','035720.KS','051910.KS','006400.KS','028260.KS','012330.KS','034020.KS','042660.KS','086790.KS','015760.KS','032830.KS','066570.KS',
+      '003550.KS','247540.KQ','196170.KQ','028300.KQ']
+def ych(sym, rng, iv):
+    t = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={iv}')
+    try:
+        r = json.loads(t)['chart']['result'][0]; m = r['meta']; c = r['indicators']['quote'][0]['close']; pts = []
+        for i, ts in enumerate(r.get('timestamp') or []):
+            if c[i] is not None:
+                pts.append([datetime.datetime.utcfromtimestamp(ts + m.get('gmtoffset', 0)).strftime('%Y-%m-%d'), float('%.7g' % c[i])])
+        return {'n': m.get('longName') or m.get('shortName'), 'cur': m.get('currency'), 'p': m.get('regularMarketPrice'), 'pc': m.get('chartPreviousClose'),
+                't': m.get('regularMarketTime'), 'hi': m.get('fiftyTwoWeekHigh'), 'lo': m.get('fiftyTwoWeekLow'), 'ex': m.get('fullExchangeName')}, pts
+    except Exception as e:
+        print('YH fail', sym, e, file=sys.stderr); return None, None
+import urllib.parse
+ok = 0
+for sym in YS:
+    m1, mo = ych(sym, 'max', '1mo'); m2, d = ych(sym, '2y', '1d')
+    if mo or d:
+        out['yh'][sym] = {'m': m2 or m1, 'mo': mo or [], 'd': d or []}; ok += 1
+    time.sleep(0.5)
+if ok: out['at']['yh'] = today
 
 # --- 한국은행 기준금리 변경 목록 ---
 h = get('https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSeCd=01&menuNo=200643')
