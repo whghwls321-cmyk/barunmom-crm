@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797468296"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797468415"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -4198,12 +4198,12 @@ const schPhone=()=>matchMedia('(max-width:760px)').matches;
  }catch(e){}}})();
 /* 일정 색상 (구글 캘린더처럼): 일정 색 > 회원 색 > 강사 색 */
 const EV_COLS=[['#d50000','토마토'],['#e67c73','플라밍고'],['#f4511e','귤'],['#f6bf26','바나나'],['#33b679','세이지'],['#0b8043','바질'],['#039be5','공작'],['#3f51b5','블루베리'],['#7986cb','라벤더'],['#8e24aa','포도'],['#616161','흑연']];
-function evColor(i){if(i.color)return i.color;if(i.type==='pt'){const b=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(i.bk||[])[0];const m=b&&S.members[b.m];if(m&&m.color)return m.color}return scolor(i.staff)}
+function evColor(i){if(i.color)return i.color;if(i.type==='pt'){const b=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(i.bk||[])[0];const m=b&&S.members[b.m];if(m&&m.color)return m.color}if(i.rg)return '#33b679';return scolor(i.staff)}
 (function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{
   const{d,it}=findItem(key);if(!it)return;const top=document.querySelector('#box .btop');if(!top||document.getElementById('evcol'))return;
   const b=it.type==='pt'?((it.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(it.bk||[])[0]):null,mid=b&&b.m,mc=mid&&S.members[mid]&&S.members[mid].color;
   const cur=it.color||mc||'';
-  top.insertAdjacentHTML('afterend',`<div id="evcol"><span class="evcl">색상</span><span class="evsw">${EV_COLS.map(([c,n])=>`<button type="button" data-evc="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')}<button type="button" data-evc="" class="evdef" title="기본(강사 색)" aria-label="기본 색" aria-pressed="${!cur}" style="background:${esc(scolor(it.staff))}">↺</button></span>
+  top.insertAdjacentHTML('afterend',`<div id="evcol"><span class="evcl">색상</span><span class="evsw">${EV_COLS.map(([c,n])=>`<button type="button" data-evc="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')}<button type="button" data-evc="" class="evdef" title="${it.rg?'기본(반복 예약 녹색)':'기본(강사 색)'}" aria-label="기본 색" aria-pressed="${!cur}" style="background:${esc(it.rg?'#33b679':scolor(it.staff))}">↺</button></span>
    ${mid?`<span class="evsc"><label><input type="radio" name="evc-s" value="m" ${it.color?'':'checked'}> ${esc(mname(mid))} 회원 일정 모두</label><label><input type="radio" name="evc-s" value="i" ${it.color?'checked':''}> 이 일정만</label></span>`:''}</div>`);
   document.querySelectorAll('#evcol [data-evc]').forEach(x=>x.onclick=()=>{const c=x.dataset.evc;const sc=(document.querySelector('input[name=evc-s]:checked')||{}).value||'i';
     if(sc==='m'&&mid){const m=S.members[mid];const o={...m};if(c)o.color=c;else delete o.color;put('members',mid,o);if(it.color){const n={...it};delete n.color;saveItem(d,n)}toast(c?`${mname(mid)} 회원 일정을 이 색으로 보여 줘요.`:'기본 색으로 돌렸어요.')}
