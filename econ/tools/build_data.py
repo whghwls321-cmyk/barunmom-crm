@@ -5,7 +5,7 @@ D = sys.argv[1]; OUT = sys.argv[2]
 def L(n):
     p = os.path.join(D, n)
     return json.load(open(p)) if os.path.exists(p) else None
-imf = L('econ_imf.json'); wbc = L('econ_wbc.json'); fred = L('econ_fred.json'); wb = L('econ_wb.json')
+imf = L('econ_imf.json'); fred2 = L('econ_fred2.json'); wbc = L('econ_wbc.json'); fred = L('econ_fred.json'); wb = L('econ_wb.json')
 bok = json.load(open(os.path.join(D, 'bok_rate.json')))
 out = {'at': {}, 'imf': {}, 'wb': {}, 'fm': {}, 'fa': {}, 'bok': bok, 'names': {}}
 if imf:
@@ -17,6 +17,8 @@ if wb:
     out['at']['wb'] = wb['at'][:10]
     for k, x in wb['v'].items():
         out['wb'][k] = {'n': x['n'], 'lu': x.get('lu'), 'd': x['d']}
+if fred and fred2:
+    fred['v'].update(fred2['v'])
 if fred:
     out['at']['fred'] = fred['at'][:10]
     for k, x in fred['v'].items():

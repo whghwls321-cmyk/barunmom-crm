@@ -16,7 +16,7 @@ const WBALL=['KOR','USA','JPN','CHN','DEU','GBR','FRA','ITA','CAN','AUS','IND','
 const CMPALL=['KOR','USA','JPN','CHN','DEU','GBR','FRA','ITA','CAN','AUS','TWN','SGP','IND','VNM','ADVEC','WEOWORLD','OEMDC'];
 
 /* ---------- 출처 ---------- */
-const FREDO={EXKOUS:['미국 연방준비제도 H.10 환율 통계','원/달러 현물 환율, 월평균'],SPASTT01KRM661N:['OECD 주요경제지표(MEI)','한국 전체 주가지수, 2015년=100 (코스피 흐름과 같음)'],IRLTLT01KRM156N:['OECD 주요경제지표(MEI)','국채 10년물 금리'],IR3TIB01KRM156N:['OECD 주요경제지표(MEI)','3개월 금리(CD 91일물 기준)'],QKRN628BIS:['BIS 주거용 부동산 가격 통계','집값 지수(명목), 2010년=100'],QKRR628BIS:['BIS 주거용 부동산 가격 통계','집값 지수(물가 뺀 실질), 2010년=100'],INTDSRKRM193N:['IMF 국제금융통계(IFS)','예금 금리']};
+const FREDO={QKRHAM770A:['BIS 민간부채 통계','가계부채 ÷ GDP (분기)'],QKRPAM770A:['BIS 민간부채 통계','민간(가계+기업) 부채 ÷ GDP (분기)'],RBKRBIS:['BIS 실효환율 통계','실질 실효환율, 2020년=100'],LREM64TTKRM156S:['OECD 주요경제지표(MEI)','고용률(15~64세)'],IRSTCI01KRM156N:['OECD 주요경제지표(MEI)','콜금리(은행끼리 하루 빌리는 금리)'],EXKOUS:['미국 연방준비제도 H.10 환율 통계','원/달러 현물 환율, 월평균'],SPASTT01KRM661N:['OECD 주요경제지표(MEI)','한국 전체 주가지수, 2015년=100 (코스피 흐름과 같음)'],IRLTLT01KRM156N:['OECD 주요경제지표(MEI)','국채 10년물 금리'],IR3TIB01KRM156N:['OECD 주요경제지표(MEI)','3개월 금리(CD 91일물 기준)'],QKRN628BIS:['BIS 주거용 부동산 가격 통계','집값 지수(명목), 2010년=100'],QKRR628BIS:['BIS 주거용 부동산 가격 통계','집값 지수(물가 뺀 실질), 2010년=100'],INTDSRKRM193N:['IMF 국제금융통계(IFS)','예금 금리']};
 const IMFC={NGDP_RPCH:1,PCPIPCH:1,LUR:1,BCA_NGDPD:1,GGXWDG_NGDP:1,NGDPDPC:1,NGDPD:1,GGXCNL_NGDP:1,PPPPC:1,LP:1,PPPSH:1};
 function srcOf(s){if(!s)return null;const[t,code]=s.split(':');
   if(t==='imf')return[`IMF 세계경제전망(WEO) ${weoEd()} — ${ED.imf[code]?ED.imf[code].l:code}`,`https://www.imf.org/external/datamapper/${code}@WEO/KOR`];
@@ -45,12 +45,14 @@ function pickFred(fk,y,wk){const a=fav(fk,y);if(a)return G('fred:'+fk,a.v,{part:
 const GR=[['경기','나라가 얼마나 벌고 일자리는 어떤가'],['돈의 값','물가·금리·환율'],['자산','주가·집값·국채'],['나라 살림','빚과 적자'],['사람','인구·출산·고령화'],['산업·무역','무엇으로 버나']];
 const I=[
  {k:'gdpg',g:0,n:'경제성장률',sub:'실질 GDP 성장률',u:'%',dp:1,good:1,cmp:'NGDP_RPCH',d:'나라 전체가 번 돈(물가 오른 만큼 뺀 것)이 1년 전보다 몇 % 늘었나. 보통 한국은 2% 안팎이면 "평범", 1% 아래면 "부진", 3% 넘으면 "좋음".',get:(y,c)=>pickImfWb('NGDP_RPCH','NY.GDP.MKTP.KD.ZG',y,c),rel:['unemp','exp','stock','cpi','rate']},
+ {k:'emp',g:0,n:'고용률',sub:'15~64세 중 일하는 사람',u:'%',dp:1,good:1,d:'일할 나이(15~64세) 100명 중 실제로 일하는 사람 수. 실업률보다 일자리 상황을 더 정확히 보여 줘요.',get:y=>pickFred('LREM64TTKRM156S',y),rel:['unemp','gdpg']},
  {k:'unemp',g:0,n:'실업률',sub:'일하려는 사람 중 일 못 구한 비율',u:'%',dp:1,good:-1,cmp:'LUR',d:'일할 생각이 있는 사람 100명 중 일자리를 못 구한 사람 수. 낮을수록 좋아요.',get:(y,c)=>pickImfWb('LUR','SL.UEM.TOTL.ZS',y,c),rel:['gdpg','cpi','old']},
  {k:'gdppc',g:0,n:'1인당 GDP',sub:'국민 1명이 번 돈 (달러)',u:'$',dp:0,good:1,cmp:'NGDPDPC',d:'나라 전체가 번 돈을 인구로 나눈 것. 달러로 바꿔서 나라끼리 비교해요. 환율이 오르면(원화 약세) 달러로는 줄어 보여요.',get:(y,c)=>pickImfWb('NGDPDPC','NY.GDP.PCAP.CD',y,c),rel:['fx','gdpg','pop']},
  {k:'gdpusd',g:0,n:'GDP 규모',sub:'나라 전체가 번 돈 (달러)',u:'억$',dp:0,good:1,cmp:'NGDPD',d:'한 해 나라 안에서 새로 만든 물건·서비스 값을 모두 더한 것. 세계 순위를 같이 봐요.',get:(y,c)=>{const r=pickImfWb('NGDPD','NY.GDP.MKTP.CD',y,c,1e-9);return r&&Object.assign(r,{v:r.v*10})},rel:['gdppc','fx','exp']},
  {k:'cpi',g:1,n:'물가상승률',sub:'소비자물가 CPI, 1년 전 대비',u:'%',dp:1,good:0,target:2,cmp:'PCPIPCH',d:'장바구니 물건값이 1년 전보다 몇 % 올랐나. 한국은행 목표는 2%. 너무 높으면 생활비 부담, 0 아래면 경기 침체 신호.',get:(y,c)=>pickImfWb('PCPIPCH','FP.CPI.TOTL.ZG',y,c),rel:['rate','fx','gdpg','house']},
  {k:'rate',g:1,n:'기준금리',sub:'한국은행이 정하는 금리 (연말)',u:'%',dp:2,good:0,d:'모든 금리의 기준. 물가가 많이 오르면 올리고, 경기가 나쁘면 내려요. 대출·예금 이자가 따라 움직여요. 1999년부터 지금 방식.',get:(y)=>{const v=bokYear(y);return v==null?null:G('bok',v,{note:y>=TY?'오늘 기준':'연말 기준'})},rel:['cpi','bond','house','fx','stock']},
  {k:'fx',g:1,n:'원/달러 환율',sub:'1달러 = 몇 원 (연평균)',u:'원',dp:1,good:0,d:'1달러를 사려면 몇 원이 드나. 오르면 수입품·해외여행이 비싸지고 수출 기업은 유리해요.',get:y=>pickFred('EXKOUS',y,'PA.NUS.FCRF'),rel:['exp','ca','cpi','stock']},
+ {k:'reer',g:1,n:'실질 실효환율',sub:'원화의 진짜 힘, 2020년=100',u:'',dp:1,good:0,d:'달러뿐 아니라 무역하는 모든 나라 돈과 비교하고 물가 차이까지 맞춘 원화 값. 100보다 낮으면 2020년보다 원화가 약해진 것(수출엔 유리, 수입품은 비쌈).',get:y=>pickFred('RBKRBIS',y),rel:['fx','exp','ca']},
  {k:'dep',g:1,n:'예금 금리',sub:'은행 예금 평균 금리',u:'%',dp:2,good:0,d:'은행에 맡기면 1년에 받는 이자율 평균.',get:y=>pickFred('INTDSRKRM193N',y,'FR.INR.DPST'),rel:['rate','cpi']},
  {k:'lend',g:1,n:'대출 금리',sub:'은행 대출 평균 금리',u:'%',dp:2,good:-1,d:'은행에서 돈을 빌릴 때 1년에 내는 이자율 평균.',wcmp:'FR.INR.LEND',get:(y,c)=>pickWb('FR.INR.LEND',y,c),rel:['rate','house']},
  {k:'stock',g:2,n:'주가지수',sub:'한국 전체 주식, 2015년=100',u:'',dp:1,good:1,d:'우리나라 주식 전체 값의 흐름(OECD가 집계, 코스피와 같이 움직임). 2015년 평균을 100으로 놓고 몇 배인지.',get:y=>pickFred('SPASTT01KRM661N',y),rel:['gdpg','rate','fx','exp']},
@@ -58,6 +60,8 @@ const I=[
  {k:'housr',g:2,n:'실질 집값 지수',sub:'물가 뺀 집값, 2010년=100',u:'',dp:1,good:0,d:'집값에서 물가 상승분을 뺀 값. 이게 오르면 "물가보다 집값이 더 올랐다".',get:y=>pickFred('QKRR628BIS',y),rel:['house','cpi','rate']},
  {k:'bond',g:2,n:'국채 10년 금리',sub:'나라가 10년 빌릴 때 이자',u:'%',dp:2,good:0,d:'정부가 10년짜리로 돈을 빌릴 때 이자율. 시장이 보는 앞으로의 물가·성장 기대가 담겨요. 주택담보대출 금리의 바탕.',get:y=>pickFred('IRLTLT01KRM156N',y),rel:['rate','cpi','house']},
  {k:'r3m',g:2,n:'3개월 금리',sub:'CD 91일물',u:'%',dp:2,good:0,d:'은행끼리 3개월 빌려주는 금리. 기준금리를 거의 그대로 따라가요.',get:y=>pickFred('IR3TIB01KRM156N',y),rel:['rate','bond']},
+ {k:'hdebt',g:3,n:'가계부채',sub:'가계 빚 ÷ GDP',u:'%',dp:1,good:-1,d:'집집마다 진 빚(주택담보대출·신용대출 등)을 모두 더해 나라가 1년 번 돈과 비교. 한국은 세계 최상위권이라 금리가 오르면 부담이 커요.',get:y=>pickFred('QKRHAM770A',y),rel:['rate','house','lend']},
+ {k:'pdebt',g:3,n:'민간부채',sub:'가계+기업 빚 ÷ GDP',u:'%',dp:1,good:-1,d:'가계와 기업(금융회사 제외) 빚을 합친 것. 나라 빚(국가채무)과 따로 봐요.',get:y=>pickFred('QKRPAM770A',y),rel:['hdebt','rate']},
  {k:'debt',g:3,n:'국가채무',sub:'정부 빚 ÷ GDP',u:'%',dp:1,good:-1,cmp:'GGXWDG_NGDP',d:'중앙·지방정부 빚을 모두 더해 나라가 1년 번 돈과 비교한 것(IMF 일반정부 기준). 선진국 평균은 100%를 넘어요.',get:(y,c)=>pickImfWb('GGXWDG_NGDP','GC.DOD.TOTL.GD.ZS',y,c),rel:['bal','gdpg','bond']},
  {k:'bal',g:3,n:'재정수지',sub:'정부 수입 − 지출, GDP 대비',u:'%',dp:1,good:1,cmp:'GGXCNL_NGDP',d:'정부가 1년에 번 돈보다 더 썼으면 마이너스(적자). IMF 일반정부 기준.',get:(y,c)=>pickImfWb('GGXCNL_NGDP',null,y,c),rel:['debt','gdpg']},
  {k:'ca',g:5,n:'경상수지',sub:'해외와 거래해서 남은 돈, GDP 대비',u:'%',dp:1,good:1,cmp:'BCA_NGDPD',d:'수출·수입, 해외 투자 이자·배당 등 해외와 주고받은 돈의 차이. 플러스면 외국에서 번 돈이 더 많아요.',get:(y,c)=>pickImfWb('BCA_NGDPD','BN.CAB.XOKA.GD.ZS',y,c),rel:['exp','fx']},
@@ -72,7 +76,7 @@ const I=[
  {k:'hx',g:4,n:'의료비 지출',sub:'나라 전체 의료비 ÷ GDP',u:'%',dp:1,good:0,d:'병원·약·건강관리에 쓴 돈이 나라 전체 번 돈에서 차지하는 몫(정부+개인).',wcmp:'SH.XPD.CHEX.GD.ZS',get:(y,c)=>pickWb('SH.XPD.CHEX.GD.ZS',y,c),rel:['old','le']}
 ];
 const IK=Object.fromEntries(I.map(x=>[x.k,x]));
-const SHOW_HOME=['gdpg','unemp','gdppc','gdpusd','cpi','rate','fx','bond','stock','house','debt','bal','pop','tfr','old','hx','ca','exp','manuf','rnd'];
+const SHOW_HOME=['gdpg','unemp','emp','gdppc','gdpusd','cpi','rate','fx','bond','stock','house','debt','bal','hdebt','pop','tfr','old','hx','ca','exp','manuf','rnd'];
 
 /* ---------- 숫자 표시 ---------- */
 const nf=(v,dp)=>v==null?'—':(+v).toLocaleString('ko-KR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -229,7 +233,7 @@ function world(){const m=$('#m');const ind=[['NGDPDPC','1인당 GDP ($)'],['NGDP
   setTimeout(()=>{const r=m.querySelector('tr.me');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})},50)}
 
 let MO={span:10};
-function month(){const m=$('#m');const F=[['EXKOUS','원/달러 환율','원',1],['SPASTT01KRM661N','주가지수 (2015=100)','',1],['IRLTLT01KRM156N','국채 10년 금리','%',2],['IR3TIB01KRM156N','3개월 금리 (CD)','%',2],['INTDSRKRM193N','예금 금리','%',2],['QKRN628BIS','집값 지수 (분기, 2010=100)','',1]];
+function month(){const m=$('#m');const F=[['EXKOUS','원/달러 환율','원',1],['IRSTCI01KRM156N','콜금리','%',2],['QKRHAM770A','가계부채 ÷ GDP (분기)','%',1],['LREM64TTKRM156S','고용률 15~64세','%',1],['RBKRBIS','실질 실효환율 (2020=100)','',1],['SPASTT01KRM661N','주가지수 (2015=100)','',1],['IRLTLT01KRM156N','국채 10년 금리','%',2],['IR3TIB01KRM156N','3개월 금리 (CD)','%',2],['INTDSRKRM193N','예금 금리','%',2],['QKRN628BIS','집값 지수 (분기, 2010=100)','',1]];
   const last=k=>{const a=ED.fm[k];return a&&a.length?a[a.length-1]:null};const from=MO.span?TY-MO.span:1960;const fx=ym=>{const[y,mm]=ym.split('-').map(Number);return y+(mm-1)/12};
   const br=bokAt(NOW.toISOString().slice(0,10));const lastCh=BOK.at(-1);
   m.innerHTML=`<h1>월별 최근 흐름</h1><div class="row" style="margin:6px 0 10px"><span class="meta">기간:</span><div class="seg">${[[1,'1년'],[3,'3년'],[10,'10년'],[30,'30년'],[0,'전체']].map(([v,l])=>`<button data-ms="${v}" class="${MO.span===v?'on':''}">${l}</button>`).join('')}</div></div>
