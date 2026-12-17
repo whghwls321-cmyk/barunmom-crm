@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797475267"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797477065"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -862,6 +862,14 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .leaflet-container{font-family:inherit}
 .cmtile{filter:grayscale(1) brightness(1.06) contrast(.92) sepia(.12) hue-rotate(185deg) saturate(1.6)}
 .cmg{background:#fff;border:1px solid #e1e9f6;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}.cmg summary{cursor:pointer;font-weight:700;color:#1b2a44}.cmgw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.cmgw input{min-width:300px}.cmgw small{flex-basis:100%;color:#8a97ab}
+.snsb{display:flex;gap:10px;align-items:stretch;margin:0 0 12px;flex-wrap:wrap}
+.snsc{flex:1 1 200px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e1e9f6;border-left:4px solid var(--c);border-radius:12px;padding:10px 14px;text-decoration:none;color:#1b2a44;transition:box-shadow .15s}
+.snsc:hover{box-shadow:0 2px 10px rgba(31,107,255,.15)}.snsc>i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.snsn{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.snsn b{font-size:22px;line-height:1}.snsn small{color:#64748b;font-size:12px}.snsn em{font-style:normal;font-size:11px;font-weight:700}.snsn em.up{color:#16a34a}.snsn em.dn{color:#dc2626}.snsn em small{font-size:10px;font-weight:400}
+.snsm{margin-left:auto;text-align:right;font-size:12px;font-weight:700}.snsm small{display:block;font-weight:400;color:#8a97ab;font-size:11px}
+.snse{border:1px solid #e1e9f6;background:#fff;border-radius:10px;color:#64748b;cursor:pointer;padding:0 12px}
+.snsf{display:grid;grid-template-columns:120px 1fr 110px;gap:6px;align-items:center;margin-bottom:8px}.snsf small{color:#8a97ab;font-size:11px}
+@media(max-width:760px){.snsc{flex-basis:100%}.snsf{grid-template-columns:1fr}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -6111,6 +6119,37 @@ function cmGBox(){const b=document.getElementById('cm-body');if(!b||!IS_OWN()||b
   b.insertAdjacentHTML('afterbegin',`<details class="cmg" ${y.key?'':'open'}><summary>▶ 유튜브 연동 ${y.key?'<b class="yton">켜짐</b>':'<b class="ytwait">키 필요</b>'} · 구독자 수 자동 불러오기</summary><div class="cmgw"><label>유튜브 API 키 <input id="cmg-key" type="password" autocomplete="off" placeholder="여기에 붙여넣기 (⌘V)" value="${y.key?'••••••••':''}"></label><button type="button" class="pri sm" data-cmgsave>저장</button><small>이 주소(github.io)에서만 쓰이게 제한된 무료 키예요. 하루 1만 단위(구독자 조회 1회 = 1단위).</small></div></details>`)}
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-cmgsave]'))return;const v=document.getElementById('cmg-key').value.trim();if(!v||/^•+$/.test(v))return toast('키를 붙여넣어 주세요.');const y=(S.settings||{}).yt||{};put('settings','yt',{...y,key:v});toast('저장했어요. 구독자 수를 불러올게요.');setTimeout(()=>{const g=document.querySelector('.cmg');if(g)g.remove();cmGBox();cmYtAuto=0},300)});
 setTimeout(function(){const _r=RENDER.cmap;RENDER.cmap=function(){const r=_r.apply(this,arguments);try{cmGBox()}catch(e){}return r}},300);
+/* ---------- v5h: 홈 맨 위 SNS 줄 — 유튜브(공식 API 실시간)·인스타·네이버 블로그 숫자, 클릭하면 바른몸연구소 페이지. 설정 settings/sns ---------- */
+const SNS_K=[['yt','▶','유튜브','구독자','#ff0033'],['ig','◎','인스타그램','팔로워','#d62976'],['nb','N','네이버 블로그','이웃','#03c75a']];
+function snsCfg(){return(S.settings||{}).sns||{}}
+const SNSL={t:0,busy:false};
+function snsFmt(n){n=+n;if(!isFinite(n))return'—';if(n>=1e4)return(n/1e4).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'만';return n.toLocaleString('ko-KR')}
+function snsAgo(t){if(!t)return'';const m=Math.round((Date.now()-Date.parse(t))/6e4);if(m<1)return'방금';if(m<60)return m+'분 전';const h=Math.round(m/60);if(h<24)return h+'시간 전';return Math.round(h/24)+'일 전'}
+function snsYtH(u){u=String(u||'');let m=u.match(/channel\/(UC[\w-]{20,})/);if(m)return{id:m[1]};m=u.match(/@([\w.\-가-힣]+)/);if(m)return{h:m[1]};return null}
+async function snsYt(force){const c=snsCfg(),y=c.yt||{};const key=(typeof ytKey==='function')?ytKey():'';if(!y.url||!key||SNSL.busy)return;if(!force&&y.at&&Date.now()-Date.parse(y.at)<6e5)return;
+  const p=snsYtH(y.url);if(!p)return;SNSL.busy=true;
+  try{const r=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&${p.id?'id='+p.id:'forHandle='+encodeURIComponent('@'+p.h)}&key=${encodeURIComponent(key)}`);const j=await r.json();const it=(j.items||[])[0];if(!it)throw new Error(j.error?j.error.message:'채널을 못 찾았어요');
+    const st=it.statistics||{};const prev=y.n;const ny={...y,n:+st.subscriberCount,v:+st.videoCount,views:+st.viewCount,at:new Date().toISOString(),src:'YouTube Data API'};
+    const hist=(y.hist||[]).filter(h=>h.d!==today());hist.push({d:today(),n:ny.n});ny.hist=hist.slice(-120);put('settings','sns',{...c,yt:ny});
+    if(force)toast('유튜브 구독자 '+snsFmt(ny.n)+'명'+(prev!=null&&prev!==ny.n?' ('+(ny.n>prev?'+':'')+(ny.n-prev)+')':''));}
+  catch(e){if(force)toast('유튜브 숫자를 못 불러왔어요: '+e.message)}SNSL.busy=false;snsDraw()}
+function snsDelta(o){const h=o.hist||[];if(h.length<2)return'';const a=h[h.length-1].n,b=h.find(x=>Date.parse(x.d)>=Date.now()-30*864e5)||h[0];const d=a-b.n;if(!d)return'';return`<em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d).toLocaleString('ko-KR')} <small>30일</small></em>`}
+function snsDraw(){const el=document.getElementById('snsb');if(!el)return;const c=snsCfg();const key=(typeof ytKey==='function')?ytKey():'';
+  el.innerHTML=SNS_K.map(([k,ic,nm,unit,col])=>{const o=c[k]||{};const live=k==='yt'&&key&&o.url;
+    const sub=!o.url?'주소 넣기':live?(o.at?'실시간 · '+snsAgo(o.at):'불러오는 중…'):(o.at?'직접 입력 · '+o.at.slice(5,10).replace('-','/')+' 확인':'숫자 넣기');
+    return`<a class="snsc" ${o.url?`href="${esc(o.url)}" target="_blank" rel="noopener"`:`href="#" data-snsedit="${k}"`} style="--c:${col}" title="${esc(nm)}${o.url?' 열기':''}">
+      <i>${ic}</i><span class="snsn"><b>${o.n!=null?snsFmt(o.n):'—'}</b><small>${unit}</small>${snsDelta(o)}</span><span class="snsm">${esc(nm)}<small>${esc(sub)}${k==='yt'&&o.v?' · 영상 '+o.v:''}</small></span></a>`}).join('')+
+    `<button class="snse" data-snsedit="all" title="주소·숫자 고치기">✎</button>`}
+function snsEdit(){const c=snsCfg();
+  modal(`<h3>SNS 숫자 줄</h3><p class="dim" style="font-size:12px;margin:0 0 10px">유튜브는 공식 API로 10분마다 자동 갱신돼요. 인스타그램·네이버 블로그는 무료 공식 API가 없어서 숫자를 직접 넣고 확인 날짜가 같이 저장돼요.</p>
+  ${SNS_K.map(([k,ic,nm,unit])=>{const o=c[k]||{};return`<div class="snsf"><b>${ic} ${nm}</b><input id="sns-${k}-u" placeholder="${k==='yt'?'https://www.youtube.com/@채널':k==='ig'?'https://www.instagram.com/아이디':'https://blog.naver.com/아이디'}" value="${esc(o.url||'')}">${k==='yt'?'<small>숫자는 자동</small>':`<input id="sns-${k}-n" type="number" min="0" placeholder="${unit} 수" value="${o.n??''}">`}</div>`}).join('')}
+  <div class="row"><button type="button" data-x>취소</button><button class="pri" id="sns-save">저장</button></div>`);
+  $('#sns-save').onclick=()=>{const n={...c};for(const[k]of SNS_K){const o={...(c[k]||{})};o.url=val('sns-'+k+'-u').trim();if(k!=='yt'){const v=val('sns-'+k+'-n');if(v!==''&&+v!==o.n){o.n=+v;o.at=new Date().toISOString();o.src='직접 입력';const h=(o.hist||[]).filter(x=>x.d!==today());h.push({d:today(),n:o.n});o.hist=h.slice(-120)}}else if(o.url!==(c.yt||{}).url){delete o.at}n[k]=o}
+    put('settings','sns',n);close();toast('저장했어요.');setTimeout(()=>{snsDraw();snsYt(true)},300)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-snsedit]');if(!b)return;e.preventDefault();snsEdit()});
+{const sh=SHELL.home;SHELL.home=(...a)=>(IS_OWN()?'<div id="snsb" class="snsb"></div>':'')+sh(...a);
+ const bd=BIND.home;BIND.home=(...a)=>{const r=bd(...a);snsDraw();snsYt();return r}}
+setInterval(()=>{if(cur==='home'&&document.getElementById('snsb')){snsYt();snsDraw()}},6e4);
 
 const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
