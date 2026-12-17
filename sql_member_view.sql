@@ -45,7 +45,14 @@ begin
         where d2.col='sched' and exists(select 1 from jsonb_array_elements(it->'bk') b where b->>'m'=mid)
         group by d2.id) s),
     'contracts',case when coalesce((sh->>'contracts')::boolean,true) then (select coalesce(jsonb_object_agg(id,data-'ua'-'by'),'{}'::jsonb) from docs where col='contracts' and data->>'mid'=mid) else '{}'::jsonb end,
-    'notices',(select coalesce(jsonb_agg(data order by data->>'at' desc),'[]'::jsonb) from docs where col='notices' and coalesce((data->>'member')::boolean,false))
+    'notices',(select coalesce(jsonb_agg(data order by data->>'at' desc),'[]'::jsonb) from docs where col='notices' and coalesce((data->>'member')::boolean,false)),
+    'lrec',case when coalesce((sh->>'lrec')::boolean,true) or coalesce((sh->>'body')::boolean,true) then (select coalesce(jsonb_agg(
+        (data-'note'-'from'-'by') || case when coalesce((sh->>'lrnote')::boolean,false) then jsonb_build_object('note',data->'note') else '{}'::jsonb end
+        order by data->>'date'),'[]'::jsonb) from docs where col='lrec' and data->>'mid'=mid) else '[]'::jsonb end,
+    'stg',(select data->'stg' from docs where col='settings' and id='assess'),
+    'events',case when coalesce((sh->>'events')::boolean,true) then (select coalesce(jsonb_agg(jsonb_build_object('name',data->'name','desc',data->'desc','s',data->'s','e',data->'e','color',data->'color')),'[]'::jsonb) from docs where col='events' and coalesce((data->>'member')::boolean,false) and not coalesce((data->>'off')::boolean,false)) else '[]'::jsonb end,
+    'sns',case when coalesce((sh->>'sns')::boolean,true) then (select jsonb_build_object('yt',data->'yt'->'url','ig',data->'ig'->'url','nb',data->'nb'->'url') from docs where col='settings' and id='sns') else null end,
+    'nj',case when coalesce((sh->>'nj')::boolean,false) then (select data from docs where col='botlog' and id='nj_'||mid) else null end
   );
   return res;
 end $$;
