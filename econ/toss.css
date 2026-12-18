@@ -420,3 +420,16 @@ body.vmob .fdl{grid-template-columns:1fr}@media(max-width:760px){.fdl{grid-templ
 .mtb tr.ok{background:#fff5f5}.mtb td small{display:block;color:#8b95a1}.mok{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;background:#f04452;color:#fff;border-radius:6px;padding:1px 6px}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mchips span{background:#f1f3f5;border-radius:8px;padding:4px 8px;font-size:12px}
 .mmk{display:inline-flex;gap:4px;margin-right:8px}.mmk button{border:1px solid #dee2e6;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}.mmk button.on{background:#191f28;color:#fff;border-color:#191f28}
+/* 큰손: 유명 투자자 갤러리 */
+.whgal{grid-column:1/-1;background:linear-gradient(135deg,#191f28,#2b3440);border-radius:24px;padding:20px 20px 16px;color:#fff}
+.whgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.whgh b{font-size:20px}.whgh small{color:#b0b8c1;font-size:13px}
+.whgal .whty button{background:rgba(255,255,255,.1);color:#d1d6db}.whgal .whty button.on{background:#fff;color:#191f28}
+.whgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:6px}
+.whcard{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:"a n t" "c c c";gap:6px 10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);transition:transform .15s,background .15s}
+.whcard:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}.whcard.on{background:#fff;color:#191f28}
+.whava{grid-area:a;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.whcn{grid-area:n;min-width:0}.whcn b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whcn small{display:block;font-size:12px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whct{grid-area:t;text-align:right}.whct b{display:block;font-size:14px}.whct em{font-style:normal;font-size:12px}.whct em.up{color:#f04452}.whct em.dn{color:#3182f6}
+.whch{grid-area:c;display:flex;gap:4px;flex-wrap:wrap}.whch i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:#d1d6db}.whcard.on .whch i{background:#f2f4f6;color:#4e5968}.whch i.nw{background:#f04452;color:#fff}
+body.vmob .whgg{grid-template-columns:1fr 1fr}body.vmob .whcard{grid-template-columns:36px 1fr;grid-template-areas:"a n" "t t" "c c"}body.vmob .whava{width:36px;height:36px}
+@media(max-width:700px){.whgg{grid-template-columns:1fr 1fr}.whcard{grid-template-columns:36px 1fr;grid-template-areas:"a n" "t t" "c c"}.whct{text-align:left}}

@@ -56,7 +56,7 @@ def main():
             hs = []
             for key, x in cur.items():
                 p = (prev or {}).get(key)
-                chg = None if not p else (round((x[2] / p[2] - 1) * 100, 1) if p[2] else 0)
+                chg = 'N' if not p else (round((x[2] / p[2] - 1) * 100, 1) if p[2] else None)
                 hs.append([x[0], key[0], key[1], x[1], x[2], chg])
             hs.sort(key=lambda h: -h[3])
             sold = sorted([[x[0], key[0], key[1], x[1]] for key, x in (prev or {}).items() if key not in cur], key=lambda h: -h[3])
