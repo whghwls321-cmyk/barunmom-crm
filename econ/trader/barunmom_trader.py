@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "srv-2"
+VER = "coin-1"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -178,6 +178,48 @@ def upbit_candles(sym, minutes=60, count=200):
     unit = "days" if minutes >= 1440 else "minutes/%d" % minutes
     r = http("GET", UPBIT + "/v1/candles/%s?market=%s&count=%d" % (unit, urllib.parse.quote(sym), count))
     return [float(x["trade_price"]) for x in reversed(r)]
+
+
+COIN_NAME = {"KRW-BTC": "비트코인", "KRW-ETH": "이더리움", "KRW-XRP": "리플", "KRW-SOL": "솔라나", "KRW-DOGE": "도지코인",
+             "KRW-ADA": "에이다", "KRW-TRX": "트론", "KRW-AVAX": "아발란체", "KRW-LINK": "체인링크", "KRW-SUI": "수이"}
+
+
+def coin_quote(sym):
+    """업비트 공개 시세 (키 필요 없음). 코인은 24시간 거래."""
+    r = http("GET", UPBIT + "/v1/ticker?markets=" + urllib.parse.quote(sym))[0]
+    return {"code": sym, "name": COIN_NAME.get(sym, sym.split("-")[-1]), "px": float(r["trade_price"]), "ch": float(r.get("signed_change_rate") or 0) * 100,
+            "v": float(r.get("acc_trade_volume_24h") or 0), "o": float(r.get("opening_price") or 0), "h": float(r.get("high_price") or 0),
+            "l": float(r.get("low_price") or 0), "pc": float(r.get("prev_closing_price") or 0), "coin": True, "cur": "KRW"}
+
+
+def coin_chart(sym, tf="1", pages=1):
+    """업비트 봉: tf 1·3·5·10·15·30·60·240(분), d·w·m -> [시간, 시가, 고가, 저가, 종가, 거래량] (오래된 것부터). 한 번에 200개, pages만큼 더 과거로."""
+    tf = str(tf or "d")
+    if tf.isdigit():
+        m = int(tf)
+        m = min((1, 3, 5, 10, 15, 30, 60, 240), key=lambda x: abs(x - m))
+        unit, fmt = "minutes/%d" % m, lambda t: t[:10] + " " + t[11:16]
+    else:
+        unit, fmt = {"w": "weeks", "m": "months"}.get(tf, "days"), lambda t: t[:10]
+    out, to = [], None
+    for _ in range(max(1, pages)):
+        u = UPBIT + "/v1/candles/%s?market=%s&count=200" % (unit, urllib.parse.quote(sym)) + ("&to=" + urllib.parse.quote(to) if to else "")
+        r = http("GET", u)
+        if not r:
+            break
+        out += r
+        to = r[-1]["candle_date_time_utc"].replace("T", " ")
+        if len(r) < 200:
+            break
+        time.sleep(0.12)
+    seen, rows = set(), []
+    for x in sorted(out, key=lambda x: x["candle_date_time_kst"]):
+        t = fmt(x["candle_date_time_kst"])
+        if t in seen:
+            continue
+        seen.add(t)
+        rows.append([t, float(x["opening_price"]), float(x["high_price"]), float(x["low_price"]), float(x["trade_price"]), float(x["candle_acc_trade_volume"])])
+    return rows
 
 
 def upbit_accounts(c):
@@ -364,6 +406,8 @@ def _kw_post(c, api_id, path, body, cont=None):
 
 
 def kw_price(c, code):
+    if is_coin(code):
+        return upbit_price(code.upper())
     if is_us(code):
         return kw_us_quote(c, code)["px"]
     return kw_num(kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code}).get("cur_prc"))
@@ -431,6 +475,8 @@ def kw_stock_list(c, force=False):
 
 
 def kw_quote(c, code):
+    if is_coin(code):
+        return coin_quote(code.upper())
     if is_us(code):
         return kw_us_quote(c, code)
     r = kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code})
@@ -465,6 +511,8 @@ def kw_orderbook(c, code):
 
 def kw_chart(c, code, tf="d"):
     """차트: tf = d(일) w(주) m(월) y(년), 분(1,3,5,10,15,30,45,60), 틱(t1,t3,t5,t10,t30) -> [시간, 시가, 고가, 저가, 종가, 거래량]"""
+    if is_coin(code):
+        return coin_chart(code.upper(), tf, 3 if str(tf).isdigit() else 1)
     if is_us(code):
         return kw_us_chart(c, code, tf)
     tf = str(tf or "d")
@@ -740,7 +788,7 @@ def screen_us(c, cond, limit=30):
 
 
 # ---------- 수수료·세금 (설정에서 바꿀 수 있음, %) ----------
-FEE_DEF = {"kr_fee": 0.015, "kr_tax": 0.20, "us_fee": 0.25, "us_sec": 0.0}
+FEE_DEF = {"kr_fee": 0.015, "kr_tax": 0.20, "us_fee": 0.25, "us_sec": 0.0, "coin_fee": 0.05}
 
 
 def fees(sym, c=None):
@@ -750,6 +798,8 @@ def fees(sym, c=None):
         f.update((c or load(CFG, {})).get("fees") or {})
     except Exception:
         pass
+    if is_coin(sym):  # 업비트 원화 마켓 0.05% (사고팔 때 각각, 세금 없음)
+        return f["coin_fee"], f["coin_fee"]
     if is_us(sym):
         return f["us_fee"], f["us_fee"] + f["us_sec"]
     return f["kr_fee"], f["kr_fee"] + f["kr_tax"]
@@ -761,6 +811,8 @@ def be_price(px, bf, sf):
 
 
 def fmt_px(sym, p):
+    if is_coin(sym):
+        return ("%s원" % format(round(p), ",")) if p >= 100 else ("%.2f원" % p if p >= 1 else "%.4f원" % p)
     return ("$%.2f" % p) if is_us(sym) else ("%s원" % format(round(p), ","))
 
 
@@ -878,6 +930,8 @@ def st_kiwoom(c):
 
 
 def st_price(c, code):
+    if is_coin(code):
+        return upbit_price(code.upper())
     return kw_price(c, code) if st_kiwoom(c) else kis_price(c, code)
 
 
@@ -953,7 +1007,8 @@ def paper_fill(sym, side, qty, px, why, name="", fx=1.0):
         pos = p["pos"].get(sym)
         if side == "buy":
             fee = bf / 100
-            qty = min(qty, int(p["cash"] // (px * fx * (1 + fee)))) if px else 0
+            can = p["cash"] / (px * fx * (1 + fee)) if px else 0
+            qty = min(qty, (int(can * 1e8) / 1e8) if is_coin(sym) else int(can))
             if qty <= 0:
                 return None
             cost = qty * px * fx * (1 + fee)
@@ -968,6 +1023,8 @@ def paper_fill(sym, side, qty, px, why, name="", fx=1.0):
         else:
             have = pos["qty"] if pos else 0
             qty = min(qty, have)
+            if is_coin(sym) and have - qty < 1e-8:
+                qty = have
             if qty <= 0:
                 return None
             got = qty * px * fx * (1 - sf / 100)
@@ -977,9 +1034,9 @@ def paper_fill(sym, side, qty, px, why, name="", fx=1.0):
                 pos["cost"] -= part
             p["cash"] += got
             pos["qty"] -= qty
-            if pos["qty"] <= 0:
+            if pos["qty"] <= 1e-9:
                 del p["pos"][sym]
-        p["hist"].insert(0, {"t": now().isoformat(), "sym": sym, "name": name or (pos or {}).get("name", ""), "side": side, "qty": qty, "px": px, "pl": None if pl is None else round(pl), "why": why, "us": is_us(sym), "fx": fx if is_us(sym) else None})
+        p["hist"].insert(0, {"t": now().isoformat(), "sym": sym, "name": name or (pos or {}).get("name", ""), "side": side, "qty": qty, "px": px, "pl": None if pl is None else round(pl), "why": why, "us": is_us(sym), "coin": is_coin(sym) or None, "fx": fx if is_us(sym) else None})
         p["hist"] = p["hist"][:300]
         save(PAPER, p)
         return qty
@@ -1005,7 +1062,7 @@ def paper_view(c):
         ev += e
         rows.append({"code": code, "name": x.get("name", ""), "qty": x["qty"], "avg": x["avg"], "cur": cur, "eval": e, "pl": net - cost,
                      "rt": (net / cost - 1) * 100 if cost else 0, "be": be_price(x["avg"], bf, sf), "rt_raw": (cur / x["avg"] - 1) * 100 if x["avg"] else 0,
-                     "us": is_us(code), "fx": m if is_us(code) else None})
+                     "us": is_us(code), "coin": is_coin(code) or None, "fx": m if is_us(code) else None})
     tot = p["cash"] + ev
     return {"start": p["start"], "cash": p["cash"], "eval": ev, "total": tot, "pl": tot - p["start"], "rt": (tot / p["start"] - 1) * 100 if p["start"] else 0, "rows": rows, "hist": p["hist"][:50], "t": p["t"]}
 
@@ -1019,12 +1076,14 @@ def order(c, sym, side, amount, why="수동", price=None, hint=None):
         return log("blocked", sym=sym, side=side, why="비상 정지 중")
     px = hint or (upbit_price(sym) if coin else st_price(c, sym))  # hint: 방금 받은 시세(호출 아끼기)
     ok, why_not = live_ok(c, sym)
-    if coin:
+    fx = 1.0
+    if coin:  # 코인은 연습만: 진짜 업비트 주문은 꺼 둠 (대표가 업비트 실거래 취소, 12/18)
+        ok, why_not = False, ["코인은 연습 계좌로만 (진짜 업비트 주문 꺼 둠)"]
         if side == "buy":
             krw = float(amount)
             qty = krw / px
         else:
-            have = upbit_holding(c, sym)[0] if ok or c["upbit"]["access_key"] else 0
+            have = paper_get()["pos"].get(sym, {}).get("qty", 0)
             qty = have if amount == "all" else float(amount)
             krw = qty * px
     else:
@@ -1043,7 +1102,13 @@ def order(c, sym, side, amount, why="수동", price=None, hint=None):
         print("⛔ 주문 막음:", bad)
         return log("blocked", sym=sym, side=side, krw=round(krw), why=bad)
     if not ok:
-        if not coin:
+        if coin:
+            got = paper_fill(sym, side, qty, px, why, COIN_NAME.get(sym, sym), 1.0)
+            if not got:
+                return log("skip", sym=sym, side=side, why="연습 계좌에 돈이 모자라요" if side == "buy" else "연습 계좌에 그 코인이 없어요")
+            qty = got
+            krw = qty * px
+        else:
             nm = US_NAME.get(sym, "")
             try:
                 nm = nm or next((x["name"] for x in load(STOCKS, {}).get("list", []) if x["code"] == sym), "")
@@ -1057,7 +1122,7 @@ def order(c, sym, side, amount, why="수동", price=None, hint=None):
         rec = log("paper", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, not_live=why_not)
         print("📝 연습 주문(진짜로 안 보냄): %s %s %s원 — 이유: %s" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ","), ", ".join(why_not)))
     else:
-        res = upbit_order(c, sym, side, krw=krw, volume=qty) if coin else st_order(c, sym, side, qty, price)
+        res = st_order(c, sym, side, qty, price)
         rec = log("LIVE", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, result=res)
         print("✅ 진짜 주문 보냄: %s %s %s원" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ",")))
     s = day_state()
@@ -1392,6 +1457,10 @@ def sc_us(sc):
     return (sc.get("cond") or {}).get("mk") == "us"
 
 
+def sc_coin(sc):
+    return (sc.get("cond") or {}).get("mk") == "coin"
+
+
 def sc_tick(c, sc):
     """정한 간격(기본 60초, 스캘핑은 몇 초)마다: 갖고 있는 것 익절/손절 → 빈자리 있으면 조건 검색해서 사기.
     손익은 수수료·세금 뺀 실제 돈(원). 미국 주식은 달러 값 × 환율."""
@@ -1685,6 +1754,7 @@ def journal_read(n=5000):
 # ---------- 초고속 스캘핑 (hf): 1~2초마다 가격 보고 오르는 틱에 사고 몇십 초 안에 정리 ----------
 HF_US = "NVDA,TQQQ,SOXL,PLTR,INTC,SOFI,F,RIVN,MARA,IONQ"
 HF_KR = "005930,000660,005380,035420,035720,068270,105560,055550,012330,028260"
+HF_COIN = "KRW-BTC,KRW-ETH,KRW-XRP,KRW-SOL,KRW-DOGE,KRW-ADA,KRW-TRX,KRW-AVAX,KRW-LINK,KRW-SUI"
 _HFP = {}
 _QC = {}  # 시세 잠깐 저장 {code: (time, quote)} — 여러 초고속 규칙이 같은 종목을 동시에 볼 때 키움 호출 줄이기
 
@@ -1701,7 +1771,7 @@ def q_cached(c, code, age=1.0):
 
 def hf_close(c, sc, code, h, px, why, fx):
     bf, sf = fees(code, c)
-    q = int(h["qty"])
+    q = h["qty"] if is_coin(code) else int(h["qty"])
     r = order(c, code, "sell", q, "초고속 %s: %s" % (sc.get("name", ""), why), hint=px)
     if r.get("kind") not in ("paper", "LIVE"):
         return None
@@ -1719,6 +1789,8 @@ def hf_close(c, sc, code, h, px, why, fx):
     journal_add(sc, dict(sc["hist"][0], fee=round(q * px * fx * (bf + sf) / 100), cost=round(h["cost"])))
     del sc["hist"][500:]
     sc["ev"].insert(0, {"t": now().isoformat(), "m": "%s 팖 %s · %s원" % (h.get("name", code), why, format(round(pl), "+,")), "code": code, "side": "sell", "pl": round(pl), "px": px})
+    if is_coin(code):
+        sc["hist"][0]["coin"] = True
     sc["cool"][code] = time.time() + float(sc.get("cool_s") or 0)
     del sc["held"][code]
     return pl
@@ -1733,7 +1805,8 @@ def hf_tick(c, sc):
         sc["last"] = {"t": now().isoformat(), "st": "wait", "why": "연습 전용 규칙이라 실전에서는 안 돌아요 (📝 연습으로 바꾸면 다시 돌아요)"}
         return 5.0
     us = sc_us(sc)
-    if (us and not us_open(bool(sc.get("ext", 1)))) or (not us and not market_open()):
+    coin = sc_coin(sc)  # 코인은 24시간
+    if not coin and ((us and not us_open(bool(sc.get("ext", 1)))) or (not us and not market_open())):
         sc["last"] = {"t": t.isoformat(), "st": "wait", "open_at": next_open(us, bool(sc.get("ext", 1))) if us else next_open(False),
                       "why": ("미국" if us else "국내") + " 장 시간이 아니에요 — 열리면 알아서 시작"}
         return 5.0
@@ -1741,7 +1814,8 @@ def hf_tick(c, sc):
     tp, sl = float(sc.get("tp") or 0.05), float(sc.get("sl") or 0.3)
     hold_s = float(sc.get("hold_s") or 15)
     maxn = int(sc.get("maxn") or 0) or 10 ** 6  # 0 = 무제한
-    watch = [x.strip().upper() for x in str((sc.get("cond") or {}).get("us_list" if us else "kr_list") or (HF_US if us else HF_KR)).split(",") if x.strip()]
+    lk, dflt = ("coin_list", HF_COIN) if coin else ("us_list", HF_US) if us else ("kr_list", HF_KR)
+    watch = [x.strip().upper() for x in str((sc.get("cond") or {}).get(lk) or dflt).split(",") if x.strip()]
     today = t.strftime("%Y-%m-%d")
     dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
     base = float(sc.get("budget") or 0) or 1
@@ -1811,20 +1885,29 @@ def hf_tick(c, sc):
                 per = min(per, paper_get()["cash"] / 4)
             except Exception:
                 pass
-        qty = int(per // one) if one else 0
-        if qty < 1 and sc["pool"] >= one and per >= one:
-            qty = 1
-        if qty < 1:
-            continue
-        r = order(c, code, "buy", qty, "초고속 %s: %s" % (sc.get("name", ""), why_c), hint=px)
-        if r.get("kind") not in ("paper", "LIVE"):
-            continue
-        qty = int(r.get("qty") or qty)
+        if coin:  # 코인은 소수점 수량: 원화 금액으로 삼 (업비트 최소 주문 5,000원)
+            per = min(per, sc["pool"])
+            if per < 5000:
+                continue
+            r = order(c, code, "buy", per / (1 + bf / 100), "초고속 %s: %s" % (sc.get("name", ""), why_c), hint=px)
+            if r.get("kind") not in ("paper", "LIVE"):
+                continue
+            qty = float(r.get("qty") or 0)
+        else:
+            qty = int(per // one) if one else 0
+            if qty < 1 and sc["pool"] >= one and per >= one:
+                qty = 1
+            if qty < 1:
+                continue
+            r = order(c, code, "buy", qty, "초고속 %s: %s" % (sc.get("name", ""), why_c), hint=px)
+            if r.get("kind") not in ("paper", "LIVE"):
+                continue
+            qty = int(r.get("qty") or qty)
         cost = qty * px * fx * (1 + bf / 100)
         sc["held"][code] = {"name": q.get("name", code), "px": px, "qty": qty, "cost": cost, "t": t.isoformat(), "ts": time.time(), "live": r.get("kind") == "LIVE",
                             "us": us, "fx": fx, "sig": mode, "mv": round(mv, 4), "be": be_price(px, bf, sf)}
         sc["pool"] -= cost
-        sc["ev"].insert(0, {"t": now().isoformat(), "m": "%s %d주 삼 %s" % (q.get("name", code), qty, fmt_px(code, px)), "code": code, "side": "buy", "px": px})
+        sc["ev"].insert(0, {"t": now().isoformat(), "m": ("%s %s개 삼 %s" % (q.get("name", code), ("%.6f" % qty).rstrip("0").rstrip("."), fmt_px(code, px))) if coin else ("%s %d주 삼 %s" % (q.get("name", code), qty, fmt_px(code, px))), "code": code, "side": "buy", "px": px})
     del sc["ev"][60:]
     sc["chk"] = sorted(chk.values(), key=lambda x: x["code"] not in sc["held"])[:12]
     sc["scan_t"], sc["scan_n"] = t.isoformat(), len(watch)
@@ -1964,11 +2047,11 @@ def math_run(c, mk="us", reg_only=True):
     global _MATH
     _MATH = dict(_MATH, st="run", t0=now().isoformat())
     _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="run", t0=now().isoformat())
-    codes = [x.strip() for x in (HF_US if mk == "us" else HF_KR).split(",") if x.strip()]
+    codes = [x.strip() for x in {"us": HF_US, "kr": HF_KR, "coin": HF_COIN}.get(mk, HF_KR).split(",") if x.strip()]
     D = {}
     for code in codes:
         try:
-            rows = kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
+            rows = coin_chart(code, "1", 10) if is_coin(code) else kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
             time.sleep(0.4)
         except Exception as e:
             rows = []
@@ -2068,7 +2151,7 @@ def math_run(c, mk="us", reg_only=True):
             for i in sigix[(x["sig"], code)]:
                 if i < nxt:
                     continue
-                r, j = m_trade(B, i, x["tp"], x["sl"], x["H"], 0.07, 0.07 if mk == "us" else sf)
+                r, j = m_trade(B, i, x["tp"], x["sl"], x["H"], 0.07 if mk != "coin" else 0.04, 0.07 if mk == "us" else 0.04 if mk == "coin" else sf)
                 if r is not None:
                     a.append(r)
                     nxt = j + 1
@@ -2088,9 +2171,9 @@ def math_run(c, mk="us", reg_only=True):
         x = _MATH["win"][0]
         with _BL:
             ss = sc_load()
-            mid = "math-best" if mk == "us" else "math-best-kr"
+            mid = {"us": "math-best", "coin": "math-best-coin"}.get(mk, "math-best-kr")
             old = next((s for s in ss if s.get("id") == mid), None)
-            new = {"id": mid, "name": "📐 수학 1등 %s · %s %d분" % ("🇺🇸" if mk == "us" else "🇰🇷", M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
+            new = {"id": mid, "name": "📐 수학 1등 %s · %s %d분" % ({"us": "🇺🇸", "coin": "🪙"}.get(mk, "🇰🇷"), M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
                    "maxn": 0, "practice_only": True, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
                    "budget": 1000000, "cond": {"mk": mk}}
             if old:
@@ -2122,25 +2205,62 @@ def bar_sig(c, code, s):
     k = (B[i][0], s)
     if _BARC.get("_u" + code) == k:
         return False  # 같은 봉 신호로 두 번 안 삼
-    ok = m_sig(B, i, s, (_MATHS.get("us" if is_us(code) else "kr") or {}).get("ai_model"))
+    ok = m_sig(B, i, s, (_MATHS.get("coin" if is_coin(code) else "us" if is_us(code) else "kr") or {}).get("ai_model"))
     if ok:
         _BARC["_u" + code] = k
     return ok
+
+
+def lab_guard():
+    """연습 실험 규칙 자동 관리: 30번 넘게 했는데 95% 범위 위쪽도 0보다 작으면(확실히 짐) 자동으로 끄고,
+    100번 넘게 해서 95% 범위 아래쪽이 0보다 크면(확실히 이김) '검증 통과'로 기록. 모두 rules.json·로그에 남김."""
+    rows = journal_read(20000)
+    with _BL:
+        ss = sc_load()
+        ch = False
+        for sc in ss:
+            if not (sc.get("practice_only") or str(sc.get("id", "")).startswith(("lab-", "math-"))):
+                continue
+            rid = rule_save(sc)
+            a = [float(r.get("net") or 0) for r in rows if r.get("rid") == rid]
+            st = m_stat(a)
+            if not st:
+                continue
+            sc["_st"] = {k: round(v, 3) for k, v in st.items()}
+            verdict = None
+            if sc.get("on") and st["n"] >= 30 and st["hi"] < 0:
+                sc["on"] = False
+                verdict = "자동으로 끔: %d번 거래, 1번당 %+.2f%%, 95%% 범위 %+.2f~%+.2f%% (확실히 짐)" % (st["n"], st["ev"], st["lo"], st["hi"])
+            elif st["n"] >= 100 and st["lo"] > 0 and not sc.get("verified"):
+                sc["verified"] = True
+                verdict = "검증 통과: %d번 거래, 1번당 %+.2f%%, 95%% 범위 %+.2f~%+.2f%% (확실히 이김)" % (st["n"], st["ev"], st["lo"], st["hi"])
+            if verdict:
+                ch = True
+                sc.setdefault("ev", []).insert(0, {"t": now().isoformat(), "m": "📋 " + verdict})
+                log("lab_guard", id=sc.get("id"), why=verdict)
+                with _JL:
+                    R = load(RULES, [])
+                    for r in R:
+                        if r.get("rid") == rid:
+                            r.setdefault("verdicts", []).append({"t": now().isoformat(), "v": verdict, "n": st["n"], "ev": round(st["ev"], 3)})
+                    save(RULES, R)
+        if ch:
+            save(SCREENERS, ss)
 
 
 def math_loop():
     """30분마다 새 자료로 다시 계산 (계속 찾기) — 연습 모드에서만"""
     global _MATH
     m0 = load(MATH_F, {})
-    if isinstance(m0, dict) and ("us" in m0 or "kr" in m0):
-        _MATHS.update({k: v for k, v in m0.items() if k in ("us", "kr")})
+    if isinstance(m0, dict) and ("us" in m0 or "kr" in m0 or "coin" in m0):
+        _MATHS.update({k: v for k, v in m0.items() if k in ("us", "kr", "coin")})
     time.sleep(20)
-    last = {"us": 0, "kr": 0}
+    last = {"us": 0, "kr": 0, "coin": 0}
     while True:
-        for mk in ("us", "kr"):  # 국내·미국 둘 다: 장 열려 있으면 30분마다, 닫혀 있으면 6시간마다 (쌓인 자료로)
+        for mk in ("us", "kr", "coin"):  # 국내·미국 둘 다: 장 열려 있으면 30분마다, 닫혀 있으면 6시간마다 (쌓인 자료로)
             try:
                 c = cfg()
-                opn = us_open(True) if mk == "us" else market_open()
+                opn = True if mk == "coin" else us_open(True) if mk == "us" else market_open()
                 gap = 1800 if opn else 6 * 3600
                 if not c.get("live") and not os.path.exists(STOP) and time.time() - last[mk] >= gap:
                     last[mk] = time.time()
@@ -2148,6 +2268,10 @@ def math_loop():
             except Exception as e:
                 _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="err", err=str(e)[:200])
                 log("error", where="math", why=str(e)[:300])
+        try:
+            lab_guard()
+        except Exception as e:
+            log("error", where="lab_guard", why=str(e)[:300])
         time.sleep(60)
 
 
@@ -2317,7 +2441,7 @@ def serve(port=8787):
                 out.sort(key=lambda e: e.get("t", ""), reverse=True)
                 return self._send(200, {"ok": True, "rows": out[:40], "now": now().isoformat()})
             if self.path.startswith("/math"):
-                mk = "kr" if "mk=kr" in self.path else "us"
+                mk = "kr" if "mk=kr" in self.path else "coin" if "mk=coin" in self.path else "us"
                 cur = _MATHS.get(mk) or {"st": "idle"}
                 if "run=1" in self.path and cur.get("st") != "run":
                     def _go():
