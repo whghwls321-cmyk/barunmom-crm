@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797596302"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797598302"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -358,7 +358,7 @@ table.svt2{border-collapse:collapse;width:100%;font-size:13px}table.svt2 th{back
 .occard{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.occh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:16px}
 .ocrec{border-top:1px solid #f0f2f5;padding:10px 0;display:grid;gap:6px}.occhk{display:flex;flex-wrap:wrap;gap:6px}.occhk span{font-size:12px;border-radius:8px;padding:2px 8px}.occhk .ok{background:#e6f6ee;color:#1f8a55}.occhk .no{background:#fff1f1;color:#e0322b}
 .ocph{display:flex;flex-wrap:wrap;gap:6px}.ocph img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;background:#f3f6fd}
-.occhkf{display:grid;gap:6px;margin-top:8px}
+.occhkf{display:grid;gap:6px;margin-top:8px;max-height:52vh;overflow:auto}.ocsec{font-weight:700;color:#2563eb;margin-top:8px;border-bottom:1px solid #e5e9f0;padding-bottom:3px}.ocdet summary{cursor:pointer;font-size:12px;color:#6b7280}
 .pmg{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:640px){.pmg{grid-template-columns:1fr}}.pmg h3{margin:0 0 8px;font-size:15px;border-left:3px solid #004FEC;padding-left:8px}.pmr{display:flex;padding:7px 0;border-bottom:1px solid #f0f2f5}
 .pbk .pbh{display:flex;justify-content:space-between;align-items:center}.pbk .pbh h2{margin:0;font-size:17px}.pbk .x{border:0;background:none;font-size:20px;min-height:0;padding:4px}
 .pbt{display:flex;border-bottom:1px solid #e3e6ec;margin:12px -4px 14px}.pbt button{flex:1;border:0;background:none;border-bottom:3px solid transparent;border-radius:0;color:#666;font-weight:600;min-height:44px}.pbt button[aria-selected=true]{color:#004fec;border-bottom-color:#004fec}
@@ -3799,18 +3799,26 @@ function payMigrate(){if(!ready||(mode==='db'&&!canAdm)||payMigrate.done)return;
     const o={...s};delete o.base;delete o.rate;delete o.fee;put('staff',k,o)})}
 
 /* ---------- 오픈·마감 체크 (사진) ---------- */
-const OC_DEF={'오픈':['조명·냉난방 켜기','음악 켜기','기구·매트 정리 상태','데스크·화장실 청소'],'마감':['기구·매트 정리','조명·냉난방 끄기','창문·문 잠금','쓰레기 정리']};
-const ocItems=k=>((S.settings.oc||{}).items||{})[k]||OC_DEF[k];
+/* 항목 출처: 노션 '오픈메뉴얼'(센터 오픈 순서, 마감은 역순) + '프리랜서 선생님 필수! 안내사항'(오픈·마감 촬영 4곳) + 2026.7.28 회의(마감 전원 확인·정산 공유). '## '로 시작하는 줄은 구역 제목 */
+const OC_DEF={'오픈':["## 1. 복도 (영상·사진 ①)", "철문 양쪽 열고 고정하기", "외부 문 열기", "복도 전등 켜기", "## 2. 화장실", "남자화장실 불 켜고 비데 스위치 켜기", "여자화장실 사람 없는지 확인 후 바른몸연구소 칸 화장지·청소 상태 확인 (청소·소모품 채우기)", "## 3. 로비 (영상·사진 ②)", "실내화 공간 정리", "전등·캔들·네온사인(인스타 간판) 켜기", "컴퓨터·TV 켜기", "날씨에 맞춰 냉난방(공조)·환기, 날씨 좋으면 창문 열기", "정수기 주변 정리·보충 (종이컵 등 소모품, 먼지 닦기)", "## 4. 메뉴얼룸 (영상·사진 ③)", "음악·캔들·전등 켜기", "아로마 오일 떨어뜨리기", "전동침대 확인, 겨울엔 온열 준비", "## 5. 트레이닝룸 (영상·사진 ④)", "기구 제자리·이상 없는지 확인", "## 6. 세탁·청소", "세탁물 2개 확인: 3분의 2 이상 차 있으면 세탁·건조 (세제+섬유유연제)", "세탁 끝난 운동복·수건·담요 정리", "청소기 돌리기: 메뉴얼룸 → 로비 → 운동룸 순서", "알코올 스프레이 3개 보충"],'마감':["## 1. 트레이닝룸 (사진 ①)", "기구·도구 제자리 정리", "에어컨·난방 끄기", "전등 끄기", "창문 닫힘 확인", "## 2. 메뉴얼룸 (사진 ②)", "음악 끄기", "에어컨·난방 끄기", "온열장치·전동침대 전원 끄기 (화재 위험, 꼭 확인)", "캔들 끄기", "전등 끄기", "창문 닫힘 확인", "## 3. 로비 (사진 ③)", "컴퓨터·TV 끄기", "네온사인·캔들 끄기", "창문 닫힘 확인 (창고 쪽 방향까지 보이게 촬영)", "실내화·정수기 주변 정리", "## 4. 화장실·세탁", "남자화장실 불·비데 스위치 끄기", "세탁기·건조기 안에 남은 빨래 없는지 확인 (있으면 꺼내 정리)", "## 5. 정산", "오늘 현금 받은 것 대표에게 바로 공유", "카드 결제 영수증 사진 대표에게 보내기", "## 6. 복도 (사진 ④)", "복도 전등 끄기", "외부 문 닫기", "양쪽 철문 잠김 확인 (전체가 보이게 촬영)"]};
+const OC_GUIDE={'오픈':'오픈 순서대로 하면 약 31분 걸려요. 복도 → 로비 → 메뉴얼룸 → 트레이닝룸 4곳을 짧게 찍어 올려 주세요.','마감':'마감은 오픈의 역순이에요. 트레이닝룸 → 메뉴얼룸 → 로비 → 복도 4곳 이상 사진을 남겨 주세요. 조명·온열기 전원은 꼭 확인해요(화재 위험).'};
+const OC_MINPH={'오픈':4,'마감':4};
+const ocAll=k=>((S.settings.oc||{}).items2||{})[k]||OC_DEF[k];
+const ocItems=k=>ocAll(k).filter(t=>!/^##/.test(t));
+const ocSecOf=k=>{let sec='';const m=[];ocAll(k).forEach(t=>{if(/^##/.test(t))sec=t.replace(/^##\s*/,'');else m.push(sec)});return m};
 let ocDay=null;
 SHELL.openclose=()=>`<div class="head"><div><h1>오픈·마감 체크</h1><div class="sub">매장 문을 열고 닫을 때 현장 사진과 점검 항목을 남겨요. 대표는 날짜별로 모아 봐요.</div></div><div class="fl"><button class="pri" data-oc="오픈">☀ 오픈 체크</button><button class="pri" data-oc="마감">🌙 마감 체크</button></div></div>
 <div class="pymon"><button id="oc-p" aria-label="이전 날">‹</button><b id="oc-l"></b><button id="oc-n" aria-label="다음 날">›</button><button id="oc-t" class="sm">오늘</button></div>
 <div id="oc-day" class="occ"></div>
 <div class="panel" style="margin-top:14px"><h2>이번 달 기록 <span class="meta" id="oc-ms"></span></h2><div class="tbl scroll"><table class="hrt"><thead><tr><th>날짜</th><th>오픈</th><th>오픈 담당</th><th>마감</th><th>마감 담당</th><th>사진</th></tr></thead><tbody id="oc-tb"></tbody></table></div></div>
-${BOSS()?'<div class="panel" style="margin-top:14px"><h2>점검 항목 설정</h2><div class="grid2"><label>오픈 항목 (한 줄에 하나)<textarea id="oc-i1" rows="5"></textarea></label><label>마감 항목 (한 줄에 하나)<textarea id="oc-i2" rows="5"></textarea></label></div><div class="row"><button id="oc-is">항목 저장</button></div></div>':''}`;
+${BOSS()?'<div class="panel" style="margin-top:14px"><h2>점검 항목 설정</h2><div class="grid2"><label>오픈 항목 (한 줄에 하나, ## 로 시작하면 구역 제목)<textarea id="oc-i1" rows="14"></textarea></label><label>마감 항목 (한 줄에 하나, ## 로 시작하면 구역 제목)<textarea id="oc-i2" rows="14"></textarea></label></div><p class="note">처음 항목은 노션 오픈메뉴얼·프리랜서 안내사항·7/28 회의에서 가져왔어요. 비밀번호 같은 보안 정보는 넣지 않았어요.</p><div class="row"><button id="oc-is">항목 저장</button></div></div>':''}`;
 BIND.openclose=()=>{ocDay=ocDay||today();const mv=n=>{ocDay=addD(ocDay,n);RENDER.openclose()};$('#oc-p').onclick=()=>mv(-1);$('#oc-n').onclick=()=>mv(1);$('#oc-t').onclick=()=>{ocDay=today();RENDER.openclose()};
   $('#main').onclick=e=>{const b=e.target.closest('[data-oc]');if(b){ocForm(b.dataset.oc);return}const ph=e.target.closest('[data-ocph]');if(ph){ocView(ph.dataset.ocph);return}const dl=e.target.closest('[data-ocdel]');if(dl){ask('이 기록을 삭제할까요?',()=>del('openclose',dl.dataset.ocdel),'삭제');return}const r=e.target.closest('[data-ocd]');if(r){ocDay=r.dataset.ocd;RENDER.openclose();scrollTo({top:0,behavior:'smooth'})}};
-  if($('#oc-i1')){$('#oc-i1').value=ocItems('오픈').join('\n');$('#oc-i2').value=ocItems('마감').join('\n');
-    $('#oc-is').onclick=()=>{const L=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings','oc',{...(S.settings.oc||{}),items:{'오픈':L('#oc-i1'),'마감':L('#oc-i2')}});toast('점검 항목을 저장했어요.')}}};
+  if($('#oc-i1')){$('#oc-i1').value=ocAll('오픈').join('\n');$('#oc-i2').value=ocAll('마감').join('\n');
+    $('#oc-is').onclick=()=>{const L=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings','oc',{...(S.settings.oc||{}),items2:{'오픈':L('#oc-i1'),'마감':L('#oc-i2')}});toast('점검 항목을 저장했어요.')}}};
+const ocLbl=c=>(c.sec?c.sec.replace(/^\d+\.\s*/,'').replace(/\s*\(.*\)$/,'')+' · ':'')+c.t;
+function ocChkView(C){if(!C.length)return '';const ok=C.filter(c=>c.ok).length,no=C.filter(c=>!c.ok);const pc=Math.round(ok/C.length*100);
+  return `<div class="occhk"><span class="${no.length?'no':'ok'}">점검 ${ok}/${C.length} (${pc}%)</span>${no.map(c=>`<span class="no">✗ ${esc(ocLbl(c))}</span>`).join('')}</div><details class="ocdet"><summary>전체 항목 보기</summary><div class="occhk">${C.map(c=>`<span class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'} ${esc(ocLbl(c))}</span>`).join('')}</div></details>`}
 const ocOf=(d,k)=>Object.entries(S.openclose||{}).filter(([,x])=>x.d===d&&x.kind===k).sort((a,b)=>a[1].at-b[1].at);
 const ocTime=x=>new Date(x.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
 const OCURL={};
@@ -3818,7 +3826,7 @@ async function ocSrc(p){if(p.u)return p.u;if(p.p&&window.BM_PHOTO_URL){const c=O
 function ocImgs(root){root.querySelectorAll('img[data-src]').forEach(async im=>{try{const p=JSON.parse(im.dataset.src);im.src=await ocSrc(p);im.removeAttribute('data-src')}catch(e){}})}
 RENDER.openclose=()=>{if(!$('#oc-day'))return;$('#oc-l').textContent=`${ocDay} (${wd(ocDay)})`;
   $('#oc-day').innerHTML=['오픈','마감'].map(k=>{const L=ocOf(ocDay,k);return `<div class="occard"><div class="occh"><b>${k==='오픈'?'☀ 오픈':'🌙 마감'}</b>${L.length?`<span class="stch">완료 ${esc(ocTime(L[0][1]))}</span>`:`<span class="stch off">기록 없음</span>`}</div>
-    ${L.map(([id,x])=>`<div class="ocrec"><div class="meta">${esc(ocTime(x))} · ${esc(sname(x.staff)||x.by||'')}</div><div class="occhk">${(x.checks||[]).map(c=>`<span class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'} ${esc(c.t)}</span>`).join('')}</div>${x.memo?`<p>${esc(x.memo)}</p>`:''}<div class="ocph">${(x.photos||[]).map((p,i)=>`<img alt="${k} 사진 ${i+1}" data-src="${esc(JSON.stringify(p))}" data-ocph="${esc(id)}|${i}">`).join('')}</div>${BOSS()?`<div><button class="sm dan" data-ocdel="${esc(id)}">기록 삭제</button></div>`:''}</div>`).join('')||'<p class="meta">아직 기록이 없어요.</p>'}</div>`}).join('');
+    ${L.map(([id,x])=>`<div class="ocrec"><div class="meta">${esc(ocTime(x))} · ${esc(sname(x.staff)||x.by||'')}</div>${ocChkView(x.checks||[])}${x.memo?`<p>${esc(x.memo)}</p>`:''}<div class="ocph">${(x.photos||[]).map((p,i)=>`<img alt="${k} 사진 ${i+1}" data-src="${esc(JSON.stringify(p))}" data-ocph="${esc(id)}|${i}">`).join('')}</div>${BOSS()?`<div><button class="sm dan" data-ocdel="${esc(id)}">기록 삭제</button></div>`:''}</div>`).join('')||'<p class="meta">아직 기록이 없어요.</p>'}</div>`}).join('');
   ocImgs($('#oc-day'));
   const ym=ocDay.slice(0,7),days=[];for(let d=ym+'-01';d.startsWith(ym);d=addD(d,1))days.push(d);
   const rows=days.filter(d=>d<=today()).reverse().map(d=>{const o=ocOf(d,'오픈')[0],c=ocOf(d,'마감')[0];const n=[...ocOf(d,'오픈'),...ocOf(d,'마감')].reduce((a,[,x])=>a+(x.photos||[]).length,0);
@@ -3829,17 +3837,21 @@ function ocShrink(file,max,q){return new Promise((res,rej)=>{const img=new Image
 let ocNoPhotoOk=false;
 function ocForm(k){const web=!!window.BM_PHOTO,MAX=web?6:3;const files=[];ocNoPhotoOk=false;
   modal(`<form id="ocf"><h2>${k} 체크 · ${esc(today())} ${esc(new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))}</h2>
-  <div class="occhkf">${ocItems(k).map((t,i)=>`<label class="ck"><input type="checkbox" data-oci="${i}"> ${esc(t)}</label>`).join('')}</div>
+  <p class="note">${esc(OC_GUIDE[k]||'')}</p><div class="row" style="justify-content:space-between;align-items:center"><b id="ocf-cnt"></b><button type="button" class="sm" id="ocf-all">전체 체크</button></div>
+  <div class="occhkf">${(()=>{let i=0;return ocAll(k).map(t=>/^##/.test(t)?`<div class="ocsec">${esc(t.replace(/^##\s*/,''))}</div>`:`<label class="ck"><input type="checkbox" data-oci="${i++}"> ${esc(t)}</label>`).join('')})()}</div>
   <label style="margin-top:10px">현장 사진 (최대 ${MAX}장)<input type="file" id="ocf-f" accept="image/*" capture="environment" multiple></label><div class="ocph" id="ocf-pv"></div>
   <label>메모 (선택)<textarea id="ocf-m" rows="2" maxlength="300" placeholder="특이사항이 있으면 적어 주세요"></textarea></label>
   <p class="note">${web?'사진은 줄여서 비공개 보관함에 저장돼요.':'지금 링크에서는 사진을 작게 줄여 3장까지 저장해요. 새 서버로 옮기면 6장까지 돼요.'}</p>
   <div class="row"><button type="button" data-x>취소</button><button class="pri" id="ocf-s">${k} 기록 저장</button></div></form>`,null,1);
+  const cnt=()=>{const a=[...document.querySelectorAll('[data-oci]')];$('#ocf-cnt').textContent=`점검 ${a.filter(x=>x.checked).length}/${a.length}`};cnt();
+  $('#ocf').addEventListener('change',e=>{if(e.target.matches('[data-oci]'))cnt()});
+  $('#ocf-all').onclick=()=>{const a=[...document.querySelectorAll('[data-oci]')];const v=!a.every(x=>x.checked);a.forEach(x=>x.checked=v);cnt()};
   $('#ocf-f').onchange=async e=>{const L=[...e.target.files].slice(0,MAX-files.length);for(const f of L){try{files.push(await ocShrink(f,web?1280:800,web?.72:.6))}catch(x){toast('사진을 읽지 못했어요.')}}
     $('#ocf-pv').innerHTML=files.map((f,i)=>`<img src="${f.u}" alt="선택한 사진 ${i+1}">`).join('');e.target.value=''};
-  $('#ocf').onsubmit=async e=>{e.preventDefault();if(!files.length&&!ocNoPhotoOk){ocNoPhotoOk=true;toast('사진이 없어요. 그래도 저장하려면 한 번 더 눌러 주세요.');return}
+  $('#ocf').onsubmit=async e=>{e.preventDefault();const need=Math.min(OC_MINPH[k]||0,MAX);if(files.length<need&&!ocNoPhotoOk){ocNoPhotoOk=true;toast(`사진이 ${files.length}장이에요. ${need}곳(${need}장) 이상 찍는 게 규칙이에요. 그래도 저장하려면 한 번 더 눌러 주세요.`);return}
     const b=$('#ocf-s');b.disabled=true;b.textContent='저장 중…';const id=today()+'_'+(k==='오픈'?'o':'c')+'_'+uid().slice(0,6);const photos=[];
     try{for(let i=0;i<files.length;i++){if(web)photos.push({p:await BM_PHOTO(`oc/${today()}/${id}_${i}.jpg`,files[i].b)});else photos.push({u:files[i].u})}}catch(x){b.disabled=false;b.textContent=k+' 기록 저장';return toast('사진을 올리지 못했어요. 인터넷을 확인해 주세요.')}
-    const checks=ocItems(k).map((t,i)=>({t,ok:$(`[data-oci="${i}"]`).checked}));
+    const sm=ocSecOf(k);const checks=ocItems(k).map((t,i)=>({t,sec:sm[i]||'',ok:$(`[data-oci="${i}"]`).checked}));
     put('openclose',id,{d:today(),kind:k,staff:meId,by:sname(meId),at:Date.now(),checks,memo:val('ocf-m'),photos});close();toast(k+' 체크를 저장했어요.');if(cur!=='openclose')location.hash='openclose';else RENDER.openclose()}}
 async function ocView(v){const [id,i]=v.split('|');const x=(S.openclose||{})[id];if(!x)return;const p=x.photos[+i];const u=await ocSrc(p);
   modal(`<div class="bcm"><div class="bcm-h">${esc(x.kind)} 사진 · ${esc(x.d)} ${esc(ocTime(x))} · ${esc(sname(x.staff)||'')}<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b"><img src="${esc(u)}" alt="${esc(x.kind)} 사진" style="max-width:100%;max-height:75vh;margin:auto;display:block;border-radius:8px"></div></div>`)}
@@ -5636,7 +5648,7 @@ const MX_KB=[
  ['red','위험 신호','먼저 의료진 확인이 필요한 신호','정형외과·신경외과(급하면 응급실)',[/체중이? ?(갑자기|이유 없이)? ?(빠|줄)/,/암(\s|을|이|투병|수술|치료|병력)/,/열이? ?(나|있)/,/(밤|누워).{0,8}(더|계속).{0,4}아[프파]/,/(소변|대변).{0,6}(못|안|어렵|새|실수)/,/(회음|사타구니|엉덩이 안쪽).{0,6}(감각|저림|무감)/,/(양쪽|두) ?다리.{0,8}(힘이? ?빠|마비|저림)/,/(넘어|사고|떨어).{0,10}(뒤|후).{0,10}(아[프파]|통증)/],['FN2020'],'허리 통증',1,'척추의 심각한 병을 놓치지 않도록 국제 전문가들이 정리한 경고 신호와 겹치는 표현이 있어요. 이 신호가 있으면 운동보다 진료가 먼저예요.'],
  ['nerve','신경','신경이 눌리거나 예민해진 증상일 가능성','재활의학과·신경과·정형외과',[/저리|저림|찌릿|전기 ?오/,/(다리|팔|손|발)(로|까지|끝까지).{0,6}(뻗|내려|퍼지|당기)/,/감각이? ?(둔|없|이상)/,/(손|발)에? ?힘이? ?(빠|없)/],[],'좌골신경통',0,'저림·뻗치는 통증·감각 변화는 근육보다 신경 쪽 문제를 시사할 수 있어요. 계속되거나 심해지면 진료로 확인하는 게 안전해요.'],
  ['sleep','수면','수면 부족이 통증을 키우고 있을 가능성','수면클리닉·신경과·정신건강의학과',[/잠(을|이)? ?(못|안|잘 ?못)/,/불면/,/자주 ?깨/,/수면.{0,6}(부족|문제|질)/,/(피곤|피로).{0,6}(심|계속|항상)/,/코골|수면무호흡/],['FI2013'],'불면증',0,'잠과 통증은 서로를 악화시키는 관계라는 연구가 많아요. 잠이 개선되면 통증 반응도 달라질 수 있어 함께 확인할 가치가 있어요.'],
- ['fear','심리','통증이 무서워 움직임을 피하는 패턴 가능성','(필요 시) 정신건강의학과 · 운동은 점진적 노출',[/(무서|겁|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/,/불안/,/우울|무기력/,/스트레스.{0,6}(많|심)/],['VL2000'],'스트레스',0,'통증을 위험 신호로 크게 해석하면 움직임을 피하게 되고, 그게 회복을 늦춘다는 모델이 있어요. 작은 성공을 쌓는 점진적 노출 방식이 도움이 될 수 있어요.'],
+ ['fear','심리','통증이 무서워 움직임을 피하는 패턴 가능성','(필요 시) 정신건강의학과 · 운동은 점진적 노출',[/(무서|겁이|겁나|겁먹|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/,/불안/,/우울|무기력/,/스트레스.{0,6}(많|심)/],['VL2000'],'스트레스',0,'통증을 위험 신호로 크게 해석하면 움직임을 피하게 되고, 그게 회복을 늦춘다는 모델이 있어요. 작은 성공을 쌓는 점진적 노출 방식이 도움이 될 수 있어요.'],
  ['central','신경계 민감화','여러 곳이 넓게 아픈 패턴','재활의학과·통증 클리닉(마취통증의학과)',[/(온몸|여기저기|전신|다) ?(아[프파]|쑤시)/,/(오래|몇 년|만성).{0,6}(통증|아[프파])/,/조금만 ?(만져|눌러)도/],['W2011'],'만성 통증',0,'통증이 넓게 퍼지고 오래가면 조직 손상보다 신경계가 예민해진 상태가 관여할 수 있어요.'],
  ['endo','내분비','호르몬·대사 문제가 몸 상태에 관여할 가능성','내분비내과·산부인과',[/갑상선/,/당뇨|혈당/,/(폐경|갱년기)/,/생리.{0,6}(불순|불규칙|통)/,/호르몬/,/쉽게 ?(붓|부어)/],[],'갑상선',0,'피로·부종·체중 변화·관절 불편감은 호르몬 문제와도 관련될 수 있어요. 이미 진단이 있다면 담당 의사와 운동 강도를 상의하게 권해 주세요.'],
  ['bone','뼈 건강','골밀도 관련 확인이 필요할 가능성','내분비내과·정형외과·가정의학과',[/골다공|골밀도|골감소/,/(폐경|갱년기).{0,20}(골절|뼈)/,/살짝 ?(넘어|부딪)?.{0,6}(골절|부러)/],[],'골다공증',0,'골밀도가 낮다면 충격·비틀림이 큰 동작을 조절해야 해요. 검사 결과가 있는지 확인해 보세요.'],
@@ -7173,7 +7185,7 @@ const MX2=[
  ['meno','산부인과','내분비내과','갱년기·생리 관련 변화',[/폐경|갱년기/,/생리.{0,6}(불순|불규칙|통)/,/호르몬/],['스쿼트','한 발 균형'],[],'갱년기','menopause exercise',0,'갱년기에는 근육·뼈가 빨리 줄어 근력 운동이 더 중요해요.'],
  ['prost','비뇨의학과','','전립선·배뇨 문제',[/전립선/,/소변.{0,6}(자주|힘들|약|찔끔)/,/밤에? ?소변/],[],[],'전립선 비대증','benign prostatic hyperplasia',0,'소변이 자주 마렵거나 줄기가 약하면 비뇨의학과 확인이 필요해요.'],
  ['mood','정신건강의학과','','우울·불안·스트레스',[/우울|무기력|공황/,/불안/,/스트레스.{0,6}(많|심)/],['호흡','스쿼트'],['NOE24'],'우울증','exercise depression',0,'운동은 우울 증상을 줄인다는 근거가 많아요. 힘들다는 말이 반복되면 전문가 상담을 권해요.'],
- ['fear','정신건강의학과','재활의학과','통증이 무서워 움직임을 피하는 패턴',[/(무서|겁|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/],['브릿지','버드독'],['VL2000'],'통증 공포','fear avoidance chronic pain graded exposure',0,'아플까 봐 피하면 회복이 늦어진다는 모델이 있어요. 작은 성공을 쌓는 단계적 노출이 도움이 돼요.'],
+ ['fear','정신건강의학과','재활의학과','통증이 무서워 움직임을 피하는 패턴',[/(무서|겁이|겁나|겁먹|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/],['브릿지','버드독'],['VL2000'],'통증 공포','fear avoidance chronic pain graded exposure',0,'아플까 봐 피하면 회복이 늦어진다는 모델이 있어요. 작은 성공을 쌓는 단계적 노출이 도움이 돼요.'],
  ['sleep','수면클리닉(신경과·정신건강의학과)','','수면 부족이 통증을 키우는 패턴',[/잠(을|이)? ?(못|안 ?와|잘 ?못)/,/불면/,/자주 ?깨/,/수면.{0,6}(부족|문제|질)/,/(피곤|피로).{0,6}(심|계속|항상)/],['호흡','스트레칭'],['FI2013'],'불면증','sleep pain exercise',0,'잠과 통증은 서로를 악화시켜요. 잠이 좋아지면 통증 반응도 달라져요.'],
  ['osa','이비인후과','수면클리닉','수면무호흡',[/코골|무호흡/],[],[],'수면 무호흡','obstructive sleep apnea',0,'코골이와 숨 멈춤·낮 졸림이 있으면 수면 검사가 필요해요.'],
  ['sarco','가정의학과','재활의학과','근감소·낙상 위험',[/넘어|낙상/,/근육.{0,4}(빠|줄|감소)|근감소/,/다리.{0,4}힘이? ?(없|약)/],['스쿼트','한 발 균형','카프 레이즈'],['SHE19'],'근감소증','fall prevention exercise older adults',0,'근력·균형 운동은 낙상을 줄인다는 근거가 높아요(코크란).'],
@@ -8113,8 +8125,8 @@ const CG_SL=[
  ['sleep','잠','',/(잠|수면|자고|깨|불면|피곤)/,['요즘 잠은 몇 시간 정도, 푹 주무세요?'],'잠이 6시간보다 적으면 통증을 더 크게 느끼고 회복이 느려요.'],
  ['exer','운동 경험','',/(필라테스|요가|헬스|PT|피티|수영|골프|러닝|달리기|등산|테니스|배드민턴|축구|크로스핏|운동)/,['지금까지 해 본 운동 중 좋았던 것과 안 맞았던 건 뭐였어요?','운동은 일주일에 몇 번 정도 하고 계세요?'],'안 맞았던 운동의 이유를 알면 중도 포기를 막을 수 있어요.'],
  ['goal','목표','',/(목표|원하|되고 ?싶|하고 ?싶|싶어|싶다|바라|좋아지|빠지|다이어트|체형|자세 ?교정|건강하게|안 ?아프게)/,['3개월 뒤에 어떻게 달라져 있으면 "등록 잘했다" 싶으실까요?','숫자로 말하면요? 예를 들어 통증 몇 점, 몇 킬로그램, 몇 분 걷기처럼요.'],'목표를 숫자로 정해 두면 중간 점검에서 효과를 보여 드릴 수 있어요.'],
- ['fear','걱정','',/(무서|겁|걱정|두려|불안|또 ?다칠)/,['운동하면서 가장 걱정되는 게 뭐예요?'],'걱정을 먼저 들어야 첫 레슨에서 안심시키고 그만두는 걸 막아요.'],
- ['time','오실 수 있는 시간','',/(주 ?[1-7] ?(회|번)|일주일에|평일|주말|오전|오후|저녁 ?시간|점심|퇴근하고|시간이 ?(없|안))/,['일주일에 몇 번, 어느 시간대에 오실 수 있으세요?'],'빈도가 정해져야 회권과 기간을 맞춰 제안할 수 있어요.'],
+ ['fear','걱정','',/(무서|겁이|겁나|겁먹|걱정|두려|불안|또 ?다칠)/,['운동하면서 가장 걱정되는 게 뭐예요?'],'걱정을 먼저 들어야 첫 레슨에서 안심시키고 그만두는 걸 막아요.'],
+ ['time','오실 수 있는 시간','',/(요일|평일|주말|오전|오후|저녁 ?시간|점심|퇴근하고|시간이 ?(없|안))/,['일주일에 몇 번, 어느 시간대에 오실 수 있으세요?'],'빈도가 정해져야 회권과 기간을 맞춰 제안할 수 있어요.'],
  ['decide','결정 기준','',/(가격|비용|얼마|부담|할인|남편|아내|가족|상의|생각해|고민)/,['등록을 정할 때 가장 중요하게 보시는 게 뭐예요? 효과, 시간, 비용 중에서요.'],'결정 기준을 알면 그 기준에 맞춰 설명할 수 있어요.']];
 const CG_PAIN=/(아[프파]|통증|불편|저리|결리|뻐근|뻣뻣|쑤시|시큰|찌릿|디스크|다쳤|부상|붓|굳)/;
 const CG_ROM={허리:'허리를 앞으로 천천히 숙여 볼게요. 손끝이 어디까지 내려가고, 어디가 당기세요?',목:'고개를 천천히 좌우로 돌려 보세요. 어느 쪽이 덜 돌아가세요?',어깨:'팔을 앞으로 머리 위까지 올려 보세요. 어느 높이에서 걸리세요?',무릎:'무릎을 끝까지 굽혔다 펴 볼게요. 어디서 걸리거나 아프세요?',골반:'누워서 무릎을 가슴 쪽으로 당겨 볼게요. 어느 쪽이 덜 올라오세요?',고관절:'누워서 무릎을 가슴 쪽으로 당겨 볼게요. 어느 쪽이 덜 올라오세요?',발목:'발끝을 몸 쪽으로 당겨 보세요. 양쪽이 같이 올라오세요?',등:'양팔을 가슴 앞에 모으고 몸통을 좌우로 돌려 보세요. 어느 쪽이 덜 돌아가세요?'};
@@ -8153,22 +8165,60 @@ const cgW=()=>{const v=CG&&CG.info.where;return v?v.v.split(',')[0]+'가':'그�
 const cgCust=()=>CG.chat.filter(x=>x.s==='c');
 function cgIsPain(){return !!(CG.info.where||cgCust().some(x=>CG_PAIN.test(x.t)))}
 /* 한 마디가 들어오면: 질문인지 보고(어떤 칸을 물었는지), 고객 말이면 칸 채우기 */
+/* 방금 한 말에 바로 반응: [규칙, 알아낸 점(짧게), 바로 물어볼 질문, 표시] — 부정("없어요")이면 건너뜀 */
+const CG_RX=[
+ [/(숙이|숙일|굽히|굽힐|세수|양말|신발 ?끈|머리 ?감).{0,14}(아[프파]|뜨끔|찌릿|불편|통증|삐끗)|(숙이|굽히)다가?/,'숙일 때 아픔 → 굽힘에 예민한 허리(디스크 쪽 가능)','오래 앉아 있을 때도 아프세요? 기침이나 재채기할 때 울리나요?','패턴'],
+ [/(뜨끔|삐끗|담 ?걸|갑자기)/,'갑자기 생긴 통증 → 급성기인지 확인','그게 며칠 전이에요? 그 뒤로 좋아지고 있어요, 그대로예요?','시기'],
+ [/(젖히|뒤로 ?(넘|숙))/,'뒤로 젖힐 때 아픔 → 폄에 예민(관절·협착 쪽)','오래 서 있거나 걸을 때도 아프세요? 앉으면 편해지세요?','패턴'],
+ [/일어날 ?때|일어나면|일어설 ?때/,'자세 바꿀 때 통증 → 안정성·조절 문제 가능','아침에 자고 일어날 때예요, 앉았다 일어날 때예요?','패턴'],
+ [/아침.{0,10}(뻣뻣|굳|아[프파])/,'아침에 뻣뻣함 → 30분 넘으면 염증성 확인','아침 뻣뻣함이 풀리는 데 몇 분 걸려요? 30분 넘어요?','패턴'],
+ [/앉아 ?있|앉으면|앉을 ?때/,'앉을 때 불편 → 굽힘 부하·자세 습관','몇 분쯤 앉아 있으면 불편해지기 시작해요?','생활'],
+ [/걸으면|걸을 ?때|걷다/,'걸을 때 불편 → 걷는 시간을 기준값으로','몇 분 걸으면 불편해져요? 쉬면 바로 나아요?','기능'],
+ [/계단/,'계단에서 불편 → 무릎·고관절 부하 확인','올라갈 때와 내려갈 때 중 언제 더 아파요?','패턴'],
+ [/저[리림]|찌릿|뻗치|뻗쳐/,'저림·뻗침 → 신경 쪽 확인 필요','어디까지 저려요? 무릎 아래까지 내려가요? 힘 빠지는 느낌도 있어요?','신경'],
+ [/(\d{1,2}|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열) ?점/,'통증 점수 기록 → 다음 방문 때 비교','가장 심할 때는 몇 점이고, 가만히 있을 때는 몇 점이에요?','VAS'],
+ [/헬스|웨이트|운동을? ?(하|해)|필라테스|크로스핏|요가/,'운동 경험 있음 → 강도 기준을 잡을 수 있음','주로 어떤 운동을 몇 kg으로 하세요? 할 때 힘든 정도는 10점 중 몇이에요?','RPE'],
+ [/데드|스쿼트|벤치|무겁게|무거운|중량|고중량/,'고중량 운동 → 허리 굽힘 부하 큼, 다친 동작 확인','다친 날 무게가 몇 kg이었고, 몇 번째에 아팠어요? 그때 힘든 정도는 10점 중 몇이었어요?','RPE'],
+ [/주 ?([1-7]|한|두|세|네|다섯) ?(회|번)|일주일에/,'운동·방문 빈도 확인 → 회권 계획에 씀','오실 수 있는 요일과 시간대는 언제예요?','일정'],
+ [/(무릎|발목|정강이|바닥|발끝|허벅지)(까지|에) ?(숙여|내려가|닿)|(숙여|닿)(져|아)요/,'ROM(움직이는 범위) 기록 → 첫 레슨 기준값','그때 허리가 당겨요, 허벅지 뒤가 당겨요?','ROM'],
+ [/병원|정형외과|한의원|엠알아이|MRI|엑스레이|진단/,'병원 기록 있음 → 진단명과 결과 확인','뭐라고 진단받으셨어요? 치료 받고 몇 점에서 몇 점으로 좋아졌어요?','병력'],
+ [/수술/,'수술 이력 → 제한 동작 먼저 확인','언제 무슨 수술이었고, 의사가 하지 말라고 한 동작이 있어요?','병력'],
+ [/약을?|진통제|소염제/,'약 복용 → 약 효과로 통증 정도 가늠','약 먹으면 몇 점까지 떨어져요? 하루 몇 번 드세요?','병력'],
+ [/컴퓨터|사무|모니터|휴대폰 ?(을|많이)|운전/,'오래 앉는 생활 → 자세 숙제 필요','하루에 몇 시간 앉아 계세요? 중간에 일어나세요?','생활'],
+ [/목(이|은|도|쪽|이랑)? ?.{0,3}(아[프파]|불편|결리|뻐근|뻣뻣)|거북목|일자목/,'목 불편 → 화면 시간·두통 확인','하루 화면 보는 시간이 몇 시간이에요? 두통도 같이 와요?','패턴'],
+ [/어깨(가|는|이|쪽|도)? ?.{0,4}(아[프파]|불편|결리|안 ?올|굳|뻐근)/,'어깨 불편 → 팔 올리는 범위 확인','팔을 머리 위로 올릴 때 어디서 걸려요? 그쪽으로 누우면 아파요?','ROM'],
+ [/무릎(이|은|에|쪽|도)? ?.{0,4}(아[프파]|불편|시큰|붓|부어|소리)/,'무릎 불편 → 붓기·소리·계단 확인','무릎이 붓거나 소리가 나요? 쪼그려 앉을 수 있어요?','패턴'],
+ [/다이어트|살 ?빼|체중|뱃살/,'체중 목표 → 숫자와 기한 정하기','지금 체중과 목표 체중, 언제까지 원하세요?','목표'],
+ [/골프|테니스|러닝|마라톤|등산/,'종목 목표 → 아쉬운 동작 하나로 목표 잡기','그 운동에서 가장 아쉬운 동작이나 아픈 구간이 어디예요?','목표'],
+ [/잠|못 ?자|깨요|불면/,'수면 문제 → 통증 민감도를 키움','아파서 깨세요, 잠들기 어려우세요? 몇 시간 주무세요?','생활'],
+ [/출산|산후|임신/,'출산 이력 → 골반저·복부 회복 확인','출산은 언제 하셨어요? 기침하거나 뛸 때 소변이 새요?','병력'],
+ [/좋아졌|나아졌|덜 ?아/,'좋아지는 중 → 무엇이 효과 있었는지 확인','언제부터 얼마나 나아졌어요? 뭘 했을 때 좋아졌어요?','경과'],
+ [/(\d+|한|두|세|몇) ?(년|개월|달|주|일) ?(전|째|됐|정도)/,'시작 시점 → 급성(6주 안)·만성(3개월 넘음) 구분','처음 아프기 시작한 계기가 있었어요? 그 뒤로 더 나빠졌어요?','시기'],
+ [/힘들|속상|스트레스|우울|짜증/,'감정 신호 → 먼저 공감','(공감 먼저) "그동안 많이 힘드셨겠어요." 요즘 제일 힘든 게 뭐예요?','공감'],
+ [/하고 ?싶|되고 ?싶|원해|목표/,'목표가 나옴 → 숫자로 바꾸기','그걸 숫자로 하면요? 예를 들어 몇 분 걷기, 통증 몇 점, 몇 kg처럼요.','목표'],
+ [/못 ?하|못 ?해|포기|안 ?돼/,'못 하게 된 일 → 가장 강한 동기','그게 다시 되면 제일 먼저 뭘 하고 싶으세요?','동기']];
+const CG_RXG=['디스크(굽힘) 쪽 통증인지 확인','급성(6주 안)인지, 회복 중인지 확인','협착·관절(젖힘) 쪽 통증인지 구분','자세 바꿀 때 불안정한지, 아침 염증성인지 구분','류마티스·강직성 같은 염증성 통증 배제','앉아 있을 수 있는 시간 = 생활 숙제 기준','걸을 수 있는 시간 기준값 + 협착 배제','연골·무릎 앞쪽(슬개골) 문제 구분','신경 눌림 정도 확인, 병원이 먼저인지 판단','통증 범위(최고·쉴 때) 기준값 잡기','첫 레슨 운동 강도(RPE) 정하기','다친 동작과 무게 재현, 강도 기준 잡기','회권·일정 제안 근거 만들기','허벅지 뒤 근육 문제인지, 허리 문제인지 구분','진단 확인, 이미 해 본 치료 반복 피하기','하면 안 되는 동작 확인(안전)','약 없을 때 실제 통증 정도 파악','자세 숙제 시간 정하기','거북목·긴장성 두통 연결 확인','회전근개 문제인지 오십견인지 구분','연골·반월판 손상 확인','숫자 목표로 효과 증명하기','종목 목표 하나로 동기 유지','잠이 통증을 키우는지 확인','골반저·배 근육 벌어짐 확인','효과 있던 방법 이어 가기','급성·만성 구분 → 운동 강도 결정','마음 상태 확인, 신뢰 쌓기','목표를 숫자로 → 재등록 근거','되찾고 싶은 일 = 가장 강한 동기'];
+const CG_SLG={where:'원인 가설 좁히기',when:'급성·만성 구분',vas:'통증 기준값 잡기',aggr:'피해야 할 동작 찾기',ease:'기계적 통증인지 염증성인지 구분',pattern:'염증성 통증 배제',nerve:'신경 문제 배제',red:'위험 신호 배제(병원 먼저인지)',med:'진단·치료 이력 확인',rom:'움직이는 범위 기준값',mmt:'좌우 근력 차이 확인',rpe:'운동 강도 기준 잡기',limit:'동기 찾기',job:'생활 속 원인 찾기',sleep:'회복 방해 요인 확인',exer:'맞는 운동 고르기',goal:'숫자 목표 정하기',fear:'중도 포기 막기',time:'일정·회권 제안',decide:'등록 결정 기준 알기',fu_dream:'동기 키우기'};
+const cgGoal=x=>x.lab==='구체화'?'막연한 말을 숫자로 바꾸기':x.id.startsWith('mx_')?x.lab+' 맞는지 확인':x.id.startsWith('ty_')?x.lab+' 맞춤 목표 확인':(CG_SLG[x.id]||'');
+const CG_NEGT=/^.{0,8}(없|안 ?(아|저|해|돼|나)|아니|전혀|괜찮)/;
+function cgReact(t){const out=[];CG_RX.forEach(([re,ins,q,tag],ix)=>{const mm=t.match(re);if(!mm)return;const neg=CG_NEGT.test(t.slice(mm.index+mm[0].length));out.push({g:CG_RXG[ix]||'',ins:neg?(tag==='신경'?'✕ 저림 없음 → 신경 쪽 가능성 낮음, 운동 범위 넓게':'✕ '+ins.split(' → ')[0]+' 아님'):ins,q:neg?'':q,tag,neg})});return out}
 const CG_ISQ=t=>CG_TQ.test(t)||/[?？]\s*$/.test(t)||/^(혹시|어디|언제|어떻게|어떤|몇|왜|무슨|뭐)/.test(t.trim());
 function cgFeed(m){const before=new Set(Object.keys(CG.info)),hb=new Set(Object.keys(CG.mx).filter(k=>CG.mx[k].h.length));
   if(m.s==='t'&&CG_ISQ(m.t)){let best=null,bs=0;cgAll().forEach(x=>{const s=Math.max(...x.qs.map(q=>cgSim(m.t,q)));if(s>bs){bs=s;best=x}});
     if(best&&bs>=.3){CG.asked[best.id]=1;CG.pend=best.id;m.k=best.id}else CG.pend=null;CG.fx={t:m.t,q:1,n:best&&bs>=.3?best.lab:''};return}
   /* 고객 말 + 선생님의 질문 아닌 말(설명·요약)도 정보로 씀 → 혼자 시험해도 바뀜 */
-  CG_SL.forEach(([id,lab,,re])=>{if(['rom','mmt','rpe'].includes(id)||(CG.pend&&id==='vas'&&CG.pend!=='vas'))return;const mm=m.t.match(re);if(mm&&!CG.info[id])CG.info[id]={v:id==='where'?[...new Set(m.t.match(new RegExp(re.source,'g')))].join(', '):id==='vas'?mm[0]:cgCut(m.t),t:m.t,at:m.at}});
+  CG_SL.forEach(([id,lab,,re])=>{if(['rom','mmt','rpe'].includes(id)||(CG.pend&&id==='vas'&&CG.pend!=='vas'))return;const mm=m.t.match(re);if(mm&&!CG.info[id])CG.info[id]={v:id!=='where'&&CG_NEGT.test(m.t.slice(mm.index+mm[0].length))?'없음':id==='where'?[...new Set(m.t.match(new RegExp(re.source,'g')))].join(', '):id==='vas'?mm[0]:cgCut(m.t),t:m.t,at:m.at}});
   if(CG.pend&&!CG.info[CG.pend])CG.info[CG.pend]={v:cgCut(m.t),t:m.t,at:m.at,ans:1};
   if(CG.pend&&CG.pend.startsWith('mx_')){const id=CG.pend.slice(3);CG.mx[id]=CG.mx[id]||{h:[]};if(/^(아니|없|안 ?그|그런 ?건 ?없|전혀)/.test(m.t.trim()))CG.mx[id].no=1;else CG.mx[id].h.push({t:m.t,m:'질문에 대한 답'})}
   CG.pend=null;
   MX2.forEach(([id,,,,res])=>{for(const re of res){const mm=m.t.match(re);if(mm){const neg=MX2_NEG.test(m.t.slice(mm.index+mm[0].length,mm.index+mm[0].length+10));const o=CG.mx[id]=CG.mx[id]||{h:[]};if(!o.h.some(h=>h.t===m.t))o.h.push({t:m.t,m:mm[0],neg});break}}});
+  {const P={허리:'lbp',목:'neck',어깨:'shoulder',무릎:'knee',고관절:'hip',골반:'hip',엉덩이:'hip',발목:'ankle',발바닥:'ankle',팔꿈치:'tendon',머리:'headache'};if(CG_PAIN.test(m.t))Object.keys(P).forEach(k=>{const ix=m.t.indexOf(k);if(ix>=0&&!/^.{0,6}(안 ?아|괜찮|없)/.test(m.t.slice(ix+k.length))){const id=P[k],o=CG.mx[id]=CG.mx[id]||{h:[]};if(!o.h.some(h=>h.t===m.t))o.h.push({t:m.t,m:k})}})}
   const nl=Object.keys(CG.info).filter(k=>!before.has(k)).map(k=>{const sl=CG_SL.find(x=>x[0]===k);return (sl?sl[1].replace(/^[A-Z]+ /,''):k)+(CG.info[k].v.length<12?' '+CG.info[k].v:'')});
   const nh=Object.keys(CG.mx).filter(k=>CG.mx[k].h.length&&!hb.has(k)).map(k=>(MX2.find(r=>r[0]===k)||[])[3]).filter(Boolean);
   CG.fx={t:m.t,n:nl.join(' · '),h:nh.slice(0,2).join(' · ')}}
 const cgCut=t=>{t=String(t).trim();return t.length>46?t.slice(0,44)+'…':t};
 /* 가설 점수: 대화에서 걸린 문장 수로 0~90%, 범위 표시(근거가 적을수록 넓게) */
-function cgHyp(){const out=[];MX2.forEach(([id,dept,dept2,name,,ex,refs,,,red,why])=>{const o=CG.mx[id];if(!o||!o.h.length)return;const H=o.h.reduce((s,h)=>s+(h.neg?.3:1),0)*(o.no?.4:1);
+function cgHyp(){const out=[];MX2.forEach(([id,dept,dept2,name,,ex,refs,,,red,why])=>{const o=CG.mx[id];if(!o||!o.h.some(h=>!h.neg))return;const H=o.h.reduce((s,h)=>s+(h.neg?.3:1),0)*(o.no?.4:1);
   const sc=Math.min(90,Math.max(5,Math.round(90*(1-Math.exp(-.45*H))))),hw=Math.round(28/Math.sqrt(1+o.h.length)+4);out.push({id,dept:dept+(dept2?' · '+dept2:''),name,ex,refs,red,why,h:o.h,sc,lo:Math.max(1,sc-hw),hi:Math.min(95,sc+hw),no:o.no})});
   return out.sort((a,b)=>(b.red&&b.sc>=30)-(a.red&&a.sc>=30)||b.sc-a.sc)}
 function cgType(){const txt=cgCust().map(x=>x.t).join(' ');const sc=CG_TY.map(([id,n,re,tip])=>{const m=txt.match(new RegExp(re.source,'g'));return{id,n,tip,c:m?m.length:0}}).filter(x=>x.c);const tot=sc.reduce((s,x)=>s+x.c,0);return sc.map(x=>({...x,p:Math.round(100*x.c/tot)})).sort((a,b)=>b.c-a.c)}
@@ -8214,7 +8264,7 @@ const CG_CSS=`#cg button{min-height:0;white-space:normal}#cg .cgtop button{white
 .cgq p{margin:0;font-size:18px;font-weight:800;color:#13213f;line-height:1.4;word-break:keep-all}.cgq .why{font-size:12.5px;color:#556;margin-top:6px;font-weight:400}.cgq .row2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .cgq button,.cgcard button{font:inherit;font-size:12.5px;border:1px solid #c9d3e6;background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
 .cgalt{display:flex;flex-direction:column;gap:5px}.cgalt button{font:inherit;text-align:left;border:1px solid #dde3ee;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px;color:#223}.cgalt button span{font-size:11px;color:#0a4dff;font-weight:700;margin-right:5px}
-.cgfx{font-size:13px;background:#eef6ff;border-radius:10px;padding:6px 10px;color:#234}.cgfx b{color:#0a4dff}.cgred{font-size:14px;font-weight:800;background:#ffe9ee;color:#8a0f2c;border-radius:10px;padding:7px 10px}.cgq p{font-size:21px!important}.cgline{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.cgpc{font-weight:900;color:#12924f;font-size:15px;margin-right:2px}.cgch{font-size:13px;border-radius:9px;padding:3px 8px;background:#e9f7ef;color:#174d2f}.cgch b{font-weight:800}.cgch.ty{background:#eef1ff;color:#1b2a8a;font-weight:800}.cgch.hy{background:#fff3e0;color:#7a4a00;font-weight:800}.cgq .why[hidden]{display:none}.cgemp{background:#fff6e0;border:1px solid #f2d58a;border-radius:10px;padding:7px 10px;font-size:13px}
+.cggoal.sus{color:#8a4b00;background:#fff3e0}.cggoal{display:block;width:fit-content;background:#fff;color:#0a3fcc;font-size:13px;font-weight:800;border-radius:9px;padding:3px 9px;margin:0 6px 6px 0}.cgg2{font-style:normal;font-size:11.5px;color:#7a4a00;background:#fff3e0;border-radius:7px;padding:0 5px}.cgblank{color:#b4bccb;text-align:center;font-size:16px;line-height:1.6;padding:40px 0}.cgstat{position:sticky;top:-10px;z-index:1;background:#fff;font-size:13px;color:#334;padding:4px 2px 6px;border-bottom:1px solid #eef1f6}.cgstat b{color:#0a4dff}.cgfd.new{border:2px solid #0a4dff;border-radius:14px;padding:10px 12px;background:#f6f9ff;animation:cgin .35s ease}@keyframes cgin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}.cgsaid{font-size:12.5px;color:#778;margin-bottom:5px}.cgins{font-size:14px;color:#223;margin:4px 0;font-weight:600}.cgask{margin-top:8px;background:#0a4dff;color:#fff;border-radius:12px;padding:9px 11px}.cgask small{font-size:12px;opacity:.85;font-weight:700}.cgask p{margin:3px 0 6px;font-size:19px;font-weight:800;line-height:1.4;word-break:keep-all}.cgask button{font:inherit;font-size:12px;border:1px solid rgb(255 255 255/.6);background:transparent;color:#fff;border-radius:12px;padding:2px 10px;cursor:pointer}.cgask.done{background:#12924f}.cgfd.old{font-size:12.5px;color:#667;border-bottom:1px solid #eef1f6;padding:6px 2px;line-height:1.5}.cgfd.old span{color:#99a}.cgfd.old i{font-style:normal;color:#0a4dff}.cgch.no{background:#f1f2f6;color:#778}.cgfx{font-size:13px;background:#eef6ff;border-radius:10px;padding:6px 10px;color:#234}.cgfx b{color:#0a4dff}.cgred{font-size:14px;font-weight:800;background:#ffe9ee;color:#8a0f2c;border-radius:10px;padding:7px 10px}.cgq p{font-size:21px!important}.cgline{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.cgpc{font-weight:900;color:#12924f;font-size:15px;margin-right:2px}.cgch{font-size:13px;border-radius:9px;padding:3px 8px;background:#e9f7ef;color:#174d2f}.cgch b{font-weight:800}.cgch.ty{background:#eef1ff;color:#1b2a8a;font-weight:800}.cgch.hy{background:#fff3e0;color:#7a4a00;font-weight:800}.cgq .why[hidden]{display:none}.cgemp{background:#fff6e0;border:1px solid #f2d58a;border-radius:10px;padding:7px 10px;font-size:13px}
 .cgcard{border:1px solid #e1e6f0;border-radius:12px;padding:9px 11px;background:#fff}.cgcard h5{margin:0 0 6px;font-size:13px;color:#1b2a4a;display:flex;justify-content:space-between;gap:6px}.cgcard h5 small{color:#0a4dff;font-weight:800}
 .cgbar{height:6px;background:#e8edf6;border-radius:4px;overflow:hidden;margin-bottom:7px}.cgbar i{display:block;height:100%;background:#12924f}
 .cginfo{display:flex;flex-wrap:wrap;gap:5px}.cginfo span{font-size:12.5px;border-radius:9px;padding:3px 8px;background:#e9f7ef;color:#174d2f;border:1px solid #c5e8d3}.cginfo span.no{background:#f4f5f8;color:#99a;border-color:#e6e8ee}.cginfo b{font-weight:800;margin-right:3px}
@@ -8251,15 +8301,17 @@ function cgChat(){const c=document.getElementById('cg-chat');if(!c)return;
   const lt=CG.live||(!CG.chat.length&&CG.on?'듣고 있어요. 편하게 대화를 시작하세요.':'');lv.hidden=!lt;lv.textContent=lt?(CG.live?CG.live+'…':lt):'';
   const nb=c.querySelector('.cgnew');if(near||CG.stick){c.scrollTop=c.scrollHeight;CG.stick=false;nb.hidden=true}else if(CG.chat.length)nb.hidden=false}
 const cgBub=(m,i)=>`<div class="cgb s${m.s.toUpperCase()}" data-cgi="${i}" data-k="${m.s+m.t.length}" title="${cgFmt(m.sec||0)} · 누르면 말한 사람이 바뀌어요">${esc(m.t)}</div>`;
-function cgSol(){const b=document.getElementById('cg-sol');if(!b)return;const S2=cgSug(),H=cgHyp().filter(h=>!h.no),T=cgType(),emp=cgEmp(),fx=CG.fx;
-  const slots=CG_SL.filter(([,,g])=>cgGate(g)),gotL=slots.filter(([id])=>CG.info[id]),pc=Math.round(100*gotL.length/slots.length),q=S2[0];
-  const red=H.filter(h=>h.red&&h.sc>=30);const top=H[0];
-  b.innerHTML=`${fx?`<div class="cgfx full">🎧 ${fx.q?(fx.n?'질문 확인: <b>'+esc(fx.n)+'</b> → 답을 기다려요':'질문을 들었어요'):(fx.n||fx.h?'새로 알아냄: <b>'+esc([fx.n,fx.h].filter(Boolean).join(' · '))+'</b>':'들었어요. 새 정보는 없어요')}</div>`:''}
-  ${red.length?`<div class="cgred full">⚠ 병원 먼저: ${red.map(h=>esc(h.name)+' → '+esc(h.dept.split(' · ')[0])).join(', ')}</div>`:''}
-  ${emp?`<div class="cgemp full">💛 먼저 공감: "그동안 많이 힘드셨겠어요."</div>`:''}
-  <div class="cgq"><h4>💬 이렇게 물어보세요</h4>${q?`<p>${esc(q.q)}</p><div class="row2"><button type="button" data-cgs="${esc(q.id)}">다음 질문 ▸</button><button type="button" data-cgw>왜?</button></div><div class="why" hidden>${esc(q.why)}</div>`:`<p>필요한 질문은 다 했어요. 정리해서 말씀드리고 첫 레슨을 잡으세요.</p>`}</div>
-  <div class="cgline full"><span class="cgpc">${pc}%</span>${gotL.length?gotL.map(([id,lab])=>`<span class="cgch">${esc(lab.replace(/^[A-Z]+ /,''))} <b>${esc(cgCut(CG.info[id].v).slice(0,14))}</b></span>`).join(''):'<span class="cgnote">대화를 들으면 알아낸 것이 여기 쌓여요</span>'}</div>
-  ${T[0]||top?`<div class="cgline full">${T[0]?`<span class="cgch ty">${esc(T[0].n)}</span>`:''}${top?`<span class="cgch hy">의심 ${esc(top.name)} ${top.lo}~${top.hi}%</span><span class="cgch">${esc(top.dept.split(' · ')[0])}</span>`:''}</div>`:''}`}
+function cgSol(){const b=document.getElementById('cg-sol');if(!b)return;const F=CG.feed||[];
+  if(!F.length){b.innerHTML='<div class="cgblank full">말을 시작하면<br>여기에 바로 피드백이 떠요</div>';return}
+  const H=cgHyp().filter(h=>!h.no),T=cgType(),slots=CG_SL.filter(([,,g])=>cgGate(g)),pc=Math.round(100*slots.filter(([id])=>CG.info[id]).length/slots.length),red=H.filter(h=>h.red&&h.sc>=30);
+  const card=(c,i)=>i===0?`<div class="cgfd new"><div class="cgsaid">"${esc(cgCut(c.t))}"</div>
+     ${c.got.length||c.hy.length?`<div class="cgline">${c.got.map(g=>`<span class="cgch${g.no?' no':''}">${g.no?'✕':'✓'} ${esc(g.l)}${g.v&&!g.no?' <b>'+esc(g.v)+'</b>':''}</span>`).join('')}${c.hy.map(h=>`<span class="cgch hy">🧬 ${esc(h)}</span>`).join('')}</div>`:''}
+     ${c.ins.map(x=>`<div class="cgins">💡 ${esc(x)}</div>`).join('')}
+     ${c.q?`<div class="cgask${c.done?' done':''}"><small>${c.done?'✓ 물어봤어요':'👉 바로 물어보세요'}${c.tag?' · '+esc(c.tag):''}</small><p>${esc(c.q)}</p>${c.goal?`<div class="cggoal">🎯 의도: ${esc(c.goal)}</div>`:''}${c.sus?`<div class="cggoal sus">🔍 지금 의심: ${esc(c.sus)}</div>`:''}${c.done?'':'<button type="button" data-cg="alt">다른 질문</button>'}</div>`:''}</div>`
+    :`<div class="cgfd old"><span>"${esc(cgCut(c.t).slice(0,22))}"</span> → ${esc([...c.got.map(g=>(g.no?'✕ ':'')+g.l+(g.v&&!g.no?' '+g.v:'')),...c.hy].join(', ')||(c.ins[0]||'').split(' → ')[0]||'들었어요')}${c.q?`<br><i>${c.done?'✓':'👉'} ${esc(c.q)}</i>${c.goal?` <em class="cgg2">🎯 ${esc(c.goal)}</em>`:''}`:''}</div>`;
+  b.innerHTML=`<div class="cgstat full"><b>${pc}%</b> 알아냄${T[0]?` · ${esc(T[0].n)}`:''}${H[0]?` · 의심 <b>${esc(H[0].name)}</b> ${H[0].lo}~${H[0].hi}%`:''}</div>
+   ${red.length?`<div class="cgred full">⚠ 병원 먼저: ${red.map(h=>esc(h.name)+' → '+esc(h.dept.split(' · ')[0])).join(', ')}</div>`:''}
+   ${F.slice(0,8).map(card).join('')}`;b.scrollTop=0}
 function cgClick(e){const t=e.target.closest('[data-cg],[data-cgv],[data-cgi],[data-cgs],[data-cgn],[data-cgp],[data-cgm],[data-cgh],[data-cgw]');if(!t)return;
   if(t.dataset.cgv){CG.vw=t.dataset.cgv;try{localStorage.setItem('bm-cg-vw',CG.vw)}catch(x){}const c=document.getElementById('cg-chat');document.getElementById('cg').innerHTML='';cgDraw();return}
   if(t.dataset.cgi!=null){const m=CG.chat[+t.dataset.cgi];if(!m)return;m.s=m.s==='t'?'c':'t';cgRefeed();cgChat();cgSol();return}
@@ -8270,7 +8322,7 @@ function cgClick(e){const t=e.target.closest('[data-cg],[data-cgv],[data-cgi],[d
   if(t.dataset.cgh){const h=cgHist()[+t.dataset.cgh];if(h){CG=Object.assign(cgNew(),h.st||{},{rep:h.rep,on:false});cgDraw()}return}
   const a=t.dataset.cg;
   if(a==='x'){if(CG.on&&!confirm('상담 받아쓰기를 멈추고 나갈까요?'))return;cgClose();if(location.hash==='#coach')history.length>1?history.back():(location.hash='home');return}
-  if(a==='down'){CG.stick=true;cgChat();return}if(a==='go')return cgStart();if(a==='stop'){cgStop();cgReport();return}if(a==='rep'){cgReport();return}
+  if(a==='alt'){const c=(CG.feed||[])[0];if(c){CG.aq[c.q]=1;const used=new Set(CG.feed.map(x=>x.q));const sg=cgSug().find(x=>!CG.aq[x.q]&&!used.has(x.q)&&x.q!==c.q);c.q=sg?sg.q:'';c.tag=sg?sg.lab:'';c.goal=sg?cgGoal(sg):''}cgSol();return}if(a==='down'){CG.stick=true;cgChat();return}if(a==='go')return cgStart();if(a==='stop'){cgStop();cgReport();return}if(a==='rep'){cgReport();return}
   if(a==='new'){CG=cgNew();cgDraw();return}if(a==='back'){CG.rep=null;document.getElementById('cg').innerHTML='';cgDraw();return}
   if(a==='copy'){const tx=cgRepText();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('리포트를 복사했어요.')).catch(()=>{prompt('복사해 주세요',tx)});return}
   if(a==='print'){window.print();return}
@@ -8294,7 +8346,15 @@ function cgStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(CG)CG.wl=w}).catch(()=>{})}catch(x){}
   document.getElementById('cg').innerHTML='';cgDraw()}
 function cgAdd(t){const now=Date.now(),sec=(now-CG.t0)/1000,s=cgWho(t),last=CG.chat[CG.chat.length-1];
+  const b4=new Set(Object.keys(CG.info)),hb=new Set(Object.keys(CG.mx).filter(k=>CG.mx[k].h.some(h=>!h.neg)));
   if(last&&last.s===s&&now-last.at<2500&&last.t.length<160&&!last.k){last.t+=' '+t;last.at=now;cgRefeed()}else{const m={s,t,at:now,sec};CG.chat.push(m);cgFeed(m)}
+  CG.feed=CG.feed||[];CG.aq=CG.aq||{};
+  if(s==='t'&&CG_ISQ(t)){const c=CG.feed[0];if(c&&c.q&&cgSim(t,c.q)>=.3){c.done=1;CG.aq[c.q]=1}else CG.aq[t]=1}
+  else{const got=Object.keys(CG.info).filter(k=>!b4.has(k)).map(k=>{const sl=CG_SL.find(x=>x[0]===k);const v=CG.info[k].v;return{l:(sl?sl[1].replace(/^[A-Z]+ /,''):k),v:v.length<=12?v:'',no:v==='없음'}});
+    const hy=Object.keys(CG.mx).filter(k=>CG.mx[k].h.some(h=>!h.neg)&&!hb.has(k)).map(k=>(MX2.find(r=>r[0]===k)||[])[3]).filter(Boolean).slice(0,2);
+    const rx=cgReact(t);if(rx.some(x=>x.tag==='ROM'&&!x.neg)&&!CG.info.rom&&!b4.has('rom')){CG.info.rom={v:cgCut(t),t,at:now};got.push({l:'움직이는 범위',v:''})}const used=new Set(CG.feed.map(c=>c.q));let q=(rx.find(x=>x.q&&!CG.aq[x.q]&&!used.has(x.q))||{}).q||'';let tag=q?(rx.find(x=>x.q===q)||{}).tag:'',goal=q?(rx.find(x=>x.q===q)||{}).g:'';
+    if(!q){const sg=cgSug().find(x=>!CG.aq[x.q]&&!used.has(x.q));if(sg){q=sg.q;tag=sg.lab;goal=cgGoal(sg)}}
+    CG.feed.unshift({t,s,sec,got,hy,ins:rx.map(x=>x.ins).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3),q,tag,goal,sus:cgHyp().filter(h=>!h.no).slice(0,2).map(h=>h.name+' '+h.lo+'~'+h.hi+'%').join(', ')});CG.feed=CG.feed.slice(0,40)}
   cgSol();try{localStorage.setItem('bm-cg-draft',JSON.stringify({chat:CG.chat,at:now}))}catch(x){}}
 function cgStop(quiet){if(!CG||!CG.on)return;CG.on=false;clearInterval(CG.tm);try{CG.rec&&CG.rec.stop()}catch(x){}if(CG.live){cgAdd(CG.live);CG.live=''}try{CG.wl&&CG.wl.release()}catch(x){}CG.wl=null;
   if(!quiet){document.getElementById('cg').innerHTML='';cgDraw()}}
