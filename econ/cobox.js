@@ -24,7 +24,8 @@ function go(o){let v=null;if(o.cu){const i=coIdx(o.cu);if(i>=0)v='co'+i}
 const POS=['상승','급등','최고','신고가','호실적','어닝 서프라이즈','흑자','수주','계약','성장','증가','확대','돌파','인수','협력','승인','강세','반등','기대','호조','상향','배당'];
 const NEG=['하락','급락','최저','적자','손실','소송','리콜','조사','우려','감소','축소','부진','하향','약세','해고','감원','벌금','제재','논란','위기','파산','경고','둔화'];
 function senti(list){let p=0,n=0;for(const x of list){const t=x.t+' '+(x.o||'');if(POS.some(w=>t.includes(w)))p++;if(NEG.some(w=>t.includes(w)))n++}return{p,n,tot:list.length}}
-async function news(q){if(!window.NW)return[];return NW.live('CO:'+q,{city:q,days:3})}
+const ENC=s=>String(s||'').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HLDGS|HOLDINGS|GROUP|NV|N V|SA|AG|DEL|NEW|THE|TR|L P|LP)\b\.?/gi,'').replace(/[&,.]/g,' ').replace(/\s+/g,' ').trim();
+async function news(q,en){if(!window.NW)return[];return NW.live('CO:'+q,{city:q,days:3,en:en?ENC(en):''})}
 /* 투자 점검표 */
 function cmc(o){const F=window.GFIN;if(!F||!F.c)return null;let s=null;if(o.code){s=F.krc&&F.krc[String(o.code).replace(/\..*$/,'')]}else if(o.rank!=null&&F.order)s=F.order[o.rank];return s&&F.c[s]?F.c[s]:null}
 function bar(v){return`<i class="cbbar"><i style="width:${Math.max(4,v)}%;background:${v>=65?'#16a34a':v>=40?'#f59e0b':'#ef4444'}"></i></i>`}
@@ -46,17 +47,17 @@ let uid=0;
 /* 지도 패널 안에 넣는 회사 상자: 재무 + 투자 점검표 + 뉴스 */
 function box(o){const id='cb'+(++uid);const fin=window.FN&&FN.has(o)?`<div class="cbsec">재무</div><div class="fninl">${FN.card(o)}</div>`:'';
   const h=`<div class="cbbox" id="${id}">${fin}<div class="cbsec">투자 점검표</div><div class="cbsc">${scoreHtml(o,null)}</div><div class="cbsec">오늘 뉴스 <small>${E(o.q||o.name)}</small></div><div class="cbnews"><div class="t2empty">뉴스 불러오는 중…</div></div></div>`;
-  setTimeout(async()=>{const el=document.getElementById(id);if(!el)return;let v=[];try{v=await news(o.q||o.name)}catch(e){}const e2=document.getElementById(id);if(!e2)return;
+  setTimeout(async()=>{const el=document.getElementById(id);if(!el)return;let v=[];try{v=await news(o.q||o.name,o.en)}catch(e){}const e2=document.getElementById(id);if(!e2)return;
     e2.querySelector('.cbnews').innerHTML=window.NW?NW.listHtml(v):'';e2.querySelector('.cbsc').innerHTML=scoreHtml(o,senti(v))},50);return h}
 window.CB={coIdx,cuOf,go,box,news,senti,scoreHtml};
 /* 점수 순위: 세계 100대 + 우리나라 대기업. 값(저평가) 30% · 성장 25% · 이익 20% · 큰손 15% · 뉴스 10% */
 const WT={'값':.30,'성장':.25,'이익':.20,'큰손':.15,'뉴스 분위기':.10,'주가 흐름':.10};const NS={};let cuC=null;
 function cuCache(){if(cuC)return cuC;cuC={};if(window.GLD)GLD.CO.forEach((c,i)=>{cuC[i]=cuOf(i)});return cuC}
 function list(){const out=[],seen=new Set();if(!window.GLD)return out;const cc=cuCache();
-  GLD.CO.forEach((c,i)=>{const o={name:c[0],rank:i,cu:cc[i]||'',q:c[0]};out.push({k:'co'+i,o,nm:c[0],sub:c[7]||'',flag:c[2]});seen.add(c[0])});
+  GLD.CO.forEach((c,i)=>{const o={name:c[0],rank:i,cu:cc[i]||'',q:c[0],en:c[1]};out.push({k:'co'+i,o,nm:c[0],sub:c[7]||'',flag:c[2]});seen.add(c[0])});
   if(window.GKR&&window.GFIN){const done=new Set();GKR.forEach((x,j)=>{if(!x[1]||done.has(x[1]))return;done.add(x[1]);const code=x[1].replace(/\..*$/,'');if(!GFIN.krc[code])return;const nm=x[0].replace(/\s.*$/,'').replace(/\(.*\)/,'');if(seen.has(nm)||GLD.CO.some(c=>c[2]==='KOR'&&nm.startsWith(c[0].slice(0,3))))return;
     out.push({k:'kr'+j,o:{name:nm,code:x[1],q:nm},nm,sub:x[5]||'',flag:'KOR'})})}
-  for(const it of out){const R=rows(it.o,NS[it.o.q]);it.R=R;let w=0,t=0;for(const x of R){const ww=WT[x[0]]||.1;w+=ww;t+=ww*x[1]}it.sc=w?t/w:0;it.has=R.some(x=>x[0]==='값')}
+  for(const it of out){if(!NS[it.o.q]){try{const L=JSON.parse(localStorage.getItem('nw:CO:'+it.o.q+it.o.q+'3')||'null');if(L&&Date.now()-L.at<6*3600e3)NS[it.o.q]=senti(L.v)}catch(e){}}const R=rows(it.o,NS[it.o.q]);it.R=R;let w=0,t=0;for(const x of R){const ww=WT[x[0]]||.1;w+=ww;t+=ww*x[1]}it.sc=w?t/w:0;it.has=R.some(x=>x[0]==='값')}
   return out.filter(x=>x.has)}
 async function newsTop(arr,cb){for(const it of arr){const q=it.o.q;if(NS[q])continue;try{const v=await news(q);NS[q]=senti(v)}catch(e){NS[q]={p:0,n:0,tot:0}}cb&&cb()}}
 function rankHtml(sort){const L=list();const key={all:x=>x.sc,val:x=>(x.R.find(r=>r[0]==='값')||[0,0])[1]*.6+(x.R.find(r=>r[0]==='이익')||[0,0])[1]*.4,grow:x=>(x.R.find(r=>r[0]==='성장')||[0,0])[1],whale:x=>(x.R.find(r=>r[0]==='큰손')||[0,-1])[1]}[sort||'all'];
@@ -65,7 +66,7 @@ function rankHtml(sort){const L=list();const key={all:x=>x.sc,val:x=>(x.R.find(r
   return {top,html:`<div class="cbrk"><div class="cbsorts">${[['all','종합'],['val','저평가'],['grow','성장'],['whale','큰손']].map(([k,l])=>`<button data-rks="${k}" class="${(sort||'all')===k?'on':''}">${l}</button>`).join('')}</div>
    <p class="glfine" style="margin:4px 0 8px">세계 100대 회사와 우리나라 대기업 ${L.length}곳을 같은 잣대로 점수 매긴 순서예요. 값(PER로 본 저평가) 30% · 성장 25% · 이익 20% · 큰손 15% · 뉴스 10%. 참고 자료일 뿐 사라는 추천이 아니에요.</p>
    ${top.map((x,n)=>`<button class="glli cbli" data-${x.k.slice(0,2)==='co'?'co':'kr'}="${x.k.slice(2)}"><em>${n+1}</em><span>${E(x.nm)}<small>${E(why(x))}</small></span><b class="${x.sc>=65?'up':x.sc<45?'dn':''}">${Math.round(x.sc)}점</b></button>`).join('')}
-   <p class="glfine">자료: companiesmarketcap.com(재무·PER, 12/18), SEC 13F(큰손, 9월 말 기준), 구글 뉴스(최근 3일, 상위 10곳). 매일 화면을 열 때 다시 계산해요.</p></div>`}}
-window.CB.rankHtml=rankHtml;window.CB.newsTop=newsTop;
+   <p class="glfine">자료: companiesmarketcap.com(재무·PER, 12/18), SEC 13F(큰손, 9월 말 기준), 구글 뉴스(최근 3일, 한 번 열어 본 회사만). 매일 화면을 열 때 다시 계산해요.</p></div>`}}
+window.CB.rankHtml=rankHtml;window.CB.newsTop=newsTop;window.CB.ENC=ENC;
 
 })();
