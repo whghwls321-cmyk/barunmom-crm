@@ -147,10 +147,10 @@ async function bot(){stopT();coinStop();const m=$('#m');m.innerHTML='<div class=
    <section class="t2card"><div class="t2step"><b>4</b> 켜기</div>${coinK?`<div class="t2tog"><div><b>${E(nm)} 연습 자동 투자</b><span>이 페이지가 열려 있는 동안 1분마다 확인해서 연습 계좌로 사고팔아요</span></div><button id="t2on" class="t2sw${B.on?' on':''}" aria-label="켜기"><i></i></button></div>
      <div class="t2kv sm"><div><span>한 번에 쓸 돈</span><b>연습 코인 돈의 ${B.alloc}%</b></div><div><span>잃으면 팔기(손절)</span><b>${B.sl?'−'+B.sl+'%':'안 씀'}</b></div><div><span>하루에 이만큼 잃으면 끄기</span><b>${B.dl?'−'+B.dl+'%':'안 씀'}</b></div><div><span>상태</span><b class="${B.on?'up':''}">${B.on?'켜짐':'꺼짐'}</b></div></div>
      ${B.log.length?`<details class="t2more"><summary>최근 기록 ${Math.min(10,B.log.length)}개</summary>${B.log.slice(0,10).map(l=>`<div class="t2log"><span>${new Date(l.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>${E(l.m)}</div>`).join('')}</details>`:''}`
-     :`<p class="t2fine">주식은 하루 1번 마감 가격으로만 볼 수 있어서, 장중 자동 투자는 한국투자증권 연결 뒤에 돼요. 오늘 신호를 연습 계좌로 실행하려면 <a href="#botpro">자동 매매 실험실</a>을 쓰세요.</p>`}
+     :`<div id="kwbots"></div><p class="t2fine">맥북의 키움 연결 프로그램이 1분마다 규칙을 확인해서 주문해요. 위 3번은 지난 자료로 계산한 결과일 뿐이에요.</p>`}
     <a class="t2link" href="#botpro">숫자 직접 바꾸기·가장 잘 맞는 값 찾기 → 자동 매매 실험실(전문가)</a></section>
-   <section class="t2card t2real"><div class="t2tog"><div><b>진짜 돈으로 하기</b><span>한국투자증권(주식) · 업비트(코인)</span></div><span class="t2off">꺼짐</span></div>
-    <ol class="t2ol"><li><b>키 만들기</b> — 대표님이 한국투자증권·업비트에서 직접 (출금 권한은 끄기)</li><li><b>맥북 프로그램에 키 넣기</b> — 키는 맥북 안에만 있고 이 페이지엔 안 들어와요</li><li><b>한도 정하기</b> — 1회 10만 원 · 하루 30만 원 · 하루 −3%면 멈춤 (기본값)</li><li><b>"켜"라고 말하기</b> — 그 전엔 진짜 주문이 절대 안 나가요</li></ol>
+   <section class="t2card t2real"><div class="t2tog"><div><b>진짜 돈으로 하기</b><span>키움증권(주식) · 업비트(코인)</span></div><span class="t2off">꺼짐</span></div>
+    <ol class="t2ol"><li><b>키 만들기</b> — 키움 완료 ✓ · 업비트는 고객확인 뒤에</li><li><b>맥북 프로그램에 키 넣기</b> — 키는 맥북 안에만 있고 이 페이지엔 안 들어와요</li><li><b>한도 정하기</b> — 1회 10만 원 · 하루 30만 원 · 하루 −3%면 멈춤 (기본값)</li><li><b>"켜"라고 말하기</b> — 그 전엔 진짜 주문이 절대 안 나가요</li></ol>
     <p class="t2fine">맥북 프로그램과 설명서: <a href="https://github.com/whghwls321-cmyk/barunmom-crm/tree/main/econ/trader" target="_blank" rel="noopener">econ/trader ↗</a> · 비상 정지 명령 하나로 바로 멈춰요.</p></section></div>`;
   m.onclick=e=>{const t=e.target.closest('[data-bk],[data-bsym],[data-bs],#t2on');if(!t)return;
     if(t.dataset.bk){if(B.on&&t.dataset.bk!=='coin'){toast('먼저 코인 자동 투자를 꺼 주세요');return}B.kind=t.dataset.bk;if(B.kind==='stock'&&B.sk==='vb')B.sk='ma'}
@@ -158,6 +158,7 @@ async function bot(){stopT();coinStop();const m=$('#m');m.innerHTML='<div class=
     else if(t.dataset.bs){B.sk=t.dataset.bs}
     else if(t.id==='t2on'){B.on=!B.on;B.log.unshift({t:Date.now(),m:B.on?`켜짐: ${cName(B.mk)} · ${SK[B.sk][0]}`:'꺼짐'});toast(B.on?'연습 자동 투자를 켰어요':'연습 자동 투자를 껐어요');LS.set('tr-bot',B);botStart()}
     LS.set('tr-bot',B);bot()};
+  if(!coinK&&window.KW)KW.bots('#kwbots',{sym,name:nm,sk:B.sk,P:BP(),sl:B.sl,tp:B.tp});
   btRun()}
 async function btRun(){const el=$('#t2bt');if(!el)return;const tok=(btRun.k=(btRun.k||0)+1);let rows;try{rows=B.kind==='coin'?(await loadCandles(B.mk,B.iv,200)).slice(0,-1):srows(B.sym)}catch(e){el.innerHTML='<div class="t2empty">시세를 못 불러왔어요</div>';return}
   if(tok!==btRun.k||!$('#t2bt'))return;if(rows.length<30){el.innerHTML='<div class="t2empty">자료가 모자라요</div>';return}

@@ -330,10 +330,35 @@ def kw_holding(c, code):
     return 0, 0.0
 
 
-def kw_order(c, code, side, qty):
+def kw_order(c, code, side, qty, price=None):
+    """price 없으면 시장가(trde_tp 3), 있으면 지정가(보통, trde_tp 0)"""
     api = {"buy": "kt10000", "sell": "kt10001"}[side]
-    body = {"dmst_stex_tp": "KRX", "stk_cd": code, "ord_qty": str(int(qty)), "ord_uv": "", "trde_tp": "3", "cond_uv": ""}
+    body = {"dmst_stex_tp": "KRX", "stk_cd": code, "ord_qty": str(int(qty)), "ord_uv": str(int(price)) if price else "",
+            "trde_tp": "0" if price else "3", "cond_uv": ""}
     return kw_post(c, api, "/api/dostk/ordr", body)
+
+
+def kw_unfilled(c):
+    r = kw_post(c, "ka10075", "/api/dostk/acnt", {"all_stk_tp": "0", "trde_tp": "0", "stex_tp": "0"})
+    return [{"ord_no": x.get("ord_no"), "code": str(x.get("stk_cd", ""))[-6:], "name": x.get("stk_nm", ""), "side": x.get("io_tp_nm", ""),
+             "qty": int(kw_num(x.get("ord_qty"))), "price": kw_num(x.get("ord_pric")), "left": int(kw_num(x.get("oso_qty"))),
+             "done": int(kw_num(x.get("cntr_qty"))), "st": x.get("ord_stt", ""), "tm": x.get("tm", "")} for x in r.get("oso", [])]
+
+
+def kw_fills(c):
+    r = kw_post(c, "ka10076", "/api/dostk/acnt", {"qry_tp": "0", "sell_tp": "0", "stex_tp": "0"})
+    return [{"ord_no": x.get("ord_no"), "code": str(x.get("stk_cd", ""))[-6:], "name": x.get("stk_nm", ""), "side": x.get("io_tp_nm", ""),
+             "qty": int(kw_num(x.get("cntr_qty"))), "price": kw_num(x.get("cntr_pric")), "left": int(kw_num(x.get("oso_qty"))),
+             "st": x.get("ord_stt", ""), "tm": x.get("ord_tm", ""), "fee": kw_num(x.get("tdy_trde_cmsn")), "tax": kw_num(x.get("tdy_trde_tax"))} for x in r.get("cntr", [])]
+
+
+def kw_cancel(c, ord_no, code, qty=0):
+    return kw_post(c, "kt10003", "/api/dostk/ordr", {"dmst_stex_tp": "KRX", "orig_ord_no": str(ord_no), "stk_cd": code, "cncl_qty": str(int(qty))})
+
+
+def kw_modify(c, ord_no, code, price, qty=0):
+    return kw_post(c, "kt10002", "/api/dostk/ordr", {"dmst_stex_tp": "KRX", "orig_ord_no": str(ord_no), "stk_cd": code,
+                                                    "mdfy_qty": str(int(qty)), "mdfy_uv": str(int(price)), "mdfy_cond_uv": ""})
 
 
 # 주식 증권사 고르기: config.json "stock_broker" 가 "kiwoom"(기본) 또는 "kis"
@@ -353,8 +378,8 @@ def st_holding(c, code):
     return kw_holding(c, code) if st_kiwoom(c) else kis_holding(c, code)
 
 
-def st_order(c, code, side, qty):
-    return kw_order(c, code, side, qty) if st_kiwoom(c) else kis_order(c, code, side, qty)
+def st_order(c, code, side, qty, price=None):
+    return kw_order(c, code, side, qty, price) if st_kiwoom(c) else kis_order(c, code, side, qty)
 
 
 def st_has_key(c):
@@ -388,7 +413,7 @@ def check_limits(c, sym, krw, side):
 
 
 # ---------- 주문 ----------
-def order(c, sym, side, amount, why="수동"):
+def order(c, sym, side, amount, why="수동", price=None):
     """amount: 코인 buy=원, 코인 sell=수량 또는 'all', 주식=주 수 또는 'all'"""
     sym = sym.upper()
     coin = is_coin(sym)
@@ -409,6 +434,8 @@ def order(c, sym, side, amount, why="수동"):
             qty = st_holding(c, sym)[0] if ok or st_has_key(c) else 0
         else:
             qty = int(amount)
+        if price:
+            px = float(price)
         krw = qty * px
     if krw <= 0:
         return log("skip", sym=sym, side=side, why="수량 0")
@@ -420,7 +447,7 @@ def order(c, sym, side, amount, why="수동"):
         rec = log("paper", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, not_live=why_not)
         print("📝 연습 주문(진짜로 안 보냄): %s %s %s원 — 이유: %s" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ","), ", ".join(why_not)))
     else:
-        res = upbit_order(c, sym, side, krw=krw, volume=qty) if coin else st_order(c, sym, side, qty)
+        res = upbit_order(c, sym, side, krw=krw, volume=qty) if coin else st_order(c, sym, side, qty, price)
         rec = log("LIVE", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, result=res)
         print("✅ 진짜 주문 보냄: %s %s %s원" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ",")))
     s = day_state()
@@ -514,6 +541,142 @@ def run(c):
             time.sleep(1)
 
 
+# ---------- 여러 개 자동 매매 (화면에서 만들고 켜고 끔) ----------
+BOTS = os.path.join(HOME, "bots.json")
+import threading
+_BL = threading.Lock()
+
+
+def _ma_list(c, n):
+    return [None if i < n - 1 else sum(c[i - n + 1:i + 1]) / n for i in range(len(c))]
+
+
+def _rsi_list(c, n):
+    o = [None] * len(c)
+    g = l = 0.0
+    for i in range(1, len(c)):
+        d = c[i] - c[i - 1]
+        if i <= n:
+            g += max(d, 0)
+            l += max(-d, 0)
+            if i == n:
+                g /= n
+                l /= n
+                o[i] = 100 - 100 / (1 + g / l) if l else 100
+        else:
+            g = (g * (n - 1) + max(d, 0)) / n
+            l = (l * (n - 1) + max(-d, 0)) / n
+            o[i] = 100 - 100 / (1 + g / l) if l else 100
+    return o
+
+
+def bot_want(sk, P, c):
+    """화면(trade.js STR)과 같은 규칙. 1=갖고 있고 싶음, 0=안 갖고 싶음"""
+    if sk == "rsi":
+        n, lo, hi = int(P.get("n", 14)), float(P.get("lo", 30)), float(P.get("hi", 70))
+        R = _rsi_list(c, n)
+        h = 0
+        for v in R:
+            if v is None:
+                continue
+            if not h and v <= lo:
+                h = 1
+            elif h and v >= hi:
+                h = 0
+        return h, "RSI %.1f (살 때 %g 이하 · 팔 때 %g 이상)" % (R[-1] or 0, lo, hi)
+    if sk == "bb":
+        n, k = int(P.get("n", 20)), float(P.get("k", 2))
+        h = 0
+        m = sd = 0
+        for i in range(n - 1, len(c)):
+            w = c[i - n + 1:i + 1]
+            m = sum(w) / n
+            sd = (sum((x - m) ** 2 for x in w) / n) ** 0.5
+            if not h and c[i] < m - k * sd:
+                h = 1
+            elif h and c[i] >= m:
+                h = 0
+        return h, "아래 띠 %s · 평균 %s" % (format(round(m - k * sd), ","), format(round(m), ","))
+    s, l = int(P.get("s", 5)), int(P.get("l", 20))
+    a, b = _ma_list(c, s), _ma_list(c, l)
+    if a[-1] is None or b[-1] is None:
+        return 0, "자료 부족"
+    return (1 if a[-1] > b[-1] else 0), "%d일 평균 %s · %d일 평균 %s" % (s, format(round(a[-1]), ","), l, format(round(b[-1]), ","))
+
+
+def market_open():
+    t = now()
+    return t.weekday() < 5 and (9, 0) <= (t.hour, t.minute) <= (15, 19)
+
+
+def bots_load():
+    return load(BOTS, [])
+
+
+def bots_save(b):
+    save(BOTS, b)
+
+
+def bot_tick(c, bt):
+    sym = bt["sym"]
+    coin = is_coin(sym)
+    if not coin and not market_open():
+        bt["last"] = {"t": now().isoformat(), "sig": "wait", "why": "장 시간이 아니에요 (평일 9:00~15:20)"}
+        return
+    closes = upbit_candles(sym, 60) if coin else st_daily(c, sym)
+    px = upbit_price(sym) if coin else st_price(c, sym)
+    if closes:
+        closes[-1] = px
+    want, why = bot_want(bt.get("sk", "ma"), bt.get("P", {}), closes)
+    pos = bt.get("pos")
+    if pos and bt.get("sl") and px <= pos["px"] * (1 - float(bt["sl"]) / 100):
+        want, why = 0, "손절 −%s%%" % bt["sl"]
+    if pos and bt.get("tp") and float(bt["tp"]) > 0 and px >= pos["px"] * (1 + float(bt["tp"]) / 100):
+        want, why = 0, "익절 +%s%%" % bt["tp"]
+    act = "hold"
+    if want and not pos and not bt.get("wait"):
+        amt = float(bt.get("krw", 100000))
+        r = order(c, sym, "buy", amt if coin else max(1, int(amt // px)), "자동:" + why)
+        act = "buy:" + r.get("kind", "")
+        if r.get("kind") in ("paper", "LIVE"):
+            bt["pos"] = {"px": px, "qty": r["qty"], "t": now().isoformat(), "live": r["kind"] == "LIVE"}
+    elif not want and pos:
+        r = order(c, sym, "sell", pos["qty"] if coin else int(pos["qty"]), "자동:" + why)
+        act = "sell:" + r.get("kind", "")
+        if r.get("kind") in ("paper", "LIVE"):
+            pl = (px - pos["px"]) * pos["qty"]
+            bt["pl"] = bt.get("pl", 0) + pl
+            bt["n"] = bt.get("n", 0) + 1
+            s = day_state()
+            s["pnl"] = s.get("pnl", 0) + pl
+            save(STATE, s)
+            bt["pos"] = None
+            bt["wait"] = "손절" in why or "익절" in why
+    if not want:
+        bt["wait"] = False if not bt.get("pos") and "손절" not in why and "익절" not in why else bt.get("wait", False)
+    bt["last"] = {"t": now().isoformat(), "sig": act, "want": want, "why": why, "px": px}
+
+
+def bots_loop():
+    while True:
+        try:
+            if not os.path.exists(STOP):
+                c = cfg()
+                with _BL:
+                    bs = bots_load()
+                    for bt in bs:
+                        if bt.get("on"):
+                            try:
+                                bot_tick(c, bt)
+                            except Exception as e:
+                                bt["last"] = {"t": now().isoformat(), "sig": "error", "why": str(e)[:200]}
+                                log("error", bot=bt.get("id"), why=str(e)[:300])
+                    bots_save(bs)
+        except Exception as e:
+            log("error", why="bots_loop " + str(e)[:300])
+        time.sleep(60)
+
+
 
 # ---------- 경제 프로그램 화면과 잇기 (맥북 안에서만) ----------
 # python3 barunmom_trader.py serve  → http://127.0.0.1:8787 (이 맥북 안에서만 열림)
@@ -586,6 +749,15 @@ def serve(port=8787):
                     return self._send(200, {"ok": True, "raw": b})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/orders"):
+                try:
+                    if not st_kiwoom(c) or not st_has_key(c):
+                        return self._send(200, {"ok": False, "err": "키움 키 없음"})
+                    return self._send(200, {"ok": True, "open": kw_unfilled(c), "fills": kw_fills(c)})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/bots"):
+                return self._send(200, {"ok": True, "bots": bots_load(), "open": market_open()})
             if self.path.startswith("/log"):
                 try:
                     lines = open(LOG, encoding="utf-8").read().splitlines()[-30:]
@@ -604,8 +776,50 @@ def serve(port=8787):
                     sym, side, amt = str(q.get("sym", "")).upper(), q.get("side"), q.get("amount")
                     if side not in ("buy", "sell") or not sym or amt in (None, ""):
                         return self._send(400, {"ok": False, "err": "sym·side·amount 필요"})
-                    r = order(cfg(), sym, side, amt if amt == "all" else str(amt), why="화면")
+                    pr = q.get("price")
+                    r = order(cfg(), sym, side, amt if amt == "all" else str(amt), why="화면" + (" 지정가" if pr else ""), price=float(pr) if pr else None)
                     return self._send(200, {"ok": True, "rec": r})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/bots"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    with _BL:
+                        bs = bots_load()
+                        if self.path.startswith("/bots/del"):
+                            bs = [b for b in bs if b.get("id") != q.get("id")]
+                        else:
+                            q["sym"] = str(q.get("sym", "")).upper().replace(".KS", "").replace(".KQ", "")
+                            if not q["sym"]:
+                                return self._send(400, {"ok": False, "err": "sym 필요"})
+                            q.setdefault("id", "b%d" % int(time.time() * 1000))
+                            old = next((b for b in bs if b.get("id") == q["id"]), None)
+                            if old:
+                                keep = {k: old.get(k) for k in ("pos", "pl", "n", "last", "wait")}
+                                old.update(q)
+                                old.update({k: v for k, v in keep.items() if k not in q})
+                            else:
+                                bs.append(q)
+                            log("bot", id=q["id"], on=q.get("on"), sym=q["sym"], sk=q.get("sk"))
+                        bots_save(bs)
+                    return self._send(200, {"ok": True, "bots": bs})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/cancel") or self.path.startswith("/modify"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    c = cfg()
+                    code = str(q.get("sym", ""))
+                    if not live_ok(c, code)[0]:
+                        return self._send(200, {"ok": False, "err": "연습 모드라 키움에 보낸 주문이 없어요"})
+                    if self.path.startswith("/cancel"):
+                        r = kw_cancel(c, q["ord_no"], code, q.get("qty", 0))
+                    else:
+                        r = kw_modify(c, q["ord_no"], code, q["price"], q.get("qty", 0))
+                    log("cancel" if self.path.startswith("/cancel") else "modify", sym=code, ord_no=q.get("ord_no"), result=r)
+                    return self._send(200, {"ok": True, "res": r})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/live"):
@@ -628,6 +842,7 @@ def serve(port=8787):
                 return self._send(200, {"ok": True})
             return self._send(404, {"err": "없는 주소"})
 
+    threading.Thread(target=bots_loop, daemon=True).start()
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
     print("경제 프로그램과 연결 대기 중: http://127.0.0.1:%d  (이 맥북 안에서만 열림, 끄려면 Ctrl+C)" % port)
     ok, why = live_ok(cfg())
