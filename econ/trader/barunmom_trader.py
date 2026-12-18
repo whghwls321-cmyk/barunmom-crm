@@ -28,7 +28,7 @@
   python3 barunmom_trader.py log                  최근 기록 20개
   python3 barunmom_trader.py serve                경제 프로그램 화면과 연결 (127.0.0.1:8787, 이 맥북 안에서만)
 """
-import base64, datetime, hashlib, hmac, json, os, sys, time, urllib.parse, urllib.request, uuid
+import base64, datetime, hashlib, hmac, json, os, sys, threading, time, urllib.parse, urllib.request, uuid
 
 HOME = os.path.expanduser(os.environ.get("BARUNMOM_HOME", "~/.barunmom-trader"))
 CFG = os.path.join(HOME, "config.json")
@@ -139,7 +139,10 @@ def http(method, url, headers=None, body=None, timeout=10):
     req = urllib.request.Request(url, data=data, headers=h, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode() or "null")
+            out = json.loads(r.read().decode() or "null")
+            if isinstance(out, dict) and r.headers.get("cont-yn") == "Y" and r.headers.get("next-key"):
+                out["_next"] = r.headers.get("next-key")
+            return out
     except urllib.error.HTTPError as e:
         txt = e.read().decode(errors="replace")
         raise RuntimeError("HTTP %s %s" % (e.code, txt[:300]))
@@ -300,9 +303,23 @@ def kw_token(c):
     return r["token"]
 
 
-def kw_post(c, api_id, path, body):
-    h = {"authorization": "Bearer " + kw_token(c), "api-id": api_id, "cont-yn": "N", "next-key": "",
+_KW_LAST = [0.0]
+_KW_LOCK = threading.Lock()
+
+
+def _kw_gap():
+    # 키움 호출 제한(초당 몇 번) 넘지 않게 0.22초 간격
+    with _KW_LOCK:
+        w = 0.22 - (time.time() - _KW_LAST[0])
+        if w > 0:
+            time.sleep(w)
+        _KW_LAST[0] = time.time()
+
+
+def kw_post(c, api_id, path, body, cont=None):
+    h = {"authorization": "Bearer " + kw_token(c), "api-id": api_id, "cont-yn": "Y" if cont else "N", "next-key": cont or "",
          "Content-Type": "application/json;charset=UTF-8"}
+    _kw_gap()
     r = http("POST", kw_base(c) + path, h, body)
     if isinstance(r, dict) and str(r.get("return_code", "0")) not in ("0",):
         raise RuntimeError("키움 %s 실패: %s" % (api_id, r.get("return_msg", r)))
@@ -336,6 +353,94 @@ def kw_order(c, code, side, qty, price=None):
     body = {"dmst_stex_tp": "KRX", "stk_cd": code, "ord_qty": str(int(qty)), "ord_uv": str(int(price)) if price else "",
             "trde_tp": "0" if price else "3", "cond_uv": ""}
     return kw_post(c, api, "/api/dostk/ordr", body)
+
+
+STOCKS = os.path.join(HOME, "stocks.json")
+
+
+def kw_stock_list(c, force=False):
+    """코스피·코스닥 전체 종목 (하루 한 번 받아 저장)"""
+    old = load(STOCKS, None)
+    if old and not force and old.get("d") == today():
+        return old["list"]
+    out = []
+    for mk, mn in (("0", "코스피"), ("10", "코스닥")):
+        cont = None
+        for _ in range(30):
+            r = kw_post(c, "ka10099", "/api/dostk/stkinfo", {"mrkt_tp": mk}, cont)
+            for x in r.get("list", []):
+                code = str(x.get("code", "")).strip()
+                if len(code) != 6:
+                    continue
+                out.append({"code": code, "name": str(x.get("name", "")).strip(), "mk": mn, "px": kw_num(x.get("lastPrice")),
+                            "sh": kw_num(x.get("listCount")), "up": x.get("upName", ""), "warn": x.get("orderWarning", "0"),
+                            "st": x.get("state", ""), "audit": x.get("auditInfo", "")})
+            cont = r.get("_next")
+            if not cont:
+                break
+    seen = set()
+    out = [x for x in out if not (x["code"] in seen or seen.add(x["code"]))]
+    if out:
+        save(STOCKS, {"d": today(), "list": out})
+    return out
+
+
+def kw_quote(c, code):
+    r = kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code})
+    sg = lambda v: float(str(v or "0").replace(",", "").replace("+", "") or 0)
+    return {"code": code, "name": r.get("stk_nm", ""), "px": kw_num(r.get("cur_prc")), "ch": sg(r.get("flu_rt")),
+            "v": kw_num(r.get("trde_qty")), "o": kw_num(r.get("open_pric")), "h": kw_num(r.get("high_pric")), "l": kw_num(r.get("low_pric")),
+            "per": sg(r.get("per")), "pbr": sg(r.get("pbr")), "cap": kw_num(r.get("mac"))}
+
+
+def kw_chart(c, code):
+    r = kw_post(c, "ka10081", "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"})
+    rows = sorted(r.get("stk_dt_pole_chart_qry", []), key=lambda x: x.get("dt", ""))
+    f = lambda x, k: kw_num(x.get(k)) or None
+    return [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")), kw_num(x.get("trde_qty"))] for x in rows if x.get("dt")]
+
+
+def screen(c, cond, live=True, limit=60):
+    """조건 검색: 1단계 전체 종목(어제 종가·시가총액)으로 거르고, 2단계 남은 것만 지금 시세로 확인"""
+    L = kw_stock_list(c)
+    g = lambda k: float(cond.get(k) or 0)
+    mk = cond.get("mk", "all")
+    q = str(cond.get("q") or "").strip()
+    res = []
+    for x in L:
+        if mk == "kospi" and x["mk"] != "코스피" or mk == "kosdaq" and x["mk"] != "코스닥":
+            continue
+        if cond.get("noWarn", True) and (str(x.get("warn", "0")) not in ("0", "") or "정지" in str(x.get("st", "")) or "관리" in str(x.get("st", ""))):
+            continue
+        if not cond.get("etf") and any(w in x["name"] for w in ("KODEX", "TIGER", "KBSTAR", "ACE ", "SOL ", "HANARO", "ARIRANG", "KOSEF", "RISE ", "PLUS ", "ETN")):
+            continue
+        if q and q not in x["name"] and q not in x.get("up", ""):
+            continue
+        px, cap = x["px"], x["px"] * x["sh"] / 1e8
+        if g("pmin") and px < g("pmin") or g("pmax") and px > g("pmax"):
+            continue
+        if g("capmin") and cap < g("capmin") or g("capmax") and cap > g("capmax"):
+            continue
+        res.append(dict(x, cap=round(cap)))
+    res.sort(key=lambda x: -x["cap"])
+    need_live = live and any(cond.get(k) not in (None, "", 0) for k in ("chmin", "chmax", "vmin"))
+    total = len(res)
+    if need_live:
+        out = []
+        for x in res[:max(limit * 3, 150)]:
+            try:
+                qt = kw_quote(c, x["code"])
+            except Exception:
+                continue
+            if g("chmin") and qt["ch"] < g("chmin") or g("chmax") and qt["ch"] > g("chmax") or g("vmin") and qt["v"] < g("vmin"):
+                continue
+            if g("pmin") and qt["px"] < g("pmin") or g("pmax") and qt["px"] > g("pmax"):
+                continue
+            out.append(dict(x, px=qt["px"], ch=qt["ch"], v=qt["v"]))
+            if len(out) >= limit:
+                break
+        return out, total
+    return res[:limit], total
 
 
 def kw_deposit(c):
@@ -704,6 +809,117 @@ def bots_loop():
         time.sleep(60)
 
 
+# ---------- 조건 검색기 + 자동 매수·익절 반복 + 이익 일부 떼어 두기 ----------
+SCREENERS = os.path.join(HOME, "screeners.json")
+
+
+def sc_load():
+    return load(SCREENERS, [])
+
+
+def sc_tick(c, sc):
+    """1분마다: 갖고 있는 것 익절/손절 → 빈자리 있으면 조건 검색해서 사기"""
+    t = now()
+    sc.setdefault("pool", float(sc.get("budget", 0)))
+    sc.setdefault("saved", 0.0)
+    sc.setdefault("held", {})
+    sc.setdefault("hist", [])
+    sc.setdefault("cool", {})
+    if not market_open():
+        sc["last"] = {"t": t.isoformat(), "why": "장 시간이 아니에요 (평일 9:00~15:20)"}
+        return
+    tp, sl, sv = float(sc.get("tp") or 0), float(sc.get("sl") or 0), float(sc.get("save_pct") or 0)
+    msgs = []
+    for code, h in list(sc["held"].items()):
+        try:
+            px = kw_quote(c, code)["px"]
+        except Exception as e:
+            msgs.append("%s 시세 오류" % h.get("name", code))
+            continue
+        h["now"] = px
+        why = None
+        if tp and px >= h["px"] * (1 + tp / 100):
+            why = "익절 +%.2f%%" % ((px / h["px"] - 1) * 100)
+        elif sl and px <= h["px"] * (1 - sl / 100):
+            why = "손절 %.2f%%" % ((px / h["px"] - 1) * 100)
+        if not why:
+            continue
+        r = order(c, code, "sell", int(h["qty"]), "검색기 %s: %s" % (sc.get("name", ""), why))
+        if r.get("kind") not in ("paper", "LIVE"):
+            msgs.append("%s 팔기 막힘: %s" % (h.get("name", code), r.get("why", r.get("kind"))))
+            continue
+        got = h["qty"] * px
+        pl = got - h["cost"]
+        keep = pl * sv / 100 if pl > 0 else 0
+        sc["saved"] += keep
+        sc["pool"] += got - keep
+        sc["pl"] = sc.get("pl", 0) + pl
+        sc["n"] = sc.get("n", 0) + 1
+        sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": h["qty"], "buy": h["px"], "sell": px,
+                              "pl": round(pl), "saved": round(keep), "why": why, "live": r.get("kind") == "LIVE"})
+        sc["hist"] = sc["hist"][:200]
+        sc["cool"][code] = time.time() + float(sc.get("cool_min", 30)) * 60
+        del sc["held"][code]
+        msgs.append("%s %s · %s원 · 떼어 둠 %s원" % (h.get("name", code), why, format(round(pl), "+,"), format(round(keep), ",")))
+    maxn = int(sc.get("maxn") or 5)
+    every = float(sc.get("scan_min", 3)) * 60
+    if len(sc["held"]) < maxn and time.time() - sc.get("_scan", 0) >= every:
+        sc["_scan"] = time.time()
+        found, total = screen(c, sc.get("cond", {}), live=True, limit=30)
+        sc["found"] = [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch")} for x in found[:30]]
+        for x in found:
+            if len(sc["held"]) >= maxn:
+                break
+            code = x["code"]
+            if code in sc["held"] or sc["cool"].get(code, 0) > time.time():
+                continue
+            per = float(sc.get("per") or 0) or sc["pool"] / max(1, maxn - len(sc["held"]))
+            per = min(per, sc["pool"])
+            px = x["px"] or kw_quote(c, code)["px"]
+            qty = int(per // px) if px else 0
+            if qty < 1:
+                continue
+            r = order(c, code, "buy", qty, "검색기 %s: 조건 맞음" % sc.get("name", ""))
+            if r.get("kind") not in ("paper", "LIVE"):
+                msgs.append("%s 사기 막힘: %s" % (x["name"], r.get("why", r.get("kind"))))
+                continue
+            bpx = r.get("price") or px
+            sc["held"][code] = {"name": x["name"], "px": bpx, "qty": qty, "cost": qty * bpx, "t": t.isoformat(), "live": r.get("kind") == "LIVE"}
+            sc["pool"] -= qty * bpx
+            msgs.append("%s %d주 삼 (%s원)" % (x["name"], qty, format(round(qty * bpx), ",")))
+        msgs.insert(0, "조건 맞는 종목 %d개" % len(found))
+    sc["last"] = {"t": t.isoformat(), "why": " · ".join(msgs) or "변화 없음"}
+
+
+def sc_loop():
+    while True:
+        try:
+            if not os.path.exists(STOP):
+                c = cfg()
+                with _BL:
+                    ss = sc_load()
+                for sc in ss:
+                    if sc.get("on"):
+                        try:
+                            sc_tick(c, sc)
+                        except Exception as e:
+                            sc["last"] = {"t": now().isoformat(), "why": "오류: " + str(e)[:200]}
+                            log("error", screener=sc.get("id"), why=str(e)[:300])
+                with _BL:
+                    cur = {x.get("id"): x for x in sc_load()}
+                    for sc in ss:
+                        if sc.get("id") in cur:
+                            # 화면에서 그 사이 바꾼 설정(on, 조건)은 살리고, 돈·보유 상태만 엔진 값으로
+                            keep = cur[sc["id"]]
+                            for k in ("pool", "saved", "held", "hist", "cool", "pl", "n", "last", "found", "_scan"):
+                                if k in sc:
+                                    keep[k] = sc[k]
+                    save(SCREENERS, list(cur.values()))
+        except Exception as e:
+            log("error", why="sc_loop " + str(e)[:300])
+        time.sleep(60)
+
+
 
 # ---------- 경제 프로그램 화면과 잇기 (맥북 안에서만) ----------
 # python3 barunmom_trader.py serve  → http://127.0.0.1:8787 (이 맥북 안에서만 열림)
@@ -786,6 +1002,25 @@ def serve(port=8787):
                     return self._send(200, a)
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/stocks"):
+                try:
+                    return self._send(200, {"ok": True, "list": kw_stock_list(c)})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/chart") or self.path.startswith("/quote") or self.path.startswith("/screen?"):
+                try:
+                    qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                    if self.path.startswith("/chart"):
+                        return self._send(200, {"ok": True, "rows": kw_chart(c, qs["code"][0])})
+                    if self.path.startswith("/quote"):
+                        return self._send(200, dict(kw_quote(c, qs["code"][0]), ok=True))
+                    cond = json.loads(qs.get("c", ["{}"])[0])
+                    found, total = screen(c, cond, live=True, limit=int(cond.get("limit", 60)))
+                    return self._send(200, {"ok": True, "rows": found, "total": total})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/screeners"):
+                return self._send(200, {"ok": True, "list": sc_load(), "open": market_open()})
             if self.path.startswith("/orders"):
                 try:
                     if not st_kiwoom(c) or not st_has_key(c):
@@ -816,6 +1051,29 @@ def serve(port=8787):
                     pr = q.get("price")
                     r = order(cfg(), sym, side, amt if amt == "all" else str(amt), why="화면" + (" 지정가" if pr else ""), price=float(pr) if pr else None)
                     return self._send(200, {"ok": True, "rec": r})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/screeners"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    with _BL:
+                        ss = sc_load()
+                        if self.path.startswith("/screeners/del"):
+                            ss = [x for x in ss if x.get("id") != q.get("id")]
+                        else:
+                            q.setdefault("id", "s%d" % int(time.time() * 1000))
+                            old = next((x for x in ss if x.get("id") == q["id"]), None)
+                            if old:
+                                if "budget" in q and float(q["budget"]) != float(old.get("budget", 0)) and not old.get("held"):
+                                    old["pool"] = float(q["budget"])
+                                old.update(q)
+                            else:
+                                q["pool"] = float(q.get("budget", 0))
+                                ss.append(q)
+                            log("screener", id=q["id"], on=q.get("on"))
+                        save(SCREENERS, ss)
+                    return self._send(200, {"ok": True, "list": ss})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/bots"):
@@ -880,6 +1138,7 @@ def serve(port=8787):
             return self._send(404, {"err": "없는 주소"})
 
     threading.Thread(target=bots_loop, daemon=True).start()
+    threading.Thread(target=sc_loop, daemon=True).start()
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
     print("경제 프로그램과 연결 대기 중: http://127.0.0.1:%d  (이 맥북 안에서만 열림, 끄려면 Ctrl+C)" % port)
     ok, why = live_ok(cfg())

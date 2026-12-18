@@ -90,7 +90,68 @@ async function page(m){m=m||document.getElementById('m');const tok=(page.k=(page
   <section class="t2card"><h3>자동 매매</h3><div id="kwpbot"></div><p class="t2fine">새 자동 매매는 <a href="#bot">자동 투자</a> → 주식에서 종목·방법을 고르고 만들어요. 위 금액은 키움 서버 값 그대로예요(추정 예탁 자산 = 주식 평가 + D+2 예수금).</p></section>`;
   bindTG(W,()=>page(m));ords(W.querySelector('#kwpord'),()=>page(m));
   const f=rows[0]||{code:'005930',name:'삼성전자'};bots(W.querySelector('#kwpbot'),{sym:f.code,name:f.name,sk:'ma',P:{s:5,l:20},sl:5,tp:0});
-  W.querySelectorAll('[data-kwgo]').forEach(b=>b.onclick=()=>{const c=b.dataset.kwgo;try{localStorage.setItem('t2-ss',JSON.stringify(c+'.KS'))}catch(e){}location.hash='#kstock'});
+  W.querySelectorAll('[data-kwgo]').forEach(b=>b.onclick=()=>goStock(b.dataset.kwgo,(rows.find(r=>r.code===b.dataset.kwgo)||{}).name));
   clearTimeout(page._t);page._t=setTimeout(()=>{if(document.body.contains(W)&&location.hash.startsWith('#kiwoom'))page(m)},20000)}
-window.KW={status,into,coin,bots,page};
+/* ---------- 조건 검색기 + 실시간 손익 창 ---------- */
+const SCD={name:'내 검색기',mk:'all',pmin:5000,pmax:50000,capmin:1000,capmax:0,chmin:1,chmax:8,vmin:100000,noWarn:true,etf:false,q:''};
+const SCB={budget:1000000,maxn:5,per:0,tp:3,sl:3,save_pct:30,cool_min:30,scan_min:3};
+function scGet(){try{return Object.assign({},SCD,SCB,JSON.parse(localStorage.getItem('kw-scf')||'{}'))}catch(e){return Object.assign({},SCD,SCB)}}
+const fld=(k,lab,unit,v,step,tip)=>`<label class="scf" title="${E(tip||'')}"><span>${lab}</span><input type="number" data-sk="${k}" value="${v===0||v==null?'':v}" step="${step||1}" placeholder="제한 없음"><em>${unit}</em></label>`;
+function scAdvice(sc){const h=sc.hist||[],a=[];if(!h.length){a.push(sc.found&&!sc.found.length?'조건에 맞는 종목이 0개예요. 가격 범위나 등락률 범위를 넓혀 보세요.':'아직 끝난 거래가 없어요. 거래가 쌓이면 무엇이 잘 됐는지 알려 드려요.');return a}
+  const w=h.filter(x=>x.pl>0),l=h.filter(x=>x.pl<=0),wr=w.length/h.length*100,aw=w.length?w.reduce((s,x)=>s+x.pl,0)/w.length:0,al=l.length?l.reduce((s,x)=>s+x.pl,0)/l.length:0;
+  a.push(`이긴 거래 ${w.length}번 / 진 거래 ${l.length}번 (승률 ${wr.toFixed(0)}%) · 평균 이익 ${N(aw)}원 · 평균 손해 ${N(al)}원`);
+  if(l.length>=3&&wr<40)a.push(`승률이 ${wr.toFixed(0)}%로 낮아요. 익절 %를 ${Math.max(1,(+sc.tp||3)-1)}%로 낮추거나, 사는 조건의 등락률 위쪽(지금 ${sc.cond&&sc.cond.chmax||'제한 없음'}%)을 낮춰 너무 오른 종목을 피해 보세요.`);
+  if(w.length&&l.length&&Math.abs(al)>aw*1.5)a.push(`한 번 질 때 잃는 돈(${N(-al)}원)이 이길 때 버는 돈(${N(aw)}원)의 ${(Math.abs(al)/aw).toFixed(1)}배예요. 손절 %를 줄이면 손해가 작아져요.`);
+  const byC={};h.forEach(x=>{byC[x.name]=(byC[x.name]||0)+x.pl});const worst=Object.entries(byC).sort((x,y)=>x[1]-y[1])[0];if(worst&&worst[1]<0)a.push(`가장 많이 잃은 종목: ${worst[0]} ${N(worst[1])}원. 반복해서 지면 검색어나 시가총액 조건으로 빼 보세요.`);
+  if(+sc.pool<(+sc.per||+sc.budget/(+sc.maxn||5))*0.5)a.push('운용할 돈이 거의 다 들어가 있어요. 새로 사려면 보유 종목이 팔려야 해요.');
+  return a}
+function pnlPane(S,B){const all=[...S.map(x=>({k:'s',x})),...B.map(x=>({k:'b',x}))];let rpl=0,upl=0,saved=0,pool=0,hold=0,n=0;const ev=[];
+  S.forEach(sc=>{rpl+=sc.pl||0;saved+=sc.saved||0;pool+=sc.pool||0;n+=sc.n||0;Object.entries(sc.held||{}).forEach(([c,h])=>{const v=(h.now||h.px)*h.qty;hold+=v;upl+=v-h.cost});(sc.hist||[]).forEach(x=>ev.push({t:x.t,src:sc.name,m:`${x.name} ${N(x.qty)}주 팔기 ${N(x.buy)}→${N(x.sell)}원 · ${x.why}`,pl:x.pl,sv:x.saved}));
+    Object.entries(sc.held||{}).forEach(([c,h])=>ev.push({t:h.t,src:sc.name,m:`${h.name} ${N(h.qty)}주 사기 ${N(h.px)}원 (조건 맞음)`}))});
+  B.forEach(b=>{rpl+=b.pl||0;n+=b.n||0;if(b.pos&&b.last&&b.last.px)upl+=(b.last.px-b.pos.px)*b.pos.qty;if(b.last&&b.last.sig&&/^(buy|sell)/.test(b.last.sig))ev.push({t:b.last.t,src:b.name,m:`${b.last.sig.startsWith('buy')?'사기':'팔기'} · ${b.last.why}`})});
+  ev.sort((x,y)=>String(y.t).localeCompare(String(x.t)));const C=v=>v>=0?'up':'dn',S2=v=>(v>=0?'+':'')+N(v);
+  return`<div class="pnl"><div class="pnlh">실시간 손익 <span>${new Date().toLocaleTimeString('ko-KR')}</span></div>
+   <div class="pnlk"><div><span>번 돈 (끝난 거래)</span><b class="${C(rpl)}">${S2(rpl)}원</b></div><div><span>지금 들고 있는 것 손익</span><b class="${C(upl)}">${S2(upl)}원</b></div><div><span>따로 떼어 둔 돈 🔒</span><b>${N(saved)}원</b></div><div><span>다시 굴릴 돈</span><b>${N(pool)}원</b></div><div><span>들고 있는 주식 값</span><b>${N(hold)}원</b></div><div><span>끝난 거래</span><b>${n}번</b></div></div>
+   <div class="pnlt">거래 기록</div><div class="pnlev">${ev.length?ev.slice(0,40).map(e=>`<div class="pev"><span class="pt">${e.t?new Date(e.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''}</span><span class="pm"><small>${E(e.src||'')}</small>${E(e.m)}</span>${e.pl!=null?`<b class="${C(e.pl)}">${S2(e.pl)}${e.sv?`<small>🔒${N(e.sv)}</small>`:''}</b>`:''}</div>`).join(''):'<div class="t2empty">아직 거래가 없어요</div>'}</div>
+   <div class="pnlt">어떻게 하면 좋을까</div>${S.length?S.map(sc=>`<div class="padv"><b>${E(sc.name)}</b>${scAdvice(sc).map(t=>`<p>${E(t)}</p>`).join('')}</div>`).join(''):'<p class="kwf">검색기를 만들면 여기 결과 분석이 나와요.</p>'}</div>`}
+async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(scPage.k||0)+1);const st=await status();if(tok!==scPage.k)return;
+  if(!st||!st.key){m.innerHTML=`<div class="kwpg"><section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>검색기는 맥북의 키움 연결로 전체 종목(코스피·코스닥)을 확인해요.</p></section></div>`;return}
+  const F=scGet();let S=[],B=[],open=false;try{const a=await j('/screeners');S=a.list||[];open=a.open;B=((await j('/bots')).bots)||[]}catch(e){}
+  const md=mode(st),first=!m.querySelector('#scw');
+  if(first)m.innerHTML=`<div class="scw" id="scw"><div class="scl" id="scl"></div><aside class="scr" id="scr"></aside></div>`;
+  const L=m.querySelector('#scl'),R=m.querySelector('#scr');R.innerHTML=pnlPane(S,B);
+  const scRow=sc=>{const h=Object.values(sc.held||{});return`<div class="kwbot ${sc.on?'on':''}"><div class="kwbt"><b>${E(sc.name)}</b><span>${sc.cond.pmin||sc.cond.pmax?`${N(sc.cond.pmin)}~${sc.cond.pmax?N(sc.cond.pmax):'∞'}원`:'가격 제한 없음'} · 등락 ${sc.cond.chmin??''}~${sc.cond.chmax??''}% · 최대 ${sc.maxn}종목 · 익절 +${sc.tp}% · 손절 ${sc.sl?'−'+sc.sl+'%':'없음'} · 이익의 ${sc.save_pct}% 떼어 두기</span></div>
+    <div class="kwbs"><span>굴리는 돈 ${N(sc.pool)}원 · 떼어 둔 돈 🔒${N(sc.saved)}원 · 번 돈 <b class="${(sc.pl||0)>=0?'up':'dn'}">${(sc.pl||0)>=0?'+':''}${N(sc.pl)}원</b></span><span>들고 있음: ${h.length?h.map(x=>`${E(x.name)} ${x.now?((x.now/x.px-1)*100).toFixed(2)+'%':''}`).join(', '):'없음'}</span>${sc.last?`<span class="kwlast">${new Date(sc.last.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} ${E(sc.last.why)}</span>`:''}</div>
+    <div class="kwba"><button class="kwrun ${sc.on?'on':''}" data-sc="${E(sc.id)}" data-on="${sc.on?0:1}">${sc.on?'■ 멈추기':'▶ 실행'}</button><button class="kwdel" data-scdel="${E(sc.id)}">✕</button></div></div>`};
+  if(first){L.innerHTML=`<section class="t2card"><div class="kwh"><h2 class="t2h2" style="margin:0">조건 검색기</h2><span class="kwmd">${E(md[0]+' '+md[1])}</span>${TG(st)}</div>
+     <p class="kwf">코스피·코스닥 전체 종목 중 조건에 맞는 걸 찾아서, ▶ 실행하면 자동으로 사고 → 정한 % 오르면 팔고 → 이익의 일부는 따로 떼어 두고 → 나머지로 다시 사는 걸 반복해요. 주식은 평일 9:00~15:20 (지금 ${open?'<b class="up">장 열림</b>':'장 닫힘'}).</p>
+     <div class="scg"><label class="scf"><span>이름</span><input data-sk="name" value="${E(F.name)}" type="text"></label><label class="scf"><span>시장</span><select data-sk="mk">${[['all','전체'],['kospi','코스피'],['kosdaq','코스닥']].map(([k,n])=>`<option value="${k}" ${F.mk===k?'selected':''}>${n}</option>`).join('')}</select></label>
+      ${fld('pmin','주가 최소','원',F.pmin,100)}${fld('pmax','주가 최대','원',F.pmax,100)}${fld('capmin','시가총액 최소','억 원',F.capmin,100,'시가총액 = 주가 × 주식 수')}${fld('capmax','시가총액 최대','억 원',F.capmax,100)}
+      ${fld('chmin','오늘 등락률 최소','%',F.chmin,0.1,'어제보다 몇 % 올랐는지')}${fld('chmax','오늘 등락률 최대','%',F.chmax,0.1)}${fld('vmin','오늘 거래량 최소','주',F.vmin,1000)}
+      <label class="scf"><span>이름·업종 검색어</span><input data-sk="q" value="${E(F.q)}" type="text" placeholder="예: 반도체"></label><label class="scc"><input type="checkbox" data-sk="noWarn" ${F.noWarn?'checked':''}> 투자 경고·관리·정지 종목 빼기</label><label class="scc"><input type="checkbox" data-sk="etf" ${F.etf?'checked':''}> ETF·ETN도 포함</label></div>
+     <div class="scbar"><button class="kwbuy" id="scgo">🔎 지금 검색</button><span id="scn" class="kwf"></span></div><div id="scres"></div></section>
+    <section class="t2card"><h3>자동 매수·매도 설정</h3><div class="scg">${fld('budget','처음 넣을 돈','원',F.budget,10000)}${fld('maxn','동시에 들고 있을 종목 수','개',F.maxn,1)}${fld('per','한 종목에 쓸 돈','원 (비우면 나눠서)',F.per,10000)}
+      ${fld('tp','이만큼 오르면 팔기(익절)','%',F.tp,0.1)}${fld('sl','이만큼 내리면 팔기(손절)','% (비우면 안 함)',F.sl,0.1)}${fld('save_pct','이익 중 따로 떼어 둘 몫','%',F.save_pct,1,'이익이 나면 그중 이 %는 거래에 다시 안 쓰고 따로 모아 둬요. 손해면 떼지 않아요.')}
+      ${fld('cool_min','판 종목 다시 사기까지 기다릴 시간','분',F.cool_min,1)}${fld('scan_min','검색 간격','분',F.scan_min,1)}</div>
+     <div class="scbar"><button class="kwbuy" id="scadd">+ 이 조건으로 검색기 만들기</button><span class="kwf">만든 뒤 ▶ 실행을 눌러야 돌아가요. 수수료·세금(약 0.2%)은 계산에 안 넣었어요.</span></div></section>
+    <section class="t2card"><h3>내 검색기</h3><div id="sclist"></div></section>`;
+    const rd=()=>{const o=scGet();L.querySelectorAll('[data-sk]').forEach(i=>{const k=i.dataset.sk;o[k]=i.type==='checkbox'?i.checked:i.type==='number'?(i.value===''?0:+i.value):i.value});localStorage.setItem('kw-scf',JSON.stringify(o));return o};
+    L.oninput=rd;L.onchange=rd;
+    L.querySelector('#scgo').onclick=async()=>{const o=rd(),cond={};Object.keys(SCD).forEach(k=>cond[k]=o[k]);const r=L.querySelector('#scres'),n=L.querySelector('#scn');n.textContent='찾는 중… (지금 시세 확인에 10~30초)';r.innerHTML='';
+      let x;try{const rq=await fetch(U+'/screen?c='+encodeURIComponent(JSON.stringify(cond)),{signal:AbortSignal.timeout(90000)});x=await rq.json()}catch(e){x={ok:false,err:'시간 초과'}}
+      if(!x.ok){n.textContent='못 찾았어요: '+x.err;return}n.textContent=`1차 조건 통과 ${N(x.total)}개 → 최종 ${x.rows.length}개`;
+      r.innerHTML=x.rows.length?`<div class="kwtw"><table class="kwtb"><tr><th>종목</th><th>시장</th><th>업종</th><th>지금 값</th><th>등락률</th><th>거래량</th><th>시가총액</th><th></th></tr>${x.rows.map(o=>`<tr><td><b>${E(o.name)}</b><small> ${o.code}</small></td><td>${E(o.mk)}</td><td>${E(o.up||'')}</td><td>${N(o.px)}</td><td class="${(o.ch||0)>=0?'up':'dn'}">${o.ch!=null?(o.ch>=0?'+':'')+o.ch.toFixed(2)+'%':'-'}</td><td>${o.v!=null?N(o.v):'-'}</td><td>${N(o.cap)}억</td><td><button data-kwgo="${o.code}" data-nm="${E(o.name)}">주문</button></td></tr>`).join('')}</table></div>`:'<div class="t2empty">조건에 맞는 종목이 없어요</div>';
+      r.querySelectorAll('[data-kwgo]').forEach(b=>b.onclick=()=>goStock(b.dataset.kwgo,b.dataset.nm))};
+    L.querySelector('#scadd').onclick=async()=>{const o=rd(),cond={};Object.keys(SCD).forEach(k=>cond[k]=o[k]);const body={name:o.name||'검색기',cond,on:false};Object.keys(SCB).forEach(k=>body[k]=o[k]);
+      try{await j('/screeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}scPage(m)}}
+  L.querySelector('#sclist').innerHTML=S.length?S.map(scRow).join(''):'<div class="t2empty">아직 만든 검색기가 없어요</div>';bindTG(L,()=>{L.innerHTML='';m.innerHTML='';scPage(m)});
+  L.querySelectorAll('[data-sc]').forEach(b=>b.onclick=async()=>{const on=b.dataset.on==='1',sc=S.find(x=>x.id===b.dataset.sc);if(on&&st.live&&!confirm(`${sc.name}을 실전으로 실행할까요?\n조건에 맞으면 진짜 돈으로 키움에 주문이 나가요.`))return;b.disabled=true;
+    try{await j('/screeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sc.id,on})})}catch(e){}scPage(m)});
+  L.querySelectorAll('[data-scdel]').forEach(b=>b.onclick=async()=>{const sc=S.find(x=>x.id===b.dataset.scdel);if(!confirm(`${sc.name}을 지울까요?${Object.keys(sc.held||{}).length?'\n들고 있는 주식은 계좌에 그대로 남아요.':''}`))return;try{await j('/screeners/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sc.id})})}catch(e){}scPage(m)});
+  clearTimeout(scPage._t);scPage._t=setTimeout(()=>{if(document.body.contains(R)&&location.hash.startsWith('#screen'))scPage(m)},15000)}
+let _ST=null;async function stocks(){if(_ST)return _ST;try{const x=await j('/stocks');if(x.ok){_ST=x.list;return _ST}}catch(e){}return null}
+async function goStock(code,name){let mk='KS';const L=await stocks();const f=L&&L.find(x=>x.code===code);if(f&&f.mk==='코스닥')mk='KQ';const s=code+'.'+mk;
+  if(!(window.ED&&ED.yo&&ED.yo[s])){try{const x=await j('/chart?code='+code);if(x.ok&&x.rows.length){window.ED=window.ED||{};ED.yo=ED.yo||{};ED.yo[s]=x.rows.slice(-400);window.EC_YN=window.EC_YN||{};EC_YN[s]=[name||(f&&f.name)||code,(f&&f.up)||'']}}catch(e){}}
+  try{localStorage.setItem('t2-ss',JSON.stringify(s))}catch(e){}if(location.hash.startsWith('#kstock'))window.TS&&TS.stock();else location.hash='#kstock'}
+window.KW={status,into,coin,bots,page,scPage,stocks,goStock};
 })();
