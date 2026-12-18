@@ -369,18 +369,20 @@ def day_state():
 
 
 def check_limits(c, sym, krw, side):
+    """한도. allow 에 "*" 가 있거나 비어 있으면 모든 종목, 금액·손실 한도는 0 이면 없음."""
     L = c["limits"]
     live = live_ok(c, sym)[0]
-    if sym not in L.get("allow", []):
+    allow = L.get("allow", [])
+    if allow and "*" not in allow and sym not in allow:
         return "허용 종목 목록에 없는 종목 (%s)" % sym
     if side == "buy":
-        if krw > L["max_order_krw"]:
+        if L.get("max_order_krw", 0) > 0 and krw > L["max_order_krw"]:
             return "1회 최대 금액 %s원 초과 (%s원)" % (format(L["max_order_krw"], ","), format(int(krw), ","))
         s = day_state()
         used = s.get("spent", 0) if live else s.get("paper_spent", 0)
-        if used + krw > L["max_daily_krw"]:
+        if L.get("max_daily_krw", 0) > 0 and used + krw > L["max_daily_krw"]:
             return "하루 최대 금액 %s원 초과 (오늘 %s원 사용)" % (format(L["max_daily_krw"], ","), format(int(used), ","))
-        if s.get("pnl", 0) < 0 and L["max_daily_krw"] and -s["pnl"] / L["max_daily_krw"] * 100 >= L["max_daily_loss_pct"]:
+        if L.get("max_daily_loss_pct", 0) > 0 and L.get("max_daily_krw", 0) > 0 and s.get("pnl", 0) < 0 and -s["pnl"] / L["max_daily_krw"] * 100 >= L["max_daily_loss_pct"]:
             return "하루 손실 한도 %.1f%% 도달 — 오늘은 더 사지 않음" % L["max_daily_loss_pct"]
     return None
 
@@ -560,7 +562,7 @@ def serve(port=8787):
                 s = day_state()
                 L = c["limits"]
                 return self._send(200, {"ok": True, "live": ok, "why": why, "broker": "kiwoom" if st_kiwoom(c) else "kis",
-                                        "mock": (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True), "key": st_has_key(c),
+                                        "mock": (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True), "cfg_live": bool(c.get("live")), "env_live": os.environ.get("BARUNMOM_LIVE") == "YES", "key": st_has_key(c),
                                         "upbit_key": bool(c["upbit"]["access_key"]), "coin_live": live_ok(c, "KRW-BTC")[0], "coin_why": live_ok(c, "KRW-BTC")[1], "limits": L, "spent": s.get("spent", 0),
                                         "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP)})
             if self.path.startswith("/coinbal"):
@@ -604,6 +606,19 @@ def serve(port=8787):
                         return self._send(400, {"ok": False, "err": "sym·side·amount 필요"})
                     r = order(cfg(), sym, side, amt if amt == "all" else str(amt), why="화면")
                     return self._send(200, {"ok": True, "rec": r})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/live"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    c = cfg()
+                    on = bool(q.get("on"))
+                    c["live"] = on
+                    save(CFG, c)
+                    log("live", on=on, by="화면")
+                    ok, why = live_ok(c)
+                    return self._send(200, {"ok": True, "live": ok, "why": why})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/stop"):
@@ -697,6 +712,16 @@ def main(a):
         print("키움 키 넣었어요 (실전 서버) — App Key %s… (%s) · Secret %s… (%s)" % (app[1][:4], os.path.basename(app[0]), sec[1][:4], os.path.basename(sec[0])))
         print("확인: python3 %s check" % sys.argv[0])
         return
+    if cmd == "limits":
+        c = cfg()
+        if len(a) > 1 and a[1] == "off":
+            c["limits"].update({"allow": ["*"], "max_order_krw": 0, "max_daily_krw": 0, "max_daily_loss_pct": 0})
+            print("한도 없앰: 모든 종목 · 1회/하루 금액 제한 없음 · 손실 한도 없음")
+        else:
+            print(json.dumps(c["limits"], ensure_ascii=False))
+        save(CFG, c)
+        log("limits", v=c["limits"])
+        return
     if cmd == "live":
         c = cfg()
         on = len(a) > 1 and a[1] == "on"
@@ -717,7 +742,8 @@ def main(a):
         mk = (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True)
         print("업비트 키:", "있음" if c["upbit"]["access_key"] else "없음", "· 주식(%s) 키:" % bk, "있음" if st_has_key(c) else "없음",
               "(%s)" % ("모의투자 서버" if mk else "실전 서버"))
-        print("한도: 1회 %s원 · 하루 %s원 · 하루 손실 %.1f%% · 종목 %s" % (format(L["max_order_krw"], ","), format(L["max_daily_krw"], ","), L["max_daily_loss_pct"], ", ".join(L["allow"])))
+        W = lambda v: format(v, ",") + "원" if v and v > 0 else "제한 없음"
+        print("한도: 1회 %s · 하루 %s · 하루 손실 %s · 종목 %s" % (W(L["max_order_krw"]), W(L["max_daily_krw"]), ("%.1f%%" % L["max_daily_loss_pct"]) if L["max_daily_loss_pct"] > 0 else "제한 없음", "전부" if (not L["allow"] or "*" in L["allow"]) else ", ".join(L["allow"])))
         print("오늘 산 금액: %s원 · 오늘 손익: %s원" % (format(int(s["spent"]), ","), format(int(s.get("pnl", 0)), ",")))
         print("자동 매매:", "켜짐" if c["bot"].get("on") else "꺼짐", c["bot"]["symbol"], c["bot"]["strategy"])
         return
