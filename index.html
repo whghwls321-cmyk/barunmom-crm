@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797592366"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797592441"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7294,6 +7294,50 @@ setInterval(()=>{try{scAdm()}catch(e){}},1500);
 .scadmb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.scadmb textarea,.scadmb #sca-t{width:100%}.scrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scrow input[type=checkbox],.scfill input[type=checkbox]{width:auto}.scup{cursor:pointer;border:1px solid #cfd8ea;border-radius:8px;padding:4px 10px}.sctab{border-collapse:collapse;font-size:13px;width:100%}.sctab td,.sctab th{border-bottom:1px solid #eef1f6;padding:5px 8px;text-align:left}.scedg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:6px 0}.scedg label{display:flex;flex-direction:column;font-size:12px;gap:2px}
 @media print{body>*:not(.scview){display:none!important}.scview{position:static;background:#fff;padding:0}.scview .scbtn{display:none}.scview .scdoc{max-height:none;border:0}}`;document.head.append(st)}
 {const st=document.createElement('style');st.textContent=`.scsec{border:1px solid #e3e8f2;border-radius:10px;padding:12px;margin:8px 0;background:#fbfcff}.scsec.imp{border-color:#f0b4b4;background:#fffafa}.scsec.done{border-color:#9fd9bb;background:#f4fbf7}.scsecf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;border-top:1px dashed #dde3ee;padding-top:8px}.scsecf .scagree{margin:0}.scmini{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}.scmini canvas{width:240px;height:60px;border:1px solid #cfd8ea;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}.scprog{font-size:12.5px;color:#1f4fd6;margin-top:4px}#scgate .scfill{margin-top:0}`;document.head.append(st)}
+/* ===== v5t 결제 영수증 사진 필수 (12/18 대표 지시) =====
+   결제 창(이용권 판매 #pform, 일반 상품 판매 #gs, 미수금 수납 #cl)에서
+   ① 판매 담당자 선택 필수 ② 카드 결제면 영수증 사진(폰 카메라) 필수. 사진은 storage photos/rcpt/, 결제 기록 pays.rcpt=[경로]. */
+const RC_FORMS={pform:{st:'pf-staff',m:f=>[...f.querySelectorAll('[data-lm]')].map((s,i)=>({m:s.value,a:+((f.querySelector(`[data-la="${i}"]`)||{}).value||0)})).filter(x=>x.a>0)},
+  gs:{st:'gs-s',m:f=>[{m:(f.querySelector('#gs-m')||{}).value,a:1}]},cl:{st:null,m:f=>[{m:(f.querySelector('#cl-m')||{}).value,a:+((f.querySelector('#cl-a')||{}).value||0)}]}};
+const RC={paths:[],busy:0,form:null,pend:null};
+const rcCard=f=>RC_FORMS[f.id].m(f).some(x=>/카드/.test(x.m||''));
+async function rcUp(files,box){for(const f of files){RC.busy++;rcDraw(box);try{const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const ym=new Date(Date.now()+9*3600e3).toISOString().slice(0,7);const path=`rcpt/${ym}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.jpg`;
+  const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;RC.paths.push({p:path,u:URL.createObjectURL(f)})}catch(e){toast('사진을 올리지 못했어요: '+((e&&e.message)||''))}RC.busy--;rcDraw(box)}}
+function rcDraw(box){if(!box)return;const f=box.closest('form'),need=f&&rcCard(f);
+  box.querySelector('.rcth').innerHTML=RC.paths.map((x,i)=>`<span class="rct"><img src="${esc(x.u)}" alt="영수증 ${i+1}"><button type="button" data-rcx="${i}" aria-label="빼기">×</button></span>`).join('')+(RC.busy?'<span class="meta">올리는 중…</span>':'');
+  box.querySelector('.rcst').innerHTML=RC.paths.length?`<span class="rcok">✔ 영수증 ${RC.paths.length}장</span>`:need?'<span class="rcno">카드 결제는 영수증 사진이 꼭 필요해요</span>':'<span class="meta">현금영수증·이체 화면도 찍어 두면 좋아요(선택)</span>'}
+function rcInject(){Object.keys(RC_FORMS).forEach(id=>{const f=document.getElementById(id);if(!f){if(RC.form===id){RC.form=null}return}if(f.querySelector('.rcbox'))return;
+  if(RC.form!==id){RC.paths=[];RC.form=id}
+  const rows=f.querySelectorAll(':scope > .row'),btnRow=rows[rows.length-1];const box=document.createElement('div');box.className='rcbox';
+  box.innerHTML=`<div class="rch"><b>🧾 영수증 사진</b><span class="rcst"></span></div><div class="rcb"><label class="rcbtn">📷 사진 찍기<input type="file" accept="image/*" capture="environment" hidden data-rcin></label><label class="rcbtn">🖼 앨범에서<input type="file" accept="image/*" multiple hidden data-rcin></label></div><div class="rcth"></div>`;
+  if(btnRow)btnRow.before(box);else f.append(box);
+  box.querySelectorAll('[data-rcin]').forEach(i=>i.onchange=e=>{rcUp([...e.target.files],box);e.target.value=''});
+  box.addEventListener('click',e=>{const x=e.target.closest('[data-rcx]');if(x){RC.paths.splice(+x.dataset.rcx,1);rcDraw(box)}});
+  f.addEventListener('change',()=>rcDraw(box));rcDraw(box);
+  const st=RC_FORMS[id].st&&f.querySelector('#'+RC_FORMS[id].st);if(st&&st.parentElement&&!st.parentElement.querySelector('.rcreq'))st.insertAdjacentHTML('beforebegin','<span class="rcreq">필수</span>')})}
+setInterval(()=>{try{rcInject()}catch(e){}},700);
+document.addEventListener('submit',e=>{const f=e.target;if(!f||!RC_FORMS[f.id])return;const c=RC_FORMS[f.id];
+  const stop=m=>{e.preventDefault();e.stopImmediatePropagation();toast(m)};
+  if(c.st){const s=f.querySelector('#'+c.st);if(s&&!s.value){s.focus();return stop('결제한 담당자를 꼭 골라 주세요.')}}
+  if(RC.busy)return stop('영수증 사진을 올리는 중이에요. 잠깐만 기다려 주세요.');
+  if(rcCard(f)&&!RC.paths.length){const b=f.querySelector('.rcbox');if(b)b.scrollIntoView({block:'center',behavior:'smooth'});return stop('카드 결제는 카드 영수증 사진을 꼭 찍어 주세요.')}
+  RC.pend={paths:RC.paths.map(x=>x.p),t0:Date.now()-50,by:meId};RC.paths=[];
+  setTimeout(()=>{const P=RC.pend;RC.pend=null;if(!P||!P.paths.length)return;Object.entries(S.pays||{}).filter(([,p])=>(p.at||0)>=P.t0&&!p.rcpt).forEach(([k,p])=>put('pays',k,{...p,rcpt:P.paths,rcby:P.by}))},1200)},true);
+/* 결제 내역: 수정 버튼 옆에 영수증 표시·추가 */
+function rcMark(){document.querySelectorAll('[data-payedit]').forEach(b=>{const k=b.dataset.payedit,p=(S.pays||{})[k];if(!p)return;const n=(p.rcpt||[]).length,sig=k+':'+n;
+  const old=b.parentElement.querySelector(`[data-rcv="${CSS.escape(k)}"]`);if(old&&old.dataset.sig===sig)return;if(old)old.remove();
+  const card=/카드/.test(p.method||'')&&+p.amount>0;if(!n&&!card)return;
+  b.insertAdjacentHTML('beforebegin',`<button type="button" class="sm rcv${n?'':' no'}" data-rcv="${esc(k)}" data-sig="${esc(sig)}" title="${n?'영수증 보기':'영수증 사진이 없어요 · 눌러서 추가'}">🧾 ${n||'없음'}</button>`)})}
+setInterval(()=>{try{rcMark()}catch(e){}},1500);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rcv]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.rcv,p=S.pays[k];if(!p)return;
+  const m=document.createElement('div');m.className='rcview';m.innerHTML=`<div class="rcw"><div class="rch"><b>🧾 ${esc(p.mname||'')} · ${esc(p.item||'')}</b><span class="meta">${esc(p.date||'')} · ${esc(p.method||'')} · ${won(p.amount)} · 담당 ${esc(sname(p.staff)||'없음')}</span></div><div class="rcimgs">${(p.rcpt||[]).map(x=>`<div data-rcp="${esc(x)}">불러오는 중…</div>`).join('')||'<p class="rcno">아직 영수증 사진이 없어요.</p>'}</div><div class="rcb"><label class="rcbtn">📷 사진 추가<input type="file" accept="image/*" capture="environment" hidden data-rcadd></label><label class="rcbtn">🖼 앨범에서<input type="file" accept="image/*" multiple hidden data-rcadd></label><button type="button" class="pri" data-rcclose>닫기</button></div></div>`;
+  document.body.append(m);m.querySelector('[data-rcclose]').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()};
+  m.querySelectorAll('[data-rcp]').forEach(async el=>{try{const u=await window.BM_PHOTO_URL(el.dataset.rcp);el.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="영수증"></a>`}catch(er){el.textContent='사진을 열 수 없어요'}});
+  m.querySelectorAll('[data-rcadd]').forEach(i=>i.onchange=async ev=>{const fs=[...ev.target.files];const add=[];for(const f of fs){try{toast('올리는 중…');const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const ym=new Date(Date.now()+9*3600e3).toISOString().slice(0,7);const path=`rcpt/${ym}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.jpg`;const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;add.push(path)}catch(er){toast('올리지 못했어요: '+((er&&er.message)||''))}}
+    if(add.length){const q=S.pays[k];put('pays',k,{...q,rcpt:[...(q.rcpt||[]),...add],rcby:q.rcby||meId});toast('영수증을 저장했어요.');m.remove()}})},true);
+{const st=document.createElement('style');st.textContent=`.rcbox{border:1px dashed #9fb0cc;border-radius:10px;padding:10px;margin:10px 0;background:#f8faff}.rch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rcb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.rcbtn{cursor:pointer;border:1px solid #1f4fd6;color:#1f4fd6;background:#fff;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px}.rcth{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rct{position:relative}.rct img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #dde3ee}.rct button{position:absolute;top:-6px;right:-6px;min-height:0;padding:0 6px;border-radius:10px;background:#e03131;color:#fff;border:0}
+.rcok{color:#0b8f5a;font-weight:700;font-size:13px}.rcno{color:#e03131;font-weight:700;font-size:13px}.rcreq{color:#e03131;font-size:11px;font-weight:700;margin-right:4px}.rcv{margin-right:4px}.rcv.no{color:#e03131;border-color:#f3a5a5}
+.rcview{position:fixed;inset:0;z-index:10046;background:rgb(20 30 60/.55);overflow:auto;padding:44px 10px}.rcw{max-width:640px;margin:0 auto;background:#fff;border-radius:14px;padding:16px}.rcimgs img{width:100%;border-radius:8px;border:1px solid #e3e8f2;margin-top:8px}`;document.head.append(st)}
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
