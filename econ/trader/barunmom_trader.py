@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "us-scalp-2"
+VER = "us-scalp-3"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -631,7 +631,7 @@ def kw_us_orderbook(c, tk):
     return {"ask": ask, "bid": bid, "tsel": sum(x[1] for x in ask), "tbuy": sum(x[1] for x in bid), "tm": r.get("bid_tm", ""), "cur": "USD"}
 
 
-def kw_us_chart(c, tk, tf="d"):
+def kw_us_chart(c, tk, tf="d", pages=None):
     """미국 차트: 틱 usa06010, 분 usa06011, 일 06012, 주 06013, 월 06014, 년 06015 (시간은 뉴욕 시간)"""
     tk = tk.upper()
     tf = str(tf or "d")
@@ -640,7 +640,7 @@ def kw_us_chart(c, tk, tf="d"):
     base = {"stex_tp": e, "stk_cd": tk, "upd_stkpc_tp": "1", "exrt_appl_tp": "0"}
     if tf.isdigit() or (tf.startswith("t") and tf[1:].isdigit()):
         tick = tf.startswith("t")
-        L = kw_pages(c, "usa06010" if tick else "usa06011", "/api/us/chart", dict(base, tic_scope=tf[1:] if tick else tf), "result_list", 1 if tick else 2)
+        L = kw_pages(c, "usa06010" if tick else "usa06011", "/api/us/chart", dict(base, tic_scope=tf[1:] if tick else tf), "result_list", pages or (1 if tick else 2))
         out, seen = [], set()
         for x in sorted(L, key=lambda x: str(x.get("cntr_tm", ""))):
             t = str(x.get("cntr_tm", ""))
@@ -1352,9 +1352,11 @@ def scalp_sig(c, code, sc):
     tf = str(sc.get("scalp_tf") or "1")
     n = int(sc.get("scalp_n") or 5)
     vk = float(sc.get("scalp_vk") or 2)
-    rows = [r for r in (kw_chart(c, code, tf) or []) if r[4]]
+    rows = [r for r in ((kw_us_chart(c, code, tf, 1) if is_us(code) else kw_chart(c, code, tf)) or []) if r[4]]
     if len(rows) < max(22, n + 2):
         return False, "분봉 부족"
+    sc["_px"] = rows[-1][4]
+    sc["_ch"] = (rows[-1][4] / rows[-21][4] - 1) * 100 if rows[-21][4] else None
     H = [r[2] or r[4] for r in rows]
     C = [r[4] for r in rows]
     V = [r[5] or 0 for r in rows]
@@ -1362,8 +1364,8 @@ def scalp_sig(c, code, sc):
     if int(sc.get("scalp_lv") or 1) >= 2:
         # 빠르게: 방금 봉이 앞 봉보다 오르고 5봉 평균 위 + 거래량 평소 이상 → 자주 삼
         ma5 = sum(C[-5:]) / 5
-        ok1, ok2, ok3 = C[-1] > C[-2], V[-1] >= va * min(vk, 1.0), C[-1] >= ma5
-        return ok1 and ok2 and ok3, "%s분봉 빠르게: 앞 봉보다 %s · 거래량 %.1f배 · 5봉선 %s" % (tf, "오름" if ok1 else "안 오름", V[-1] / va, "위" if ok3 else "아래")
+        ok1, ok3 = C[-1] > C[-2], C[-1] >= ma5
+        return ok1 and ok3, "%s분봉 빠르게: 앞 봉보다 %s · 5봉선 %s · 거래량 %.1f배" % (tf, "오름" if ok1 else "안 오름", "위" if ok3 else "아래", V[-1] / va)
     hi = max(H[-n - 1:-1])
     ma = sum(C[-20:]) / 20
     ok1, ok2, ok3 = C[-1] > hi, V[-1] >= va * vk, C[-1] > ma
@@ -1492,7 +1494,12 @@ def sc_tick(c, sc):
         msgs.append(stop_why)
     if not stop_why and len(sc["held"]) < maxn and time.time() - sc.get("_scan", 0) >= every:
         sc["_scan"] = time.time()
-        found, total = screen(c, sc.get("cond", {}), live=True, limit=30)
+        if us and sc.get("scalp") and int(sc.get("scalp_lv") or 1) >= 2 and (sc.get("cond") or {}).get("us_list"):
+            # 빠른 미국 스캘핑: 시세 따로 안 묻고 감시 종목 분봉만 바로 봄 (호출 절반)
+            tks = [x.strip().upper() for x in str(sc["cond"]["us_list"]).split(",") if x.strip()]
+            found, total = [{"code": tk, "name": US_NAME.get(tk, tk), "px": 0, "ch": None} for tk in tks], len(tks)
+        else:
+            found, total = screen(c, sc.get("cond", {}), live=True, limit=30)
         sc["found"] = [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch")} for x in found[:30]]
         tried = 0
         chk = []
@@ -1510,6 +1517,8 @@ def sc_tick(c, sc):
                     ok, swhy = scalp_sig(c, code, sc)
                 except Exception as e:
                     ok, swhy = False, str(e)[:60]
+                if not x["px"] and sc.get("_px"):
+                    x["px"], x["ch"] = sc.pop("_px"), sc.pop("_ch", None)
                 chk.append({"code": code, "name": x["name"], "px": x["px"], "ch": x.get("ch"), "ok": ok, "why": swhy})
                 if not ok:
                     continue
@@ -1529,8 +1538,12 @@ def sc_tick(c, sc):
                 except Exception:
                     pass
             bf, sf = fees(code, c)
-            qty = int(per // (px * fx * (1 + bf / 100))) if px else 0
+            one = px * fx * (1 + bf / 100) if px else 0
+            qty = int(per // one) if one else 0
+            if qty < 1 and one and sc["pool"] >= one:
+                qty = 1  # 한 종목 몫보다 비싸도 굴리는 돈으로 1주는 삼
             if qty < 1:
+                msgs.append("%s 1주 값(%s원)보다 굴리는 돈이 적어 못 삼" % (x["name"], format(round(one), ",")))
                 continue
             r = order(c, code, "buy", qty, "%s %s: %s" % (tag, sc.get("name", ""), swhy if sc.get("scalp") else "조건 맞음"))
             if r.get("kind") not in ("paper", "LIVE"):

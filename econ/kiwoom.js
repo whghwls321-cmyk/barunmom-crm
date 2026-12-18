@@ -198,7 +198,7 @@ async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(
     Q.querySelector('#scqsc').onclick=async()=>{const b=Q.querySelector('#scqsc');sync();const st2=await status()||st;const kr=!!st2.open,o=scGet();
       if(st2.cfg_live&&!confirm('실전입니다. 진짜 돈으로 바로 스캘핑을 시작할까요?'))return;b.disabled=true;b.textContent='시작하는 중…';
       const cond=kr?{mk:'all',pmin:2000,pmax:0,capmin:3000,capmax:0,chmin:0.5,chmax:20,vmin:200000,noWarn:true,etf:false,q:'',us_list:o.us_list||USL0}:{mk:'us',us_list:o.us_list||USL0,chmin:-30,chmax:30,vmin:0,etf:true};
-      const body=Object.assign({id:'scalp-now',name:'⚡ 바로 스캘핑 · '+(kr?'🇰🇷 국내':'🇺🇸 미국'+(st2.us_open?'':' 프리·애프터장')),cond,on:true,budget:o.budget||1e6},FAST);
+      const body=Object.assign({id:'scalp-now',name:'⚡ 바로 스캘핑 · '+(kr?'🇰🇷 국내':'🇺🇸 미국'+(st2.us_open?'':' 프리·애프터장')),cond,on:true,budget:st2.cfg_live?(o.budget||1e6):Math.max(o.budget||1e6,Math.min((_scc.pap&&_scc.pap.cash)||0,1e7))},FAST);
       try{await j('/screeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}
       localStorage.setItem('kw-scf',JSON.stringify(Object.assign(o,FAST,cond)));b.disabled=false;b.textContent='⚡ 지금 바로 스캘핑 시작';Q.querySelector('#scqmsg').textContent=`⚡ ${kr?'국내':'미국'} 스캘핑 시작! 3초마다 보고 바로 사고팔아요 — 위 칸에서 실시간으로 보여요`;
       scPage(m);setTimeout(()=>{const r=document.getElementById('scrun');if(r){r.scrollIntoView({behavior:'smooth',block:'start'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1500)}},700)};
