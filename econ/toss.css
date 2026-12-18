@@ -200,3 +200,5 @@ body.ctmode{overflow:hidden}
 .cbli small{white-space:normal!important}
 .glm.pin{background:#ef4444;color:#fff;padding:4px 9px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:0 0 0 4px rgba(239,68,68,.3),0 6px 18px rgba(0,0,0,.4);animation:pinb 1.4s ease-in-out infinite}.glm.pin i{font-style:normal;margin-right:3px}
 @keyframes pinb{50%{box-shadow:0 0 0 10px rgba(239,68,68,.05),0 6px 18px rgba(0,0,0,.4)}}
+.cbsc{cursor:pointer;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.08)}.cbsc:hover{background:rgba(49,130,246,.35)}
+.cbexp{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;margin:2px 0 8px}.cbxt{width:100%;border-collapse:collapse;font-size:12px}.cbxt th{color:#7d8aa0;font-weight:600;text-align:right;padding:4px}.cbxt th:first-child,.cbxt td:first-child{text-align:left}.cbxt td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.08);text-align:right;vertical-align:top}.cbxt td small{display:block;color:#9fb3d1;font-size:11px;margin-top:2px}.cbxt .cbru{color:#7d8aa0}.cbxt tfoot td{text-align:left;color:#c9d4e5}.cbxt tfoot b{color:#fff;font-size:14px}
