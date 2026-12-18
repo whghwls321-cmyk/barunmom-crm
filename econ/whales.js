@@ -9,10 +9,18 @@ const qn=s=>{if(!s)return'';const[m,,y]=s.split('-');return y+'년 '+Math.ceil(m
 const S={f:null,ty:'전체',stock:null};
 function chTag(c){if(c==='N')return'<span class="whc new">새로 삼</span>';if(c==null)return'<span class="whc">-</span>';if(c===0||Math.abs(c)<0.5)return'<span class="whc same">그대로</span>';return c>0?`<span class="whc up">+${c>=1000?Math.round(c).toLocaleString():c}% 더 삼</span>`:`<span class="whc dn">${c}% 줄임</span>`}
 function pcTag(p){return p==='Put'?'<span class="whpc put" title="값이 내리면 돈을 버는 옵션">하락에 건 옵션</span>':p==='Call'?'<span class="whpc call" title="값이 오르면 돈을 버는 옵션">상승에 건 옵션</span>':''}
+const DS=cu=>(window.WHDESC||{})[String(cu).split('_')[0]]||'';
+const ACT=(cu,nm)=>`<span class="whacts"><span class="whbtn" data-wmap="${E(cu)}" data-wnm="${E(nm)}">🗺 지도</span><span class="whbtn" data-wnews="${E(cu)}">📰 뉴스</span></span>`;
+const FACT=k=>`<span class="whacts"><span class="whbtn" data-wfmap="${k}">🗺 지도</span><span class="whbtn" data-wfnews="${k}">📰 뉴스</span></span>`;
+const qName=nm=>String(nm).replace(/\(.*?\)/g,'').trim();
 function fundsOf(cu){const r=[];for(const[k,f]of Object.entries(WHD.f)){f.h.forEach(h=>{if(h[2]===cu&&!h[3])r.push({k,f,h})})}return r.sort((a,b)=>b.h[4]-a.h[4])}
 function boot(){const m=$('#m');if(!window.WHD){m.innerHTML='<div class="t2empty">자료를 불러오지 못했어요.</div>';return}
-  {const q=sessionStorage.getItem('wh-stock');if(q){sessionStorage.removeItem('wh-stock');S.stock=q;S.f=null}}m.innerHTML='<div class="wh" id="wh"></div>';draw();
-  m.onclick=e=>{const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx]');if(!t)return;
+  {const q=sessionStorage.getItem('wh-stock');if(q){sessionStorage.removeItem('wh-stock');S.stock=q;S.f=null}const fq=sessionStorage.getItem('wh-fund');if(fq){sessionStorage.removeItem('wh-fund');S.f=fq;S.stock=null}}m.innerHTML='<div class="wh" id="wh"></div>';draw();
+  m.onclick=e=>{const a=e.target.closest('[data-wmap],[data-wnews],[data-wfmap],[data-wfnews]');if(a){e.stopPropagation();
+      if(a.dataset.wmap){const cu=a.dataset.wmap;if(!(window.CB&&CB.go({cu,name:a.dataset.wnm,d:DS(cu),q:qName(a.dataset.wnm)})))alert('위치 정보가 아직 없어요.');return}
+      if(a.dataset.wfmap){const f=WHD.f[a.dataset.wfmap];window.CB&&CB.go({fk:a.dataset.wfmap,name:f.ko,d:f.d,q:f.ko});return}
+      if(a.dataset.wnews){S.stock=a.dataset.wnews;S.f=null;S.nw=1}else{S.f=a.dataset.wfnews;S.stock=null;S.nw=1}draw();setTimeout(()=>{const n=$('#whnw');n&&n.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
+    const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx]');if(!t)return;
     if(t.dataset.wt){S.ty=t.dataset.wt;draw();return}
     if(t.dataset.wx){S.f=null;S.stock=null;draw();return}
     if(t.dataset.wf){S.f=t.dataset.wf;S.stock=null}else{S.stock=t.dataset.ws;S.f=null}
@@ -20,7 +28,7 @@ function boot(){const m=$('#m');if(!window.WHD){m.innerHTML='<div class="t2empty
 function draw(){const b=$('#wh');if(!b)return;const F=WHD.f;
   const types=['전체',...[...new Set(Object.values(F).map(f=>f.ty))]];
   const list=Object.entries(F).filter(([,f])=>S.ty==='전체'||f.ty===S.ty).sort((a,b)=>b[1].tot-a[1].tot);
-  const cons=(arr,lab,cls)=>arr.slice(0,8).map((c,i)=>`<button class="t2row${S.stock===c[2]?' on':''}" data-ws="${c[2]}"><span class="t2rk">${i+1}</span><span class="t2nm">${E(c[0])}<small>${c[3].map(k=>E(F[k].ko)).join(' · ')}</small></span><span class="t2pr"><b class="${cls}">${c[3].length}곳</b><em>${lab}</em></span></button>`).join('');
+  const cons=(arr,lab,cls)=>arr.slice(0,8).map((c,i)=>`<button class="t2row${S.stock===c[2]?' on':''}" data-ws="${c[2]}"><span class="t2rk">${i+1}</span><span class="t2nm">${E(c[0])}${ACT(c[2],c[0])}<small>${E(DS(c[2])||'')}</small><small>${c[3].map(k=>E(F[k].ko)).join(' · ')}</small></span><span class="t2pr"><b class="${cls}">${c[3].length}곳</b><em>${lab}</em></span></button>`).join('');
   const L=`<section class="t2card whhero"><div class="t2lab">큰손 따라보기 <span class="t2pill">${E(qn('09-30-2026'))} 기준</span></div>
      <div class="t2h2">투자 대가·운용사 ${Object.keys(F).length}곳이<br>어디에 돈을 넣었나</div>
      <p class="t2fine" style="margin-top:6px">미국 주식을 많이 가진 기관은 석 달마다 "무엇을 몇 주 들고 있나"를 공개해야 해요(13F 공시). 그걸 모아 쉽게 보여 드려요. 분기가 끝나고 최대 45일 늦게 나오는 자료예요.</p></section>
@@ -28,26 +36,32 @@ function draw(){const b=$('#wh');if(!b)return;const F=WHD.f;
    <section class="t2card"><h3>여러 큰손이 같이 줄인 종목</h3>${cons(WHD.cons.sell,'줄임','dn')}</section>
    <section class="t2card"><h3>큰손 ${list.length}곳 <small>굴리는 미국 주식 크기 순</small></h3>
      <div class="whty">${types.map(t=>`<button data-wt="${E(t)}" class="${S.ty===t?'on':''}">${E(t)}</button>`).join('')}</div>
-     ${list.map(([k,f])=>{const r=f.ptot?(f.tot/f.ptot-1)*100:null;return `<button class="t2row${S.f===k?' on':''}" data-wf="${k}"><span class="av whav">${E(f.ko[0])}</span><span class="t2nm">${E(f.ko)}<small>${E(f.who)} · ${E(f.ty)}</small></span><span class="t2pr"><b>${won(f.tot)}</b><em class="${r>0?'up':r<0?'dn':''}">${r==null?'':(r>0?'+':'')+r.toFixed(1)+'%'}</em></span></button>`}).join('')}
+     ${list.map(([k,f])=>{const r=f.ptot?(f.tot/f.ptot-1)*100:null;return `<button class="t2row${S.f===k?' on':''}" data-wf="${k}"><span class="av whav">${E(f.ko[0])}</span><span class="t2nm">${E(f.ko)}${FACT(k)}<small>${E(f.who)} · ${E(f.ty)}</small></span><span class="t2pr"><b>${won(f.tot)}</b><em class="${r>0?'up':r<0?'dn':''}">${r==null?'':(r>0?'+':'')+r.toFixed(1)+'%'}</em></span></button>`}).join('')}
    </section>`;
   b.innerHTML=`<div class="whl">${L}</div><div class="whr" id="whp">${S.f?fundP(S.f):S.stock?stockP(S.stock):intro()}</div>`}
 function intro(){const F=WHD.f,b=F.brk,top=b.h.slice(0,5);
   return `<section class="t2card"><h3>버핏은 지금</h3><p class="t2fine" style="margin:0 0 8px">왼쪽에서 큰손이나 종목을 누르면 여기에 자세히 나와요.</p>${top.map(h=>row(h,b.tot)).join('')}<button class="t2all" data-wf="brk">버크셔 해서웨이 전체 보기</button></section>`}
-function row(h,tot){const w=h[4]/tot*100;return `<button class="t2row whrow" data-ws="${h[2]}"><span class="t2nm">${E(h[0])} ${pcTag(h[3])}<small>${E(h[1])}</small><i class="whbar"><i style="width:${Math.min(100,w*2.5).toFixed(1)}%"></i></i></span><span class="t2pr"><b>${won(h[4])}</b><em>${w.toFixed(1)}% · ${chTag(h[6])}</em></span></button>`}
+function row(h,tot){const w=h[4]/tot*100;return `<button class="t2row whrow" data-ws="${h[2]}"><span class="t2nm">${E(h[0])} ${pcTag(h[3])}${ACT(h[2],h[0])}<small>${E(DS(h[2])||h[1])}</small><i class="whbar"><i style="width:${Math.min(100,w*2.5).toFixed(1)}%"></i></i></span><span class="t2pr"><b>${won(h[4])}</b><em>${w.toFixed(1)}% · ${chTag(h[6])}</em></span></button>`}
 function fundP(k){const f=WHD.f[k],r=f.ptot?(f.tot/f.ptot-1)*100:0;
   const nw=f.h.filter(h=>h[6]==='N'),add=f.h.filter(h=>typeof h[6]==='number'&&h[6]>=5),cut=f.h.filter(h=>typeof h[6]==='number'&&h[6]<=-5);
   const top10=f.h.slice(0,10).reduce((a,h)=>a+h[4],0)/f.tot*100;
   const old=f.pe.slice(-4)<'2026'||f.pe.startsWith('03')&&f.pe.endsWith('2026');
-  return `<section class="t2card whd"><button class="whx" data-wx="1">✕</button><div class="t2lab">${E(f.ty)} · ${E(f.who)}</div><div class="t2h2">${E(f.ko)}</div><p class="t2fine" style="margin:4px 0 12px">${E(f.d)}</p>
+  return `<section class="t2card whd"><button class="whx" data-wx="1">✕</button><div class="t2lab">${E(f.ty)} · ${E(f.who)}</div><div class="t2h2">${E(f.ko)}</div><p class="t2fine" style="margin:4px 0 8px">${E(f.d)}</p><div class="whbig">${FACT(k)}${(window.WHFLOC||{})[k]?`<span class="whloc">📍 ${E(WHFLOC[k][2])}</span>`:''}</div>
    <div class="whst"><div><span>굴리는 미국 주식</span><b>${won(f.tot)}</b><em>${usd(f.tot)}</em></div><div><span>지난 분기보다</span><b class="${r>0?'up':'dn'}">${r>0?'+':''}${r.toFixed(1)}%</b><em>값 변화+사고판 것</em></div><div><span>종목 수</span><b>${f.cnt.toLocaleString()}개</b><em>상위 10개가 ${top10.toFixed(0)}%</em></div></div>
    ${old?`<p class="whwarn">이 곳은 가장 최근 공시가 ${qn(f.pe)} 자료예요.</p>`:''}
    <div class="whsum">${nw.length?`<div><b>새로 산 것</b> ${nw.slice(0,5).map(h=>E(h[0])).join(', ')}</div>`:''}${add.length?`<div><b class="up">더 산 것</b> ${add.slice(0,5).map(h=>E(h[0])).join(', ')}</div>`:''}${cut.length?`<div><b class="dn">줄인 것</b> ${cut.slice(0,5).map(h=>E(h[0])).join(', ')}</div>`:''}${f.s.length?`<div><b class="dn">다 판 것</b> ${f.s.slice(0,6).map(h=>E(h[0])).join(', ')}</div>`:''}</div></section>
+  ${nwSec(f.ko,'whnw')}
   <section class="t2card"><h3>많이 가진 종목 ${f.h.length}개 <small>${qn(f.pe)} 말 · ${pd(f.fd)} 공시</small></h3>${f.h.map(h=>row(h,f.tot)).join('')}
    <p class="t2fine">출처: <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${f.cik}&type=13F-HR" target="_blank" rel="noopener">SEC EDGAR 13F 공시 원문</a>. 원화는 1달러=${FX().toLocaleString()}원으로 바꿨어요. 퍼센트는 이 큰손 전체 돈 중 비중이에요.</p></section>`}
 function stockP(cu){const fs=fundsOf(cu);let nm=(fs[0]&&fs[0].h[0])||'';if(!nm){const c=[...WHD.cons.buy,...WHD.cons.sell].find(c=>c[2]===cu);nm=c?c[0]:cu}
   const b=WHD.cons.buy.find(c=>c[2]===cu),s=WHD.cons.sell.find(c=>c[2]===cu);
-  return `<section class="t2card whd"><button class="whx" data-wx="1">✕</button><div class="t2lab">종목</div><div class="t2h2">${E(nm)}</div>
+  return `<section class="t2card whd"><button class="whx" data-wx="1">✕</button><div class="t2lab">종목</div><div class="t2h2">${E(nm)}</div>${DS(cu)?`<p class="whdesc">${E(DS(cu))}</p>`:''}<div class="whbig">${ACT(cu,nm)}${(window.WHLOC||{})[cu.split('_')[0]]?`<span class="whloc">📍 본사 ${E(WHLOC[cu.split('_')[0]][2])}</span>`:''}</div>
    <div class="whsum">${b?`<div><b class="up">더 산 곳 ${b[3].length}</b> ${b[3].map(k=>`<a data-wf="${k}">${E(WHD.f[k].ko)}</a>`).join(', ')}</div>`:''}${s?`<div><b class="dn">줄인 곳 ${s[3].length}</b> ${s[3].map(k=>`<a data-wf="${k}">${E(WHD.f[k].ko)}</a>`).join(', ')}</div>`:''}</div></section>
-   <section class="t2card"><h3>이 종목을 많이 가진 큰손 <small>각 큰손의 상위 25개 안에 든 경우</small></h3>${fs.length?fs.map(o=>`<button class="t2row" data-wf="${o.k}"><span class="av whav">${E(o.f.ko[0])}</span><span class="t2nm">${E(o.f.ko)}<small>${E(o.f.who)}</small></span><span class="t2pr"><b>${won(o.h[4])}</b><em>${(o.h[4]/o.f.tot*100).toFixed(1)}% · ${chTag(o.h[6])}</em></span></button>`).join(''):'<div class="t2empty">상위 25개 안에 넣은 큰손은 없어요. 작게 가진 곳은 위 목록에만 나와요.</div>'}</section>`}
+   <section class="t2card"><h3>이 종목을 많이 가진 큰손 <small>각 큰손의 상위 25개 안에 든 경우</small></h3>${fs.length?fs.map(o=>`<button class="t2row" data-wf="${o.k}"><span class="av whav">${E(o.f.ko[0])}</span><span class="t2nm">${E(o.f.ko)}<small>${E(o.f.who)}</small></span><span class="t2pr"><b>${won(o.h[4])}</b><em>${(o.h[4]/o.f.tot*100).toFixed(1)}% · ${chTag(o.h[6])}</em></span></button>`).join(''):'<div class="t2empty">상위 25개 안에 넣은 큰손은 없어요. 작게 가진 곳은 위 목록에만 나와요.</div>'}</section>
+   ${stockMore(cu,nm)}`}
+function stockMore(cu,nm){let i=window.CB?CB.coIdx(cu):-1;const o={name:nm,cu,q:qName(nm)};if(i>=0)o.rank=i;
+  return `<section class="t2card"><h3>투자 점검표 <small>성장·이익·값·큰손·뉴스</small></h3>${window.FN&&FN.has(o)?`<div class="fninl">${FN.card(o)}</div>`:''}<div id="whsc">${window.CB?CB.scoreHtml(o,null):''}</div></section>${nwSec(qName(nm),'whnw',o)}`}
+function nwSec(q,id,o){setTimeout(async()=>{const el=document.getElementById(id);if(!el||!window.CB)return;let v=[];try{v=await CB.news(q)}catch(e){}const e2=document.getElementById(id);if(!e2)return;e2.innerHTML=NW.listHtml(v);if(o){const s=document.getElementById('whsc');s&&(s.innerHTML=CB.scoreHtml(o,CB.senti(v)))}},30);
+  return `<section class="t2card"><h3>📰 ${E(q)} 최근 뉴스 <small>구글 뉴스 · 최근 3일</small></h3><div id="${id}"><div class="t2empty">불러오는 중…</div></div></section>`}
 window.WH={boot};
 })();

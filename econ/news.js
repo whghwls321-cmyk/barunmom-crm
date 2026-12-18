@@ -14,11 +14,11 @@ async function pump(){if(busy||!Q.length)return;busy=true;const w=Math.max(0,560
 /* 1순위: 구글 뉴스(한국어, 한국 언론이 쓴 그 나라 소식) → rss2json(무료, 브라우저에서 바로 읽힘). 2순위: GDELT(그 나라 언론, 번역) */
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 function whenD(d){const t=Date.parse(String(d).replace(' ','T')+'Z');if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<60?Math.max(1,m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'}
-async function gnews(q){const u='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss/search?q='+encodeURIComponent(q+' when:1d')+'&hl=ko&gl=KR&ceid=KR:ko');const j=await fetch(u,{signal:tmo(15000)}).then(r=>r.json());if(j.status!=='ok')throw new Error('rss');
+async function gnews(q,dd){const u='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss/search?q='+encodeURIComponent(q+' when:'+(dd||1)+'d')+'&hl=ko&gl=KR&ceid=KR:ko');const j=await fetch(u,{signal:tmo(15000)}).then(r=>r.json());if(j.status!=='ok')throw new Error('rss');
   return (j.items||[]).map(i=>{const m=/^(.*)\s+-\s+([^-]{1,30})$/.exec(i.title||'');return{title:m?m[1]:i.title,src:m?m[2]:(i.author||''),url:i.link,at:i.pubDate}})}
-async function live(key,opt={}){const ck=key+(opt.city||'');const c=C[ck];if(c&&Date.now()-c.at<600000)return c.v;
+async function live(key,opt={}){const ck=key+(opt.city||'')+(opt.days||'');const c=C[ck];if(c&&Date.now()-c.at<600000)return c.v;
   const g=window.GC100&&GC100[key];const ko=opt.city||((window.CN_KO&&CN_KO[key])||(g&&g[6])||key);let v=[];
-  try{const a=await gnews(ko==='한국'||key==='KOR'?'한국 경제 OR 국내':ko);const seen=new Set();v=a.filter(x=>{const k=x.title.slice(0,18);if(seen.has(k))return false;seen.add(k);return true}).slice(0,8).map(x=>{const t=cw(x.title);return{t,o:x.title,u:x.url,d:x.src,w:whenD(x.at),e:tag(t)}})}catch(e){}
+  try{const a=await gnews(ko==='한국'||key==='KOR'?'한국 경제 OR 국내':ko,opt.days);const seen=new Set();v=a.filter(x=>{const k=x.title.slice(0,18);if(seen.has(k))return false;seen.add(k);return true}).slice(0,8).map(x=>{const t=cw(x.title);return{t,o:x.title,u:x.url,d:x.src,w:whenD(x.at),e:tag(t)}})}catch(e){}
   if(!v.length&&g&&!opt.city){try{let a=await gd('sourcecountry:'+g[2]);a=a.slice(0,8);const kt=await tr(a.map(x=>x.title));v=a.map((x,i)=>{const t=cw(kt[i]);return{t,o:x.title,u:x.url,d:x.domain,w:when(x.seendate),e:tag(t)}})}catch(e){}}
   if(!v.length)throw new Error('none');C[ck]={at:Date.now(),v};return v}
 function listHtml(v){return v.length?v.map(n=>`<a class="nwi" href="${E(n.u)}" target="_blank" rel="noopener"><i>${n.e}</i><span><b>${E(n.t)}</b><small>${E(n.d)} · ${E(n.w)}</small></span></a>`).join(''):'<div class="t2empty">지난 하루 동안 잡힌 뉴스가 없어요.</div>'}

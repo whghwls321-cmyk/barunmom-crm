@@ -42,7 +42,7 @@ async function boot(){const bt=S.bt=(S.bt||0)+1;const m=$('#m');document.body.cl
   S.yr=YR();S.top=top20();$('#glsub').textContent=`경제 규모 상위 ${S.top.length}개 나라 · ${S.yr}년 (IMF 세계경제전망 ${S.yr>=2026?'추정':''})`;
   panel();fxLoad();S.tm.push(setInterval(fxLoad,600000));usdt();S.tm.push(setInterval(usdt,10000));
   if(window.FN&&!m._fnb){m._fnb=1;let lastCo=null;m.addEventListener('mouseover',e=>{const t=document.body.classList.contains('globemode')&&e.target.closest('[data-co]');if(!t){if(lastCo){lastCo=null;FN.hide()}return}if(t===lastCo)return;lastCo=t;const i=+t.dataset.co,c=GLD.CO[i];if(c)FN.show(e,{name:c[0],en:c[1],rank:i,cap:N(coJo(c),0)+'조 원',sub:c[8]})});m.addEventListener('mouseleave',()=>{lastCo=null;FN.hide()})}
-  m.onclick=e=>{const t=e.target.closest('[data-m],[data-ck],[data-co],[data-pt],[data-tab],[data-back],[data-fly],[data-tile],[data-trf],[data-go],[data-whs],[data-city],[data-kr]');if(!t)return;
+  m.onclick=e=>{{const r=e.target.closest('[data-rks]');if(r){S.rks=r.dataset.rks;panel();return}}const t=e.target.closest('[data-m],[data-ck],[data-co],[data-pt],[data-tab],[data-back],[data-fly],[data-tile],[data-trf],[data-go],[data-whs],[data-city],[data-kr]');if(!t)return;
     if(t.dataset.city){const p=S.g?S.g.pointOfView():{lat:37.57,lng:126.98,altitude:1};const z=Math.max(4,Math.min(16,Math.log2(2.6/Math.max(.004,p.altitude))+4.2));window.CT&&CT.open({lat:p.lat,lng:p.lng,zoom:t.dataset.z?+t.dataset.z:z,name:t.dataset.nm||''});return}
     if(t.dataset.kr){selKr(+t.dataset.kr);return}
     if(t.dataset.tile){S.tile=t.dataset.tile;localStorage.setItem('gl-tile',S.tile);document.querySelectorAll('.gltile button').forEach(b=>b.classList.toggle('on',b===t));tiles();return}
@@ -51,7 +51,7 @@ async function boot(){const bt=S.bt=(S.bt||0)+1;const m=$('#m');document.body.cl
     if(t.dataset.go){const g=t.dataset.go;if(g.startsWith('KRW-')){localStorage.setItem('t2-cs',JSON.stringify(g));location.hash='#coin'}else{localStorage.setItem('t2-ss',JSON.stringify(g));location.hash='#kstock'}return}
     if(t.dataset.m){S.metric=t.dataset.m;document.querySelectorAll('.glchips button').forEach(b=>b.classList.toggle('on',b===t));paint();panel();return}
     if(t.dataset.ck){sel(t.dataset.ck);return}if(t.dataset.co){selCo(+t.dataset.co);return}if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;panel();return}
-    if(t.dataset.back){untilt();S.sel=null;panel();S.g&&S.g.pointOfView({altitude:2.4},1000);return}
+    if(t.dataset.back){untilt();S.sel=null;if(S.tab==='pin')S.tab='c';panel();if(S.lay.tr)arcs();S.g&&S.g.pointOfView({altitude:2.4},1000);return}
     if(t.dataset.fly){const[a,b,c]=t.dataset.fly.split(',').map(Number);if(c<=.1)tilt(a,b);else{untilt();S.g&&S.g.pointOfView({lat:a,lng:b,altitude:c||.35},1400)}}};
   m.onchange=e=>{const l=e.target.dataset&&e.target.dataset.l;if(l){S.lay[l]=e.target.checked?1:0;layers();objs();arcs()}};
   try{merge();await ld(V+'globe.gl.min.js');ld(V+'../globe3d.js').then(()=>import('./vendor/three.module.min.js')).then(T=>{G3D.init(T);S.T=T;if(S.g){objs();layers();clouds()}}).catch(()=>{});await ld(V+'topojson-client.min.js');const tj=await fetch(V+'countries-110m.json').then(r=>r.json());S.geo=topojson.feature(tj,tj.objects.countries).features.filter(f=>f.properties.name!=='Antarctica')}
@@ -67,7 +67,7 @@ function make(){const el=$('#glb');el.innerHTML='';const byN={};Object.entries(G
   g.controls().autoRotate=true;g.controls().autoRotateSpeed=.35;g.controls().enableDamping=true;g.pointOfView({lat:30,lng:127,altitude:2.4});
   el.addEventListener('pointerdown',()=>{g.controls().autoRotate=false});
   const onAlt=p=>{if(S.g!==g)return;S.alt=p.altitude;const far=p.altitude>.9;if(far!==S.far){S.far=far;el.classList.toggle('near',!far)}el.classList.toggle('mid',p.altitude<1.2);el.classList.toggle('close',p.altitude<.35);{const fl=p.altitude<.7;if(fl!==S.flat){S.flat=fl;paint()}}zoomObjs()};g.onZoom&&g.onZoom(onAlt);S.tm.push(setInterval(()=>{if(!S.g)return;const p=S.g.pointOfView();if(Math.abs(p.altitude-(S.alt||0))>.005)onAlt(p)},400));
-  S.g=g;tiles();paint();layers();objs();arcs();clouds();{const fl=sessionStorage.getItem('gl-fly');if(fl){sessionStorage.removeItem('gl-fly');if(GLD.C[fl])setTimeout(()=>sel(fl),900);else if(/^co\d+$/.test(fl))setTimeout(()=>selCo(+fl.slice(2)),900)}}const ro=new ResizeObserver(()=>{if(S.g&&$('#glb'))S.g.width($('#glb').clientWidth).height($('#glb').clientHeight)});ro.observe(el)}
+  S.g=g;tiles();paint();layers();objs();arcs();clouds();{const fl=sessionStorage.getItem('gl-fly');if(fl){sessionStorage.removeItem('gl-fly');if(GLD.C[fl])setTimeout(()=>sel(fl),900);else if(/^co\d+$/.test(fl))setTimeout(()=>{selCo(+fl.slice(2))},900);else if(/^kr\d+$/.test(fl))setTimeout(()=>selKr(+fl.slice(2)),900);else if(fl.startsWith('pt:'))setTimeout(()=>selPin(JSON.parse(fl.slice(3))),900)}}const ro=new ResizeObserver(()=>{if(S.g&&$('#glb'))S.g.width($('#glb').clientWidth).height($('#glb').clientHeight)});ro.observe(el)}
 const isTop=k=>!!k&&S.top.some(o=>o.k===k);
 function paint(){if(!S.g)return;const mx=Math.max(...S.top.map(o=>o.v));
   if(S.flat){S.g.polygonCapColor(f=>f.k===S.sel?'rgba(77,163,255,.12)':'rgba(0,0,0,0)').polygonAltitude(.001).polygonSideColor(()=>'rgba(0,0,0,0)');return}S.g.polygonSideColor(()=>'rgba(40,80,160,.25)');
@@ -75,17 +75,19 @@ function paint(){if(!S.g)return;const mx=Math.max(...S.top.map(o=>o.v));
   const lg=$('#gllg');if(lg){const x=M[S.metric];lg.innerHTML=`<b>${x[0]}</b> · ${x[4]}<div class="glbar ${S.metric}"></div><div class="glbl"><span>${S.metric==='gdp'?'작음':S.metric==='grow'?'낮음':'낮음'}</span><span>${S.metric==='gdp'?'큼':'높음'}</span></div>`}}
 function layers(){if(!S.g)return;const pts=[],html=[];
   if(S.lay.co)GLD.CO.forEach((c,i)=>{if(i<20&&!(S.lay.m3&&S.T))pts.push({lat:c[4],lng:c[5],alt:.02+.28*c[3]/GLD.CO[0][3],col:c[2]==='KOR'?'#ff6b81':'#ffd24a',i});html.push({lat:c[4],lng:c[5],t:'co',i,c})});
+  if(S.pin)html.push({lat:S.pin.lat,lng:S.pin.lng,t:'pin',x:S.pin});
   if(window.GKR&&S.lay.co)GKR.forEach((x,i)=>html.push({lat:x[2],lng:x[3],t:'kr',i,x}));
   Object.entries(GLD.C).filter(([k])=>isTop(k)).forEach(([k,c])=>{html.push({lat:c.cap[0],lng:c.cap[1],t:'cn',k,c,r:(S.top.find(o=>o.k===k)||{}).r||99});if(S.lay.lm)c.lm.forEach(x=>html.push({lat:x[1],lng:x[2],t:'lm',x,k}));if(S.lay.pj)c.pj.forEach(x=>html.push({lat:x[1],lng:x[2],t:'pj',x,k}))});
   S.g.pointsData(pts).pointLat('lat').pointLng('lng').pointAltitude('alt').pointRadius(.22).pointColor('col').pointsMerge(false).pointLabel(p=>{const c=GLD.CO[p.i];return`<div class="gltip"><b>${E(c[0])}</b><span>시가총액 ${N(coJo(c),0)}조 원</span><span>${E(c[7])}</span></div>`}).onPointClick(p=>selCo(p.i));
   S.g.htmlElementsData(html).htmlLat('lat').htmlLng('lng').htmlAltitude(d=>d.t==='co'?(d.i<20?.02+.28*d.c[3]/GLD.CO[0][3]:.01):.01).htmlElement(d=>{const e=document.createElement('div');
     if(d.t==='cn'){e.className='glm cn'+(d.r>20?' r2':'')+(d.r>50?' r3':'');e.innerHTML=`${flag(d.c.i2)} ${E(d.c.ko)}`;e.onclick=()=>sel(d.k)}
+    else if(d.t==='pin'){e.className='glm pin';e.innerHTML=`<i>📍</i><span>${E(d.x.nm)}</span>`;e.onclick=()=>selPin(d.x)}
     else if(d.t==='kr'){e.className='glm kr2 '+d.x[4];e.textContent=d.x[0];e.onclick=()=>selKr(d.i);window.FN&&FN.bind(e,()=>({name:d.x[0],code:d.x[1],sub:d.x[5]}))}
     else if(d.t==='co'){e.className='glm co'+(d.c[2]==='KOR'?' kr':'')+(d.i>=20?' c2':'');e.innerHTML=`${ico(d.c[6],16)}<span>${E(d.c[0])}</span>`;e.onclick=()=>{selCo(d.i);setTimeout(()=>tilt(d.c[4],d.c[5]),1500)};window.FN&&FN.bind(e,()=>({name:d.c[0],en:d.c[1],rank:d.i,cap:N(coJo(d.c),0)+'조 원',sub:d.c[8]}))}
     else{e.className='glm '+d.t;e.innerHTML=`<i>${d.t==='lm'?'🏛':'🏗'}</i><span>${E(d.x[0])}</span>`;e.title=d.x[3];e.onclick=()=>{if(d.t==='lm'&&window.G3D&&G3D.has(d.x[0]))tilt(d.x[1],d.x[2]);else S.g.pointOfView({lat:d.x[1],lng:d.x[2],altitude:.6},1200);toastG(`${d.t==='lm'?'랜드마크':'진행 중 사업'} · ${d.x[0]} — ${d.x[3]}`)}}
     e.style.pointerEvents='auto';return e})}
 function toastG(t){let d=$('#gltoast');if(!d){d=document.createElement('div');d.id='gltoast';d.className='gltoast';$('.gl').appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(toastG.t);toastG.t=setTimeout(()=>d.classList.remove('on'),6000)}
-function sel(k){S.sel=k;S.tab='c';panel();paint();const c=GLD.C[k];if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:c.cap[0],lng:c.cap[1],altitude:1.5},1200)}}
+function sel(k){S.sel=k;S.tab='c';panel();paint();if(S.lay.tr)arcs();const c=GLD.C[k];if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:c.cap[0],lng:c.cap[1],altitude:1.5},1200)}}
 function selCo(i){S.tab='co';S.sel='co'+i;panel();const c=GLD.CO[i];if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:c[4],lng:c[5],altitude:.25},1500)}}
 function spark(k){const pts=[];for(let y=2000;y<=Math.min(S.yr+1,2031);y++){const v=IM('NGDP_RPCH',k,y);if(v!=null)pts.push([y,v])}if(pts.length<3)return'';const W=320,H=80,lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),x=i=>i/(pts.length-1)*W,y=v=>H-6-(v-lo)/((hi-lo)||1)*(H-12);
   return`<svg viewBox="0 0 ${W} ${H}" class="glsp"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(255,255,255,.2)" stroke-dasharray="3 3"/>${pts.map((p,i)=>`<rect x="${x(i)-3}" y="${Math.min(y(0),y(p[1]))}" width="6" height="${Math.max(1,Math.abs(y(p[1])-y(0)))}" rx="2" fill="${p[0]===S.yr?'#4da3ff':p[0]>S.yr?'rgba(77,163,255,.35)':p[1]<0?'#ff6b6b':'rgba(255,255,255,.45)'}"><title>${p[0]}년 ${N(p[1],1)}%</title></rect>`).join('')}</svg><div class="glspl"><span>${pts[0][0]}</span><span>성장률 해마다 (연한 막대는 IMF 전망)</span><span>${pts[pts.length-1][0]}</span></div>`}
@@ -99,7 +101,7 @@ function panel(){const p=$('#glp');if(!p)return;const T=S.top;
   if(S.tab==='co'&&S.sel&&S.sel.startsWith('co')){const i=+S.sel.slice(2),c=GLD.CO[i],cn=GLD.C[c[2]];p.innerHTML=`<button class="glbk" data-back="1">← 목록</button>
     <div class="glcoh"><span class="glcoi">${ico(c[6],40)}</span><div><div class="glnm">${E(c[0])}</div><div class="glsm">${E(c[1])} · ${flag(cn.i2)} ${E(cn.ko)}</div></div></div>
     <div class="glbig">${N(coJo(c),0)}조 원</div><div class="glsm">시가총액 ${i+1}위 (세계 100대 중) · ${N(c[3]*1000,0)}억 달러</div>
-    <div class="glcard"><b>${E(c[7])}</b><p>${E(c[8])}</p><div class="gllinks"><button class="glbtn" data-fly="${c[4]},${c[5]},.05">본사 3D 모형</button><button class="glbtn" data-city="1" data-z="16" data-nm="${E(c[0])}" onclick="S_city(${c[4]},${c[5]})">🏙 실제 거리 3D</button><a class="glbtn" href="https://www.google.com/maps/search/?api=1&query=${c[4]},${c[5]}" target="_blank" rel="noopener">구글 지도 ↗</a></div></div>${bizHtml(c)}
+    <div class="glcard"><b>${E(c[7])}</b><p>${E(c[8])}</p><div class="gllinks"><button class="glbtn" data-fly="${c[4]},${c[5]},.05">본사 3D 모형</button><button class="glbtn" data-city="1" data-z="16" data-nm="${E(c[0])}" onclick="S_city(${c[4]},${c[5]})">🏙 실제 거리 3D</button><a class="glbtn" href="https://www.google.com/maps/search/?api=1&query=${c[4]},${c[5]}" target="_blank" rel="noopener">구글 지도 ↗</a></div></div>${window.CB?CB.box({name:c[0],rank:i,cu:CB.cuOf(i)||'',q:c[0]}):''}${bizHtml(c)}
     <p class="glfine">시가총액: <a href="https://companiesmarketcap.com/" target="_blank" rel="noopener">companiesmarketcap.com ↗</a> (${GLD.at}, 1달러=${N(GLD.FX)}원). 비상장 회사는 투자받을 때 매긴 몸값.</p>`;return}
   if(S.sel&&GLD.C[S.sel]){const k=S.sel,c=GLD.C[k],t=T.find(o=>o.k===k),y=S.yr,g=k2=>IM(k2,k,y),gp=k2=>IM(k2,k,y-1);const mine=GLD.CO.map((x,i)=>[x,i]).filter(([x])=>x[2]===k);
     const st=(lab,code,u,good)=>{const v=g(code),pv=gp(code);return`<div class="glst"><span>${lab}</span><b>${v==null?'—':(code==='NGDP_RPCH'&&v>0?'+':'')+N(v,1)+u}</b><em>${pv==null?'':'작년 '+N(pv,1)+u}</em></div>`};
@@ -114,9 +116,10 @@ function panel(){const p=$('#glp');if(!p)return;const T=S.top;
      <div class="glsec">랜드마크 · 큰 사업</div>${[...c.lm.map(x=>['🏛',x]),...c.pj.map(x=>['🏗',x])].map(([ic,x])=>`<button class="glli" data-fly="${x[1]},${x[2]},.6"><i>${ic}</i><span><b>${E(x[0])}</b><small>${E(x[3])}</small></span></button>`).join('')}
      ${c.lm.length+c.pj.length?'':'<div class="glfine">이 나라 랜드마크는 아직 넣지 않았어요.</div>'}
      <p class="glfine">경제 숫자: <a href="https://www.imf.org/external/datamapper/profile/${k}" target="_blank" rel="noopener">IMF 세계경제전망 ↗</a> (${y}년은 전망치) · 환율: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API ↗</a> · 사업 진행 상황은 바뀔 수 있어요.</p>`;panelNews(k);return}
-  p.innerHTML=`<div class="gltabs"><button data-tab="c" class="${S.tab==='c'?'on':''}">나라 ${S.top.length}</button><button data-tab="tr" class="${S.tab==='tr'?'on':''}">무역</button><button data-tab="co" class="${S.tab==='co'?'on':''}">회사 100</button></div>`+
-   (S.tab==='tr'?trList():S.tab==='co'?GLD.CO.map((x,i)=>`<button class="glli" data-co="${i}"><em>${i+1}</em>${ico(x[6],20)}<span>${E(x[0])}<small>${flag(GLD.C[x[2]].i2)} ${E(x[7])}</small></span><b>${N(coJo(x),0)}조</b></button>`).join('')
+  p.innerHTML=`<div class="gltabs"><button data-tab="c" class="${S.tab==='c'?'on':''}">나라 ${S.top.length}</button><button data-tab="tr" class="${S.tab==='tr'?'on':''}">무역</button><button data-tab="co" class="${S.tab==='co'?'on':''}">회사 100</button><button data-tab="rk" class="${S.tab==='rk'?'on':''}">순위</button></div>`+
+   (S.tab==='tr'?trList():S.tab==='rk'?rkList():S.tab==='co'?GLD.CO.map((x,i)=>`<button class="glli" data-co="${i}"><em>${i+1}</em>${ico(x[6],20)}<span>${E(x[0])}<small>${flag(GLD.C[x[2]].i2)} ${E(x[7])}</small></span><b>${N(coJo(x),0)}조</b></button>`).join('')
    :T.map(o=>{const c=GLD.C[o.k],v=mval(o.k,S.metric);return`<button class="glli" data-ck="${o.k}"><em>${o.r}</em><span class="glflag sm">${flag(c.i2)}</span><span>${E(c.ko)}</span><b class="${S.metric==='grow'?(v>0?'up':'dn'):''}">${fmt(S.metric,v)}</b></button>`}).join(''))}
+function rkList(){if(!window.CB)return'';const r=CB.rankHtml(S.rks);if(!S.rkBusy){S.rkBusy=1;CB.newsTop(r.top.slice(0,10),()=>{if(S.tab==='rk'&&!S.sel)panel()}).finally(()=>{S.rkBusy=0})}return r.html}
 async function fxLoad(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(r&&r.rates){S.fx=r.rates;S.fxAt=new Date(r.time_last_update_unix*1000).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 기준';fxBar();if(S.sel)panel()}}catch(e){}}
 async function usdt(){if(!$('#glfx')){S.tm.forEach(clearInterval);S.tm=[];return}try{const r=await fetch('https://api.bithumb.com/v1/ticker?markets=KRW-USDT').then(r=>r.json());S.usdt=r[0].trade_price;fxBar()}catch(e){}}
 function fxBar(){const b=$('#glfx');if(!b)return;const r=S.fx,it=[];if(S.usdt)it.push(`<span><i class="lv"></i>원/달러 <b>${N(S.usdt,0)}</b><small>실시간(테더)</small></span>`);
@@ -159,11 +162,14 @@ function view3d(o){untilt();const w=document.createElement('div');w.id='gl3v';w.
   (function loop(){if(!document.body.contains(w)){r.dispose();return}if(auto)th+=.006;place();r.render(sc,cam);requestAnimationFrame(loop)})()}
 
 window.S_city=(a,b)=>{if(S.g)S.g.pointOfView({lat:a,lng:b,altitude:.01},0)};
+function selPin(o){S.pin=o;S.tab='pin';S.sel='pin';layers();const p=$('#glp');if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:o.lat,lng:o.lng,altitude:.1},1800)}
+  p.innerHTML=`<button class="glbk" data-back="1">← 목록</button><div class="glnm" style="margin:6px 0">📍 ${E(o.nm)}</div><div class="glsm">본사 · ${E(o.place)} (도시 위치)</div>${o.d?`<div class="glcard"><p>${E(o.d)}</p></div>`:''}
+   <div class="gllinks"><button class="glbtn" data-city="1" data-z="14" data-nm="${E(o.nm)}" onclick="S_city(${o.lat},${o.lng})">🏙 실제 거리 3D</button>${o.cu?`<button class="glbtn" data-whs="${E(o.cu)}">🐋 큰손 화면</button>`:o.fk?`<button class="glbtn" onclick="sessionStorage.setItem('wh-fund','${E(o.fk)}');location.hash='#whale'">🐋 큰손 화면</button>`:''}<a class="glbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.nm)}" target="_blank" rel="noopener">구글 지도 ↗</a></div>${window.CB?CB.box({name:o.nm,cu:o.cu||'',q:o.q||o.nm}):''}`}
 function selKr(i){const x=GKR[i];if(!(window.ED&&ED.yo)&&window.TRX&&!selKr.ld){selKr.ld=1;TRX.loadYo().then(()=>{if(S.sel==='kr'+i)selKr(i)}).catch(()=>{})}S.tab='kr';S.sel='kr'+i;const p=$('#glp');if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:x[2],lng:x[3],altitude:.08},1200)}
   const R=x[1]&&window.ED&&ED.yo&&ED.yo[x[1]];let px='';if(R){const r=R.filter(z=>z[4]!=null),a=r[r.length-1],b=r[r.length-2];if(a){const ch=b?(a[4]/b[4]-1)*100:0;px=`<div class="glbig">${N(a[4],0)}원</div><div class="glsm"><span class="${ch>0?'up':'dn'}">${ch>0?'+':''}${N(ch,2)}%</span> · ${E(String(a[0]).slice(0,10))} 마감</div>`}}
   const same=GKR.map((y,j)=>[y,j]).filter(([y,j])=>j!==i&&y[1]&&y[1]===x[1]);
   p.innerHTML=`<button class="glbk" data-back="1">← 목록</button><div class="glnm" style="margin:6px 0">${E(x[0])}</div><div class="glsm">${({hq:'본사',fab:'공장',park:'산업단지',lab:'연구소'})[x[4]]} · ${E(x[5])}</div>${px}
-   <div class="gllinks">${x[1]?`<button class="glbtn" data-go="${x[1]}">📈 주식 화면</button>`:''}<button class="glbtn" data-city="1" data-z="15.5" data-nm="${E(x[0])}" onclick="S_city(${x[2]},${x[3]})">🏙 실제 거리 3D</button><a class="glbtn" href="https://map.naver.com/p/search/${encodeURIComponent(x[0].replace(/\(.*\)/,''))}" target="_blank" rel="noopener">네이버 지도 ↗</a></div>
+   <div class="gllinks">${x[1]?`<button class="glbtn" data-go="${x[1]}">📈 주식 화면</button>`:''}<button class="glbtn" data-city="1" data-z="15.5" data-nm="${E(x[0])}" onclick="S_city(${x[2]},${x[3]})">🏙 실제 거리 3D</button><a class="glbtn" href="https://map.naver.com/p/search/${encodeURIComponent(x[0].replace(/\(.*\)/,''))}" target="_blank" rel="noopener">네이버 지도 ↗</a></div>${window.CB&&x[1]?CB.box({name:x[0].replace(/\s.*$/,''),code:x[1],q:x[0].replace(/\s.*$/,'').replace(/\(.*\)/,'')}):''}
    ${same.length?`<div class="glsec">같은 회사 다른 곳</div>${same.map(([y,j])=>`<button class="glli" data-kr="${j}"><span>${E(y[0])}<small>${E(y[5])}</small></span></button>`).join('')}`:''}
    <div class="glsec">우리나라 기업 지도 전체</div>${GKR.map((y,j)=>`<button class="glli" data-kr="${j}"><span>${E(y[0])}<small>${E(y[5])}</small></span></button>`).join('')}`}
 
@@ -176,13 +182,25 @@ function clouds(){if(!S.g||!S.T||S.cl===S.g)return;S.cl=S.g;const T=S.T,c=docume
   (function spin(){if(S.cl!==S.g||!S.g)return;m.rotation.y+=.00012;const a=S.alt||2.4;m.material.opacity=a<.6?0:Math.min(.5,(a-.6)*.6);m.visible=a>=.6;requestAnimationFrame(spin)})()}
 /* 무역 화살표 */
 const TRC=k=>({USA:'#4da3ff',CHN:'#ff5a5a',KOR:'#ff8fa0',JPN:'#ffffff',DEU:'#ffd24a',MEX:'#4ade80',CAN:'#f97316'})[k]||'#c4b5fd';
-function arcs(){if(!S.g||!window.GTR)return;const F=S.lay.tr?GTR.F.map((f,i)=>({f,i})).filter(o=>GLD.C[o.f[0]]&&GLD.C[o.f[1]]):[];const mx=Math.max(...GTR.F.map(f=>f[2]));
-  S.g.arcsData(F).arcStartLat(o=>GLD.C[o.f[0]].cap[0]).arcStartLng(o=>GLD.C[o.f[0]].cap[1]).arcEndLat(o=>GLD.C[o.f[1]].cap[0]).arcEndLng(o=>GLD.C[o.f[1]].cap[1])
-   .arcColor(o=>[TRC(o.f[0]),'rgba(255,255,255,.85)']).arcStroke(o=>.15+.85*o.f[2]/mx).arcAltitudeAutoScale(.35).arcDashLength(.35).arcDashGap(.12).arcDashAnimateTime(o=>5000-2500*o.f[2]/mx)
+function arcs(){if(!S.g||!window.GTR)return;const on=!!S.lay.tr;const F=on?GTR.F.map((f,i)=>({f,i})).filter(o=>GLD.C[o.f[0]]&&GLD.C[o.f[1]]):[];const mx=Math.max(...GTR.F.map(f=>f[2]));
+  /* 3D 무역망: 흐름마다 ①은은한 빛줄기(바탕 아치) ②빛 알갱이 2개가 파는 나라 → 사는 나라로 날아감. 큰 흐름일수록 굵고 높고 빠름. 고른 흐름만 밝게 */
+  const selI=S.sel&&S.sel.startsWith('tr')?+S.sel.slice(2):null,selC=S.sel&&GLD.C[S.sel]?S.sel:null;
+  const hi=o=>selI==null&&!selC?1:(o.i===selI||o.f[0]===selC||o.f[1]===selC)?1:.12;
+  const dist=o=>{const a=GLD.C[o.f[0]].cap,b=GLD.C[o.f[1]].cap,r=Math.PI/180;return Math.acos(Math.min(1,Math.sin(a[0]*r)*Math.sin(b[0]*r)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.cos((a[1]-b[1])*r)))};
+  const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+  const D=[];F.forEach(o=>{const w=o.f[2]/mx,al=.08+.42*dist(o)/Math.PI+.06*w,h=hi(o);
+    const big=(selI!=null||selC)&&h===1?1.8:1;D.push({...o,k:'base',al,st:(.35+1.5*w)*big,col:[rgba(TRC(o.f[0]),.85*h),rgba('#ffffff',.45*h),rgba(TRC(o.f[1]),.85*h)],dl:1,dg:0,at:0});
+    for(let n=0;n<2;n++)D.push({...o,k:'comet',al:al+.002,st:(.7+2*w)*big,col:[rgba(TRC(o.f[0]),0),rgba(TRC(o.f[0]),.95*h),rgba('#ffffff',h)],dl:.07+.05*w,dg:1.2,at:Math.round(3800-1800*w),ph:n*.5})});
+  S.g.arcsData(D).arcStartLat(o=>GLD.C[o.f[0]].cap[0]).arcStartLng(o=>GLD.C[o.f[0]].cap[1]).arcEndLat(o=>GLD.C[o.f[1]].cap[0]).arcEndLng(o=>GLD.C[o.f[1]].cap[1])
+   .arcAltitude('al').arcColor('col').arcStroke('st').arcCurveResolution(96).arcCircularResolution(10).arcDashLength('dl').arcDashGap('dg').arcDashInitialGap(o=>o.ph||0).arcDashAnimateTime('at').arcsTransitionDuration(600)
    .arcLabel(o=>`<div class="gltip"><b>${E(GLD.C[o.f[0]].ko)} → ${E(GLD.C[o.f[1]].ko)}</b><span>${trW(o.f[2])} (${GTR.at})</span><span>${E(o.f[3])}</span></div>`).onArcClick(o=>selTr(o.i));
-  const lg=$('.gltr');if(lg)lg.classList.toggle('on',!!S.lay.tr)}
+  /* 나라 마디: 무역이 많은 나라일수록 크게 퍼지는 빛 고리 */
+  const tot={};F.forEach(o=>{tot[o.f[0]]=(tot[o.f[0]]||0)+o.f[2];tot[o.f[1]]=(tot[o.f[1]]||0)+o.f[2]});const tm=Math.max(1,...Object.values(tot));
+  const R=Object.entries(tot).map(([k,v])=>({k,lat:GLD.C[k].cap[0],lng:GLD.C[k].cap[1],r:1.2+4.2*Math.sqrt(v/tm),c:TRC(k),h:!selC&&selI==null?1:(k===selC||(selI!=null&&(GTR.F[selI][0]===k||GTR.F[selI][1]===k)))?1:.2}));
+  if(S.g.ringsData)S.g.ringsData(R).ringLat('lat').ringLng('lng').ringAltitude(.004).ringMaxRadius('r').ringPropagationSpeed(1.6).ringRepeatPeriod(o=>1400-500*o.r/5.4).ringColor(o=>t=>rgba(o.c,(1-t)*.8*o.h));
+  const lg=$('.gltr');if(lg)lg.classList.toggle('on',on)}
 const trW=v=>{const w=v*1e8*GLD.FX;return w>=1e12?N(w/1e12,0)+'조 원':N(w/1e8,0)+'억 원'};
-function selTr(i){S.tab='tr';S.sel='tr'+i;if(!S.lay.tr){S.lay.tr=1;const c=document.querySelector('[data-l=tr]');if(c)c.checked=true;arcs()}panel();const f=GTR.F[i],a=GLD.C[f[0]],b=GLD.C[f[1]];if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:(a.cap[0]+b.cap[0])/2,lng:(a.cap[1]+b.cap[1])/2+((Math.abs(a.cap[1]-b.cap[1])>180)?180:0),altitude:2},1200)}}
+function selTr(i){S.tab='tr';S.sel='tr'+i;if(!S.lay.tr){S.lay.tr=1;const c=document.querySelector('[data-l=tr]');if(c)c.checked=true}arcs();panel();const f=GTR.F[i],a=GLD.C[f[0]],b=GLD.C[f[1]];if(S.g){S.g.controls().autoRotate=false;S.g.pointOfView({lat:(a.cap[0]+b.cap[0])/2,lng:(a.cap[1]+b.cap[1])/2+((Math.abs(a.cap[1]-b.cap[1])>180)?180:0),altitude:2},1200)}}
 function trList(){const F=GTR.F.map((f,i)=>[f,i]).sort((a,b)=>b[0][2]-a[0][2]);return`<div class="glfine" style="margin:4px 0 8px">${GTR.at} 상품 무역, 큰 순서 · 누르면 지구본에 화살표로 보여요</div>`+F.map(([f,i])=>`<button class="glli" data-trf="${i}"><span class="glflag sm">${flag(GLD.C[f[0]].i2)}</span><span>${E(GLD.C[f[0]].ko)} → ${E(GLD.C[f[1]].ko)}<small>${E(f[3])}</small></span><b>${trW(f[2])}</b></button>`).join('')}
 function trPanel(i){const f=GTR.F[i],a=GLD.C[f[0]],b=GLD.C[f[1]],rv=GTR.F.findIndex(x=>x[0]===f[1]&&x[1]===f[0]),r=rv>=0?GTR.F[rv]:null,bal=r?f[2]-r[2]:null;
   return`<button class="glbk" data-tab="tr">← 무역 목록</button><div class="glnm" style="margin:6px 0">${flag(a.i2)} ${E(a.ko)} → ${flag(b.i2)} ${E(b.ko)}</div><div class="glbig">${trW(f[2])}</div><div class="glsm">${GTR.at} ${E(a.ko)}이(가) ${E(b.ko)}에 판 물건 값 · ${N(f[2]/10,0)}억 달러</div>
