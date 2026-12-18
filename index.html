@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797579563"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797579989"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1197,7 +1197,7 @@ async function mkStaff(nm,ph,pw,code){
   if(old){await sb.from('docs').update({data:{...old.data,uid,active:true}}).eq('col','staff').eq('id',old.id);await sb.from('docs').delete().eq('col','staff').eq('id',su)}
   try{await t.auth.signOut()}catch(e){}
   return old?old.data.name||old.id:nm}
-function mkStaffUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv'))return;if(location.hash!=='#staff')return;const m=document.querySelector('#main');if(!m||m.querySelector('#mkst'))return;const h=m.querySelector('h1,h2');if(!h)return;
+function mkStaffUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv'))return;if(location.hash!=='#staff')return;const m=document.querySelector('#main');if(!m||m.querySelector('#mkst'))return;const h=m.querySelector('h1,h2');
   const w=document.createElement('div');w.id='mkst';w.style.cssText='margin:8px 0 12px';
   w.innerHTML=`<button type="button" id="mkst-o" style="font:inherit;font-weight:700;border:1px solid #004FEC;color:#004FEC;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer">＋ 직원 로그인 계정 만들기</button>
   <form id="mkst-f" style="display:none;margin-top:8px;padding:12px;border:1px solid #d7deea;border-radius:10px;background:#f7f9fd;max-width:420px">
@@ -1208,7 +1208,7 @@ function mkStaffUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-
   <label style="display:block;margin:6px 0">센터 비밀번호<input id="mkst-c" type="password" required autocomplete="off" style="width:100%"></label>
   <div id="mkst-e" style="color:#d33;font-size:13px;min-height:18px"></div>
   <button style="font:inherit;font-weight:700;background:#004FEC;color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer">계정 만들기</button></form>`;
-  h.insertAdjacentElement('afterend',w);
+  if(h)h.insertAdjacentElement('afterend',w);else m.prepend(w);
   w.querySelector('#mkst-o').onclick=()=>{const f=w.querySelector('#mkst-f');f.style.display=f.style.display==='none'?'':'none'};
   const nIn=w.querySelector('#mkst-n'),pIn=w.querySelector('#mkst-p');
   pIn.oninput=()=>{if(nIn.value)return;const d=digits(pIn.value);const st=Object.values(cache.staff||{}).find(x=>d.length>=10&&digits(x.phone)===d);if(st)nIn.value=st.name||''};
