@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797581947"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797582367"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1174,11 +1174,15 @@ function mbBody(L,d){const vas=L.map(r=>[r.date.slice(5).replace('-','/'),mbVasM
   <h3>움직임 범위 (평균 %, 높을수록 좋아요)</h3>${mbSpark(rom.slice(-12),false,'%')}
   <h3 style="margin-top:14px">근력 (평균 0~5, 높을수록 좋아요)</h3>${mbSpark(mmt.slice(-12),false,'')}
   <p class="mt" style="margin-top:12px">레슨 때 선생님이 잰 값이에요. 의학적 진단이 아니에요. 궁금한 건 다음 수업 때 물어봐 주세요.</p>`}
+function mbExCards(last){if(!last)return '';const done=(last.ex||[]).filter(e=>e.n);if(!done.length)return '';const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),isT=last.date===td;
+  const fig=n=>{try{return typeof window.BM_SFIG==='function'?window.BM_SFIG(n):''}catch(e){return ''}};
+  return `<h3>${isT?'오늘 한 운동':'지난 수업('+esc(String(last.date||'').slice(5).replace('-','/'))+')에서 한 운동'} ${done.length}개 <span style="font-weight:400;font-size:12px;color:#667">집에서도 해 보세요</span></h3><div class="mbexg">${done.map((e,i)=>`<div class="mbexc"><div class="mbexf">${fig(e.n)||'<span class="mbexno">'+(i+1)+'</span>'}</div><b>${i+1}. ${esc(e.n)}</b><span>${[e.s&&e.s+'세트',e.c&&e.c+'회',e.kg&&e.kg+'kg',e.rpe!==''&&e.rpe!=null&&'힘든 정도 '+e.rpe+'/10'].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span></div>`).join('')}</div><p class="mt" style="margin:4px 0 12px">그림은 대략적인 동작이에요. 실제 자세는 선생님 지도에 따라 주세요.</p>`}
+const mbExCss='.mbexg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0}.mbexc{background:#fff;border:1px solid #dbe3f1;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.mbexc b{font-size:13.5px}.mbexc span{font-size:12px;color:#5b6577}.mbexf{height:70px;display:flex;align-items:center;justify-content:center;background:#f5f8fe;border-radius:8px;margin-bottom:4px}.mbexf .mx2fig{display:flex;align-items:center;gap:2px;height:66px}.mbexf svg{height:64px;width:auto;max-width:46%}.mbexf i{font-style:normal;color:#99a}.mbexno{font-size:22px;font-weight:800;color:#9db7f5}';
 function mbLr(L,d){const R=L.slice().reverse(),lim=MB.lim.lr||10,S0=(d.stg&&d.stg.length?d.stg:MB_STG0);const last=R[0],done=(last.ex||[]).filter(e=>e.n);
-  return `${done.length?`<h3>지난 수업에서 한 운동 (집에서도 해 보세요)</h3><div class="mbex">${done.map(e=>`<div><b>${esc(e.n)}</b><span>${[e.s&&e.s+'세트',e.c&&e.c+'회',e.kg&&e.kg+'kg',e.rpe&&'강도 '+e.rpe].filter(Boolean).map(esc).join(' · ')}</span></div>`).join('')}</div>`:''}
+  return `${mbExCards(last)}
   <h3 style="margin-top:14px">레슨 기록 ${L.length}회</h3>${R.slice(0,lim).map(r=>{const md=(r.media||[]).filter(m=>/^https?:/.test(m.url||m.u||''));return `<div class="ps"><div class="n">${esc(r.date||'')}${r.stg!==''&&r.stg!=null?` <span class="chip">${esc(S0[+r.stg]||'')}</span>`:''}</div>
    <div class="mt">${(r.ex||[]).filter(e=>e.n).map(e=>esc(e.n)).join(', ')||'운동 기록 없음'}</div>${mbVasMax(r)!=null?`<div class="mt">통증 최고 ${mbVasMax(r)} · 움직임 ${mbRomAvg(r)??'-'}%</div>`:''}${r.note&&mbShow('lrnote')?`<div class="nt" style="margin-top:6px">${esc(r.note)}</div>`:''}${md.length?`<div class="mt">${md.map((m,i)=>`<a href="${esc(m.url||m.u)}" target="_blank" rel="noopener">사진·영상 ${i+1}</a>`).join(' · ')}</div>`:''}</div>`}).join('')}${L.length>lim?`<button class="more" data-more="lr">더 보기</button>`:''}`}
-function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
+function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss+mbExCss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
   hide();const c=mbCalc(d),m=d.member||{},cen=d.center||{},live=c.ps.filter(p=>['이용중','임박','정지중'].includes(p.st));
   const pays=Object.values(d.pays||{}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),paid=pays.filter(p=>(+p.amount||0)>0),tot=pays.reduce((a,p)=>a+(+p.amount||0),0);
   const att=c.rows.filter(r=>r.st==='출석'),up=c.rows.filter(r=>r.st==='예약'&&r.day>=c.t);
@@ -1218,6 +1222,7 @@ ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i-
   <div class="mbgi"><span>이번 달 출석</span><b>${mon}회</b><em>${last?'마지막 '+esc(last.slice(5).replace('-','/')):''}</em></div></div>
   <div class="mbch"><span>최근 12주 출석</span><div class="mbbars">${wk.map(w=>`<i title="${w.l} 주 ${w.n}회"><u style="height:${Math.round(w.n/mx*100)}%"></u></i>`).join('')}</div><div class="mbax"><em>${wk[0].l}</em><em>이번 주</em></div></div></div>`})()}
   ${mbTop(LRs,d)}
+  ${mbShow('lrec')&&LRs.length&&LRs[LRs.length-1].date===new Date(Date.now()+9*3600e3).toISOString().slice(0,10)?`<div class="card">${mbExCards(LRs[LRs.length-1])}</div>`:''}
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tb="${k}" class="${MB.tab===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
   g.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{MB.tab=b.dataset.tb;mbRender()});
@@ -1324,12 +1329,12 @@ setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
 
 /* ---- 화면 전환: 📱 휴대폰 화면 / 💻 노트북 화면 (모든 화면 맨 위, 로그인 화면 포함) ---- */
 (function(){if(window.top!==window)return;
-  const css=document.createElement('style');css.textContent='#vwbar{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:10050;display:flex;gap:4px;background:#fff;border:1px solid #cfd8ea;border-radius:20px;padding:3px;box-shadow:0 2px 10px rgb(0 0 0/.12)}#vwbar button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:16px;padding:5px 12px;background:transparent;color:#334;cursor:pointer;white-space:nowrap}#vwbar button[aria-pressed=true]{background:#004FEC;color:#fff}#vwfr{position:fixed;inset:0;z-index:10040;background:#1d2433;display:flex;align-items:center;justify-content:center;padding:48px 10px 10px}#vwfr iframe{width:390px;height:100%;max-height:844px;border:10px solid #111;border-radius:36px;background:#fff;box-shadow:0 10px 40px rgb(0 0 0/.5)}#vw-tog{display:none!important}@media print{#vwbar{display:none}}';document.head.append(css);
+  const css=document.createElement('style');css.textContent='html.vwon body{padding-top:32px}html.vwon header{top:32px!important}html.vwon #sbg,html.vwon #mbp{top:32px!important}#vwbar{position:fixed;top:0;left:0;right:0;height:32px;z-index:10050;display:flex;gap:4px;align-items:center;justify-content:center;background:#f3f5f9;border-bottom:1px solid #dde3ee;padding:0 6px;overflow-x:auto}#vwbar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid transparent;border-radius:14px;padding:3px 11px;background:transparent;color:#445;cursor:pointer;white-space:nowrap;line-height:1.3}#vwbar button:hover{background:#e6ebf5}#vwbar button[aria-pressed=true]{background:#fff;border-color:#c9d3e6;color:#e03131;box-shadow:0 1px 3px rgb(0 0 0/.08)}#vwfr{position:fixed;left:0;right:0;bottom:0;top:32px;z-index:10040;background:#eef2f8;display:flex;align-items:flex-start;justify-content:center;padding:10px}#vwfr iframe{width:390px;height:100%;border:1px solid #c9d3e6;border-radius:18px;background:#fff;box-shadow:0 6px 24px rgb(0 0 0/.15)}html.vwm body{overflow:hidden}#vw-tog{display:none!important}@media print{#vwbar{display:none}html.vwon body{padding-top:0}}';document.head.append(css);
   const wide=()=>window.innerWidth>700;
   const cur=()=>document.getElementById('vwfr')?'m':(wide()?(localStorage.getItem('bm-view')==='m'&&!wide()?'m':'pc'):(localStorage.getItem('bm-view')==='pc'?'pc':'m'));
   function paint(){const b=document.getElementById('vwbar');if(!b)return;const v=cur();b.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
   function setV(v){try{localStorage.setItem('bm-view',v)}catch(e){}
-    if(wide()){let f=document.getElementById('vwfr');if(v==='m'){if(!f){f=document.createElement('div');f.id='vwfr';f.innerHTML='<iframe title="휴대폰 화면" src="'+location.href.replace(/#.*$/,'')+location.hash+'"></iframe>';document.body.append(f)}}else if(f)f.remove()}
+    if(wide()){let f=document.getElementById('vwfr');if(v==='m'){if(!f){f=document.createElement('div');f.id='vwfr';f.innerHTML='<iframe title="휴대폰 화면" src="'+location.href.replace(/#.*$/,'')+location.hash+'"></iframe>';document.body.append(f)}}else if(f)f.remove();document.documentElement.classList.toggle('vwm',v==='m')}
     else{const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content',v==='pc'?'width=1280':'width=device-width,initial-scale=1');setTimeout(()=>window.scrollTo(0,0),50)}
     paint()}
   const own=()=>!!(acct&&acct.role==='대표'&&sess&&!sessionStorage.getItem('bm-pv')&&!document.querySelector('.mbw,#mbtop'));
@@ -1337,7 +1342,7 @@ setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
     b.onclick=e=>{const x=e.target.closest('[data-v],[data-x]');if(!x)return;if(x.dataset.v)return setV(x.dataset.v);if(!own())return;
       if(x.dataset.x==='st')pickStaff().then(()=>{const o=$g('#pv-own');if(o)o.textContent='← 대표 화면으로'});
       else pickMember(acct.phone).then(()=>{const k=$g('#pm-b');if(k){k.textContent='← 대표 화면으로';k.onclick=()=>hide()}})};
-    document.body.append(b);bar()}
+    document.body.prepend(b);document.documentElement.classList.add('vwon');bar()}
   const go=()=>{bar();setInterval(bar,2000)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
@@ -7057,6 +7062,128 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 GLA.push(['STT','Speech To Text','음성을 글자로 바꾸기','말소리를 듣고 글자로 받아 적는 기술. 바른몸 CRM은 크롬에 들어 있는 무료 음성 인식을 써요.']);
 
 
+/* ===== v5r 다학제 가설 2판 (12/18): 진료과 전체 · 질환별 일치도 % 범위 · 시간 가중치 · 근거 운동 제안 =====
+   기준 데이터: 노션 레슨일지(전부, 최근일수록 크게) + 메타인지 테스트 + 상담일지 + 레슨 기록.
+   % 는 "기록이 그 질환 설명과 얼마나 맞는가(일치도)"예요. 병일 확률이 아니고, 진단은 의사만 해요. */
+Object.assign(ML_REF,{
+ HAY21:['Hayden 외, 2021 (코크란)','Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+therapy+for+chronic+low+back+pain+Hayden+2021'],
+ MAH17:['Maher 외, 2017','Non-specific low back pain. Lancet 2017.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Non-specific+low+back+pain+Maher+Lancet+2017'],
+ GRO15:['Gross 외, 2015 (코크란)','Exercises for mechanical neck disorders. Cochrane Database Syst Rev 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercises+for+mechanical+neck+disorders+Gross+2015'],
+ FRA15:['Fransen 외, 2015 (코크란)','Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+for+osteoarthritis+of+the+knee+Fransen+2015'],
+ HOW11:['Howe 외, 2011 (코크란)','Exercise for preventing and treating osteoporosis in postmenopausal women. Cochrane Database Syst Rev 2011.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+for+preventing+and+treating+osteoporosis+in+postmenopausal+women+Howe'],
+ BID17:['Bidonde 외, 2017 (코크란)','Aerobic exercise training for adults with fibromyalgia. Cochrane Database Syst Rev 2017.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Aerobic+exercise+training+for+adults+with+fibromyalgia+Bidonde'],
+ WHO20:['Bull 외, 2020 (WHO 지침)','World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020.','R','https://pubmed.ncbi.nlm.nih.gov/?term=World+Health+Organization+2020+guidelines+on+physical+activity+and+sedentary+behaviour'],
+ RIE15:['Riebe 외, 2015 (ACSM)','Updating ACSM\'s Recommendations for Exercise Preparticipation Health Screening. Med Sci Sports Exerc 2015.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Updating+ACSM%27s+Recommendations+for+Exercise+Preparticipation+Health+Screening'],
+ DUM18:['Dumoulin 외, 2018 (코크란)','Pelvic floor muscle training versus no treatment, or inactive control treatments, for urinary incontinence in women. Cochrane 2018.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Pelvic+floor+muscle+training+versus+no+treatment+urinary+incontinence+in+women+Dumoulin'],
+ COL16:['Colberg 외, 2016 (미국당뇨병학회)','Physical Activity/Exercise and Diabetes: A Position Statement of the American Diabetes Association. Diabetes Care 2016.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Physical+Activity%2FExercise+and+Diabetes+position+statement+Colberg+2016'],
+ NOE24:['Noetel 외, 2024','Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Effect+of+exercise+for+depression+systematic+review+network+meta-analysis+Noetel'],
+ SHE19:['Sherrington 외, 2019 (코크란)','Exercise for preventing falls in older people living in the community. Cochrane 2019.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+for+preventing+falls+in+older+people+living+in+the+community+Sherrington+2019'],
+ MCD15:['McDonnell · Hillier, 2015 (코크란)','Vestibular rehabilitation for unilateral peripheral vestibular dysfunction. Cochrane 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Vestibular+rehabilitation+for+unilateral+peripheral+vestibular+dysfunction+McDonnell'],
+ MCC15:['McCarthy 외, 2015 (코크란)','Pulmonary rehabilitation for chronic obstructive pulmonary disease. Cochrane 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Pulmonary+rehabilitation+for+chronic+obstructive+pulmonary+disease+McCarthy+2015']});
+const MX2_PM=q=>['PubMed 최신 논문 검색','https://pubmed.ncbi.nlm.nih.gov/?sort=date&term='+encodeURIComponent(q)];
+/* [id, 진료과(먼저 갈 곳), 함께 볼 진료과, 질환·가설, 정규식, 추천 운동, 근거, MSD 검색어, PubMed 검색어, 위험, 설명] */
+const MX2=[
+ ['spinered','응급의학과·정형외과','신경외과','척추의 심각한 병 경고 신호',[/체중이? ?(갑자기|이유 없이)? ?(빠|줄)/,/암(\s|을|이|투병|수술|치료|병력)/,/열이? ?(나|있)/,/(밤|누워).{0,8}(더|계속).{0,4}아[프파]/],[],['FN2020'],'허리 통증','spinal red flags',1,'체중 감소·암 병력·발열·밤에 더 아픈 통증은 국제 기준에서 먼저 의료진 확인이 필요한 신호예요.'],
+ ['cauda','응급의학과','신경외과','마미증후군 의심 신호(급함)',[/(소변|대변).{0,6}(못|안 ?나|어렵|실수)/,/(회음|사타구니|엉덩이 안쪽).{0,6}(감각|저림|무감)/,/(양쪽|두) ?다리.{0,8}(힘이? ?빠|마비)/],[],['FN2020'],'마미 증후군','cauda equina syndrome red flags',1,'대소변 장애·회음부 감각 저하·양다리 힘 빠짐이 같이 있으면 당일 응급 진료가 필요해요.'],
+ ['cardiac','순환기내과','응급의학과','운동 중 심장 이상 신호',[/가슴.{0,6}(통증|아프|답답|조이)/,/(심장|가슴).{0,4}두근/,/실신|기절/],['호흡'],['RIE15'],'흉통','exercise preparticipation cardiovascular screening',1,'운동 중 가슴 통증·두근거림·실신은 운동을 멈추고 심장 확인이 먼저예요(ACSM 기준).'],
+ ['myelo','신경외과','신경과','척수 압박 의심 신호',[/(단추|젓가락|글씨).{0,8}(어렵|힘들|안 ?돼)/,/(걸음|걷기).{0,6}(휘청|불안|비틀)/],[],[],'척수병증','cervical myelopathy signs',1,'손 섬세한 동작이 어렵고 걸음이 불안하면 목 척수 압박 가능성을 진료로 확인해야 해요.'],
+ ['lbp','정형외과','재활의학과','비특이적 허리 통증',[/허리.{0,6}(아[프파]|통증|뻐근|뻣뻣|불편|결리|안 ?좋)/,/요통/],['버드독','데드버그','브릿지','맥길 컬업','캣카우'],['HAY21','MAH17'],'허리 통증','chronic low back pain exercise therapy',0,'허리 통증의 대부분은 특정 구조 손상 없이 생기고, 운동치료가 통증·기능을 줄인다는 근거가 가장 많아요.'],
+ ['disc','정형외과','신경외과·재활의학과','허리 디스크·좌골신경통',[/디스크|추간판/,/(엉덩이|다리|종아리).{0,8}(저|뻗|당기|찌릿)/,/좌골/],['호흡','버드독','브릿지'],['MAH17'],'좌골신경통','sciatica exercise',0,'다리로 뻗치는 통증·저림은 허리 신경뿌리 자극과 관련될 수 있어요. 대부분 보존적 치료로 좋아지지만 힘 빠짐이 생기면 진료가 먼저예요.'],
+ ['neck','정형외과','재활의학과','목 통증·거북목',[/목.{0,6}(아[프파]|통증|뻐근|결리|뻣뻣)/,/거북목|일자목|경추/],['턱 당기기','Y-T-W','로우'],['GRO15'],'목 통증','neck pain exercise',0,'기계적 목 통증에는 목·어깨 주변 근력·조절 운동이 도움이 된다는 코크란 근거가 있어요.'],
+ ['shoulder','정형외과','재활의학과','어깨 회전근개 통증·오십견',[/어깨.{0,8}(아[프파]|통증|안 ?올라|결리|뻐근|굳)/,/회전근|오십견|유착성|충돌 ?증후군/],['외회전','월 슬라이드','로우'],[],'어깨 통증','rotator cuff related shoulder pain exercise',0,'어깨를 올릴 때 아프거나 굳는 패턴은 회전근개·관절낭 문제와 관련될 수 있어요. 점진적 근력 운동이 1차 치료로 쓰여요.'],
+ ['knee','정형외과','재활의학과','무릎 통증·퇴행성 관절염',[/무릎.{0,8}(아[프파]|통증|시큰|붓|불편|소리)/,/퇴행성|관절염|연골/],['스쿼트','스텝 다운','브릿지','월 싯'],['FRA15'],'무릎 골관절염','knee osteoarthritis exercise',0,'무릎 관절염은 운동이 통증과 기능을 개선한다는 근거 수준이 높아요(코크란).'],
+ ['hip','정형외과','재활의학과','고관절·골반 주변 통증',[/고관절/,/골반.{0,6}(아[프파]|통증|틀어|불편)/,/엉덩이.{0,6}(아[프파]|통증)/],['클램','브릿지','힙 힌지'],[],'고관절 통증','hip pain exercise therapy',0,'엉덩이 옆·앞 통증은 둔근 약화나 고관절 문제와 관련될 수 있어요.'],
+ ['ankle','정형외과','재활의학과','발목 불안정·족저근막 통증',[/발목.{0,6}(삐|접질|불안|아[프파])/,/족저|발바닥.{0,6}(아[프파]|통증)|아침 ?첫 ?발/],['카프 레이즈','한 발 균형'],[],'족저근막염','ankle instability plantar fasciitis exercise',0,'발목을 자주 접질리거나 아침 첫발이 아프면 발목 안정성·종아리 근력 운동이 쓰여요.'],
+ ['tendon','정형외과','재활의학과','힘줄병(테니스엘보·아킬레스 등)',[/엘보|팔꿈치.{0,6}(아[프파]|통증)/,/건염|힘줄|아킬레스/],[],['R2015','M2019'],'건병증','tendinopathy loading exercise',0,'힘줄 통증은 쉬기만 하기보다 점진적 부하(버티기 운동부터)가 회복을 돕는다는 근거가 있어요.'],
+ ['radic','신경과','재활의학과·정형외과','신경 눌림·예민해진 신경',[/저리|저림|찌릿|전기 ?오/,/(다리|팔|손|발)(로|까지|끝까지).{0,6}(뻗|내려|퍼지|당기)/,/감각이? ?(둔|없|이상)/,/(손|발)에? ?힘이? ?(빠|없)/],['호흡','턱 당기기'],[],'신경병증','radiculopathy',0,'저림·뻗치는 통증·감각 변화는 근육보다 신경 쪽 문제를 시사해요. 힘 빠짐이 있으면 진료가 먼저예요.'],
+ ['periph','신경과','내분비내과','말초신경병·손목터널증후군',[/(손|발)(끝|가락)?.{0,4}(저리|시리|감각)/,/손목 ?터널|수근관/],[],[],'손목터널 증후군','peripheral neuropathy carpal tunnel',0,'손끝·발끝이 저리거나 시리면 말초신경 문제(당뇨 포함)일 수 있어요.'],
+ ['headache','신경과','재활의학과','긴장형 두통·편두통',[/두통|편두통/,/머리.{0,4}(아[프파]|지끈|무거)/],['턱 당기기','호흡'],[],'두통','tension-type headache exercise',0,'목·어깨 긴장과 함께 오는 두통은 자세·호흡·목 운동과 관련될 수 있어요. 갑자기 생긴 극심한 두통은 응급이에요.'],
+ ['dizzy','이비인후과','신경과','어지럼(전정기관)',[/어지러|빙빙|현기증/],['한 발 균형'],['MCD15'],'어지럼증','vestibular rehabilitation',0,'빙빙 도는 어지럼은 귀 안 전정기관 문제일 수 있고, 전정 재활 운동이 효과가 있다는 근거가 있어요.'],
+ ['rheum','류마티스내과','','류마티스 관절염 등 염증성 관절 문제',[/아침에? ?.{0,10}(뻣뻣|굳)/,/(여러|양쪽) ?관절.{0,6}(붓|부어|아[프파])/,/손가락 ?관절.{0,6}(붓|아[프파])/,/(관절|무릎|손).{0,4}(붓|부어|열감)/],[],[],'류마티스 관절염','rheumatoid arthritis exercise',0,'아침에 오래 뻣뻣하고 여러 관절이 붓는 건 기계적 통증과 다른 패턴이라 피검사로 구분해요.'],
+ ['as','류마티스내과','','강직성 척추염 가능성',[/아침.{0,10}허리.{0,6}(뻣뻣|굳)/,/움직이면.{0,6}(나아|풀|괜찮)/,/쉬면.{0,6}(더|오히려).{0,4}(아[프파]|뻣뻣)/],['캣카우','버드독'],[],'강직성 척추염','axial spondyloarthritis exercise',0,'쉬면 더 뻣뻣하고 움직이면 풀리는 허리 통증은 염증성 허리 통증의 특징이에요.'],
+ ['fibro','류마티스내과','재활의학과·마취통증의학과','섬유근육통·전신 통증',[/(온몸|여기저기|전신|다) ?(아[프파]|쑤시)/,/만성 ?피로/,/조금만 ?(만져|눌러)도/],['호흡','스트레칭'],['BID17','W2011'],'섬유근육통','fibromyalgia exercise',0,'여러 곳이 넓게 오래 아프면 신경계가 예민해진 상태가 관여할 수 있고, 유산소 운동이 도움이 된다는 근거가 있어요.'],
+ ['chronic','마취통증의학과','재활의학과','만성 통증(3개월 이상)',[/(오래|몇 ?년|만성|수년|몇 ?달).{0,6}(통증|아[프파])/],['호흡'],['W2011'],'만성 통증','chronic pain exercise',0,'통증이 3개월 넘게 이어지면 조직보다 통증 처리 방식이 더 큰 역할을 할 수 있어요.'],
+ ['gout','류마티스내과','','통풍',[/통풍|요산/,/엄지 ?발가락.{0,6}(붓|아[프파])/],[],[],'통풍','gout',0,'엄지발가락이 갑자기 붓고 아프면 통풍일 수 있어요.'],
+ ['thyroid','내분비내과','','갑상선 기능 문제',[/갑상선/,/쉽게 ?(붓|부어)/,/추위를? ?많이/],[],[],'갑상선','thyroid exercise',0,'피로·부종·추위 민감은 갑상선과 관련될 수 있어요.'],
+ ['dm','내분비내과','가정의학과','당뇨·혈당 문제',[/당뇨|혈당|인슐린/],['스쿼트','로우'],['COL16'],'당뇨병','diabetes resistance exercise',0,'당뇨가 있으면 근력+유산소 운동이 혈당 조절에 도움이 돼요. 저혈당 대비가 필요해요.'],
+ ['osteo','내분비내과','정형외과·가정의학과','골다공증·골감소',[/골다공|골밀도|골감소/,/(폐경|갱년기).{0,20}(골절|뼈)/,/살짝 ?(넘어|부딪)?.{0,6}(골절|부러)/],['스쿼트','카프 레이즈','한 발 균형'],['HOW11'],'골다공증','osteoporosis exercise',0,'골밀도가 낮으면 비틀기·충격 동작은 조절하고 근력·균형 운동을 해요.'],
+ ['htn','순환기내과','가정의학과','고혈압',[/고혈압|혈압.{0,6}(높|약)/],['호흡','스쿼트'],['WHO20'],'고혈압','hypertension exercise',0,'혈압이 높으면 숨 참기를 피하고 규칙적 유산소·근력 운동을 권해요.'],
+ ['vein','순환기내과','흉부외과','하지정맥류·다리 부종',[/하지 ?정맥류/,/다리.{0,6}(붓|부어|부종)/],['카프 레이즈'],[],'하지 정맥류','venous insufficiency exercise',0,'다리가 자주 붓거나 혈관이 튀어나오면 정맥 순환 문제일 수 있어요.'],
+ ['resp','호흡기내과','','숨참·만성 폐질환',[/숨이? ?(차|가쁘|막)/,/천식|COPD|폐질환/,/기침.{0,6}(오래|계속)/],['호흡'],['MCC15'],'만성 폐쇄성 폐질환','pulmonary rehabilitation',0,'조금만 움직여도 숨이 차면 폐 기능 확인이 필요하고, 호흡 재활이 도움이 돼요.'],
+ ['gi','소화기내과','','역류·과민성 장',[/역류|속쓰림/,/소화.{0,6}(안 ?돼|불량)/,/변비|설사|과민성/],['호흡'],[],'과민성 대장 증후군','irritable bowel syndrome exercise',0,'소화 증상이 이어지면 복압이 큰 동작 조절과 함께 진료로 원인을 확인해요.'],
+ ['pelvic','산부인과','비뇨의학과','골반저 약화·요실금',[/출산|산후|임신/,/요실금|소변.{0,6}(샌|새)/],['호흡','브릿지'],['DUM18'],'요실금','pelvic floor muscle training',0,'출산 뒤나 기침할 때 소변이 새면 골반저근 운동이 1차 치료예요(코크란).'],
+ ['meno','산부인과','내분비내과','갱년기·생리 관련 변화',[/폐경|갱년기/,/생리.{0,6}(불순|불규칙|통)/,/호르몬/],['스쿼트','한 발 균형'],[],'갱년기','menopause exercise',0,'갱년기에는 근육·뼈가 빨리 줄어 근력 운동이 더 중요해요.'],
+ ['prost','비뇨의학과','','전립선·배뇨 문제',[/전립선/,/소변.{0,6}(자주|힘들|약|찔끔)/,/밤에? ?소변/],[],[],'전립선 비대증','benign prostatic hyperplasia',0,'소변이 자주 마렵거나 줄기가 약하면 비뇨의학과 확인이 필요해요.'],
+ ['mood','정신건강의학과','','우울·불안·스트레스',[/우울|무기력|공황/,/불안/,/스트레스.{0,6}(많|심)/],['호흡','스쿼트'],['NOE24'],'우울증','exercise depression',0,'운동은 우울 증상을 줄인다는 근거가 많아요. 힘들다는 말이 반복되면 전문가 상담을 권해요.'],
+ ['fear','정신건강의학과','재활의학과','통증이 무서워 움직임을 피하는 패턴',[/(무서|겁|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/],['브릿지','버드독'],['VL2000'],'통증 공포','fear avoidance chronic pain graded exposure',0,'아플까 봐 피하면 회복이 늦어진다는 모델이 있어요. 작은 성공을 쌓는 단계적 노출이 도움이 돼요.'],
+ ['sleep','수면클리닉(신경과·정신건강의학과)','','수면 부족이 통증을 키우는 패턴',[/잠(을|이)? ?(못|안 ?와|잘 ?못)/,/불면/,/자주 ?깨/,/수면.{0,6}(부족|문제|질)/,/(피곤|피로).{0,6}(심|계속|항상)/],['호흡','스트레칭'],['FI2013'],'불면증','sleep pain exercise',0,'잠과 통증은 서로를 악화시켜요. 잠이 좋아지면 통증 반응도 달라져요.'],
+ ['osa','이비인후과','수면클리닉','수면무호흡',[/코골|무호흡/],[],[],'수면 무호흡','obstructive sleep apnea',0,'코골이와 숨 멈춤·낮 졸림이 있으면 수면 검사가 필요해요.'],
+ ['sarco','가정의학과','재활의학과','근감소·낙상 위험',[/넘어|낙상/,/근육.{0,4}(빠|줄|감소)|근감소/,/다리.{0,4}힘이? ?(없|약)/],['스쿼트','한 발 균형','카프 레이즈'],['SHE19'],'근감소증','fall prevention exercise older adults',0,'근력·균형 운동은 낙상을 줄인다는 근거가 높아요(코크란).'],
+ ['nutri','가정의학과','소화기내과','영양 부족·빈혈',[/(입맛|식욕).{0,4}(없|떨어)/,/빈혈|철분/,/(살이|체중).{0,6}(많이|급하게) ?(빠|쪘|늘)/,/끼니.{0,4}(거르|안 ?먹)/],[],[],'빈혈','anemia fatigue',0,'식사·체중 변화·어지럼은 회복과 안전에 영향을 줘요. 계속되면 기본 피검사를 권해요.']];
+const MX2_EX={'버드독':'버드 독','데드버그':'데드 버그','캣카우':'캣 카우','카프 레이즈':'카프 레이즈','한 발 균형':'한 발 균형'};
+const MX2_HALF=()=>+((((S.settings||{}).mx)||{}).half)||60;
+function mx2Day(d){if(!d)return null;let m=String(d).match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);if(!m)return null;return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')}
+function mx2Today(){return(typeof D!=='undefined'&&D.t)?D.t:new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function mx2W(d){const x=mx2Day(d);if(!x)return{w:.5,age:null};const age=Math.max(0,Math.round((Date.parse(mx2Today())-Date.parse(x))/864e5));return{w:Math.max(.05,Math.pow(.5,age/MX2_HALF())),age}}
+/* 노션 일지는 v5a 가 12개만 넣었어요 → 전부(최대 30개) 넣고, 설문 날짜도 붙여요 */
+function mx2Texts(mid){const m=S.members[mid]||{},T=[];const sv=typeof svOf==='function'?svOf(m):null;
+  if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&!/타임스탬프|timestamp|이름|연락처|전화/i.test(q))T.push({src:'메타인지 테스트',d:mx2Day(sv.ts)||mx2Day(sv.at)||'',t:String(q).replace(/\s+/g,' ').slice(0,60)+' → '+a})});
+  (m.consults||[]).forEach(c=>{if(c.t)c.t.split(/\n+/).forEach(l=>{if(l.trim())T.push({src:c.k||'상담일지',d:c.d||'',t:l.trim()})})});
+  lrOf(mid).forEach(([,r])=>{if(r.note)T.push({src:'레슨 메모',d:r.date,t:r.note})});
+  const l=Object.values(S.leads||{}).find(x=>digits(x.phone||'').slice(-8)===digits(m.phone||'').slice(-8)&&x.memo);if(l)l.memo.split(/\n+/).forEach(x=>x.trim()&&T.push({src:'첫 상담(잠재고객)',d:l.date||'',t:x.trim()}));
+  const n=NJ[mid];if(n&&n.ses)n.ses.forEach(s=>['state','cause','fb','next'].forEach(k=>(s[k]||[]).forEach(t=>T.push({src:'노션 일지',d:s.d||'',t,url:n.url}))));
+  return T.map(x=>({...x,...mx2W(x.d)}))}
+const MX2_NEG=/(없|안 ?아|사라|좋아졌|줄었|호전|괜찮아|나아졌|덜)/;
+mxTexts=mx2Texts;
+mxRun=function(mid){const T=mx2Texts(mid),L=lrOf(mid),out=[];
+  MX2.forEach(([id,dept,dept2,name,res,ex,refs,q,pq,red,why])=>{const hits=[];
+    T.forEach(x=>{for(const re of res){const mm=x.t.match(re);if(mm&&!hits.some(h=>h.t===x.t)){const after=x.t.slice(mm.index+mm[0].length,mm.index+mm[0].length+10);const neg=MX2_NEG.test(after);hits.push({...x,m:mm[0],neg,wf:x.w*(neg?.3:1)});break}}});
+    if(id==='fibro'||id==='chronic'){const regs=new Set();L.slice(0,4).forEach(([,r])=>(r.vas||[]).forEach(v=>+v.s>=3&&regs.add(LR_PREG[v.p])));if(regs.size>=3){const d=(L[0]&&L[0][1].date)||'',w=mx2W(d);hits.push({src:'레슨 기록',d,t:`최근 기록에서 통증 3점 이상 부위 ${regs.size}곳 (${[...regs].join(', ')})`,m:'여러 부위',...w,wf:w.w})}}
+    if(id==='radic'){L.slice(0,3).some(([,r])=>(r.mmt||[]).some(x=>['r','l'].some(s=>{if(x[s]&&+x[s][0]<=2){const w=mx2W(r.date);hits.push({src:'레슨 기록',d:r.date,t:`${x.k.replace('|',' ')} ${s.toUpperCase()} 근력 ${lrMl(x[s])}`,m:'근력 크게 낮음',...w,wf:w.w});return true}})))}
+    if(!hits.length)return;
+    const H=hits.reduce((s,h)=>s+h.wf,0),srcs=new Set(hits.map(h=>h.src)).size,times=new Set(hits.map(h=>h.d||h.src)).size,recent=hits.filter(h=>h.age!=null&&h.age<=30).length;
+    const sc=Math.min(95,Math.max(3,Math.round(100*(1-Math.exp(-(.55*H+.25*(srcs-1)+.12*(times-1)))))));
+    const hw=Math.round(28/Math.sqrt(1+hits.length)+(recent?0:6)),lo=Math.max(1,sc-hw),hi=Math.min(99,sc+hw);
+    out.push({id,area:dept,name,dept:dept+(dept2?' · '+dept2:''),refs,q,pq,ex,red,why,hits:hits.sort((a,b)=>b.wf-a.wf),sc,lo,hi,srcs,times,recent,H:+H.toFixed(2)})});
+  return out.sort((a,b)=>(b.red&&b.sc>=30)-(a.red&&a.sc>=30)||(b.sc-a.sc))};
+function mx2Ex(R){const red=R.find(h=>h.red&&h.sc>=40);const sc={},why={};
+  R.filter(h=>!h.red&&h.sc>=15).forEach(h=>h.ex.forEach((e,i)=>{const v=h.sc*(1-i*.12);sc[e]=(sc[e]||0)+v;(why[e]=why[e]||[]).push(h)}));
+  let L=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n])=>({n,why:why[n]}));if(red)L=L.filter(x=>x.n==='호흡').slice(0,1);return{red,L}}
+function mx2Fig(n){try{const k=sfKind(MX2_EX[n]||n);if(!k)return '';const ps=Array.isArray(SF[k])?SF[k]:[SF[k],SF[k]];return `<span class="mx2fig">${sfSvg(ps[0],n+' 시작')}<i>→</i>${sfSvg(ps[1],n+' 끝')}</span>`}catch(e){return ''}}
+window.BM_SFIG=mx2Fig;
+function mx2Half(){const h=MX2_HALF();return `<div class="mx2half"><b>시간 가중치</b> 최근 기록일수록 크게 봐요. 반으로 줄어드는 기간: ${[30,60,90,180].map(d=>IS_OWN()?`<button type="button" class="sm" data-mxh="${d}" aria-pressed="${h===d}">${d}일</button>`:`<span${h===d?' class="on"':''}>${d}일</span>`).join('')} <span class="meta">예) ${h}일 전 일지는 오늘 일지의 50%, ${h*2}일 전은 25%만 반영</span></div>`}
+mxView=function(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.mx||{});
+  if(!hc.health&&!ownSkip())return '<div class="mlwarn">건강정보 수집·이용 동의를 먼저 기록해 주세요(다층 해석 화면 위쪽).</div>';
+  const T=mx2Texts(mid),nN=T.filter(x=>x.src==='노션 일지').length,nS=T.filter(x=>x.src==='메타인지 테스트').length,EX=mx2Ex(R);
+  const bar=h=>`<div class="mx2bar" title="기록이 이 설명과 맞는 정도(일치도). 병일 확률이 아니에요"><i style="left:${h.lo}%;width:${h.hi-h.lo}%"></i><b style="left:${h.sc}%"></b></div>`;
+  const top=R.slice(0,3);
+  const sum=`<div class="mx2sum"><div class="mx2t">3초 요약 <span class="meta">노션 일지 ${nN}줄 · 메타인지 ${nS}문항 · 상담·레슨 ${T.length-nN-nS}줄을 봤어요</span></div>
+   ${EX.red?`<div class="mx2red">🔴 <b>${esc(EX.red.name)}</b> 신호 ${EX.red.lo}~${EX.red.hi}% → 운동 강도 올리기 전에 <b>${esc(EX.red.area)}</b> 확인 먼저</div>`:''}
+   ${top.length?`<div class="mx2chips">${top.map(h=>`<a href="#mx2-${h.id}" class="mx2chip${h.red?' red':''}"><b>${esc(h.name)}</b><span>${h.lo}~${h.hi}%</span><small>${esc(h.area)}</small></a>`).join('')}</div>`:'<div class="lrempty sm">걸리는 신호가 없어요.</div>'}
+   ${EX.L.length?`<div class="mx2t" style="margin-top:10px">오늘 해 볼 운동 <span class="meta">위 결과 + 논문 근거로 골랐어요. 그림을 누르면 크게 보여요</span></div><div class="mx2ex">${EX.L.map(e=>{const rf=[...new Set(e.why.flatMap(h=>h.refs))].slice(0,2);return `<div class="mx2e" data-sfn="${esc(MX2_EX[e.n]||e.n)}" role="button" tabindex="0">${mx2Fig(e.n)}<b>${esc(e.n)}</b><small>${e.why.slice(0,2).map(h=>esc(h.name)+' '+h.sc+'%').join(' · ')}</small>${rf.length?`<small class="mx2rf">${rf.map(k=>esc((ML_REF[k]||[k])[0])).join(' · ')}</small>`:''}</div>`}).join('')}</div>`:''}</div>`;
+  const card=h=>{const d=dec[h.id]||{},sr=[...(h.refs||[])];const src=[MX_SRC.msd(h.q),MX2_PM(h.pq),MX_SRC.kdca];
+    return `<div class="mxc ${h.red?'red':''} ${d.st?'d-'+d.st:''}" id="mx2-${h.id}"><div class="mxh"><span class="mxa">${esc(h.area)}</span><b>${esc(h.name)}</b><span class="mx2pct">${h.lo}~${h.hi}%</span></div>${bar(h)}
+    <div class="mxwhy"><b>왜 이렇게 봤나</b> ${esc(h.why)}</div>
+    <div class="mxhits"><b>찾은 근거 ${h.hits.length}개 · 출처 ${h.srcs}곳 · 최근 30일 ${h.recent}개</b><ul>${h.hits.slice(0,6).map(x=>`<li><span>${esc(x.src)}${x.d?' '+esc(String(mx2Day(x.d)||x.d).slice(2)):''} <em class="mx2w">가중치 ${Math.round(x.wf*100)}%${x.neg?' · 좋아짐 표현':''}</em></span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">`:''}${esc(x.t.slice(0,140)).replace(esc(x.m),'<mark>'+esc(x.m)+'</mark>')}${x.url?'</a>':''}</li>`).join('')}</ul></div>
+    ${h.ex.length?`<div class="mxref"><b>도움 되는 운동</b> ${h.ex.map(e=>`<button type="button" class="sm" data-sfn="${esc(MX2_EX[e]||e)}">${esc(e)}</button>`).join(' ')}</div>`:''}
+    <div class="mxref"><b>근거·출처</b> ${sr.length?mlCite(sr):''} ${src.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</div>
+    <div class="mxdept"><b>상담을 권할 진료과</b> ${esc(h.dept)} · <a href="${MX_SRC.hira[1]}" target="_blank" rel="noopener">${MX_SRC.hira[0]}</a></div>
+    <div class="mxact">${[['확인','선생님 확인함'],['권함','회원에게 진료 권함'],['선택','회원이 진료 받기로 함'],['아님','해당 없음']].map(([k,l])=>`<button type="button" class="sm" data-mxd="${h.id}|${k}" aria-pressed="${d.st===k}">${l}</button>`).join('')}${d.st?`<span class="meta">${esc(sname(d.by)||'')} ${esc((d.at||'').slice(5,10))}${d.note?' · '+esc(d.note):''}</span>`:''}</div></div>`};
+  const depts=[...new Set(MX2.map(r=>r[1]))];const hitD=new Set(R.map(h=>h.area));
+  return `${sum}${mx2Half()}
+   ${R.length?R.map(card).join(''):''}
+   <details class="mx2all"><summary>살펴본 진료과 ${depts.length}곳 · 질환 ${MX2.length}개 전체 보기</summary><div>${depts.map(d=>`<span class="${hitD.has(d)?'on':''}">${esc(d)}: ${MX2.filter(r=>r[1]===d).map(r=>esc(r[3])).join(', ')}</span>`).join('')}</div></details>
+   <p class="mldisc"><b>% 읽는 법</b>: 기록 문장이 그 질환 설명과 얼마나 맞는지(일치도)예요. 병일 확률이 아니고 진단도 아니에요. 같은 신호가 여러 출처·최근에 반복될수록 올라가고, 기록이 적으면 범위가 넓어요. "좋아졌다/없다" 같은 말이 붙은 문장은 30%만 반영해요. 놓친 표현이 있을 수 있으니 선생님 판단이 우선이에요. ${ML_DISC}</p>`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxh]');if(!b)return;if(!IS_OWN())return;put('settings','mx',{...(((S.settings||{}).mx)||{}),half:+b.dataset.mxh});setTimeout(()=>{try{if(typeof AIP!=='undefined'&&AIP.tab==='mx')aipTab('mx');else drawMember()}catch(e){}},120)});
+{const st=document.createElement('style');st.textContent=`.mx2sum{border:1px solid #cfd8ea;border-radius:12px;padding:12px;margin:6px 0 10px;background:#f7f9fe}.mx2t{font-weight:800;font-size:14px}.mx2t .meta{font-weight:400;font-size:12px;margin-left:6px}
+.mx2red{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fdecec;color:#b42318}.mx2chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mx2chip{display:flex;flex-direction:column;min-width:120px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #d9e1f0;text-decoration:none;color:inherit}.mx2chip span{font-size:18px;font-weight:800;color:#1f4fd6}.mx2chip.red span{color:#e03131}.mx2chip small{color:#667;font-size:11.5px}
+.mx2ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}.mx2e{background:#fff;border:1px solid #d9e1f0;border-radius:10px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.mx2e:hover{border-color:#1f4fd6}.mx2e small{color:#667;font-size:11px}.mx2e .mx2rf{color:#0b8f5a}
+.mx2fig{display:flex;align-items:center;gap:2px;height:64px}.mx2fig svg{height:62px;width:auto;max-width:46%}.mx2fig i{font-style:normal;color:#99a}
+.mx2half{font-size:12.5px;margin:6px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mx2half button[aria-pressed=true],.mx2half .on{background:#1f4fd6;color:#fff;border-radius:6px;padding:1px 6px}
+.mx2pct{margin-left:auto;font-weight:800;color:#1f4fd6}.mxc.red .mx2pct{color:#e03131}.mx2bar{position:relative;height:8px;background:#eef1f7;border-radius:4px;margin:4px 0 8px}.mx2bar i{position:absolute;top:0;bottom:0;background:#9db7f5;border-radius:4px}.mx2bar b{position:absolute;top:-3px;width:3px;height:14px;background:#1f4fd6;border-radius:2px}.mxc.red .mx2bar i{background:#f3a5a5}.mxc.red .mx2bar b{background:#e03131}
+.mx2w{font-style:normal;color:#889;font-size:11px;margin-left:4px}.mx2all{margin:10px 0;font-size:12.5px}.mx2all div{display:flex;flex-direction:column;gap:3px;margin-top:6px}.mx2all span{color:#889}.mx2all span.on{color:#1d2433;font-weight:700}`;document.head.append(st)}
+mxSum=function(mid){let R=[];try{R=mxRun(mid).slice(0,3)}catch(e){}if(!R.length)return '<div class="lrempty">특별히 걸리는 신호가 없어요.</div>';const EX=mx2Ex(R);
+  return R.map(h=>`<div class="aisum"><span class="aiic">${h.red&&h.sc>=40?'🔴':h.sc>=60?'🟠':'🟢'}</span><b>${esc(h.name)} ${h.lo}~${h.hi}%</b><small>${esc(h.dept)} · 근거 ${h.hits.length}개</small></div>`).join('')+(EX.L.length?`<div class="aisum"><span class="aiic">🏋️</span><b>오늘 해 볼 운동</b><small>${EX.L.map(e=>esc(e.n)).join(' · ')}</small></div>`:'')};
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
