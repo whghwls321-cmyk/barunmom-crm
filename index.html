@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797591962"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797592188"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7202,6 +7202,93 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .pbg input[type=checkbox],.pbg input[type=radio]{width:auto!important;flex:none;min-height:0}`;document.head.append(st)}
 mxSum=function(mid){const hc0=(S.members[mid]||{}).hc||{};if(!hc0.health&&!ownSkip())return '<div class="lrempty">건강정보 동의를 기록하면 보여요.</div>';let R=[];try{R=mxRun(mid).slice(0,3)}catch(e){}if(!R.length)return '<div class="lrempty">특별히 걸리는 신호가 없어요.</div>';const EX=mx2Ex(R);
   return R.map(h=>`<div class="aisum"><span class="aiic">${h.red&&h.sc>=40?'🔴':h.sc>=60?'🟠':'🟢'}</span><b>${esc(h.name)} ${h.lo}~${h.hi}%</b><small>${esc(h.dept)} · 근거 ${h.hits.length}개</small></div>`).join('')+(EX.L.length?`<div class="aisum"><span class="aiic">🏋️</span><b>오늘 해 볼 운동</b><small>${EX.L.map(e=>esc(e.n)).join(' · ')}</small></div>`:'')};
+/* ===== v5s 직원 업무위탁계약서 필수 서명 (12/18 대표 지시) =====
+   양식: settings/staffct {on, title, body(본문, {{칸}} 자리표시), imgs, ver, per:{직원id:{v:{칸:값}, ok, rev, at}}}
+   계약서 글은 저장소(공개)에 넣지 않고 서버(settings)에만 둬요.
+   서명본: 컬렉션 staffct, id = <직원id>_v<ver>r<rev> {sid,name,ver,rev,title,text(채워진 전문),fill(을 정보),at,sig}
+   대표가 "조건 확정"한 직원은 서명 전까지 다른 화면을 못 써요. */
+const SC_F=[['계약일','계약일',()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10)],['시작일','계약 시작일',()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10)],['종료일','계약 종료일','계약 해지일'],['사용료','비품·도구 사용료(월, 만원)','30'],['정률','정률제(%)','40'],['갑비율','갑 비율(할)','6'],['을비율','을 비율(할)','4'],['인센티브','인센티브(레슨당 %)','40'],['최소레슨','사용료 면제 최소 레슨(회)','1'],['최소금액','사용료 면제 최소 금액(원)','100,000'],['보증금','보증금(원)','3,000,000']];
+const SC_U=[['을_주소','주소'],['을_성명','성명'],['을_연락처','연락처']];
+const SC=()=>(((S.settings||{}).staffct)||{});
+const scSid=()=>{try{return BM_PV()?meId:((myStaff()||[])[0]||'')}catch(e){return ''}};
+const scPer=sid=>((SC().per||{})[sid])||null;
+const scKey=(sid,c)=>{const p=scPer(sid)||{};return sid+'_v'+(c.ver||0)+'r'+(p.rev||0)};
+const scSigned=sid=>{const c=SC();return (S.staffct||{})[scKey(sid,c)]};
+const scVals=sid=>{const p=scPer(sid)||{},v={};SC_F.forEach(([k,,d])=>{v[k]=(p.v&&p.v[k]!=null&&p.v[k]!=='')?p.v[k]:(typeof d==='function'?d():d)});return v};
+function scFill(body,v,blank){return esc(body||'').replace(/\{\{([^}]+)\}\}/g,(m,k)=>{const x=v&&v[k];return x!=null&&x!==''?`<b class="scv">${esc(x)}</b>`:(blank?`<span class="scblank" data-scu="${esc(k)}">${esc(k.replace('을_',''))} 입력</span>`:'<span class="scblank">______</span>')})}
+const scPlain=(body,v)=>String(body||'').replace(/\{\{([^}]+)\}\}/g,(m,k)=>v[k]!=null&&v[k]!==''?v[k]:'______');
+let scSigOn=false;
+function scImgs(box){box.querySelectorAll('[data-scimg]').forEach(async el=>{try{const u=await window.BM_PHOTO_URL(el.dataset.scimg);el.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="계약서 ${esc(el.dataset.n||'')}쪽"></a>`}catch(e){el.textContent='그림을 열 수 없어요'}})}
+const SC_IMP=()=>SC().imp||['0','4','7','8','11','16','17'];
+/* 본문을 조항으로 나눔: 0 = 맨 앞(근로자 아님·3.3% 확인), 그다음 "제 N 조" 마다 */
+function scSecs(body){const L=String(body||'').split('\n'),out=[{n:'0',h:'계약의 성격 (근로자가 아닌 위탁사업자 · 3.3% 사업소득세)',t:[]}];L.forEach(l=>{const m=l.match(/^\s*제\s*(\d+)\s*조\s*(.*)$/);if(m&&!out.some(x=>x.n===m[1]&&x.t.length>1))out.push({n:m[1],h:l.trim(),t:[l]});else out[out.length-1].t.push(l)});return out.filter(x=>x.t.join('').trim())}
+function scNeed(sid){const c=SC();if(!c.on||!c.ver||!(c.body||'').trim())return false;let own=false;try{own=IS_OWN()}catch(e){}if(own)return false;if(!sid||!S.staff||!S.staff[sid])return false;
+  const p=scPer(sid);if(p&&p.ok===false)return false;if(!p&&(c.old||[]).includes(sid))return false;return !scSigned(sid)}
+window.BM_STAFF_CT_PENDING=()=>{try{return !!document.getElementById('scgate')||(typeof mode!=='undefined'&&mode==='db'&&scNeed(scSid()))}catch(e){return false}};
+function scPad(cv){const cx=cv.getContext('2d');cx.lineWidth=2.6;cx.lineCap='round';cx.strokeStyle='#111';let dn=false;cv._ink=0;const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);const[x,y]=P(e);cx.beginPath();cx.moveTo(x,y)});cv.addEventListener('pointermove',e=>{if(!dn)return;const[x,y]=P(e);cx.lineTo(x,y);cx.stroke();cv._ink++;cv.dispatchEvent(new Event('ink'))});cv.addEventListener('pointerup',()=>{dn=false});
+  cv._clr=()=>{cx.clearRect(0,0,cv.width,cv.height);cv._ink=0;cv.dispatchEvent(new Event('ink'))}}
+function scGate(){const rm=()=>{const g=document.getElementById('scgate');if(g)g.remove()};if(typeof mode==='undefined'||mode!=='db')return;const sid=scSid();
+  if(!scNeed(sid))return rm();if(document.getElementById('scgate'))return;const c=SC(),p=scPer(sid)||{};
+  const pv=(()=>{try{return BM_PV()}catch(e){return false}})(),me=S.staff[sid]||{},v=scVals(sid),imp=SC_IMP(),secs=scSecs(c.body);
+  const d=document.createElement('div');d.id='scgate';d.setAttribute('data-staffct','');
+  d.innerHTML=`<div class="scwrap" id="staffct"><div class="schead">📄 일을 시작하기 전에 <b>${esc(me.name||'')}</b> 선생님의 계약서 확인이 필요해요${pv?' <span class="scpv">대표 미리보기 · 저장 안 됨</span>':''}<div class="scprog" id="sc-prog"></div></div>
+   <div class="scfill"><b>① "을" 정보 (본인이 입력)</b>${SC_U.map(([k,l])=>`<label>${l}<input data-scin="${k}" value="${esc(k==='을_성명'?me.name||'':k==='을_연락처'?me.phone||'':'')}"></label>`).join('')}<p class="scnote">주민등록번호는 여기에 적지 않아요. 세금 신고에 필요하면 대표님께 따로 내 주세요.</p></div>
+   <h2 class="sctit">${esc(c.title||'업무위탁계약서')}</h2>
+   ${secs.map((x,i)=>{const im=imp.includes(x.n);return `<div class="scsec${im?' imp':''}" data-sci="${i}"><div class="scbody" data-scb="${i}"></div><div class="scsecf"><label class="scagree"><input type="checkbox" data-scag="${i}"> ${im?'<b>중요</b> ':''}이 조항을 읽고 동의해요</label>${im?`<div class="scmini"><span>✍ 이름을 손으로 써 주세요</span><canvas width="360" height="90" data-scs="${i}"></canvas><button type="button" class="sm" data-scclr="${i}">지우기</button></div>`:''}</div></div>`}).join('')}
+   ${(c.imgs||[]).map((q,i)=>`<div class="scimg" data-scimg="${esc(q)}" data-n="${i+1}">${i+1}쪽 불러오는 중…</div>`).join('')}
+   <div class="scsigw"><div class="scsigh"><b>최종 서명</b> 이름을 손으로 써 주세요 <button type="button" class="sm" id="sc-clr">지우기</button></div><canvas id="sc-sig" width="560" height="170"></canvas></div>
+   <div class="scbtn">${pv?'<button type="button" id="sc-pvx">미리보기 닫기</button>':''}<button type="button" class="pri" id="sc-ok" disabled>동의하고 서명 완료</button></div>
+   <p class="scnote">모든 조항에 체크하고, 중요 조항과 마지막에 손으로 이름을 쓰면 완료돼요. 날짜·시각과 함께 저장되고 대표님과 본인이 언제든 볼 수 있어요. 서명 전에는 다른 화면을 쓸 수 없어요.</p></div>`;
+  document.body.append(d);scImgs(d);
+  const U=()=>{const o={};d.querySelectorAll('[data-scin]').forEach(i=>o[i.dataset.scin]=i.value.trim());return o};
+  const draw=()=>{const all={...v,...U()};secs.forEach((x,i)=>{d.querySelector(`[data-scb="${i}"]`).innerHTML=scFill(x.t.join('\n').trim(),all,true)})};draw();
+  const cvs=[...d.querySelectorAll('canvas')];cvs.forEach(scPad);const fin=d.querySelector('#sc-sig');
+  const upd=()=>{const u=U(),ags=[...d.querySelectorAll('[data-scag]')],mins=[...d.querySelectorAll('[data-scs]')];const a=ags.filter(x=>x.checked).length,m=mins.filter(x=>x._ink>8).length,f=SC_U.filter(([k])=>u[k]).length;
+    d.querySelector('#sc-prog').textContent=`진행: 정보 ${f}/${SC_U.length} · 조항 동의 ${a}/${ags.length} · 중요 조항 서명 ${m}/${mins.length} · 최종 서명 ${fin._ink>15?'✔':'✖'}`;
+    d.querySelectorAll('[data-sci]').forEach(sec=>{const i=sec.dataset.sci,ag=sec.querySelector('[data-scag]'),mc=sec.querySelector('[data-scs]');sec.classList.toggle('done',ag.checked&&(!mc||mc._ink>8))});
+    d.querySelector('#sc-ok').disabled=!(a===ags.length&&m===mins.length&&f===SC_U.length&&fin._ink>15)};
+  cvs.forEach(cv=>cv.addEventListener('ink',upd));d.querySelectorAll('[data-scag]').forEach(x=>x.onchange=upd);d.querySelectorAll('[data-scin]').forEach(i=>i.addEventListener('input',()=>{draw();upd()}));
+  d.querySelectorAll('[data-scclr]').forEach(bn=>bn.onclick=()=>d.querySelector(`[data-scs="${bn.dataset.scclr}"]`)._clr());d.querySelector('#sc-clr').onclick=()=>fin._clr();upd();
+  const px=d.querySelector('#sc-pvx');if(px)px.onclick=()=>{scSigOn=true;d.remove()};
+  d.querySelector('#sc-ok').onclick=()=>{if(pv){toast('대표 미리보기라 저장하지 않았어요.');scSigOn=true;d.remove();return}
+    const u=U(),all={...v,...u},sigs={};d.querySelectorAll('[data-scs]').forEach(cv=>{sigs[secs[+cv.dataset.scs].n]=cv.toDataURL('image/png')});
+    const doc={sid,name:me.name||'',ver:c.ver,rev:p.rev||0,title:c.title||'업무위탁계약서',text:scPlain(c.body,all),fill:u,vals:v,secs:secs.map(x=>({n:x.n,h:x.h,imp:imp.includes(x.n),ok:true})),sigs,imgs:c.imgs||[],at:new Date().toISOString(),sig:fin.toDataURL('image/png'),agree:true};
+    put('staffct',scKey(sid,c),doc);d.remove();toast('서명했어요. 이제 일을 시작할 수 있어요.')}}
+setInterval(()=>{if(scSigOn&&(()=>{try{return BM_PV()}catch(e){return false}})())return;try{scGate()}catch(e){}},1500);
+/* ---- 대표: 임직원 관리 위 계약서 칸 ---- */
+let scOpen=false;
+function scAdm(force){let own=false;try{own=IS_OWN()}catch(e){}const main=document.getElementById('main');const old=document.getElementById('scadm');if(!own||!main||location.hash!=='#staff'){return}
+  if(old&&!force)return;const c=SC(),st=Object.entries(S.staff||{}).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표'&&!/^st?zz/.test(''));
+  const okN=st.filter(([id])=>(scPer(id)||{}).ok).length,sgN=st.filter(([id])=>(scPer(id)||{}).ok&&scSigned(id)).length;
+  const b=document.createElement('details');b.id='scadm';b.className='scadm';b.open=scOpen;b.ontoggle=()=>{scOpen=b.open};
+  b.innerHTML=`<summary><b>📄 직원 업무위탁계약서</b> ${c.on?`<span class="scon">서명해야 일할 수 있음 켜짐</span>`:'<span class="scoff">꺼짐</span>'} · 조건 확정 ${okN}/${st.length}명 · 서명 완료 ${sgN}명</summary>
+   <div class="scadmb"><div class="scrow"><label><input type="checkbox" id="sca-on" ${c.on?'checked':''}> 켜기: 새로 수락한 직원은 첫 로그인 때 바로 계약서가 떠요(기본 조건). 기존 직원은 "조건 확정"을 누른 사람부터 떠요</label></div>
+   <p class="meta">직원마다 계약일·기간·정률·사용료·보증금을 정하고 <b>조건 확정</b>을 누르면 그 직원에게 서명 화면이 떠요. 확정한 뒤 조건을 바꾸면 다시 서명해야 해요.</p>
+   <table class="sctab"><tr><th>직원</th><th>조건</th><th>서명</th><th></th></tr>${st.map(([id,s])=>{const p=scPer(id)||{},g=p.ok&&scSigned(id),v=scVals(id);return `<tr><td>${esc(s.name||id)}</td><td>${!p.ok&&!(c.old||[]).includes(id)&&c.on?'<span class="meta">새 직원 · 기본 조건</span>':''}${p.ok?`✔ 확정 · 정률 ${esc(v.정률)}% · ${esc(v.갑비율)}:${esc(v.을비율)} · 보증금 ${esc(v.보증금)}원`:'<span class="meta">아직</span>'}</td><td>${g?'✔ '+esc(g.at.slice(0,10)):p.ok?'✖ 대기':'-'}</td><td><button type="button" class="sm" data-sced="${esc(id)}">조건 정하기</button>${g?` <button type="button" class="sm" data-scv="${esc(id)}">서명본 보기</button>`:''}</td></tr><tr class="scedr" data-scfor="${esc(id)}" hidden><td colspan="4"><div class="scedg">${SC_F.map(([k,l])=>`<label>${l}<input data-sck="${k}" value="${esc(v[k])}"></label>`).join('')}</div><div class="scrow"><button type="button" class="pri" data-scok="${esc(id)}">조건 확정(서명 받기)</button>${p.ok?`<button type="button" class="sm" data-scoff="${esc(id)}">확정 취소</button>`:''}</div></td></tr>`}).join('')}</table>
+   <details><summary>계약서 본문 편집 (지금 버전 ${c.ver||0})</summary><input id="sca-t" placeholder="제목" value="${esc(c.title||'')}"><textarea id="sca-b" rows="14">${esc(c.body||'')}</textarea>
+   <p class="meta">{{계약일}} {{시작일}} {{종료일}} {{사용료}} {{정률}} {{갑비율}} {{을비율}} {{인센티브}} {{최소레슨}} {{최소금액}} {{보증금}} 은 직원별 숫자로, {{을_주소}} {{을_성명}} {{을_연락처}} 는 직원이 직접 채워요.</p>
+   <div class="scrow"><label class="sm scup">📷 사진 붙이기<input type="file" accept="image/*" multiple id="sca-f" hidden></label><span class="meta" id="sca-n">${(c.imgs||[]).length}장</span><label><input type="checkbox" id="sca-nv"> 새 버전(모든 직원 다시 서명)</label><button type="button" class="pri" id="sca-s">본문 저장</button></div></details></div>`;
+  if(old)old.replaceWith(b);else main.prepend(b);let imgs=[...(c.imgs||[])];
+  const save=o=>put('settings','staffct',{...SC(),...o});
+  b.querySelector('#sca-on').onchange=e=>{if(e.target.checked&&!(c.body||'').trim()){e.target.checked=false;return toast('계약서 본문이 먼저 있어야 해요.')}save({on:e.target.checked,ver:c.ver||1,old:e.target.checked?(c.old&&c.old.length?c.old:st.map(([id])=>id)):c.old});toast(e.target.checked?'켰어요. 조건 확정한 직원부터 서명 화면이 떠요.':'껐어요.');setTimeout(()=>scAdm(true),200)};
+  b.querySelector('#sca-f').onchange=async e=>{for(const f of [...e.target.files]){try{toast('올리는 중…');const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const path=`staffct/${Date.now()}_${imgs.length}.jpg`;const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;imgs.push(path)}catch(er){toast('올리지 못했어요: '+((er&&er.message)||''))}}b.querySelector('#sca-n').textContent=imgs.length+'장 (저장을 눌러야 반영)'};
+  b.querySelector('#sca-s').onclick=()=>{const nv=b.querySelector('#sca-nv').checked||!c.ver;save({title:b.querySelector('#sca-t').value.trim()||'업무위탁계약서',body:b.querySelector('#sca-b').value,imgs,ver:nv?(c.ver||0)+1:c.ver,at:new Date().toISOString()});toast(nv?'새 버전으로 저장했어요. 확정된 직원은 다시 서명해야 해요.':'저장했어요.');setTimeout(()=>scAdm(true),200)};
+  b.addEventListener('click',e=>{const t=e.target;
+    const ed=t.closest('[data-sced]');if(ed){const r=b.querySelector(`[data-scfor="${CSS.escape(ed.dataset.sced)}"]`);if(r)r.hidden=!r.hidden;return}
+    const ok=t.closest('[data-scok]');if(ok){const id=ok.dataset.scok,r=b.querySelector(`[data-scfor="${CSS.escape(id)}"]`),v={};r.querySelectorAll('[data-sck]').forEach(i=>v[i.dataset.sck]=i.value.trim());const per={...(SC().per||{})},p0=per[id]||{};const ch=JSON.stringify(p0.v||{})!==JSON.stringify(v);per[id]={v,ok:true,rev:(p0.rev||0)+(p0.ok&&ch?1:0),at:new Date().toISOString()};save({per,ver:SC().ver||1});toast((S.staff[id]||{}).name+' 선생님 조건을 확정했어요.'+(SC().on?' 다음 접속 때 서명 화면이 떠요.':' 위에서 "켜기"를 체크하면 서명 화면이 떠요.'));setTimeout(()=>scAdm(true),200);return}
+    const off=t.closest('[data-scoff]');if(off){const per={...(SC().per||{})};per[off.dataset.scoff]={...(per[off.dataset.scoff]||{}),ok:false};save({per});setTimeout(()=>scAdm(true),200);return}
+    const vv=t.closest('[data-scv]');if(vv){const g=scSigned(vv.dataset.scv);if(!g)return;const m=document.createElement('div');m.className='scview';m.innerHTML=`<div class="scwrap"><div class="schead"><b>${esc(g.name)}</b> 서명본 · ${esc(g.at.replace('T',' ').slice(0,16))}</div><div class="scdoc"><h2 class="sctit">${esc(g.title)}</h2><div class="scbody">${esc(g.text)}</div></div>${Object.entries(g.sigs||{}).map(([n,u])=>`<div class="scsigw"><b>${n==='0'?'계약의 성격':'제'+esc(n)+'조'} 손 서명</b><img src="${esc(u)}" alt="조항 서명" style="height:70px"></div>`).join('')}<div class="scsigw"><b>최종 서명</b><img src="${esc(g.sig)}" alt="서명"></div><div class="scbtn"><button type="button" data-scpr>인쇄·PDF</button><button type="button" class="pri" data-scx>닫기</button></div></div>`;document.body.append(m);m.querySelector('[data-scx]').onclick=()=>m.remove();m.querySelector('[data-scpr]').onclick=()=>window.print()}})}
+setInterval(()=>{try{scAdm()}catch(e){}},1500);
+{const st=document.createElement('style');st.textContent=`#scgate,.scview{position:fixed;inset:0;z-index:2147483000;background:rgb(20 30 60/.55);overflow:auto;padding:44px 10px 20px}.scwrap{max-width:780px;margin:0 auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+.schead{font-size:15px;margin-bottom:10px}.scpv{background:#fff4e0;color:#b26a00;border-radius:6px;padding:1px 6px;font-size:12px}.scdoc{border:1px solid #dde3ee;border-radius:10px;padding:16px;max-height:50vh;overflow:auto;background:#fbfcff}.sctit{margin:0 0 10px;font-size:19px;text-align:center}.scbody{white-space:pre-wrap;font-size:14px;line-height:1.75}.scv{color:#1f4fd6;text-decoration:underline;font-size:inherit!important;font-weight:700}.scagree b{font-size:inherit!important;color:#e03131}.scblank{background:#fff4e0;color:#b26a00;border-radius:4px;padding:0 4px}.scimg img{width:100%;border:1px solid #e3e8f2;border-radius:6px;margin-top:8px}
+.scfill{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:12px 0;padding:10px;border:1px solid #e3e8f2;border-radius:10px}.scfill>b,.scfill>p{grid-column:1/-1;margin:0}.scfill label{display:flex;flex-direction:column;font-size:12.5px;gap:3px}
+.scagree{display:flex;gap:8px;align-items:center;margin:12px 0;font-weight:700}.scagree input{width:auto}.scsigw{border:1px dashed #9fb0cc;border-radius:10px;padding:8px}.scsigh{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}#sc-sig{width:100%;height:170px;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;border:1px solid #e3e8f2}.scsigw img{max-width:100%;height:120px;display:block}
+.scbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.scbtn button{font-size:15px;padding:9px 18px}.scnote{font-size:12px;color:#667;margin:8px 0 0}
+.scadm{border:1px solid #cfd8ea;border-radius:12px;padding:10px 14px;margin:0 0 12px;background:#fff}.scadm summary{cursor:pointer}.scon{background:#e6f6ee;color:#0b8f5a;border-radius:6px;padding:1px 6px;font-size:12px}.scoff{background:#eef2f8;color:#6b7a90;border-radius:6px;padding:1px 6px;font-size:12px}
+.scadmb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.scadmb textarea,.scadmb #sca-t{width:100%}.scrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scrow input[type=checkbox],.scfill input[type=checkbox]{width:auto}.scup{cursor:pointer;border:1px solid #cfd8ea;border-radius:8px;padding:4px 10px}.sctab{border-collapse:collapse;font-size:13px;width:100%}.sctab td,.sctab th{border-bottom:1px solid #eef1f6;padding:5px 8px;text-align:left}.scedg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:6px 0}.scedg label{display:flex;flex-direction:column;font-size:12px;gap:2px}
+@media print{body>*:not(.scview){display:none!important}.scview{position:static;background:#fff;padding:0}.scview .scbtn{display:none}.scview .scdoc{max-height:none;border:0}}`;document.head.append(st)}
+{const st=document.createElement('style');st.textContent=`.scsec{border:1px solid #e3e8f2;border-radius:10px;padding:12px;margin:8px 0;background:#fbfcff}.scsec.imp{border-color:#f0b4b4;background:#fffafa}.scsec.done{border-color:#9fd9bb;background:#f4fbf7}.scsecf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;border-top:1px dashed #dde3ee;padding-top:8px}.scsecf .scagree{margin:0}.scmini{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}.scmini canvas{width:240px;height:60px;border:1px solid #cfd8ea;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}.scprog{font-size:12.5px;color:#1f4fd6;margin-top:4px}#scgate .scfill{margin-top:0}`;document.head.append(st)}
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
