@@ -278,3 +278,6 @@ body.vmob .scsum{grid-template-columns:1fr 1fr}body.vmob .scsum .big{grid-column
 body.vmob .scchh{grid-template-columns:1fr;grid-template-areas:"nm" "fw" "q"}
 @media(max-width:1200px){.scchh{grid-template-columns:1fr;grid-template-areas:"nm" "fw" "q"}}
 .kwnew2{display:flex;gap:12px;align-items:flex-end;margin-top:8px}.kwnew2 .rg{flex:1}
+.kcsrc{color:#4e5968}.kcsrc.w{color:#e8590c;font-weight:600}
+.kctfw{display:flex;gap:6px;flex-wrap:wrap}.kcu button{font-size:12px;padding:5px 7px}.kcseg button:disabled{opacity:.35;cursor:not-allowed}
+.t2kc{height:auto!important;min-height:0!important}

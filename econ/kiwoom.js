@@ -175,8 +175,7 @@ function scHeld(S){const o=[];(S||[]).forEach(sc=>Object.entries(sc.held||{}).fo
 function scMarks(S,code){const mk=[];(S||[]).forEach(sc=>{(sc.hist||[]).filter(h=>h.code===code).forEach(h=>{if(h.bt)mk.push({t:h.bt,side:'buy'});mk.push({t:h.t,side:'sell'})});const h=(sc.held||{})[code];if(h)mk.push({t:h.t,side:'buy'})});return mk}
 async function scLoad(force){const s=scSelGet(),tf=localStorage.getItem('kw-sctf')||'d';if(!_scc.kc)return;if(!force&&_scc.code===s.code&&_scc.tf===tf&&Date.now()-_scc.at<(/^\d+$/.test(tf)?60000:600000))return;
   const keep=_scc.code===s.code&&_scc.tf===tf;_scc.code=s.code;_scc.tf=tf;_scc.at=Date.now();if(!keep)_scc.kc.loading(`${s.name} ${{d:'일봉',w:'주봉',m:'월봉'}[tf]||tf+'분봉'} 불러오는 중…`);
-  try{const x=await j('/chart?code='+s.code+'&tf='+tf);if(_scc.code!==s.code||_scc.tf!==tf)return;if(!x.ok){_scc.kc.error('차트를 못 불러왔어요: '+(x.err||''));return}
-    _scc.kc.set((x.rows||[]).map(r=>({t:r[0],o:r[1]||r[4],h:r[2]||r[4],l:r[3]||r[4],c:r[4],v:r[5]||0})),tf,keep)}catch(e){_scc.kc.error('맥북 연결 프로그램에서 차트를 못 받았어요')}}
+  const x=await chart(s.code,tf);if(_scc.code!==s.code||_scc.tf!==tf)return;if(x.err){_scc.kc.error('차트를 못 불러왔어요: '+x.err);return}_scc.kc.set(x.rows,tf,keep);_scc.kc.src(x.src,x.warn)}
 async function scHead(box,S){const s=scSelGet();let q=null;try{q=await j('/quote?code='+s.code)}catch(e){}if(scSelGet().code!==s.code)return;const hd=box.querySelector('#schd');if(!hd)return;
   const ch=q&&q.ch!=null?+q.ch:0,held=scHeld(S);if(q&&q.px&&_scc.kc&&_scc.tf==='d')_scc.kc.tick(q.px);
   hd.querySelector('.scnmw').innerHTML=`<b class="scnm">${E(s.name)}</b> <small>${E(s.code)}</small><div class="scpx ${ch>=0?'up':'dn'}">${q&&q.px?N(q.px):'-'}<small>원</small> <em>${ch>=0?'▲':'▼'} ${(ch>=0?'+':'')+ch.toFixed(2)}%</em></div>`;
@@ -199,9 +198,14 @@ async function scSum(el,S,st){if(!el)return;let a=_scc.acc;if(!a||Date.now()-a.a
    <div class="scsk"><span>주식 평가</span><b>${N(a.eval)}원</b><small class="${a.pl>=0?'up':'dn'}">손익 ${sg(a.pl)}원 (${(a.rt>=0?'+':'')+(+a.rt||0).toFixed(2)}%)</small></div>
    <div class="scsk"><span>자동 매매가 굴리는 돈</span><b>${N(pool)}원</b><small>떼어 둔 돈 🔒 ${N(saved)}원</small></div>
    <div class="scsk md ${md[2]}"><span>${E(md[0])}</span><b>${E(md[1])}</b>${TG(st)}</div>`;bindTG(el,()=>{const m=document.getElementById('m');m.innerHTML='';scPage(m)})}
+async function chart(code,tf){tf=tf||'d';const yk=[code+'.KS',code+'.KQ'].find(k=>window.ED&&ED.yo&&ED.yo[k]);let err='';
+  try{const r=await fetch(U+'/chart?code='+code+'&tf='+tf,{signal:AbortSignal.timeout(20000)});const x=await r.json();if(x.ok&&x.rows&&x.rows.length)return{src:'키움 실시간 자료',rows:x.rows.map(r=>({t:r[0],o:r[1]||r[4],h:r[2]||r[4],l:r[3]||r[4],c:r[4],v:r[5]||0}))};err=x.err||'자료 없음'}catch(e){err='맥북 연결 프로그램이 꺼져 있어요'}
+  if(/IP/.test(err))err='키움에 지금 맥북 인터넷 주소(IP)가 등록돼 있지 않아요';
+  if(yk&&!/^t|^\d/.test(tf)&&window.TRX){const R=TRX.srows(yk).map(r=>({t:r.t,o:r.o,h:r.h,l:r.l,c:r.c,v:r.v||0}));if(R.length)return{src:'하루 1번 받은 자료 (키움 연결 안 됨: '+err+')',rows:KC.agg(R,tf),warn:1}}
+  return{err:(/^t|^\d/.test(tf)?'틱·분봉은 키움 연결이 있어야 보여요 — ':'')+err}}
 let _ST=null;async function stocks(){if(_ST)return _ST;try{const x=await j('/stocks');if(x.ok){_ST=x.list;return _ST}}catch(e){}return null}
 async function goStock(code,name){let mk='KS';const L=await stocks();const f=L&&L.find(x=>x.code===code);if(f&&f.mk==='코스닥')mk='KQ';const s=code+'.'+mk;
   if(!(window.ED&&ED.yo&&ED.yo[s])){try{const x=await j('/chart?code='+code);if(x.ok&&x.rows.length){window.ED=window.ED||{};ED.yo=ED.yo||{};ED.yo[s]=x.rows.slice(-400);window.EC_YN=window.EC_YN||{};EC_YN[s]=[name||(f&&f.name)||code,(f&&f.up)||'']}}catch(e){}}
   try{localStorage.setItem('t2-ss',JSON.stringify(s))}catch(e){}if(location.hash.startsWith('#kstock'))window.TS&&TS.stock();else location.hash='#kstock'}
-window.KW={status,into,coin,bots,page,scPage,stocks,goStock};
+window.KW={chart,status,into,coin,bots,page,scPage,stocks,goStock};
 })();
