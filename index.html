@@ -1522,7 +1522,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산'],['knowhow','운동 노하우']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','나라 살림']]],
+ ['lab','연구·현황',[['reqlog','내 요청 기록'],['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','나라 살림']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -4079,7 +4079,7 @@ function bcpToPerm(P){const h=k=>!!P[k];
 function bcpOf(s){if(!s)return{};if(s.perm&&s.perm.p)return{...s.perm.p};const L=BCP_DEF[s.role]||BCP_DEF['강사'];const o={};BCP_ALL.forEach(k=>o[k]=L.includes(k));if(s.perm&&s.perm.acts){const a=s.perm.acts;if(a.allm!==undefined)o['다른 강사 담당 회원도 보기·관리']=a.allm;if(a.medit!==undefined)o['회원정보 수정']=a.medit;if(a.mdel!==undefined)o['회원삭제']=a.mdel;if(a.excel!==undefined)o['엑셀자료 다운로드']=a.excel}return o}
 const hasP=k=>{const r=role();if(r==='대표'||(mode==='db'&&isOwn&&!BM_PV()))return true;const s=me();return!!bcpOf(s)[k]};
 const ROUTE_P={paysetting:'임직원 급여설정',payroll:'임직원 정산',contracts:'전자계약서 조회',sales:'매출내역 조회',goodsales:'매출내역 조회',expense:'지출내역 조회',stlesson:'개인레슨 통계',stclass:'그룹수업 통계',dash:'경영 대시보드',consults:'OT/상담 관리',notice:'커뮤니티 관리',products:'이용권 관리 접근',resvpol:'예약정책 설정',staff:'임직원 관리 접근',goods:'일반상품 등록/수정',salescat:'판매분류 변경'};
-const OWNER_ONLY=['perm','history'];
+const OWNER_ONLY=['perm','history','reqlog'];
 let pmSel='';
 SHELL.perm=()=>`<div class="head"><div><h1>권한 관리</h1><div class="sub">임직원을 고르고 항목을 체크한 뒤 「변경 내용 적용」을 눌러요. 대표만 바꿀 수 있어요.</div></div><div class="seg"><button id="pm-reset">초기화</button>${window.BM_WEB?'<button id="pm-pw">비밀번호 설정</button>':''}<button class="pri" id="pm-apply">변경 내용 적용</button></div></div>
 <div class="pmwrap"><div class="panel pml"><input type="search" id="pm-q" placeholder="검색어 입력 (최소 2자 이상)"><div id="pm-list"></div></div><div class="panel pmr2" id="pm-body"></div></div>`;
@@ -5679,10 +5679,61 @@ const ownSkip=()=>{try{const f=FEAT();return IS_OWN()&&f.skipC!==false}catch(e){
 const featOn=(who,k)=>IS_OWN()||(who==='staff'&&k==='kh'?FEAT().staff.kh!==false:!!FEAT()[who==='staff'?'staff':'member'][k]);
 const FEAT_L=[['ml','다층 해석 · 다음 수업 범위'],['mx','다학제 가설 · 진료과 권고'],['cmap','센터 지도'],['kh','운동 노하우 · 선생님 레벨']];
 const ownOnly=()=>`<div class="lrempty"><b>대표 계정에서만 볼 수 있어요.</b><span>대표님이 공개를 켜면 직원도 볼 수 있어요.</span></div>`;
+/* ---- v6r: 내 요청 기록 (대표가 지시한 모든 요청 · 결과 표) — botlog reqlog(+reqlog_1..) + settings reqlog(대표 직접 추가·수정) ---- */
+const RL={rows:null,at:'',q:'',st:'all',pg:'all',sort:'at',dir:-1,open:null};
+const RL_ST={'해결':['#0b8f5a','#e6f6ee'],'수정함':['#0d7c8c','#e3f6f8'],'일부':['#b26a00','#fff4e0'],'진행 중':['#1f6bff','#eaf1ff'],'안 됨':['#d13438','#fdecec'],'답변':['#6b4fd8','#f0ecff']};
+const RL_COLS=[['at','날짜·시각'],['pg','프로그램'],['req','요청 원문'],['st','결과'],['did','무엇을 했는지'],['why','안 된 이유·남은 일'],['src','어디서']];
+async function rlLoad(force){if(RL.rows&&!force)return RL.rows;let rows=[];try{if(typeof SB!=='undefined'){const{data}=await SB.from('docs').select('id,data').eq('col','botlog').like('id','reqlog%');
+  (data||[]).sort((a,b)=>a.id<b.id?-1:1).forEach(d=>{const x=d.data||{};(x.rows||[]).forEach(r=>rows.push(r));if(x.at&&x.at>RL.at)RL.at=x.at})}}catch(e){}
+  const own=(S.settings||{}).reqlog||{};const ed=own.edit||{};rows=rows.map(r=>ed[r.id]?{...r,...ed[r.id],_ed:1}:r);(own.add||[]).forEach(r=>rows.push({...r,_mine:1}));
+  RL.rows=rows;return rows}
+const rlCSV=(R)=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return '\ufeff'+[RL_COLS.map(c=>q(c[1])).join(','),...R.map(r=>RL_COLS.map(c=>q(r[c[0]])).join(','))].join('\r\n')};
+function rlRows(){const q=RL.q.trim().toLowerCase();let R=(RL.rows||[]).filter(r=>(RL.st==='all'||r.st===RL.st)&&(RL.pg==='all'||r.pg===RL.pg)&&(!q||[r.req,r.did,r.why,r.src,r.at].join(' ').toLowerCase().includes(q)));
+  const k=RL.sort,d=RL.dir;return R.sort((a,b)=>String(a[k]||'').localeCompare(String(b[k]||''),'ko')*d||String(a.at).localeCompare(String(b.at))*d)}
+SHELL.reqlog=()=>`<div class="head"><div><h1>내 요청 기록</h1><div class="sub">대표님이 지금까지 지시한 모든 요청과 결과예요. 새 요청도 계속 쌓여요. (대표만 보여요)</div></div><div class="seg"><button type="button" id="rl-add">+ 직접 추가</button><button type="button" class="pri" id="rl-xl">엑셀 내려받기</button></div></div><div id="rl-body"><div class="lrempty">불러오는 중…</div></div>`;
+BIND.reqlog=()=>{$('#rl-xl').onclick=()=>{if(!IS_OWN())return;const R=rlRows();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rlCSV(R)],{type:'text/csv;charset=utf-8'}));a.download=`내요청기록_${today()}_${R.length}건.csv`;document.body.appendChild(a);a.click();a.remove();toast(`${R.length}건을 엑셀(CSV)로 내려받았어요.`)};
+  $('#rl-add').onclick=()=>rlEdit(null)};
+function rlEdit(r){if(!IS_OWN())return;const own=(S.settings||{}).reqlog||{add:[],edit:{}};const isNew=!r;r=r||{id:'m'+Date.now(),at:new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace('T',' '),pg:'CRM',src:'직접 추가',req:'',st:'진행 중',did:'',why:''};
+  const w=document.createElement('div');w.className='rlmask';w.innerHTML=`<form class="rlmodal"><h3>${isNew?'요청 직접 추가':'결과 고치기'}</h3>
+   <label>날짜·시각<input name="at" value="${esc(r.at)}"></label><label>프로그램<select name="pg">${['CRM','경제 프로그램','기타'].map(x=>`<option ${r.pg===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   <label>요청 원문<textarea name="req" rows="3">${esc(r.req)}</textarea></label><label>결과<select name="st">${Object.keys(RL_ST).map(x=>`<option ${r.st===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   <label>무엇을 했는지<textarea name="did" rows="3">${esc(r.did)}</textarea></label><label>안 된 이유·남은 일<textarea name="why" rows="2">${esc(r.why)}</textarea></label>
+   <div class="rlbtns">${!isNew&&r._mine?'<button type="button" data-x="del" class="dang">지우기</button>':''}<button type="button" data-x="no">취소</button><button class="pri">저장</button></div></form>`;
+  document.body.appendChild(w);const f=w.querySelector('form');w.onclick=e=>{if(e.target===w||e.target.dataset.x==='no')w.remove();if(e.target.dataset.x==='del'){put('settings','reqlog',{...own,add:(own.add||[]).filter(x=>x.id!==r.id)});w.remove();RL.rows=null;setTimeout(()=>RENDER.reqlog(),80)}};
+  f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));if(!v.req.trim())return toast('요청 원문을 적어 주세요.');
+    if(isNew||r._mine){const add=(own.add||[]).filter(x=>x.id!==r.id);add.push({...r,...v,src:r.src});put('settings','reqlog',{...own,add})}
+    else{put('settings','reqlog',{...own,edit:{...(own.edit||{}),[r.id]:{st:v.st,did:v.did,why:v.why,req:v.req,pg:v.pg}}})}
+    w.remove();RL.rows=null;toast('저장했어요.');setTimeout(()=>RENDER.reqlog(),80)}}
+RENDER.reqlog=async()=>{const b=document.getElementById('rl-body');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
+  await rlLoad();const A=RL.rows||[];if(!A.length){b.innerHTML='<div class="lrempty"><b>아직 기록이 없어요.</b><span>요청 기록을 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.</span></div>';return}
+  const R=rlRows(),cnt=(k,v)=>A.filter(x=>x[k]===v).length,ok=A.filter(x=>x.st==='해결'||x.st==='수정함'||x.st==='답변').length;
+  const pct=n=>Math.round(n/A.length*1000)/10;
+  b.innerHTML=`<div class="rlsum"><div class="rlbig"><b>${A.length}</b><span>전체 요청</span></div><div class="rlbig"><b style="color:#0b8f5a">${pct(ok)}%</b><span>해결·수정·답변</span></div>
+    ${Object.entries(RL_ST).map(([k,[c,bg]])=>`<button type="button" class="rlchip" data-rlst="${k}" aria-pressed="${RL.st===k}" style="--c:${c};--bg:${bg}"><b>${cnt('st',k)}</b>${k} <i>${pct(cnt('st',k))}%</i></button>`).join('')}
+    <button type="button" class="rlchip" data-rlst="all" aria-pressed="${RL.st==='all'}" style="--c:#1b2a44;--bg:#fff"><b>${A.length}</b>전체</button></div>
+   <div class="rlbar"><input id="rl-q" placeholder="검색: 요청·한 일·이유·날짜" value="${esc(RL.q)}"><select id="rl-pg"><option value="all">프로그램 전체</option>${['CRM','경제 프로그램','기타'].map(x=>`<option ${RL.pg===x?'selected':''}>${x} (${cnt('pg',x)})</option>`).join('')}</select>
+    <span class="rlcnt">${R.length}건 보는 중</span></div>
+   <div class="rlwrap"><table class="rltb"><thead><tr><th>#</th>${RL_COLS.map(([k,l])=>`<th data-rls="${k}" class="${RL.sort===k?'on':''}">${l}${RL.sort===k?(RL.dir>0?' ▲':' ▼'):''}</th>`).join('')}<th></th></tr></thead>
+   <tbody>${R.map((r,i)=>{const[c,bg]=RL_ST[r.st]||['#6b7a90','#eef2f8'];return `<tr><td class="n">${i+1}</td><td class="at">${esc(r.at)}</td><td><span class="rlpg p${r.pg==='CRM'?1:r.pg==='경제 프로그램'?2:3}">${esc(r.pg)}</span></td><td class="rq">${esc(r.req)}</td><td><span class="rlst" style="--c:${c};--bg:${bg}">${esc(r.st)}</span>${r._ed?'<i class="rled">고침</i>':''}</td><td class="dd">${esc(r.did)}</td><td class="dd">${esc(r.why||'')}</td><td class="src">${esc(r.src||'')}</td><td><button type="button" data-rle="${esc(r.id)}" title="결과 고치기">✎</button></td></tr>`}).join('')}</tbody></table></div>
+   <p class="note">자동 정리 마지막 갱신 ${esc(String(RL.at||'').slice(0,16).replace('T',' '))} · 욕설은 빼고 정리했어요 · 표 제목을 누르면 정렬돼요</p>`;
+  const q=$('#rl-q');q.oninput=()=>{RL.q=q.value;const p=q.selectionStart;RENDER.reqlog().then(()=>{const n=$('#rl-q');if(n){n.focus();n.setSelectionRange(p,p)}})};
+  $('#rl-pg').onchange=e=>{RL.pg=e.target.value.replace(/ \(\d+\)$/,'');RENDER.reqlog()};
+  b.querySelectorAll('[data-rlst]').forEach(x=>x.onclick=()=>{RL.st=RL.st===x.dataset.rlst?'all':x.dataset.rlst;RENDER.reqlog()});
+  b.querySelectorAll('[data-rls]').forEach(x=>x.onclick=()=>{const k=x.dataset.rls;if(RL.sort===k)RL.dir*=-1;else{RL.sort=k;RL.dir=k==='at'?-1:1}RENDER.reqlog()});
+  b.querySelectorAll('[data-rle]').forEach(x=>x.onclick=()=>rlEdit(A.find(r=>r.id===x.dataset.rle)))};
+(()=>{const s=document.createElement('style');s.textContent=`.rlsum{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0 12px}.rlbig{background:#fff;border:1px solid #e3e9f4;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;min-width:96px}.rlbig b{font-size:22px;color:#1f6bff}.rlbig span{font-size:12px;color:#6b7a90}
+.rlchip{border:1px solid var(--c);background:var(--bg);color:var(--c);border-radius:12px;padding:6px 12px;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer}.rlchip b{font-size:18px}.rlchip i{font-style:normal;font-size:11px;opacity:.8}.rlchip[aria-pressed=true]{box-shadow:0 0 0 2px var(--c) inset}
+.rlbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.rlbar input{flex:1;min-width:200px;padding:8px 10px;border:1px solid #cfd8e6;border-radius:8px}.rlbar select{padding:8px;border:1px solid #cfd8e6;border-radius:8px}.rlcnt{font-size:12px;color:#6b7a90}
+.rlwrap{overflow:auto;max-height:72vh;border:1px solid #e3e9f4;border-radius:10px;background:#fff}.rltb{border-collapse:collapse;width:100%;min-width:1100px;font-size:13px}.rltb th{position:sticky;top:0;background:#f3f6fb;color:#334;padding:8px;text-align:left;border-bottom:1px solid #dfe6f1;cursor:pointer;white-space:nowrap}.rltb th.on{color:#1f6bff}
+.rltb td{padding:7px 8px;border-bottom:1px solid #eef2f8;vertical-align:top}.rltb tr:hover td{background:#f8fbff}.rltb td.n{color:#9aa6b8;text-align:right}.rltb td.at{white-space:nowrap;color:#556}.rltb td.rq{min-width:280px;max-width:420px;white-space:pre-wrap}.rltb td.dd{min-width:200px;max-width:320px;color:#334}.rltb td.src{font-size:12px;color:#6b7a90;max-width:140px}
+.rlst{display:inline-block;padding:2px 8px;border-radius:10px;color:var(--c);background:var(--bg);font-weight:600;white-space:nowrap}.rled{display:block;font-size:10px;color:#9aa6b8;font-style:normal}.rlpg{padding:2px 7px;border-radius:8px;font-size:12px;white-space:nowrap}.rlpg.p1{background:#eaf1ff;color:#1f6bff}.rlpg.p2{background:#e6f6ee;color:#0b8f5a}.rlpg.p3{background:#eef2f8;color:#6b7a90}
+.rltb button{border:0;background:none;cursor:pointer;color:#6b7a90}.rlmask{position:fixed;inset:0;background:rgba(10,20,40,.35);display:flex;align-items:center;justify-content:center;z-index:9999}.rlmodal{background:#fff;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.rlmodal label{display:flex;flex-direction:column;font-size:12px;color:#556;gap:3px}.rlmodal input,.rlmodal textarea,.rlmodal select{padding:7px;border:1px solid #cfd8e6;border-radius:8px;font:inherit;font-size:14px}.rlbtns{display:flex;gap:8px;justify-content:flex-end}.rlbtns button{padding:8px 14px;border-radius:8px;border:1px solid #cfd8e6;background:#fff}.rlbtns .pri{background:#1f6bff;color:#fff;border-color:#1f6bff}.rlbtns .dang{color:#d13438;margin-right:auto}
+@media(max-width:760px){.rltb{min-width:900px;font-size:12px}}`;document.head.appendChild(s)})();
+
 /* ---- 요청 현황 ---- */
 const RQ_ST={done:['완료','#0b8f5a','#e6f6ee'],doing:['진행','#1f6bff','#eaf1ff'],hold:['보류·허락 필요','#b26a00','#fff4e0'],todo:['예정','#6b7a90','#eef2f8']};
 let rqF='all';
-SHELL.reqs=()=>`<div class="head"><div><h1>요청 현황</h1><div class="sub">대표님이 말한 요청을 묶어서 보여 줘요. 새로 만들 때마다 여기서 상태가 바뀌어요.</div></div></div><div id="rq-body"></div>`;
+SHELL.reqs=()=>`<div class="head"><div><h1>요청 현황</h1><div class="sub">대표님이 말한 요청을 묶어서 보여 줘요. 새로 만들 때마다 여기서 상태가 바뀌어요.</div></div><div class="seg"><a class="pri" href="#reqlog" style="padding:8px 12px;border-radius:8px;background:#1f6bff;color:#fff;text-decoration:none">📋 요청 하나하나 전체 표 보기</a></div></div><div id="rq-body"></div>`;
 BIND.reqs=()=>{};
 RENDER.reqs=()=>{const b=document.getElementById('rq-body');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}
   const L=((S.settings||{}).reqs||{}).list||[],cnt=k=>L.filter(x=>x.st===k).length,G={};L.forEach(x=>(G[x.g]=G[x.g]||[]).push(x));const tot=L.length||1;
