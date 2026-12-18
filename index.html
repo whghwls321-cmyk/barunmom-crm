@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797592317"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797592366"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -504,6 +504,11 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .gdask{display:flex;gap:8px;margin:8px 0}.gdask input{flex:1;font-size:15px}.gdres{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.gdr{border:1px solid var(--line);border-left:4px solid #0a4dff;border-radius:10px;padding:10px;background:var(--bg2)}.gdr ul{margin:6px 0 6px 18px;padding:0;font-size:13.5px;line-height:1.55}.gdr button{font-size:13px}
 .gdprog{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-size:13px}.gdprog .tutxp{flex:1;margin:0}
 .gdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.gdc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-size:22px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}.gdc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,40,90,.08);border-color:#0a4dff}.gdc b{font-size:14px}.gdc small{font-size:12px;color:var(--mut);white-space:normal;line-height:1.35}.gdc b{white-space:normal}.gdc.done{background:#f0faf4;border-color:#9fd8b6}.gdc.tour{background:#eef3ff;border-color:#b9ccff}
+#gm-tog{position:fixed;right:14px;bottom:14px;z-index:8000;font:inherit;font-size:13px;padding:9px 14px;border-radius:999px;border:2px solid #c9d3e3;background:#fff;color:#4d5262;box-shadow:0 6px 18px rgba(20,40,90,.15);cursor:pointer}#gm-tog.on{border-color:#0a4dff;color:#0a4dff}#gm-tog b{margin-left:2px}
+#gm-pan{position:fixed;right:14px;bottom:62px;z-index:8000;width:min(330px,calc(100vw - 28px));background:#fff;border:1px solid #d6deeb;border-radius:14px;box-shadow:0 14px 40px rgba(20,40,90,.2);padding:12px 14px;font-size:13.5px;animation:gmin .25s}@keyframes gmin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#gm-pan .gmx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:16px;color:#6b7486;cursor:pointer}#gm-pan .gmh{padding-right:20px;color:#4d5262}
+#gm-pan .gmflow{display:flex;align-items:center;gap:2px;margin:8px 0 2px;flex-wrap:wrap}#gm-pan .gmflow i{font-style:normal;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#eef2f8;opacity:.55;font-size:12px}#gm-pan .gmflow i.on{opacity:1;background:#e6f6ee}#gm-pan .gmflow i.cur{opacity:1;background:#0a4dff;box-shadow:0 0 0 3px #cfdcff,0 0 12px rgba(10,77,255,.5)}#gm-pan .gmflow u{text-decoration:none;color:#c2cbda;font-size:10px}
+#gm-pan .gmph{font-size:12px;color:#0a3fd1}#gm-pan .gmq{font-weight:800;margin:8px 0 6px}#gm-pan .gmo{display:flex;flex-direction:column;gap:6px}#gm-pan .gmo button{font:inherit;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid #b9ccff;background:#f3f6ff;color:#0a3fd1;font-weight:700;cursor:pointer}#gm-pan .gmo button:hover{background:#e3ebff}#gm-pan .gmo button.sub{background:#fff;border-color:#e3e8f0;color:#4d5262;font-weight:600}
 .lrempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:2px dashed #dde5f2;border-radius:16px;color:#6b7587}.lrempty b{color:#1d2433;font-size:16px}.lrempty.sm{padding:14px}
 .lrtblw{overflow-x:auto}
 .lrtbl{width:100%;border-collapse:separate;border-spacing:0}.lrtbl th{font-size:12px;color:#6b7587;text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf3;background:#fafbfe;position:sticky;top:0}
@@ -7446,8 +7451,39 @@ function gdHub(){const T=GD_TOPICS(),rec=tutRec(),dn=T.filter(x=>rec.done[x.k]).
   $('#gd-go').onclick=go;$('#gd-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};let t;$('#gd-q').oninput=()=>{clearTimeout(t);t=setTimeout(go,300)}}
 (function tutBtn(){const b=document.getElementById('tb-brief');if(b&&!document.getElementById('tb-tut')){b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-tut" title="주제별 가이드와 궁금한 거 물어보기">📚 가이드</button><span class="sep">|</span>');document.getElementById('tb-tut').onclick=gdHub}})();
 /* 직원(대표 미리보기 포함)으로 로그인할 때마다 기본 가이드 자동: 최대 7번, "그만 보기" 누르면 끝 */
+/* ===== 가이드 켜기/끄기(모든 화면) + 켜져 있으면 화면을 옮길 때마다 "다음에 뭐 하고 싶으세요?" ===== */
+const GM_K=()=>'bm-gmode-'+(meId||'x');
+const gmOn=()=>{let v=null;try{v=localStorage.getItem(GM_K())}catch(e){}return v===null?!IS_OWN():v==='1'};
+const GM_R={home:{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전체 흐름'],['resv','📅 예약 잡기'],['lrec','📝 레슨 기록 쓰기']]},
+ leads:{ph:'lead',o:[['lead','💬 잠재고객 연락·상담 녹음'],['tour','🧭 다음 단계(설문→상담→결제) 이어 보기']]},
+ consults:{ph:'cs',o:[['lead','🎙 첫 방문 상담 녹음하기']]},
+ members:{ph:'sell',o:[['member','👤 회원 찾기·회원 상세'],['receipt','🧾 결제·영수증 사진'],['hold','⏸ 홀딩 신청']]},
+ mcare:{ph:'re',o:[['member','🔁 만료 임박 회원 연락·재등록'],['receipt','🧾 재등록 결제·영수증']]},
+ holdbox:{ph:'',o:[['hold','⏸ 홀딩 신청·승인']]},
+ sched:{ph:'resv',o:[['resv','📅 예약 잡기'],['repeat','🔁 반복 예약·일정 옮기기'],['attend','✅ 출석·결석 바꾸기'],['lrec','📝 레슨 기록 쓰기']]},
+ bookings:{ph:'resv',o:[['resv','📅 예약 잡기'],['attend','✅ 출석·결석']]},
+ contracts:{ph:'sell',o:[['contract','✍️ 전자계약서 받기']]},
+ passes:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},sales:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},
+ staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 내 급여 명세서 보기']]},
+ knowhow:{ph:'',o:[['kh','🌈 노하우 공유하고 레벨 올리기']]}};
+function gmDraw(){let t=document.getElementById('gm-tog');const app=typeof ready!=='undefined'&&ready&&!document.getElementById('sbg')&&!document.getElementById('scgate');
+  if(!app){if(t)t.remove();const p=document.getElementById('gm-pan');if(p)p.remove();return}
+  if(!t){t=document.createElement('button');t.type='button';t.id='gm-tog';document.body.appendChild(t);t.onclick=()=>{const on=!gmOn();try{localStorage.setItem(GM_K(),on?'1':'0')}catch(e){}gmDraw();if(on)gmPanel(true);else{const p=document.getElementById('gm-pan');if(p)p.remove();if(window.BMG&&BMG.on)BMG.stop()}toast(on?'가이드를 켰어요. 화면을 옮길 때마다 다음 할 일을 골라 드려요.':'가이드를 껐어요. 언제든 다시 켤 수 있어요.')}}
+  const on=gmOn();t.className=on?'on':'';t.innerHTML=`🧭 가이드 <b>${on?'켜짐':'꺼짐'}</b>`;t.title=on?'누르면 가이드를 꺼요':'누르면 가이드를 켜요'}
+function gmPanel(force){const old=document.getElementById('gm-pan');if(old)old.remove();if(!gmOn()||(window.BMG&&BMG.on))return;
+  const r=location.hash.slice(1)||'home',d=GM_R[r]||{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전체 흐름']]};const T=GD_TOPICS();
+  const opts=d.o.filter(([k])=>k==='tour'||T.some(x=>x.k===k));const ci=GD_FLOW.findIndex(f=>f[0]===d.ph);
+  const nm=(()=>{for(const m of MENU)for(const[k,l]of m[2])if(k===r)return l;return '홈'})();
+  const p=document.createElement('div');p.id='gm-pan';
+  p.innerHTML=`<button type="button" class="gmx" data-gm="x" aria-label="닫기">✕</button><div class="gmh">📍 지금 화면: <b>${esc(nm)}</b></div>
+   ${ci>=0?`<div class="gmflow">${GD_FLOW.map((f,k)=>`<i class="${k<ci?'on':k===ci?'cur':''}" title="${f[2]}">${f[1]}</i>`).join('<u>›</u>')}</div><div class="gmph">고객 여정 <b>${ci+1}단계 · ${GD_FLOW[ci][2]}</b></div>`:''}
+   <div class="gmq">다음에 뭐 하고 싶으세요?</div><div class="gmo">${opts.map(([k,l])=>`<button type="button" data-gm="${k}">${l}</button>`).join('')}<button type="button" data-gm="hub" class="sub">📚 다른 주제 고르기 · 물어보기</button></div>`;
+  document.body.appendChild(p);
+  p.onclick=e=>{const b=e.target.closest('[data-gm]');if(!b)return;const a=b.dataset.gm;p.remove();if(a==='x')return;if(a==='hub')return gdHub();if(a==='tour'){let i=0;if(d.ph){const L=GD_TOUR();i=Math.max(0,L.findIndex(x=>x.ph===d.ph))}return tutStart('',i)}tutStart(a)}}
+addEventListener('hashchange',()=>setTimeout(()=>{gmDraw();if(!document.querySelector('#modal.on'))gmPanel()},400));
+setInterval(gmDraw,1500);
 let tutT0=0;/* 순서: 가입 → 대표 수락 → 직원 계약서 서명 → 가이드. 계약서 서명 전이면 window.BM_STAFF_CT_PENDING()이 true를 돌려주면 기다림 */
-setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||document.querySelector('#modal.on'))return;if(!tutT0){tutT0=Date.now();return}if(Date.now()-tutT0<6000)return;try{if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return}catch(e){}if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
+setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||!gmOn()||document.querySelector('#modal.on'))return;if(!tutT0){tutT0=Date.now();return}if(Date.now()-tutT0<6000)return;try{if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return}catch(e){}if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
   const sk='bm-tutss-'+meId;try{if(sessionStorage.getItem(sk))return}catch(e){}
   const r=tutRec();try{sessionStorage.setItem(sk,'1')}catch(e){}if(r.stop||r.n>=TUT_MAX)return;tutSave({n:r.n+1});tutStart()},2000);
 const okR=k=>k==='knowhow'?featOn('staff','kh'):(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
