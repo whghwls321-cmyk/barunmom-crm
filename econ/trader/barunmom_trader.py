@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "math-1"
+VER = "math-2"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -1729,6 +1729,9 @@ def hf_tick(c, sc):
     for k, v in (("held", {}), ("hist", []), ("cool", {}), ("ev", [])):
         sc.setdefault(k, v)
     sc.setdefault("pool", float(sc.get("budget", 0)))
+    if c.get("live") and (sc.get("practice_only") or str(sc.get("id", "")).startswith(("math-", "lab-"))):
+        sc["last"] = {"t": now().isoformat(), "st": "wait", "why": "연습 전용 규칙이라 실전에서는 안 돌아요 (📝 연습으로 바꾸면 다시 돌아요)"}
+        return 5.0
     us = sc_us(sc)
     if (us and not us_open(bool(sc.get("ext", 1)))) or (not us and not market_open()):
         sc["last"] = {"t": t.isoformat(), "st": "wait", "open_at": next_open(us, bool(sc.get("ext", 1))) if us else next_open(False),
@@ -2077,7 +2080,7 @@ def math_run(c, mk="us"):
             ss = sc_load()
             old = next((s for s in ss if s.get("id") == "math-best"), None)
             new = {"id": "math-best", "name": "📐 수학 1등 · %s %d분" % (M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
-                   "maxn": 0, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
+                   "maxn": 0, "practice_only": True, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
                    "budget": 1000000, "cond": {"mk": mk}}
             if old:
                 if not old.get("held"):
