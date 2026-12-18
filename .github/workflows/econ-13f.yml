@@ -1,0 +1,21 @@
+name: 큰손(13F) 자료 갱신
+on:
+  schedule:
+    - cron: '30 21 * * *'   # 매일 오전 6시 30분(한국 시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python econ/tools/update_13f.py
+      - run: |
+          git config user.name "econ-data-bot"
+          git config user.email "econ-data-bot@users.noreply.github.com"
+          git add econ/whales-data.js
+          git diff --cached --quiet || (git commit -m "큰손 13F 자동 갱신 $(date -u +%F)" && (git push || (git pull --no-edit --no-rebase && git push)))

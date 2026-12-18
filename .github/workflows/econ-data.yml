@@ -13,8 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: python econ/tools/update.py
-      - run: python econ/tools/update_13f.py
-        continue-on-error: true
+        timeout-minutes: 40
       - run: |
           git config user.name "econ-data-bot"
           git config user.email "econ-data-bot@users.noreply.github.com"
