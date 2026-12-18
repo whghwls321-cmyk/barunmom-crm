@@ -95,14 +95,18 @@ async function page(m){m=m||document.getElementById('m');const tok=(page.k=(page
   clearTimeout(page._t);page._t=setTimeout(()=>{if(document.body.contains(W)&&location.hash.startsWith('#kiwoom'))page(m)},20000)}
 /* ---------- 조건 검색기 + 실시간 손익 창 ---------- */
 const SCD={name:'내 검색기',mk:'all',pmin:5000,pmax:50000,capmin:1000,capmax:0,chmin:1,chmax:8,vmin:100000,noWarn:true,etf:false,q:''};
-const SCB={budget:1000000,maxn:5,per:0,tp:3,sl:3,save_pct:30,cool_min:30,scan_min:3};
+const SCB={budget:1000000,maxn:5,per:0,tp:3,sl:3,save_pct:30,cool_min:30,scan_min:3,risk_pct:0,day_loss:0,day_goal:0,day_max:0,be_pct:0,wick:0};
+const KJ={maxn:3,per:0,tp:6,sl:3,save_pct:50,cool_min:60,risk_pct:1,day_loss:10,day_goal:3,day_max:3,be_pct:2,wick:15};
 function scGet(){try{return Object.assign({},SCD,SCB,JSON.parse(localStorage.getItem('kw-scf')||'{}'))}catch(e){return Object.assign({},SCD,SCB)}}
 const KO=v=>{v=+v;const a=Math.abs(v);return a>=1e8?(v/1e8).toFixed(a>=1e9?0:1).replace(/\.0$/,'')+'억':a>=1e4?(v/1e4).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'만':(+v.toFixed(2)).toLocaleString('ko-KR')};
 const nice=v=>{if(v<=0)return v;const e=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/e)*e};
 const RG={p:{lab:'주가',unit:'원',lo:100,hi:1e6,log:1,a:'pmin',b:'pmax'},cap:{lab:'시가총액',unit:'억 원',lo:10,hi:1e6,log:1,a:'capmin',b:'capmax'},ch:{lab:'오늘 등락률 (어제보다)',unit:'%',lo:-30,hi:30,st:0.5,a:'chmin',b:'chmax'},
   vmin:{lab:'오늘 거래량 최소',unit:'주',lo:1e3,hi:5e7,log:1,one:1,none:'lo'},budget:{lab:'처음 넣을 돈',unit:'원',lo:1e5,hi:1e9,log:1,one:1},maxn:{lab:'동시에 들고 있을 종목 수',unit:'개',lo:1,hi:20,st:1,one:1},
   per:{lab:'한 종목에 쓸 돈',unit:'원',lo:1e4,hi:1e8,log:1,one:1,none:'lo',nonetxt:'자동 (돈 ÷ 종목 수)'},tp:{lab:'이만큼 오르면 팔기 (익절)',unit:'%',lo:0.5,hi:30,st:0.5,one:1},sl:{lab:'이만큼 내리면 팔기 (손절)',unit:'%',lo:0,hi:30,st:0.5,one:1,none:'lo',nonetxt:'손절 안 함'},
-  save_pct:{lab:'이익 중 따로 떼어 둘 몫 🔒',unit:'%',lo:0,hi:100,st:5,one:1},cool_min:{lab:'판 종목 다시 사기까지',unit:'분',lo:0,hi:240,st:5,one:1},papamt:{lab:'',unit:'원',lo:1e6,hi:1e10,log:1,one:1},botkrw:{lab:'한 번에 살 돈',unit:'원',lo:1e4,hi:1e8,log:1,one:1},scan_min:{lab:'검색 간격',unit:'분',lo:1,hi:30,st:1,one:1}};
+  save_pct:{lab:'이익 중 따로 떼어 둘 몫 🔒',unit:'%',lo:0,hi:100,st:5,one:1},cool_min:{lab:'판 종목 다시 사기까지',unit:'분',lo:0,hi:240,st:5,one:1},papamt:{lab:'',unit:'원',lo:1e6,hi:1e10,log:1,one:1},botkrw:{lab:'한 번에 살 돈',unit:'원',lo:1e4,hi:1e8,log:1,one:1},scan_min:{lab:'검색 간격',unit:'분',lo:1,hi:30,st:1,one:1},
+  risk_pct:{lab:'한 번에 잃어도 되는 돈 (계좌의 %)',unit:'%',lo:0,hi:5,st:0.25,one:1,none:'lo',nonetxt:'안 씀 (한 종목 돈 그대로)'},day_loss:{lab:'하루 손실 한도 (넘으면 그날 그만)',unit:'%',lo:0,hi:30,st:1,one:1,none:'lo',nonetxt:'안 씀'},
+  day_goal:{lab:'하루 목표 이익 (넘으면 그날 그만)',unit:'%',lo:0,hi:20,st:0.5,one:1,none:'lo',nonetxt:'안 씀'},day_max:{lab:'하루 최대 사는 횟수',unit:'번',lo:0,hi:20,st:1,one:1,none:'lo',nonetxt:'제한 없음'},
+  be_pct:{lab:'이만큼 오르면 손절을 본전으로 (이익 잠금)',unit:'%',lo:0,hi:10,st:0.5,one:1,none:'lo',nonetxt:'안 씀'},wick:{lab:'살 때 윗꼬리 최대 (꼬리 긴 가짜 돌파 거르기)',unit:'%',lo:0,hi:50,st:5,one:1,none:'lo',nonetxt:'안 거름'}};
 const R1=1000,toT=(g,v)=>g.log?(v<=0?0:Math.round(Math.log(v/g.lo)/Math.log(g.hi/g.lo)*R1)):Math.round((v-g.lo)/(g.hi-g.lo)*R1),toV=(g,t)=>{t=+t;const v=g.log?g.lo*Math.pow(g.hi/g.lo,t/R1):g.lo+(g.hi-g.lo)*t/R1;return g.log?nice(v):Math.round(v/(g.st||1))*(g.st||1)};
 function rgHtml(k,F){const g=RG[k];if(g.one){const v=+F[k]||0,none=g.none==='lo'&&!v;return`<div class="rg" data-rg="${k}"><div class="rgh"><span>${g.lab}</span><b data-rv>${none?(g.nonetxt||'제한 없음'):KO(v)+g.unit}</b></div><div class="rgt one"><input type="range" min="0" max="${R1}" value="${none?0:Math.max(0,Math.min(R1,toT(g,v)))}" data-r1></div></div>`}
   const va=F[g.a],vb=F[g.b],ta=va==null||va===''||(va===0&&k!=='ch')?0:Math.max(0,toT(g,va)),tb=vb==null||vb===''||(vb===0&&k!=='ch')?R1:Math.min(R1,toT(g,vb));
@@ -148,7 +152,7 @@ async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(
      <div class="scchips"><span>업종</span>${['','반도체','전기전자','제약','바이오','금융','자동차','화학','건설','IT 서비스','운송','기계','유통','음식료','철강','게임','2차전지'].map(q=>`<button data-q="${q}" class="${(F.q||'')===q?'on':''}">${q||'전체'}</button>`).join('')}</div>
      <div class="scchips"><button data-tg="noWarn" class="${F.noWarn?'on':''}">✓ 투자 경고·관리·정지 종목 빼기</button><button data-tg="etf" class="${F.etf?'on':''}">ETF·ETN도 포함</button></div>
      <div class="scbar"><button class="kwbuy" id="scgo">🔎 지금 검색</button><span id="scn" class="kwf"></span></div><div id="scres"></div></section>
-    <section class="t2card"><h3>② 사고팔기 규칙 <small class="kwf">자동 매수·매도</small></h3><div class="rgs">${['budget','maxn','per','tp','sl','save_pct','cool_min','scan_min'].map(k=>rgHtml(k,F)).join('')}</div>
+    <section class="t2card"><h3>② 사고팔기 규칙 <small class="kwf">자동 매수·매도</small></h3><div class="rgs">${['budget','maxn','per','tp','sl','save_pct','cool_min','scan_min','risk_pct','day_loss','day_goal','day_max','be_pct','wick'].map(k=>rgHtml(k,F)).join('')}</div>
      <div class="scbar"><button class="kwbuy" id="scadd">+ 이 조건으로 검색기 만들기</button><span class="kwf">만든 뒤 ▶ 실행을 눌러야 돌아가요. 수수료·세금(약 0.2%)은 계산에 안 넣었어요.</span></div></section>
     <section class="t2card"><h3>③ 내 자동 매매 <small class="kwf">▶ 실행 / ■ 멈추기</small></h3><div id="sclist"></div></section>
     <section class="t2card"><h3>④ 한 종목 전략 자동 매매 <small class="kwf">위 차트에 띄운 종목으로 만들어요</small></h3><div class="scseg" id="scsk">${Object.entries(SKN).filter(([k])=>k!=='vb').map(([k,n])=>`<button data-sk2="${k}" class="${(localStorage.getItem('kw-sk')||'ma')===k?'on':''}">${n}</button>`).join('')}</div><div id="scbots"></div></section>`;
@@ -166,12 +170,13 @@ async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(
       try{await j('/screeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}scPage(m)}}
   if(first){const Q=m.querySelector('#scquick'),F2=scGet(),QK=['budget','maxn','per','tp','sl','save_pct'];
     Q.innerHTML=`<div class="kwh"><h3 style="margin:0">⚡ 바로 정하는 매매 규칙 <small class="kwf">${st.cfg_live?'🔴 실전: 진짜 돈':'📝 연습: 가상 돈'}으로 돌아가요 · 아래 ①②와 같은 값</small></h3></div><div class="rgs q">${QK.map(k=>rgHtml(k,F2)).join('')}</div>
-     <div class="scbar"><button class="kwbuy go" id="scqgo">▶ 이 규칙으로 자동 매매 시작</button><span class="kwf" id="scqmsg">조건(어떤 종목을 살지)은 아래 ①에서 정해요. 지금: ${E(F2.name||'')}</span></div>`;
+     <div class="scbar"><button class="kwbuy go" id="scqgo">▶ 이 규칙으로 자동 매매 시작</button><button class="kwsm" id="scqkj" title="유튜브 김직선 트레이더 영상에서 뽑은 규칙: 손절 3%·목표 6%(2배), 1회 위험 1%, 하루 손실 10%·목표 3%면 그만, 하루 3번, 손절 뒤 60분 쉬기, 이익 50% 떼어 두기, +2%면 본전 잠금, 윗꼬리 15% 넘는 돌파는 안 삼, 물타기 안 함">📺 김직선 규칙 한 번에 넣기</button><span class="kwf" id="scqmsg">조건(어떤 종목을 살지)은 아래 ①에서 정해요. 지금: ${E(F2.name||'')}</span></div>`;
     const sync=()=>{QK.forEach(k=>{const a=Q.querySelector(`[data-rg="${k}"] [data-r1]`),b=L.querySelector(`[data-rg="${k}"] [data-r1]`);if(a&&b)b.value=a.value});rgRead(Q,{});L.oninput&&L.oninput()};Q.oninput=sync;rgRead(Q,{});
     Q.querySelector('#scqgo').onclick=async()=>{sync();const o=scGet(),cond={};Object.keys(SCD).forEach(k=>cond[k]=o[k]);const body={name:o.name||'자동 매매',cond,on:true};Object.keys(SCB).forEach(k=>body[k]=o[k]);
       if(st.cfg_live&&!confirm('실전입니다. 진짜 돈으로 이 규칙대로 자동 매매를 시작할까요?'))return;const g=Q.querySelector('#scqgo');g.disabled=true;g.textContent='시작하는 중…';
       try{const x=await j('/screeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});Q.querySelector('#scqmsg').textContent=x.ok===false?'못 만들었어요: '+x.err:'시작했어요 — 아래 ③ 내 자동 매매에서 ■ 멈추기로 끌 수 있어요'}catch(e){Q.querySelector('#scqmsg').textContent='맥북 연결 프로그램과 연결이 끊겼어요'}
       g.disabled=false;g.textContent='▶ 이 규칙으로 자동 매매 시작';scPage(m)};
+    Q.querySelector('#scqkj').onclick=()=>{let f={};try{f=JSON.parse(localStorage.getItem('kw-scf')||'{}')}catch(e){}Object.assign(f,KJ);localStorage.setItem('kw-scf',JSON.stringify(f));L.innerHTML='';m.innerHTML='';scPage(m);setTimeout(()=>{const x=document.querySelector('#scqmsg');if(x)x.textContent='김직선 규칙을 넣었어요: 손절 3%·목표 6%·1회 위험 1%·하루 손실 10%/목표 3%·하루 3번·쉬기 60분·이익 50% 떼기·+2% 본전 잠금·윗꼬리 15% 거르기. ▶ 시작을 누르면 돌아가요.'},400)};
     L.addEventListener('input',()=>{QK.forEach(k=>{const a=Q.querySelector(`[data-rg="${k}"] [data-r1]`),b=L.querySelector(`[data-rg="${k}"] [data-r1]`);if(a&&b)a.value=b.value});rgRead(Q,{})})}
   L.querySelector('#sclist').innerHTML=S.length?S.map(scRow).join(''):'<div class="t2empty">아직 만든 검색기가 없어요</div>';if(first)scBots(L);bindTG(L,()=>{L.innerHTML='';m.innerHTML='';scPage(m)});
   L.querySelectorAll('[data-sc]').forEach(b=>b.onclick=async()=>{const on=b.dataset.on==='1',sc=S.find(x=>x.id===b.dataset.sc);if(on&&st.live&&!confirm(`${sc.name}을 실전으로 실행할까요?\n조건에 맞으면 진짜 돈으로 키움에 주문이 나가요.`))return;b.disabled=true;

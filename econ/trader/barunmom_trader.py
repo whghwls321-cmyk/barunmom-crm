@@ -1033,7 +1033,15 @@ def sc_tick(c, sc):
             continue
         h["now"] = px
         why = None
-        if tp and px >= h["px"] * (1 + tp / 100):
+        be = float(sc.get("be_pct") or 0)
+        if be:
+            h["peak"] = max(h.get("peak", h["px"]), px)
+            if h["peak"] >= h["px"] * (1 + be / 100):
+                st = max(h["px"] * 1.0005, h["peak"] * (1 - (sl or be) / 100))
+                h["stop"] = max(h.get("stop", 0), st)
+        if h.get("stop") and px <= h["stop"]:
+            why = "이익 잠금 %.2f%%" % ((px / h["px"] - 1) * 100)
+        elif tp and px >= h["px"] * (1 + tp / 100):
             why = "익절 +%.2f%%" % ((px / h["px"] - 1) * 100)
         elif sl and px <= h["px"] * (1 - sl / 100):
             why = "손절 %.2f%%" % ((px / h["px"] - 1) * 100)
@@ -1058,7 +1066,20 @@ def sc_tick(c, sc):
         msgs.append("%s %s · %s원 · 떼어 둠 %s원" % (h.get("name", code), why, format(round(pl), "+,"), format(round(keep), ",")))
     maxn = int(sc.get("maxn") or 5)
     every = float(sc.get("scan_min", 3)) * 60
-    if len(sc["held"]) < maxn and time.time() - sc.get("_scan", 0) >= every:
+    today = t.strftime("%Y-%m-%d")
+    dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
+    dn = sum(1 for x in sc["hist"] if str(x.get("bt") or "").startswith(today)) + sum(1 for h in sc["held"].values() if str(h.get("t", "")).startswith(today))
+    base = float(sc.get("budget") or 0) or 1
+    stop_why = None
+    if float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
+        stop_why = "하루 손실 한도 %s%% 닿음 → 오늘은 새로 안 삼" % sc["day_loss"]
+    elif float(sc.get("day_goal") or 0) and dpl >= base * float(sc["day_goal"]) / 100:
+        stop_why = "하루 목표 %s%% 달성 → 오늘은 새로 안 삼" % sc["day_goal"]
+    elif int(sc.get("day_max") or 0) and dn >= int(sc["day_max"]):
+        stop_why = "오늘 %d번 샀음 (하루 최대) → 새로 안 삼" % dn
+    if stop_why:
+        msgs.append(stop_why)
+    if not stop_why and len(sc["held"]) < maxn and time.time() - sc.get("_scan", 0) >= every:
         sc["_scan"] = time.time()
         found, total = screen(c, sc.get("cond", {}), live=True, limit=30)
         sc["found"] = [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch")} for x in found[:30]]
@@ -1069,8 +1090,20 @@ def sc_tick(c, sc):
             if code in sc["held"] or sc["cool"].get(code, 0) > time.time():
                 continue
             per = float(sc.get("per") or 0) or sc["pool"] / max(1, maxn - len(sc["held"]))
+            rk = float(sc.get("risk_pct") or 0)
+            if rk and sl:
+                per = min(per, (sc["pool"] + sc.get("saved", 0) + sum(h["cost"] for h in sc["held"].values())) * rk / sl)
             per = min(per, sc["pool"])
             px = x["px"] or kw_quote(c, code)["px"]
+            wk = float(sc.get("wick") or 0)
+            if wk:
+                try:
+                    q = kw_quote(c, code)
+                    rg = (q.get("h") or 0) - (q.get("l") or 0)
+                    if rg > 0 and ((q["h"] - q["px"]) / rg * 100 > wk or q["px"] < (q.get("o") or 0)):
+                        continue
+                except Exception:
+                    pass
             qty = int(per // px) if px else 0
             if qty < 1:
                 continue
