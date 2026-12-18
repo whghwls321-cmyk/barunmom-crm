@@ -255,7 +255,12 @@ function mount(el,opt){opt=opt||{};
       [b?b.pb.length<=1:null,'④ 지금 몇 번째 눌림인가',b?(b.pb.length===0?'아직 눌림 없음 (돌파 직후)':`${b.pb.length}차 눌림${b.pb.length===1?' = 승률 높은 자리':b.pb.length===2?' = 조심':' = 패스, 다음 돌파 기다리기'}`):'돌파가 없어 해당 없음'],
       [zl?zl.clean:null,'⑤ 방향 바꾼 캔들이 깔끔히 마감했나',zl?`${R[zl.i].t.slice(0,10)} ${zl.up?'올림':'내림'} 전환 · ${zl.clean?'반대 꼬리 없음 → 비중 그대로':'반대 꼬리 있음 → 비중 줄이기'}`:'없음']];
     const ok=it.filter(x=>x[0]===true).length,html=`<div class="kcck-h"><b>김직선 5가지 점검</b> <span class="${ok>=4?'g':ok>=2?'m':'b'}">${ok}/5 통과</span><small>매매 전 체크리스트 · 사라는 추천 아님</small></div><div class="kcck-l">${it.map(([v,t,d])=>`<div class="${v===true?'g':v===false?'b':'n'}"><i>${v===true?'✓':v===false?'✕':'–'}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
-    if(box.innerHTML!==html)box.innerHTML=html}
+    const k=n-1,r=R[k],bd=Math.abs(r.c-r.o),m22=sma(R.map(x=>x.c),22),m120=I.ma[120],m20=I.ma[20];let pl=[];for(let i=Math.max(2,n-62);i<n-2;i++){if(R[i].l<=R[i-1].l&&R[i].l<=R[i-2].l&&R[i].l<=R[i+1].l&&R[i].l<=R[i+2].l)pl.push(i)}
+    let tl=null;if(pl.length>=2){const a=pl[pl.length-2],b2=pl[pl.length-1];if(b2!==a)tl=R[a].l+(R[b2].l-R[a].l)*(k-a)/(b2-a)}
+    const touch=[k,k-1,k-2].some(i=>i>=0&&I.bbl[i]!=null&&I.wbl[i]!=null&&R[i].l<=Math.min(I.bbl[i],I.wbl[i]));
+    const s7=[[r.c>=r.o,'봉 색이 양봉 (매수 쪽만)'],[m22[k]!=null&&m120[k]!=null?m22[k]>m120[k]:null,'22이평 > 120이평 (정배열)'],[m120[k]!=null?r.c>m120[k]:null,'가격이 120이평 위'],[m20[k]!=null&&m20[k-1]!=null?m20[k]>=m20[k-1]:null,'20이평이 오르는 중'],[tl!=null?r.c>tl:null,'자동 지지 추세선 위'+(tl!=null?` (${N(tl)})`:'')],[Math.min(r.o,r.c)-r.l>=Math.max(bd,1e-9)*2,'아래꼬리 ≥ 몸통 2배'],[touch,'최근 3봉 안에 두 볼린저 아래 띠 동시 터치']];
+    const sc7=s7.filter(x=>x[0]===true).length,h7=`<div class="kcck-h" style="margin-top:10px"><b>진입 전 7가지 점검 (매수 쪽)</b> <span class="${sc7>=5?'g':sc7>=3?'m':'b'}">${sc7}/7 · ${Math.round(sc7/7*100)}%</span><small>5개(70%) 이상일 때만 들어가기 · 영상 "종이 1장"</small></div><div class="kcck-l">${s7.map(([v,t],j)=>`<div class="${v===true?'g':v===false?'b':'n'}"><i>${v===true?'✓':v===false?'✕':'–'}</i><b>${j+1}. ${t}</b><span></span></div>`).join('')}</div>`;
+    const full=html+h7;if(box.innerHTML!==full)box.innerHTML=full}
   function fmt(x){if(x==null||!isFinite(x))return'-';const a=Math.abs(x);return a>=1000?N(x):a>=100?x.toFixed(1):x.toFixed(2)}
   function line(a,s,e,X,Y,c,w,dash){ctx.strokeStyle=c;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();let st=false;for(let i=s;i<e;i++){if(a[i]==null){st=false;continue}const x=X(i),y=Y(a[i]);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true}ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
   // ── 사용자 그림 모양 ──

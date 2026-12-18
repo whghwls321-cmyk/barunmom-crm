@@ -911,6 +911,29 @@ def bot_want_ohlc(sk, P, rows):
                 h = 0
             why = "20·2 띠 %s~%s · 4·4 아래 띠 %s" % (format(round(l1), ","), format(round(u1), ","), format(round(l2), ","))
         return h, "더블 볼린저: " + why + (" · 손절 %s" % format(round(stop), ",") if h else "")
+    if sk == "ham":
+        rr = float(P.get("rr", 2)); arm = None
+        for i in range(5, n):
+            if not h:
+                if arm and Hh[i] > arm[0]:
+                    h, stop, tg, arm = 1, arm[1], arm[0] + (arm[0] - arm[1]) * rr, None
+                else:
+                    rg = (Hh[i] - Ll[i]) or 1e-9
+                    arm = (Hh[i], Ll[i]) if C[i] < C[i - 5] and min(O[i], C[i]) - Ll[i] >= rg * 0.5 and C[i] >= Ll[i] + rg * 0.5 else None
+            elif Ll[i] <= stop or Hh[i] >= tg:
+                h = 0
+        return h, "망치형: " + ("손절 %s · 목표 %s" % (format(round(stop), ","), format(round(tg), ",")) if h else ("다음 봉이 %s 넘으면 삼" % format(round(arm[0]), ",") if arm else "망치 기다리는 중"))
+    if sk == "ma20x":
+        k = int(P.get("n", 20)); ma = _ma_list(C, k)
+        for i in range(k + 2, n):
+            if ma[i] is None or ma[i - 2] is None:
+                continue
+            rg = (Hh[i] - Ll[i]) or 1e-9
+            if not h and C[i] > ma[i] and C[i - 1] <= ma[i - 1] and C[i] > O[i] and abs(C[i] - O[i]) >= rg * 0.6 and ma[i] >= ma[i - 1] and ma[i - 1] <= ma[i - 2] * (1 + 1e-9):
+                h = 1
+            elif h and C[i] < ma[i]:
+                h = 0
+        return h, "%d일 평균 %s" % (k, format(round(ma[-1] or 0), ","))
     gap, look, ret = float(P.get("gap", 8)), int(P.get("look", 20)), float(P.get("ret", 25))
     ma = _ma_list(C, 22)
     for i in range(look, n):
@@ -948,7 +971,7 @@ def bot_tick(c, bt):
     if closes:
         closes[-1] = px
     sk = bt.get("sk", "ma")
-    if sk in ("wb", "rt25") and not coin:
+    if sk in ("wb", "rt25", "ham", "ma20x") and not coin:
         rows = [[r[0], r[1] or r[4], r[2] or r[4], r[3] or r[4], r[4], r[5]] for r in (kw_chart(c, sym, "d") or []) if r[4]]
         if rows:
             r = list(rows[-1]); r[4] = px; r[2] = max(r[2], px); r[3] = min(r[3], px); rows[-1] = r
@@ -1024,6 +1047,13 @@ def sc_tick(c, sc):
         sc["last"] = {"t": t.isoformat(), "why": "장 시간이 아니에요 (평일 9:00~15:20)"}
         return
     tp, sl, sv = float(sc.get("tp") or 0), float(sc.get("sl") or 0), float(sc.get("save_pct") or 0)
+    hm = t.hour * 60 + t.minute
+    win_ok = True
+    if float(sc.get("win_to") or 0):
+        win_ok = float(sc.get("win_from") or 540) <= hm < float(sc["win_to"])
+    days = sc.get("days") or ""
+    if days and str(t.weekday()) not in str(days):
+        win_ok = False
     msgs = []
     for code, h in list(sc["held"].items()):
         try:
@@ -1039,6 +1069,15 @@ def sc_tick(c, sc):
             if h["peak"] >= h["px"] * (1 + be / 100):
                 st = max(h["px"] * 1.0005, h["peak"] * (1 - (sl or be) / 100))
                 h["stop"] = max(h.get("stop", 0), st)
+        if float(sc.get("split") or 0) and not h.get("half") and sl and px >= h["px"] * (1 + sl / 100) and int(h["qty"]) >= 2:
+            hq = int(h["qty"]) // 2
+            r = order(c, code, "sell", hq, "검색기 %s: 1R 절반 익절" % sc.get("name", ""))
+            if r.get("kind") in ("paper", "LIVE"):
+                got = hq * px; part = h["cost"] * hq / h["qty"]; pl = got - part; keep = pl * sv / 100 if pl > 0 else 0
+                sc["saved"] += keep; sc["pool"] += got - keep; sc["pl"] = sc.get("pl", 0) + pl
+                sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": hq, "buy": h["px"], "sell": px, "bt": h.get("t"), "pl": round(pl), "saved": round(keep), "why": "1R 절반 익절", "live": r.get("kind") == "LIVE"})
+                h["qty"] -= hq; h["cost"] -= part; h["half"] = True; h["stop"] = max(h.get("stop", 0), h["px"] * 1.0005)
+                msgs.append("%s 절반 익절 · 나머지 손절을 본전으로" % h.get("name", code))
         if h.get("stop") and px <= h["stop"]:
             why = "이익 잠금 %.2f%%" % ((px / h["px"] - 1) * 100)
         elif tp and px >= h["px"] * (1 + tp / 100):
@@ -1077,6 +1116,8 @@ def sc_tick(c, sc):
         stop_why = "하루 목표 %s%% 달성 → 오늘은 새로 안 삼" % sc["day_goal"]
     elif int(sc.get("day_max") or 0) and dn >= int(sc["day_max"]):
         stop_why = "오늘 %d번 샀음 (하루 최대) → 새로 안 삼" % dn
+    if not stop_why and not win_ok:
+        stop_why = "정한 거래 시간·요일이 아니라 새로 안 삼"
     if stop_why:
         msgs.append(stop_why)
     if not stop_why and len(sc["held"]) < maxn and time.time() - sc.get("_scan", 0) >= every:

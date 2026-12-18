@@ -47,7 +47,7 @@ async function ords(box,re){if(!box)return;let x;try{x=await j('/orders')}catch(
    ${x.fills.length?`<table class="kwtb"><tr><th>시간</th><th>종목</th><th>구분</th><th>체결가</th><th>수량</th><th>수수료·세금</th></tr>${x.fills.map(o=>`<tr><td>${T(o.tm)}</td><td>${E(o.name)}</td><td>${E(o.side)}</td><td>${N(o.price)}</td><td>${N(o.qty)}</td><td>${N(o.fee+o.tax)}</td></tr>`).join('')}</table>`:''}</details>`;
   box.querySelectorAll('[data-kwcx]').forEach(b=>b.onclick=async()=>{if(!confirm('이 주문을 취소할까요?'))return;const r=await j('/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ord_no:b.dataset.kwcx,sym:b.dataset.c,qty:0})}).catch(()=>({ok:false,err:'연결 끊김'}));alert(r.ok?'취소 접수했어요':'취소 못 했어요: '+r.err);ords(box,re)});
   box.querySelectorAll('[data-kwmod]').forEach(b=>b.onclick=async()=>{const v=prompt('새 가격(원)',b.dataset.p);if(!v)return;const r=await j('/modify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ord_no:b.dataset.kwmod,sym:b.dataset.c,price:+v,qty:0})}).catch(()=>({ok:false,err:'연결 끊김'}));alert(r.ok?'가격 바꾸기 접수했어요':'못 바꿨어요: '+r.err);ords(box,re)})}
-const SKN={ma:'오르는 흐름 따라가기',rsi:'많이 떨어지면 사기',bb:'평소 범위 밑으로 가면 사기',vb:'갑자기 오를 때 올라타기',wb:'더블 볼린저 바닥 잡기 (김직선)',rt25:'크게 빠진 뒤 25%만 먹기 (김직선)'};
+const SKN={ma:'오르는 흐름 따라가기',rsi:'많이 떨어지면 사기',bb:'평소 범위 밑으로 가면 사기',vb:'갑자기 오를 때 올라타기',wb:'더블 볼린저 바닥 잡기 (김직선)',rt25:'크게 빠진 뒤 25%만 먹기 (김직선)',ham:'망치형 바닥 잡기 (김직선)',ma20x:'20일선 위로 올라탈 때 (김직선)'};
 async function bots(el,cur){el=typeof el==='string'?document.querySelector(el):el;if(!el)return;el.innerHTML='<div class="kwc"><div class="kwh">키움 자동 매매 확인 중…</div></div>';
   const st=await status();if(!st){el.innerHTML=`<div class="kwc off"><div class="kwh">🔌 키움 자동 매매 · 맥북과 연결 안 됨</div><p>맥북에서 <code>python3 ~/barunmom/barunmom_trader.py serve</code> 가 켜져 있으면 여기서 켜고 끌 수 있어요. 맥북이 켜져 있는 동안 1분마다 확인해서 주문해요.</p></div>`;return}
   let B=[],open=false;try{const x=await j('/bots');B=x.bots||[];open=x.open}catch(e){}
@@ -95,8 +95,8 @@ async function page(m){m=m||document.getElementById('m');const tok=(page.k=(page
   clearTimeout(page._t);page._t=setTimeout(()=>{if(document.body.contains(W)&&location.hash.startsWith('#kiwoom'))page(m)},20000)}
 /* ---------- 조건 검색기 + 실시간 손익 창 ---------- */
 const SCD={name:'내 검색기',mk:'all',pmin:5000,pmax:50000,capmin:1000,capmax:0,chmin:1,chmax:8,vmin:100000,noWarn:true,etf:false,q:''};
-const SCB={budget:1000000,maxn:5,per:0,tp:3,sl:3,save_pct:30,cool_min:30,scan_min:3,risk_pct:0,day_loss:0,day_goal:0,day_max:0,be_pct:0,wick:0};
-const KJ={maxn:3,per:0,tp:6,sl:3,save_pct:50,cool_min:60,risk_pct:1,day_loss:10,day_goal:3,day_max:3,be_pct:2,wick:15};
+const SCB={budget:1000000,maxn:5,per:0,tp:3,sl:3,save_pct:30,cool_min:30,scan_min:3,risk_pct:0,day_loss:0,day_goal:0,day_max:0,be_pct:0,wick:0,split:0,win_to:0};
+const KJ={maxn:3,per:0,tp:6,sl:3,save_pct:50,cool_min:60,risk_pct:1,day_loss:10,day_goal:3,day_max:3,be_pct:2,wick:15,split:1,win_to:660};
 function scGet(){try{return Object.assign({},SCD,SCB,JSON.parse(localStorage.getItem('kw-scf')||'{}'))}catch(e){return Object.assign({},SCD,SCB)}}
 const KO=v=>{v=+v;const a=Math.abs(v);return a>=1e8?(v/1e8).toFixed(a>=1e9?0:1).replace(/\.0$/,'')+'억':a>=1e4?(v/1e4).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'만':(+v.toFixed(2)).toLocaleString('ko-KR')};
 const nice=v=>{if(v<=0)return v;const e=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/e)*e};
@@ -106,13 +106,14 @@ const RG={p:{lab:'주가',unit:'원',lo:100,hi:1e6,log:1,a:'pmin',b:'pmax'},cap:
   save_pct:{lab:'이익 중 따로 떼어 둘 몫 🔒',unit:'%',lo:0,hi:100,st:5,one:1},cool_min:{lab:'판 종목 다시 사기까지',unit:'분',lo:0,hi:240,st:5,one:1},papamt:{lab:'',unit:'원',lo:1e6,hi:1e10,log:1,one:1},botkrw:{lab:'한 번에 살 돈',unit:'원',lo:1e4,hi:1e8,log:1,one:1},scan_min:{lab:'검색 간격',unit:'분',lo:1,hi:30,st:1,one:1},
   risk_pct:{lab:'한 번에 잃어도 되는 돈 (계좌의 %)',unit:'%',lo:0,hi:5,st:0.25,one:1,none:'lo',nonetxt:'안 씀 (한 종목 돈 그대로)'},day_loss:{lab:'하루 손실 한도 (넘으면 그날 그만)',unit:'%',lo:0,hi:30,st:1,one:1,none:'lo',nonetxt:'안 씀'},
   day_goal:{lab:'하루 목표 이익 (넘으면 그날 그만)',unit:'%',lo:0,hi:20,st:0.5,one:1,none:'lo',nonetxt:'안 씀'},day_max:{lab:'하루 최대 사는 횟수',unit:'번',lo:0,hi:20,st:1,one:1,none:'lo',nonetxt:'제한 없음'},
-  be_pct:{lab:'이만큼 오르면 손절을 본전으로 (이익 잠금)',unit:'%',lo:0,hi:10,st:0.5,one:1,none:'lo',nonetxt:'안 씀'},wick:{lab:'살 때 윗꼬리 최대 (꼬리 긴 가짜 돌파 거르기)',unit:'%',lo:0,hi:50,st:5,one:1,none:'lo',nonetxt:'안 거름'}};
+  be_pct:{lab:'이만큼 오르면 손절을 본전으로 (이익 잠금)',unit:'%',lo:0,hi:10,st:0.5,one:1,none:'lo',nonetxt:'안 씀'},wick:{lab:'살 때 윗꼬리 최대 (꼬리 긴 가짜 돌파 거르기)',unit:'%',lo:0,hi:50,st:5,one:1,none:'lo',nonetxt:'안 거름'},
+  split:{fmt:v=>v?'씀':'안 씀',lab:'2분할: 손절폭만큼 오르면 절반 팔고 나머지는 본전 손절',unit:'',lo:0,hi:1,st:1,one:1,none:'lo',nonetxt:'안 씀'},win_to:{fmt:v=>`9:00 ~ ${Math.floor(v/60)}:${String(Math.round(v%60)).padStart(2,'0')}`,lab:'새로 사는 시간 (김직선: 장 시작 2시간)',unit:'분',lo:540,hi:920,st:10,one:1,none:'lo',nonetxt:'장 내내'}};
 const R1=1000,toT=(g,v)=>g.log?(v<=0?0:Math.round(Math.log(v/g.lo)/Math.log(g.hi/g.lo)*R1)):Math.round((v-g.lo)/(g.hi-g.lo)*R1),toV=(g,t)=>{t=+t;const v=g.log?g.lo*Math.pow(g.hi/g.lo,t/R1):g.lo+(g.hi-g.lo)*t/R1;return g.log?nice(v):Math.round(v/(g.st||1))*(g.st||1)};
-function rgHtml(k,F){const g=RG[k];if(g.one){const v=+F[k]||0,none=g.none==='lo'&&!v;return`<div class="rg" data-rg="${k}"><div class="rgh"><span>${g.lab}</span><b data-rv>${none?(g.nonetxt||'제한 없음'):KO(v)+g.unit}</b></div><div class="rgt one"><input type="range" min="0" max="${R1}" value="${none?0:Math.max(0,Math.min(R1,toT(g,v)))}" data-r1></div></div>`}
+function rgHtml(k,F){const g=RG[k];if(g.one){const v=+F[k]||0,none=g.none==='lo'&&!v;return`<div class="rg" data-rg="${k}"><div class="rgh"><span>${g.lab}</span><b data-rv>${none?(g.nonetxt||'제한 없음'):(g.fmt?g.fmt(v):KO(v)+g.unit)}</b></div><div class="rgt one"><input type="range" min="0" max="${R1}" value="${none?0:Math.max(0,Math.min(R1,toT(g,v)))}" data-r1></div></div>`}
   const va=F[g.a],vb=F[g.b],ta=va==null||va===''||(va===0&&k!=='ch')?0:Math.max(0,toT(g,va)),tb=vb==null||vb===''||(vb===0&&k!=='ch')?R1:Math.min(R1,toT(g,vb));
   return`<div class="rg" data-rg="${k}"><div class="rgh"><span>${g.lab}</span><b data-rv></b></div><div class="rgt"><div class="rgf"></div><input type="range" min="0" max="${R1}" value="${ta}" data-ra><input type="range" min="0" max="${R1}" value="${tb}" data-rb></div></div>`}
 function rgRead(box,o){box.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,g=RG[k],lab=el.querySelector('[data-rv]');
-  if(g.one){const t=+el.querySelector('[data-r1]').value;const none=g.none==='lo'&&t===0;o[k]=none?0:toV(g,t);lab.textContent=none?(g.nonetxt||'제한 없음'):KO(o[k])+g.unit;return}
+  if(g.one){const t=+el.querySelector('[data-r1]').value;const none=g.none==='lo'&&t===0;o[k]=none?0:toV(g,t);lab.textContent=none?(g.nonetxt||'제한 없음'):(g.fmt?g.fmt(o[k]):KO(o[k])+g.unit);return}
   let a=el.querySelector('[data-ra]'),b=el.querySelector('[data-rb]');if(+a.value>+b.value){const t=a.value;a.value=b.value;b.value=t}
   const ta=+a.value,tb=+b.value,va=ta<=0?null:toV(g,ta),vb=tb>=R1?null:toV(g,tb);
   o[g.a]=va==null?(k==='ch'?null:0):(k==='ch'&&va===0?0.001:va);o[g.b]=vb==null?(k==='ch'?null:0):(k==='ch'&&vb===0?-0.001:vb);
@@ -152,7 +153,7 @@ async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(
      <div class="scchips"><span>업종</span>${['','반도체','전기전자','제약','바이오','금융','자동차','화학','건설','IT 서비스','운송','기계','유통','음식료','철강','게임','2차전지'].map(q=>`<button data-q="${q}" class="${(F.q||'')===q?'on':''}">${q||'전체'}</button>`).join('')}</div>
      <div class="scchips"><button data-tg="noWarn" class="${F.noWarn?'on':''}">✓ 투자 경고·관리·정지 종목 빼기</button><button data-tg="etf" class="${F.etf?'on':''}">ETF·ETN도 포함</button></div>
      <div class="scbar"><button class="kwbuy" id="scgo">🔎 지금 검색</button><span id="scn" class="kwf"></span></div><div id="scres"></div></section>
-    <section class="t2card"><h3>② 사고팔기 규칙 <small class="kwf">자동 매수·매도</small></h3><div class="rgs">${['budget','maxn','per','tp','sl','save_pct','cool_min','scan_min','risk_pct','day_loss','day_goal','day_max','be_pct','wick'].map(k=>rgHtml(k,F)).join('')}</div>
+    <section class="t2card"><h3>② 사고팔기 규칙 <small class="kwf">자동 매수·매도</small></h3><div class="rgs">${['budget','maxn','per','tp','sl','save_pct','cool_min','scan_min','risk_pct','day_loss','day_goal','day_max','be_pct','wick','split','win_to'].map(k=>rgHtml(k,F)).join('')}</div>
      <div class="scbar"><button class="kwbuy" id="scadd">+ 이 조건으로 검색기 만들기</button><span class="kwf">만든 뒤 ▶ 실행을 눌러야 돌아가요. 수수료·세금(약 0.2%)은 계산에 안 넣었어요.</span></div></section>
     <section class="t2card"><h3>③ 내 자동 매매 <small class="kwf">▶ 실행 / ■ 멈추기</small></h3><div id="sclist"></div></section>
     <section class="t2card"><h3>④ 한 종목 전략 자동 매매 <small class="kwf">위 차트에 띄운 종목으로 만들어요</small></h3><div class="scseg" id="scsk">${Object.entries(SKN).filter(([k])=>k!=='vb').map(([k,n])=>`<button data-sk2="${k}" class="${(localStorage.getItem('kw-sk')||'ma')===k?'on':''}">${n}</button>`).join('')}</div><div id="scbots"></div></section>`;
@@ -185,7 +186,7 @@ async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(
   clearTimeout(scPage._t);scPage._t=setTimeout(()=>{if(document.body.contains(R)&&location.hash.startsWith('#screen'))scPage(m)},15000)}
 function scSelGet(){try{return JSON.parse(localStorage.getItem('kw-scsel'))||{code:'005930',name:'삼성전자'}}catch(e){return{code:'005930',name:'삼성전자'}}}
 function scSel(code,name){localStorage.setItem('kw-scsel',JSON.stringify({code,name}));const L=document.querySelector('#scl');if(L)scBots(L)}
-function scBots(L){const el=L.querySelector('#scbots');if(!el)return;const s=scSelGet(),sk=localStorage.getItem('kw-sk')||'ma',P={ma:{s:5,l:20},rsi:{n:14,lo:30,hi:70},bb:{n:20,k:2},wb:{tp:0},rt25:{gap:8,look:20,ret:25}}[sk]||{};bots(el,{sym:s.code,name:s.name,sk,P,sl:5,tp:0})}
+function scBots(L){const el=L.querySelector('#scbots');if(!el)return;const s=scSelGet(),sk=localStorage.getItem('kw-sk')||'ma',P={ma:{s:5,l:20},rsi:{n:14,lo:30,hi:70},bb:{n:20,k:2},wb:{tp:0},rt25:{gap:8,look:20,ret:25},ham:{rr:2},ma20x:{n:20}}[sk]||{};bots(el,{sym:s.code,name:s.name,sk,P,sl:5,tp:0})}
 let _scc={};
 function scHeld(S){const o=[];(S||[]).forEach(sc=>Object.entries(sc.held||{}).forEach(([c,h])=>{if(!o.some(x=>x.c===c))o.push({c,n:h.name})}));return o}
 function scMarks(S,code){const mk=[];(S||[]).forEach(sc=>{(sc.hist||[]).filter(h=>h.code===code).forEach(h=>{if(h.bt)mk.push({t:h.bt,side:'buy'});mk.push({t:h.t,side:'sell'})});const h=(sc.held||{})[code];if(h)mk.push({t:h.t,side:'buy'})});return mk}
