@@ -313,3 +313,14 @@ body.vmob .scchh{grid-template-columns:1fr;grid-template-areas:"nm" "fw" "q"}
 .kwo .kwsell{background:#1d5fd8;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(29,95,216,.25)}
 .sckw .kword{overflow-x:auto}.sckw .kwtb{white-space:nowrap;font-size:12px}
 .kwip{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff4e6;border:1px solid #ffd8a8;border-radius:16px;padding:14px 18px;margin-bottom:4px}.kwip b{color:#d9480f;font-size:15px}.kwip span{flex:1;min-width:260px;font-size:13px;color:#4e5968}.kwip code{background:#fff;border:1px solid #ffd8a8;border-radius:6px;padding:1px 6px;font-weight:700;color:#191f28}.kwip .kwbuy{text-decoration:none}
+.kcbox{position:absolute;display:none;border:1.5px dashed #3182f6;background:rgba(49,130,246,.10);pointer-events:none}
+.kcsb{position:relative;height:12px;background:#f2f4f6;border-radius:6px;margin-top:6px;cursor:pointer}.kcsb i{position:absolute;top:1px;bottom:1px;background:#adb5bd;border-radius:5px;cursor:grab;min-width:14px}.kcsb i:hover{background:#868e96}
+.kcdm button{font-size:12px}
+.kwsw{display:inline-flex;border:1px solid #d1d6db;border-radius:12px;overflow:hidden;margin-top:4px}.kwsw button{border:0;background:#fff;padding:8px 14px;font-weight:700;cursor:pointer;color:#6b7684;font-size:13px}.kwsw button.on.p{background:#3182f6;color:#fff}.kwsw button.on.r{background:#e0263a;color:#fff}
+.scsk.live{border-color:#ffc9c9;background:#fff5f5}.scsk.big.r{background:linear-gradient(135deg,#e0263a,#b51d2e)}
+.papset .rg{margin:2px 0}.papset .rg .rgh span{display:none}.papset .kwbuy{padding:7px 10px;font-size:12.5px;margin-top:4px}
+#pnlhold{display:flex;flex-direction:column;gap:6px}.phr{display:flex;justify-content:space-between;gap:8px;background:#262d38;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px}.phr:hover{background:#2f3846}.phr span{display:flex;flex-direction:column}.phr span:last-child{text-align:right}.phr small{color:#a0a8b3;font-size:11px}
+.kcrs.kcz{width:auto;padding:0 10px;font-size:12.5px}
+.scq2{padding:14px 18px}.scq2 .rgs.q{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 18px}.scq2 .kwbuy.go{background:#00a86b!important;box-shadow:0 2px 8px rgba(0,168,107,.3)}.scq2 .kwbuy.go:hover{background:#008f5a!important}
+@media(max-width:1200px){.scq2 .rgs.q{grid-template-columns:repeat(3,minmax(0,1fr))}}body.vmob .scq2 .rgs.q{grid-template-columns:1fr 1fr}
+.scsk .plx{font-weight:800;color:#fff}

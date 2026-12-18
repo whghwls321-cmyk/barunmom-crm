@@ -27,21 +27,21 @@ function ticks(lo,hi,n){const r=hi-lo||1,st0=r/n,p=Math.pow(10,Math.floor(Math.l
 function tparse(t){const m=String(t).match(/(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?/);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime():NaN}
 
 function mount(el,opt){opt=opt||{};
-  const S={tf:opt.tf||'d',rows:[],I:null,n:LS('n',80),end:0,ma:LS('ma',[5,20,60,120]),bb:LS('bb',false),sub:LS('sub','macd'),hover:-1,mk:[],hx:null,hy:null,follow:true};
+  const S={tf:opt.tf||'d',rows:[],I:null,n:LS('n',80),end:0,ma:LS('ma',[5,20,60,120]),bb:LS('bb',false),sub:LS('sub','macd'),hover:-1,mk:[],hx:null,hy:null,follow:true,dm:LS('dm','box'),yr:null};
   const TU={t:[['t1','1'],['t3','3'],['t5','5'],['t10','10'],['t30','30']],n:[['1','1'],['3','3'],['5','5'],['10','10'],['15','15'],['30','30'],['45','45'],['60','60']]};
   const grp=tf=>/^t/.test(tf)?'t':/^\d+$/.test(tf)?'n':tf;S.lastU=LS('u',{t:'t1',n:'1'});
   const tfHtml=()=>{const g=grp(S.tf);return`<div class="kcseg kctf">${[['t','틱'],['n','분'],['d','일'],['w','주'],['m','월'],['y','년']].map(([k,n])=>`<button data-tg="${k}" class="${g===k?'on':''}" ${opt.only&&!opt.only.includes(k)?'disabled title="맥북 연결 프로그램이 켜져 있어야 볼 수 있어요"':''}>${n}</button>`).join('')}</div>${TU[g]?`<div class="kcseg kcu">${TU[g].map(([k,n])=>`<button data-tf="${k}" class="${S.tf===k?'on':''}">${n}${g==='t'?'틱':'분'}</button>`).join('')}</div>`:''}`};
   el.innerHTML=`<div class="kc"><div class="kcbar"><span class="kctfw">${tfHtml()}</span>
     <div class="kcseg kcma">${[5,10,20,60,120].map(n=>`<button data-ma="${n}" class="${S.ma.includes(n)?'on':''}" style="--c:${MAC[n]}">${n}</button>`).join('')}<button data-bb class="${S.bb?'on':''}" style="--c:#7c8aa0">볼린저</button></div>
     <div class="kcseg kcsub">${Object.entries(SUBN).map(([k,n])=>`<button data-sub="${k}" class="${S.sub===k?'on':''}">${n}</button>`).join('')}</div>
-    <button class="kcrs" data-rs title="처음 보기">↺</button><button class="kcrs" data-zi title="크게">＋</button><button class="kcrs" data-zo title="작게">－</button></div>
-   <div class="kcwrap"><canvas class="kccv"></canvas><div class="kcinfo"></div><div class="kcmsg"></div></div>
-   <div class="kchint"><span class="kcsrc"></span>마우스 휠 = 확대·축소 · 끌기 = 지난 기간 보기 · 두 번 클릭 = 처음으로</div></div>`;
+    <span class="kcseg kcdm"><button data-dm="box" class="${S.dm==='box'?'on':''}" title="끌어서 네모를 그리면 그 구간만 크게">⬚ 구간 확대</button><button data-dm="pan" class="${S.dm==='pan'?'on':''}" title="끌어서 옆으로 이동">✋ 이동</button></span><button class="kcrs" data-rs title="처음 보기 (구간 확대 풀기)">↺</button><button class="kcrs kcz" data-zi title="줌인">＋ 줌인</button><button class="kcrs kcz" data-zo title="줌아웃">－ 줌아웃</button></div>
+   <div class="kcwrap"><canvas class="kccv"></canvas><div class="kcbox"></div><div class="kcinfo"></div><div class="kcmsg"></div></div><div class="kcsb"><i></i></div>
+   <div class="kchint"><span class="kcsrc"></span>왼쪽 버튼으로 오른쪽 방향 네모 = 그 네모만큼 확대 · 왼쪽 방향 네모 = 한 단계씩 축소 · 휠 = 확대·축소 · 아래 막대·Shift+휠 = 옆으로 이동 · 두 번 클릭 = 처음으로</div></div>`;
   const cv=el.querySelector('canvas'),wrap=el.querySelector('.kcwrap'),info=el.querySelector('.kcinfo'),msg=el.querySelector('.kcmsg');let ctx=cv.getContext('2d'),W=0,H=0,L={};
   const RW=72,BH=22,LG=18;
   function size(){const w=wrap.clientWidth||800,h=opt.height||460;const d=window.devicePixelRatio||1;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px'}ctx.setTransform(d,0,0,d,0,0);W=w;H=h;
     const sub=S.sub!=='none',pw=W-RW,ph=H-BH,mainH=Math.round(ph*(sub?0.6:0.76)),volH=Math.round(ph*(sub?0.17:0.24));L={pw,ph,m:[0,mainH],v:[mainH,mainH+volH],s:sub?[mainH+volH,ph]:null}}
-  function clampView(){const len=S.rows.length;S.n=Math.max(15,Math.min(1500,Math.round(S.n)));S.nv=Math.min(S.n,Math.max(15,len));if(S.follow)S.end=len;S.end=Math.max(Math.min(len,S.nv),Math.min(len,Math.round(S.end)));}
+  function clampView(){const len=S.rows.length;S.n=Math.max(3,Math.min(1500,Math.round(S.n)));S.nv=Math.min(S.n,Math.max(3,len));if(S.follow)S.end=len;S.end=Math.max(Math.min(len,S.nv),Math.min(len,Math.round(S.end)));}
   function vis(){const e=S.end,s=Math.max(0,e-S.n);return[s,e]}
   function lab(t,prev){const tf=S.tf;if(tf==='y')return t.slice(0,4);if(/^t/.test(tf)){return t.slice(11,19)}if(/^\d+$/.test(tf)){const d=t.slice(5,10).replace('-','/'),hm=t.slice(11,16);return!prev||prev.slice(0,10)!==t.slice(0,10)?d+' '+hm:hm}
     if(tf==='m')return t.slice(0,7).replace('-','.');if(tf==='w')return t.slice(2,10).replace(/-/g,'.');return!prev||prev.slice(0,7)!==t.slice(0,7)?t.slice(0,7).replace('-','.'):t.slice(8,10)}
@@ -50,7 +50,7 @@ function mount(el,opt){opt=opt||{};
     const[s,e]=vis(),n=S.nv,bw=L.pw/n,X=i=>(i-s+0.5)*bw+(n-(e-s))*bw*0;
     // 가격 범위
     let hi=-1e18,lo=1e18,vh=0;for(let i=s;i<e;i++){hi=Math.max(hi,R[i].h);lo=Math.min(lo,R[i].l);vh=Math.max(vh,R[i].v||0);S.ma.forEach(k=>{const m=I.ma[k][i];if(m!=null){hi=Math.max(hi,m);lo=Math.min(lo,m)}});if(S.bb&&I.bbu[i]!=null){hi=Math.max(hi,I.bbu[i]);lo=Math.min(lo,I.bbl[i])}}
-    const pad=(hi-lo)*0.08||hi*0.01||1;hi+=pad;lo-=pad;const[m0,m1]=L.m,Y=p=>m0+LG+(hi-p)/(hi-lo)*(m1-m0-LG-4);
+    const pad=(hi-lo)*0.08||hi*0.01||1;hi+=pad;lo-=pad;if(S.yr){lo=S.yr[0];hi=S.yr[1]}S._Y={hi,lo};const[m0,m1]=L.m,Y=p=>m0+LG+(hi-p)/(hi-lo)*(m1-m0-LG-4);
     ctx.font='11px -apple-system,Segoe UI,Malgun Gothic,sans-serif';ctx.textBaseline='middle';
     // 격자 + 가격 축
     ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.fillStyle=AX;ctx.textAlign='left';const cy0=Y(R[R.length-1].c);ticks(lo,hi,6).forEach(v=>{const y=Math.round(Y(v))+.5;if(y<m0+LG||y>m1)return;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(L.pw,y);ctx.stroke();if(Math.abs(y-cy0)>13)ctx.fillText(N(v),L.pw+6,y)});
@@ -101,27 +101,43 @@ function mount(el,opt){opt=opt||{};
       info.innerHTML=`<b>${tl}</b><div><span>시가</span><em style="color:${cl(r.o)}">${N(r.o)}${pc(r.o)}</em></div><div><span>고가</span><em style="color:${cl(r.h)}">${N(r.h)}${pc(r.h)}</em></div><div><span>저가</span><em style="color:${cl(r.l)}">${N(r.l)}${pc(r.l)}</em></div><div><span>종가</span><em style="color:${cl(r.c)}">${N(r.c)}${pc(r.c)}</em></div><div><span>대비</span><em style="color:${chg>=0?UP:DN}">${p?(r.c-p.c>=0?'▲':'▼')+N(Math.abs(r.c-p.c)):'-'}</em></div><div><span>거래량</span><em>${N(r.v)}</em></div><div><span>거래대금</span><em>${NV((r.v||0)*r.c)}원</em></div>`;
       info.style.display='block';info.style.left=(S.hx>L.pw/2?8:L.pw-info.offsetWidth-8)+'px'}else info.style.display='none'}
   function line(a,s,e,X,Y,c,w,dash){ctx.strokeStyle=c;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();let st=false;for(let i=s;i<e;i++){if(a[i]==null){st=false;continue}const x=X(i),y=Y(a[i]);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true}ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
-  let raf=0;const req=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})};
+  let raf=0;const req=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();S.sbPaint&&S.sbPaint()})};
   // 마우스
-  let drag=null;const idxAt=x=>{const[s,e]=vis(),bw=L.pw/S.nv;return Math.max(s,Math.min(e-1,s+Math.floor(x/bw)))};
-  cv.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,end:S.end};cv.setPointerCapture(ev.pointerId);cv.style.cursor='grabbing'});
+  let drag=null;const idxAt=x=>{const[s,e]=vis(),bw=L.pw/S.nv;return Math.max(s,Math.min(e-1,s+Math.floor(x/bw)))};const bx=el.querySelector('.kcbox');
+  const pAt=y=>{const[m0,m1]=L.m,Y=S._Y;return Y?Y.hi-(y-m0-LG)/(m1-m0-LG-4)*(Y.hi-Y.lo):0};
+  cv.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;const b=cv.getBoundingClientRect();drag={x:ev.clientX,y:ev.clientY,x0:ev.clientX-b.left,y0:ev.clientY-b.top,end:S.end,box:S.dm==='box'&&!ev.shiftKey};cv.setPointerCapture(ev.pointerId);cv.style.cursor=drag.box?'crosshair':'grabbing'});
   cv.addEventListener('pointermove',ev=>{const b=cv.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
+    if(drag&&drag.box){const x1=Math.max(0,Math.min(L.pw,x)),y1=Math.max(0,Math.min(L.m[1],y)),y0=Math.min(L.m[1],drag.y0);bx.style.cssText=`display:block;left:${Math.min(drag.x0,x1)}px;top:${Math.min(y0,y1)}px;width:${Math.abs(x1-drag.x0)}px;height:${Math.abs(y1-y0)}px`;S.hover=idxAt(x);S.hx=x;S.hy=y;req();return}
     if(drag){const bw=L.pw/S.nv,d=Math.round((ev.clientX-drag.x)/bw);S.end=drag.end-d;S.follow=S.end>=S.rows.length;S.hover=-1;req();return}
     if(x>L.pw||!S.rows.length){S.hover=-1;req();return}S.hover=idxAt(x);S.hx=x;S.hy=y;req()});
-  cv.addEventListener('pointerup',ev=>{drag=null;cv.style.cursor='crosshair'});cv.addEventListener('pointerleave',()=>{if(!drag){S.hover=-1;req()}});
-  cv.addEventListener('wheel',ev=>{ev.preventDefault();const b=cv.getBoundingClientRect(),x=ev.clientX-b.left,fr=Math.min(1,Math.max(0,x/L.pw)),old=S.nv,nn=Math.round(old*(ev.deltaY>0?1.15:1/1.15));const[s]=vis(),at=s+fr*old;S.n=nn;clampView();
+  cv.addEventListener('pointerup',ev=>{if(drag&&drag.box){bx.style.display='none';const b=cv.getBoundingClientRect(),x=Math.max(0,Math.min(L.pw,ev.clientX-b.left)),y=ev.clientY-b.top;
+      if(Math.abs(x-drag.x0)>12){S.zh=S.zh||[];
+        if(x>drag.x0){// 오른쪽으로 그림 = 네모만큼 정확히 확대
+          S.zh.push({n:S.n,end:S.end,follow:S.follow,yr:S.yr});const i0=idxAt(drag.x0),i1=idxAt(x);S.n=Math.max(3,i1-i0+1);S.end=i1+1;S.follow=false;
+          const y0=Math.min(L.m[1],drag.y0),y1=Math.min(L.m[1],Math.max(L.m[0]+LG,y));if(Math.abs(y1-y0)>6){const a=pAt(Math.min(y0,y1)),c=pAt(Math.max(y0,y1));if(a>c)S.yr=[c,a]}else S.yr=null}
+        else{// 왼쪽으로 그림 = 한 단계씩 축소
+          const z=S.zh.pop();if(z){S.n=z.n;S.end=z.end;S.follow=z.follow;S.yr=z.yr}else{S.yr=null;const c=S.end-S.nv/2;S.n=S.nv*2;S.end=Math.round(c+S.n/2);S.follow=S.end>=S.rows.length}}
+        clampView()}}
+    drag=null;cv.style.cursor='crosshair';req()});cv.addEventListener('pointerleave',()=>{if(!drag){S.hover=-1;req()}});
+  // 아래 이동 막대
+  const sb=el.querySelector('.kcsb'),th=sb.querySelector('i');let sd=null;const sbPaint=()=>{const len=S.rows.length||1,n=S.nv||1,[s]=vis();th.style.left=(s/len*100)+'%';th.style.width=Math.max(3,n/len*100)+'%'};
+  th.addEventListener('pointerdown',ev=>{sd={x:ev.clientX,end:S.end};th.setPointerCapture(ev.pointerId);ev.stopPropagation()});
+  th.addEventListener('pointermove',ev=>{if(!sd)return;const d=Math.round((ev.clientX-sd.x)/sb.clientWidth*S.rows.length);S.end=sd.end+d;S.follow=S.end>=S.rows.length;req()});th.addEventListener('pointerup',()=>{sd=null});
+  sb.addEventListener('pointerdown',ev=>{if(ev.target!==sb)return;const r=sb.getBoundingClientRect(),fr=(ev.clientX-r.left)/r.width;S.end=Math.round(fr*S.rows.length+S.nv/2);S.follow=S.end>=S.rows.length;req()});
+  S.sbPaint=sbPaint;
+  cv.addEventListener('wheel',ev=>{ev.preventDefault();if(ev.shiftKey||Math.abs(ev.deltaX)>Math.abs(ev.deltaY)){const d=Math.round((ev.deltaX||ev.deltaY)/20);S.end+=d;S.follow=S.end>=S.rows.length;req();return}const b=cv.getBoundingClientRect(),x=ev.clientX-b.left,fr=Math.min(1,Math.max(0,x/L.pw)),old=S.nv,nn=Math.round(old*(ev.deltaY>0?1.15:1/1.15));const[s]=vis(),at=s+fr*old;S.n=nn;clampView();
     if(!S.follow||fr<0.9){S.end=Math.round(at+(1-fr)*S.nv);S.follow=S.end>=S.rows.length}SS('n',S.n);req()},{passive:false});
-  cv.addEventListener('dblclick',()=>{S.n=80;S.follow=true;SS('n',80);req()});
+  cv.addEventListener('dblclick',()=>{S.yr=null;S.zh=[];S.n=80;S.follow=true;SS('n',80);req()});
   el.querySelector('.kcbar').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.dataset.tg||b.dataset.tf){let tf=b.dataset.tf;if(b.dataset.tg){const g=b.dataset.tg;tf=g==='t'||g==='n'?S.lastU[g]:g}else{S.lastU[grp(tf)]=tf;SS('u',S.lastU)}S.tf=tf;S.follow=true;el.querySelector('.kctfw').innerHTML=tfHtml();opt.onTf&&opt.onTf(S.tf);return}
     if(b.dataset.ma){const k=+b.dataset.ma;S.ma=S.ma.includes(k)?S.ma.filter(x=>x!==k):[...S.ma,k].sort((a,b)=>a-b);b.classList.toggle('on');SS('ma',S.ma)}
     else if(b.hasAttribute('data-bb')){S.bb=!S.bb;b.classList.toggle('on');SS('bb',S.bb)}
     else if(b.dataset.sub){S.sub=b.dataset.sub;el.querySelectorAll('[data-sub]').forEach(x=>x.classList.toggle('on',x===b));SS('sub',S.sub)}
-    else if(b.hasAttribute('data-rs')){S.n=80;S.follow=true;SS('n',80)}else if(b.hasAttribute('data-zi')){S.n=S.nv/1.4;SS('n',S.n)}else if(b.hasAttribute('data-zo')){S.n=S.nv*1.4;SS('n',S.n)}req()});
+    else if(b.dataset.dm){S.dm=b.dataset.dm;SS('dm',S.dm);el.querySelectorAll('[data-dm]').forEach(x=>x.classList.toggle('on',x===b))}else if(b.hasAttribute('data-rs')){S.yr=null;S.zh=[];S.n=80;S.follow=true;SS('n',80)}else if(b.hasAttribute('data-zi')){S.yr=null;S.n=S.nv/1.4;SS('n',S.n)}else if(b.hasAttribute('data-zo')){S.yr=null;S.n=S.nv*1.4;SS('n',S.n)}req()});
   cv.style.cursor='crosshair';
   if(window.ResizeObserver){new ResizeObserver(()=>req()).observe(wrap)}else window.addEventListener('resize',req);
   function setMarks(list){const R=S.rows;S.mk=[];if(!R.length)return;const ts=R.map(r=>tparse(r.t));(list||[]).forEach(m=>{const t=typeof m.t==='number'?m.t:/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(m.t)?tparse(m.t):new Date(m.t).getTime();if(isNaN(t))return;let i=-1;for(let k=ts.length-1;k>=0;k--)if(ts[k]<=t){i=k;break}if(i>=0)S.mk.push({i,side:m.side})})}
-  const api={set(rows,tf,keepView){S.rows=rows||[];S.err=null;if(tf&&tf!==S.tf){S.tf=tf;el.querySelector('.kctfw').innerHTML=tfHtml()}S.I=calc(S.rows);if(!keepView)S.follow=true;req()},
+  const api={set(rows,tf,keepView){S.rows=rows||[];S.err=null;if(tf&&tf!==S.tf){S.tf=tf;el.querySelector('.kctfw').innerHTML=tfHtml()}S.I=calc(S.rows);if(!keepView){S.follow=true;S.yr=null}req()},
     tick(px,v){const R=S.rows;if(!R.length||!px)return;const r=R[R.length-1];r.c=px;r.h=Math.max(r.h,px);r.l=Math.min(r.l,px);S.I=calc(R);req()},
     marks(list){S._ml=list;setMarks(list);req()},error(t){S.rows=[];S.err=t;req()},loading(t){msg.textContent=t;msg.style.display='flex'},src(t,w){const e=el.querySelector('.kcsrc');e.textContent=t?'자료: '+t+' · ':'';e.className='kcsrc'+(w?' w':'')},get tf(){return S.tf},redraw:req};
   const _set=api.set;api.set=(r,t,k)=>{_set(r,t,k);if(S._ml)setMarks(S._ml)};

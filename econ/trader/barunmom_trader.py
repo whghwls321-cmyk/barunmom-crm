@@ -617,6 +617,76 @@ def check_limits(c, sym, krw, side):
     return None
 
 
+# ---------- 연습 계좌 (가상 돈, 대표가 화면에서 금액을 정함) ----------
+PAPER = os.path.join(HOME, "paper.json")
+_PAPER_LOCK = threading.Lock()
+
+
+def paper_get():
+    p = load(PAPER, {})
+    if not p.get("start"):
+        p = {"start": 500000000, "cash": 500000000, "pos": {}, "hist": [], "t": now().isoformat()}
+        save(PAPER, p)
+    return p
+
+
+def paper_reset(amount):
+    amount = max(10000, min(10 ** 12, float(amount)))
+    p = {"start": amount, "cash": amount, "pos": {}, "hist": [], "t": now().isoformat()}
+    save(PAPER, p)
+    return p
+
+
+def paper_fill(sym, side, qty, px, why, name=""):
+    """연습 주문을 연습 계좌에 체결. 돈·수량이 모자라면 가능한 만큼만, 0이면 None"""
+    with _PAPER_LOCK:
+        p = paper_get()
+        pos = p["pos"].get(sym)
+        if side == "buy":
+            fee = 0.00015
+            qty = min(qty, int(p["cash"] // (px * (1 + fee)))) if px else 0
+            if qty <= 0:
+                return None
+            cost = qty * px * (1 + fee)
+            p["cash"] -= cost
+            if pos:
+                pos["avg"] = (pos["avg"] * pos["qty"] + qty * px) / (pos["qty"] + qty)
+                pos["qty"] += qty
+            else:
+                p["pos"][sym] = {"qty": qty, "avg": px, "name": name, "t": now().isoformat()}
+            pl = None
+        else:
+            have = pos["qty"] if pos else 0
+            qty = min(qty, have)
+            if qty <= 0:
+                return None
+            got = qty * px * (1 - 0.00015 - 0.0018)
+            pl = got - qty * pos["avg"]
+            p["cash"] += got
+            pos["qty"] -= qty
+            if pos["qty"] <= 0:
+                del p["pos"][sym]
+        p["hist"].insert(0, {"t": now().isoformat(), "sym": sym, "name": name or (pos or {}).get("name", ""), "side": side, "qty": qty, "px": px, "pl": None if pl is None else round(pl), "why": why})
+        p["hist"] = p["hist"][:300]
+        save(PAPER, p)
+        return qty
+
+
+def paper_view(c):
+    p = paper_get()
+    ev = 0
+    rows = []
+    for code, x in p["pos"].items():
+        try:
+            cur = st_price(c, code)
+        except Exception:
+            cur = x["avg"]
+        ev += cur * x["qty"]
+        rows.append({"code": code, "name": x.get("name", ""), "qty": x["qty"], "avg": x["avg"], "cur": cur, "eval": cur * x["qty"], "pl": (cur - x["avg"]) * x["qty"], "rt": (cur / x["avg"] - 1) * 100 if x["avg"] else 0})
+    tot = p["cash"] + ev
+    return {"start": p["start"], "cash": p["cash"], "eval": ev, "total": tot, "pl": tot - p["start"], "rt": (tot / p["start"] - 1) * 100 if p["start"] else 0, "rows": rows, "hist": p["hist"][:50], "t": p["t"]}
+
+
 # ---------- 주문 ----------
 def order(c, sym, side, amount, why="수동", price=None):
     """amount: 코인 buy=원, 코인 sell=수량 또는 'all', 주식=주 수 또는 'all'"""
@@ -636,7 +706,7 @@ def order(c, sym, side, amount, why="수동", price=None):
             krw = qty * px
     else:
         if amount == "all":
-            qty = st_holding(c, sym)[0] if ok or st_has_key(c) else 0
+            qty = (st_holding(c, sym)[0] if ok else paper_get()["pos"].get(sym, {}).get("qty", 0))
         else:
             qty = int(amount)
         if price:
@@ -649,6 +719,17 @@ def order(c, sym, side, amount, why="수동", price=None):
         print("⛔ 주문 막음:", bad)
         return log("blocked", sym=sym, side=side, krw=round(krw), why=bad)
     if not ok:
+        if not coin:
+            nm = ""
+            try:
+                nm = next((x["name"] for x in load(STOCKS, {}).get("list", []) if x["code"] == sym), "")
+            except Exception:
+                pass
+            got = paper_fill(sym, side, int(qty), px, why, nm)
+            if not got:
+                return log("skip", sym=sym, side=side, why="연습 계좌에 돈이 모자라요" if side == "buy" else "연습 계좌에 그 주식이 없어요")
+            qty = got
+            krw = qty * px
         rec = log("paper", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, not_live=why_not)
         print("📝 연습 주문(진짜로 안 보냄): %s %s %s원 — 이유: %s" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ","), ", ".join(why_not)))
     else:
@@ -1080,6 +1161,11 @@ def serve(port=8787):
                     return self._send(200, {"ok": True, "list": kw_stock_list(c)})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/paper"):
+                try:
+                    return self._send(200, dict(paper_view(c), ok=True))
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/orderbook"):
                 try:
                     qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -1120,6 +1206,14 @@ def serve(port=8787):
         def do_POST(self):
             if not self._ok_origin():
                 return self._send(403, {"err": "허용되지 않은 곳에서 부름"})
+            if self.path.startswith("/paper"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    paper_reset(q.get("cash", 500000000))
+                    return self._send(200, dict(paper_view(cfg()), ok=True))
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/order"):
                 try:
                     n = int(self.headers.get("Content-Length", 0))
