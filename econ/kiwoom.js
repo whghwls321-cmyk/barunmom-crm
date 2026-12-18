@@ -3,7 +3,7 @@
 (function(){
 const U='http://127.0.0.1:8787',E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=v=>Math.round(+v||0).toLocaleString('ko-KR');const LM=l=>l.max_order_krw>0||l.max_daily_krw>0?`한도 1회 ${l.max_order_krw>0?N(l.max_order_krw)+'원':'없음'} · 하루 ${l.max_daily_krw>0?N(l.max_daily_krw)+'원':'없음'}`:'한도 없음';
-const USX=c=>/^[A-Z][A-Z.\-]{0,9}$/.test(String(c||'')),PX=(v,c)=>USX(c)?'$'+(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:(+v<1?4:2)}):N(v)+'원';
+const USX=c=>/^[A-Z][A-Z.\-]{0,9}$/.test(String(c||'')),PX=(v,c)=>USX(c)?!+v?'-':'$'+(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:(+v<1?4:2)}):N(v)+'원';
 async function j(p,o){const r=await fetch(U+p,Object.assign({signal:AbortSignal.timeout(4000)},o||{}));return r.json()}
 function ipBan(st){const e=st&&st.ip_err;if(!e||!e.msg)return'';return`<div class="kwip"><b>⚠️ 키움이 지금 인터넷 주소를 막고 있어요</b><span>이 맥북의 지금 주소 <code>${E(e.ip||st.ip||'?')}</code> 가 키움에 등록돼 있지 않아요. 집·센터처럼 장소가 바뀌면 주소가 달라져요. 키움에는 주소를 10개까지 등록할 수 있어서, 한 번씩만 등록해 두면 다음부터는 안 막혀요.</span><a class="kwbuy" href="https://openapi.kiwoom.com" target="_blank" rel="noopener">키움 IP 등록 화면 열기</a></div>`}
 async function status(){try{return await j('/status')}catch(e){return null}}
