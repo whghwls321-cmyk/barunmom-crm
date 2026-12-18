@@ -392,7 +392,7 @@ async function ihome(){coinStop();const m=$('#m');m.innerHTML='<div id="ihb"><di
   m.onclick=e=>{const t=e.target.closest('[data-go],[data-rk]');if(!t)return;if(t.dataset.rk){IH.rk=t.dataset.rk;LS.set('ih-rk',IH.rk);ihPaint();return}const g=t.dataset.go;if(g.startsWith('#')){location.hash=g;return}if(g.startsWith('KRW-')){C.mk=g;LS.set('tr-mk',g);location.hash='#coin'}else if(/\.K[SQ]$/.test(g)){S.sym=g;LS.set('ts-sym',g);location.hash='#kstock'}else{location.hash='#stocks?s='+encodeURIComponent(g)}};
   C.tm.push(setInterval(async()=>{if(!$('#ihb'))return;try{for(let i=0;i<C.mkts.length;i+=100){const t=await bj('ticker?markets='+C.mkts.slice(i,i+100).join(','));t.forEach(x=>C.tk[x.market]=Object.assign(C.tk[x.market]||{},x))}}catch(e){}if(!$('#ihb').matches(':hover'))ihPaint()},5000))}
 
-window.TRX={C,CA,SA,trade,coinInit,coinStop,coinWs,loadCandles,srows,slast,SN,FEE_C,FEE_S,tax:()=>TAX_S,loadYo,ihTot,bj,LS,N,PX,E,WON,B,botStart,STR,backtest,BP,toast,sfmt,YO};
+window.TRX={candleSvg,bindChart,C,CA,SA,trade,coinInit,coinStop,coinWs,loadCandles,srows,slast,SN,FEE_C,FEE_S,tax:()=>TAX_S,loadYo,ihTot,bj,LS,N,PX,E,WON,B,botStart,STR,backtest,BP,toast,sfmt,YO};
 window.TR={ihome,hts:htsStart,coin,stock,bot,stop:coinStop,startBot:botStart,loadYo};
 setTimeout(()=>{if(B.on){coinInit().catch(()=>{}).then(botStart)}},1500);
 })();

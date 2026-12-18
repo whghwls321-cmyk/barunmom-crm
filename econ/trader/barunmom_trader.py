@@ -393,10 +393,23 @@ def kw_quote(c, code):
             "per": sg(r.get("per")), "pbr": sg(r.get("pbr")), "cap": kw_num(r.get("mac"))}
 
 
-def kw_chart(c, code):
-    r = kw_post(c, "ka10081", "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"})
-    rows = sorted(r.get("stk_dt_pole_chart_qry", []), key=lambda x: x.get("dt", ""))
+def kw_chart(c, code, tf="d"):
+    """차트: tf = d(일) w(주) m(월) 또는 분(1,3,5,10,15,30,45,60) -> [시간, 시가, 고가, 저가, 종가, 거래량]"""
+    tf = str(tf or "d")
     f = lambda x, k: kw_num(x.get(k)) or None
+    if tf.isdigit():
+        r = kw_post(c, "ka10080", "/api/dostk/chart", {"stk_cd": code, "tic_scope": tf, "upd_stkpc_tp": "1"})
+        rows = sorted(r.get("stk_min_pole_chart_qry", []), key=lambda x: x.get("cntr_tm", ""))
+        out = []
+        for x in rows:
+            t = str(x.get("cntr_tm", ""))
+            if len(t) < 12:
+                continue
+            out.append(["%s-%s-%s %s:%s" % (t[:4], t[4:6], t[6:8], t[8:10], t[10:12]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")), kw_num(x.get("trde_qty"))])
+        return out
+    api, key = {"w": ("ka10082", "stk_stk_pole_chart_qry"), "m": ("ka10083", "stk_mth_pole_chart_qry")}.get(tf, ("ka10081", "stk_dt_pole_chart_qry"))
+    r = kw_post(c, api, "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"})
+    rows = sorted(r.get(key, []), key=lambda x: x.get("dt", ""))
     return [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")), kw_num(x.get("trde_qty"))] for x in rows if x.get("dt")]
 
 
@@ -855,7 +868,7 @@ def sc_tick(c, sc):
         sc["pool"] += got - keep
         sc["pl"] = sc.get("pl", 0) + pl
         sc["n"] = sc.get("n", 0) + 1
-        sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": h["qty"], "buy": h["px"], "sell": px,
+        sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": h["qty"], "buy": h["px"], "sell": px, "bt": h.get("t"),
                               "pl": round(pl), "saved": round(keep), "why": why, "live": r.get("kind") == "LIVE"})
         sc["hist"] = sc["hist"][:200]
         sc["cool"][code] = time.time() + float(sc.get("cool_min", 30)) * 60
@@ -1011,7 +1024,7 @@ def serve(port=8787):
                 try:
                     qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                     if self.path.startswith("/chart"):
-                        return self._send(200, {"ok": True, "rows": kw_chart(c, qs["code"][0])})
+                        return self._send(200, {"ok": True, "tf": qs.get("tf", ["d"])[0], "rows": kw_chart(c, qs["code"][0], qs.get("tf", ["d"])[0])})
                     if self.path.startswith("/quote"):
                         return self._send(200, dict(kw_quote(c, qs["code"][0]), ok=True))
                     cond = json.loads(qs.get("c", ["{}"])[0])
