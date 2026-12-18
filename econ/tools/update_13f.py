@@ -24,9 +24,10 @@ def filings(cik):
 def table(cik, acc):
     a = acc.replace('-', '')
     idx = json.loads(get('https://www.sec.gov/Archives/edgar/data/%d/%s/index.json' % (cik, a)))
-    xs = [it['name'] for it in idx['directory']['item'] if it['name'].lower().endswith('.xml') and 'primary_doc' not in it['name'].lower()]
+    xs = [it for it in idx['directory']['item'] if it['name'].lower().endswith('.xml') and 'primary_doc' not in it['name'].lower()]
     if not xs: return None
-    raw = get('https://www.sec.gov/Archives/edgar/data/%d/%s/%s' % (cik, a, xs[0]))
+    xs.sort(key=lambda it: -int(str(it.get('size') or 0).strip() or 0))  # 보유 표는 가장 큰 xml
+    raw = get('https://www.sec.gov/Archives/edgar/data/%d/%s/%s' % (cik, a, xs[0]['name']))
     H = {}
     for ev, el in ET.iterparse(__import__('io').BytesIO(raw)):
         if el.tag.split('}')[-1] != 'infoTable': continue
