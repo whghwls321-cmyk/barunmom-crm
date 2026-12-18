@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797580435"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797580489"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -478,6 +478,29 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .lrscale{display:flex;gap:3px;flex-wrap:wrap}.lrscale button,.lrrpe button{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:1px solid #dfe5ee;background:#fff;font-weight:700;color:#4a5568}
 .lrscale button[aria-pressed=true],.lrrpe button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 3px 8px rgb(0 0 0/.15)}
 .lrx{margin-left:auto;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:0;background:#f1f4fa;color:#8a94a6;font-size:18px}
+.khtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:12px}@media(max-width:760px){.khtop{grid-template-columns:1fr}}.khme,.khhow{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg2);display:flex;flex-direction:column;gap:8px}.khhow{display:block}.khhow summary{font-weight:800;cursor:pointer}.khhow ol{margin:8px 0 0 18px;padding:0;line-height:1.6;font-size:13.5px}.khmeh{display:flex;gap:8px;align-items:center;font-size:17px}.khbar{display:flex;gap:4px}.khbar i{flex:1;height:10px;border-radius:5px}.khb{display:inline-block;color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}.khb.sm{font-size:11px;padding:1px 7px;min-width:18px;text-align:center}.khlead{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.khst{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.khst small{color:var(--mut)}.khfil{flex-wrap:wrap;margin-bottom:10px}.khlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}@media(max-width:760px){.khlist{grid-template-columns:1fr}}.khc{border:1px solid var(--line);border-left:5px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}.khc.lock{background:var(--bg2)}.khc.lock .khch b{color:var(--mut)}.khch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.khbd{font-size:14px;line-height:1.6}.khres{font-size:13px;background:var(--skyl);border-radius:8px;padding:8px}.khlk{font-size:13px;color:var(--mut);padding:10px;border:1px dashed var(--line);border-radius:8px}.khstar{color:#b26a00;font-weight:700;font-size:12px}
+#tutov{position:fixed;inset:0;z-index:9000;pointer-events:auto}.tutdim{position:absolute;inset:0;background:rgba(15,25,45,.55)}
+.tutring{position:fixed;border:3px solid #0a4dff;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,25,45,.55);pointer-events:none;transition:all .25s}
+.tutbox{position:fixed;width:min(440px,calc(100vw - 20px));background:#fff;color:#1b2333;border-radius:16px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.3)}.tutbox.mid{left:50%;top:50%;transform:translate(-50%,-50%)}
+.tutbox h3{margin:6px 0 8px;font-size:17px}.tutbox ul{margin:0 0 12px 18px;padding:0;line-height:1.6;font-size:14px;max-height:50vh;overflow:auto}.tutbox li{margin-bottom:4px}
+.tutn{font-size:12px;color:#6b7486;display:flex;gap:10px;align-items:center}.tutdots{display:flex;gap:4px}.tutdots i{width:7px;height:7px;border-radius:50%;background:#dde3ee}.tutdots i.on{background:#0a4dff}
+.tutbt{display:flex;gap:8px;align-items:center}.tutbt span{flex:1}.tutbt button{padding:7px 12px;border-radius:9px;border:1px solid #d6deeb;background:#fff;cursor:pointer;font-weight:700}.tutbt .pri{background:#0a4dff;color:#fff;border-color:#0a4dff}
+
+.tutx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#6b7486}
+.tutdots i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;font-size:9px;color:#fff;font-style:normal}.tutdots i.on{background:#f5b301}.tutdots i.cur{background:#0a4dff;box-shadow:0 0 0 3px #cfdcff}
+.tutxp{position:relative;height:16px;border-radius:8px;background:#eef2f8;margin:8px 0 4px;overflow:hidden}.tutxp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8e44ad,#3949ab,#1e88e5,#2e9d4f,#e6b800,#f57c00,#e53935);transition:width .4s}.tutxp span{position:relative;font-size:11px;font-weight:800;padding-left:8px;line-height:16px;color:#1b2333}
+.tutpop{position:absolute;right:24px;bottom:56px;font-weight:900;color:#f5a000;font-size:18px;animation:tutup .6s ease-out forwards;pointer-events:none}@keyframes tutup{from{opacity:0;transform:translateY(10px) scale(.8)}40%{opacity:1}to{opacity:0;transform:translateY(-30px) scale(1.2)}}
+.tutwin{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#fff7d6,#ffe9f0);margin:6px 0;font-size:34px;animation:tutwin .6s}.tutwin b{font-size:17px}.tutwin span{font-size:12px;color:#6b7486}@keyframes tutwin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.tutcnt{font-size:11px;color:#6b7486;text-align:center}.tutbt small{font-size:10px;opacity:.8}
+.khme{background:linear-gradient(135deg,color-mix(in srgb,var(--lc) 14%,#fff),#fff 70%);border-color:color-mix(in srgb,var(--lc) 35%,#e3e8f0)}
+.khlvbig{width:58px;height:58px;border-radius:50%;background:var(--lc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;font-weight:900;line-height:1;box-shadow:0 6px 16px color-mix(in srgb,var(--lc) 45%,transparent)}.khlvbig small{font-size:10px;font-weight:700}.khlvn{font-size:13px;color:var(--mut)}
+.khxp{position:relative;height:20px;border-radius:10px;background:#eef2f8;overflow:hidden}.khxp i{position:absolute;inset:0 auto 0 0;background:var(--lc);transition:width .5s}.khxp span{position:relative;font-size:12px;font-weight:800;padding-left:10px;line-height:20px;color:#1b2333;text-shadow:0 0 3px #fff}
+.khlad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.khlad div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;padding:5px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 10%,#fff)}.khlad i{font-style:normal;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font-size:11px}.khlad .lk{opacity:.45}.khlad .lk i{background:#cfd6e2}.khlad .cur{outline:2px solid var(--c);font-weight:800}.khlad small{color:var(--mut);font-size:10px}
+.khsc{display:flex;flex-wrap:wrap;gap:6px}.khsc span{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 9px}.khopen{font-size:13px}
+.khlt{margin-right:4px;align-self:center}.khst.me{border-color:#0a4dff;background:#eef3ff}
+.khblur{display:flex;flex-direction:column;gap:6px;filter:blur(1px);opacity:.6}.khblur i{display:block;height:9px;border-radius:5px;background:#d9dfe9}
+.khc{transition:transform .15s,box-shadow .15s}.khc:not(.lock):hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,40,90,.08)}
+.khfil select{width:auto;min-width:150px}
 .lrempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:2px dashed #dde5f2;border-radius:16px;color:#6b7587}.lrempty b{color:#1d2433;font-size:16px}.lrempty.sm{padding:14px}
 .lrtblw{overflow-x:auto}
 .lrtbl{width:100%;border-collapse:separate;border-spacing:0}.lrtbl th{font-size:12px;color:#6b7587;text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf3;background:#fafbfe;position:sticky;top:0}
@@ -1284,7 +1307,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -1417,7 +1440,7 @@ const MENU=[
  ['cmapm','센터 지도',[['cmap','센터 지도']]],
  ['cust','고객관리',[['members','회원 검색'],['mcare','회원 관리'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
- ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
+ ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산'],['knowhow','운동 노하우']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
  ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','2027 정부 예산']]],
@@ -5573,8 +5596,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ===== 대표 전용: 요청 현황 · 센터 지도 · 새 기능 공개 범위 ===== */
 const FEAT=()=>({staff:{},member:{},...((S.settings||{}).feat||{})});
 const ownSkip=()=>{try{const f=FEAT();return IS_OWN()&&f.skipC!==false&&!f.staff.ml&&!f.staff.mx}catch(e){return false}};
-const featOn=(who,k)=>IS_OWN()||!!FEAT()[who==='staff'?'staff':'member'][k];
-const FEAT_L=[['ml','다층 해석 · 다음 수업 범위'],['mx','다학제 가설 · 진료과 권고'],['cmap','센터 지도']];
+const featOn=(who,k)=>IS_OWN()||(who==='staff'&&k==='kh'?FEAT().staff.kh!==false:!!FEAT()[who==='staff'?'staff':'member'][k]);
+const FEAT_L=[['ml','다층 해석 · 다음 수업 범위'],['mx','다학제 가설 · 진료과 권고'],['cmap','센터 지도'],['kh','운동 노하우 · 선생님 레벨']];
 const ownOnly=()=>`<div class="lrempty"><b>대표 계정에서만 볼 수 있어요.</b><span>대표님이 공개를 켜면 직원도 볼 수 있어요.</span></div>`;
 /* ---- 요청 현황 ---- */
 const RQ_ST={done:['완료','#0b8f5a','#e6f6ee'],doing:['진행','#1f6bff','#eaf1ff'],hold:['보류·허락 필요','#b26a00','#fff4e0'],todo:['예정','#6b7a90','#eef2f8']};
@@ -6809,7 +6832,113 @@ function cmaMount(){const b=document.getElementById('cm-body');if(!b||!IS_OWN())
     const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='센터비교_'+today()+'.csv';a.click()}}
 setTimeout(function(){const _r=RENDER.cmap;RENDER.cmap=function(){const r=_r.apply(this,arguments);try{setTimeout(cmaMount,80)}catch(e){}return r};if(document.getElementById("cm-body"))setTimeout(cmaMount,80)},400);
 
-const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
+/* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
+const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
+const KH_CAT=['재활·통증','자세·정렬','근력','유연성·가동범위','호흡·코어','동작 교정','수업 진행','기타'];
+const khCfg=()=>({share:1,peer:2,boss:5,th:[0,5,12,22,35,52,75],...((S.settings||{}).khcfg||{})});
+const khAll=()=>Object.entries(S.knowhow||{}).filter(([,k])=>k&&k.by);
+function khPts(sid){const c=khCfg();let p=0,sh=0,pr=0,bs=0;khAll().forEach(([,k])=>{if(k.by!==sid)return;sh++;pr+=Object.keys(k.likes||{}).filter(x=>x!==sid).length;if(k.boss)bs++});p=sh*c.share+pr*c.peer+bs*c.boss;return{p,sh,pr,bs}}
+function khLv(sid){const th=khCfg().th,p=khPts(sid).p;let l=1;th.forEach((t,i)=>{if(p>=t)l=i+1});return Math.min(l,7)}
+const khBadge=(l,sm)=>{const[n,c]=KH_LV[l-1];return `<span class="khb${sm?' sm':''}" style="background:${c}">${sm?'':'레벨 '}${l}${sm?'':' · '+n}</span>`};
+const khMe=()=>meId||(IS_OWN()&&((Object.entries(S.staff||{}).find(([,x])=>x&&x.role==='대표')||[])[0]))||'';
+const khCan=k=>IS_OWN()||k.by===khMe()||k.pub||khLv(k.by)<=khLv(khMe());
+let khF='open',khCatF='';
+SHELL.knowhow=()=>`<div class="head"><div><h1>운동 노하우</h1><div class="sub">내가 공유한 만큼 볼 수 있어요. 노하우를 올리고 동료와 대표에게 인정받으면 레벨이 올라 더 많은 선생님의 노하우가 열려요.</div></div><div class="seg"><button class="pri" id="kh-new">＋ 내 노하우 공유하기</button>${IS_OWN()?'<button id="kh-cfg">점수·레벨 기준</button>':''}</div></div><div id="kh-body"></div>`;
+BIND.knowhow=()=>{$('#kh-new').onclick=()=>khForm();const c=$('#kh-cfg');if(c)c.onclick=khCfgForm};
+RENDER.knowhow=()=>{const b=document.getElementById('kh-body');if(!b)return;
+  if(!featOn('staff','kh'))return b.innerHTML=`<div class="lrempty"><b>아직 열리지 않았어요.</b><span>대표님이 공개를 켜면 볼 수 있어요.</span></div>`;
+  const me=khMe(),c=khCfg(),my=khPts(me),ml=khLv(me),nx=c.th[ml]??null,base=c.th[ml-1]||0;
+  const L=khAll().map(([id,k])=>({id,k,can:khCan(k),al:khLv(k.by)})).sort((x,y)=>(y.k.at||'').localeCompare(x.k.at||''));
+  const open=L.filter(x=>x.can).length,lock=L.length-open;
+  const F=L.filter(x=>(khF==='all'||(khF==='open'?x.can:khF==='lock'?!x.can:khF==='mine'?x.k.by===me:true))&&(!khCatF||x.k.cat===khCatF));
+  const staff=Object.entries(S.staff||{}).filter(([,s])=>s&&s.active!==false).map(([id,s])=>({id,s,lv:khLv(id),...khPts(id)})).filter(x=>x.sh||x.id===me).sort((a,b)=>b.p-a.p);
+  b.innerHTML=`<div class="khtop">
+   <div class="khme" style="--lc:${KH_LV[ml-1][1]}"><div class="khmeh"><div class="khlvbig">${ml}<small>레벨</small></div><div><b>${esc(sname(me)||'선생님을 골라 주세요')}</b><div class="khlvn">${KH_LV[ml-1][0]} 단계 · ${my.p}점</div></div></div>
+    <div class="khxp"><i style="width:${nx!=null?Math.round((my.p-base)/Math.max(1,nx-base)*100):100}%"></i><span>${nx!=null?`다음 레벨까지 ${nx-my.p}점 (${Math.round((my.p-base)/Math.max(1,nx-base)*100)}%)`:'🏆 최고 레벨'}</span></div>
+    <div class="khlad">${KH_LV.map(([n,col],i)=>`<div class="${i+1<ml?'done':i+1===ml?'cur':'lk'}" style="--c:${col}" title="${c.th[i]}점부터"><i>${i+1<ml?'✓':i+1===ml?'★':'🔒'}</i><span>${n}</span><small>${c.th[i]}점</small></div>`).join('')}</div>
+    <div class="khsc"><span>📝 공유 <b>${my.sh}</b>×${c.share}</span><span>👍 동료 인정 <b>${my.pr}</b>×${c.peer}</span><span>⭐ 대표 인정 <b>${my.bs}</b>×${c.boss}</span></div>
+    <div class="khopen">🔓 열린 노하우 <b>${open}</b> / ${L.length}개 (${L.length?Math.round(open/L.length*100):100}%)${lock?` · 🔒 ${lock}개는 레벨이 오르면 열려요`:''}</div></div>
+   <details class="khhow" open><summary>🎯 내가 공유한 만큼 볼 수 있어요</summary><ol>
+    <li><b>내가 공유한 만큼 볼 수 있어요.</b> 내 운동 노하우(프로그램·방법·결과)를 올리면 ${c.share}점.</li>
+    <li>동료 선생님이 써 보고 <b>👍 인정</b>하면 1명당 ${c.peer}점, 대표님이 <b>⭐ 인정</b>하면 ${c.boss}점.</li>
+    <li>점수가 쌓이면 레벨이 <b>보라 → 남색 → 파랑 → 초록 → 노랑 → 주황 → 빨강</b> 순서로 올라가요 (${c.th.map((t,i)=>`${i+1}단계 ${t}점`).join(', ')}).</li>
+    <li><b>내 레벨과 같거나 낮은 선생님</b>의 노하우는 전부 열려요. 나보다 높은 레벨 선생님의 노하우는 제목만 보이고, 내가 그 레벨이 되면 열려요.</li>
+    <li>대표님이 "모두에게 공개"로 정한 노하우는 레벨과 상관없이 열려요.</li></ol></details></div>
+  <div class="khlead"><b class="khlt">🏅 선생님 순위</b>${staff.map((x,i)=>`<span class="khst${x.id===me?' me':''}" title="${x.p}점">${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${khBadge(x.lv,1)} ${esc(x.s.name)} <small>${x.p}점</small></span>`).join('')||'<span class="meta">아직 공유한 선생님이 없어요. 첫 노하우를 올려 보세요.</span>'}</div>
+  <div class="seg khfil">${[['open','열린 것 '+open],['lock','잠긴 것 '+lock],['mine','내 노하우 '+L.filter(x=>x.k.by===me).length],['all','전체 '+L.length]].map(([k,l])=>`<button data-khf="${k}" class="${khF===k?'on':''}">${l}</button>`).join('')}
+   <select id="kh-cat"><option value="">모든 분류</option>${KH_CAT.map(x=>`<option ${khCatF===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="khlist">${F.map(({id,k,can,al})=>{const lk=Object.keys(k.likes||{}).filter(x=>x!==k.by),mine=k.by===me,liked=!!(k.likes||{})[me];
+   return `<div class="khc${can?'':' lock'}" style="border-left-color:${KH_LV[al-1][1]}"><div class="khch">${khBadge(al,1)} <b>${esc(k.t||'(제목 없음)')}</b> <span class="chip">${esc(k.cat||'기타')}</span>${k.pub?' <span class="chip">모두 공개</span>':''}${k.boss?' <span class="khstar">⭐ 대표 인정</span>':''}</div>
+    <div class="meta">${esc(sname(k.by)||'선생님')} · ${esc((k.at||'').slice(0,10))} · 👍 ${lk.length}${k.who?' · 대상: '+esc(k.who):''}</div>
+    ${can?`<div class="khbd">${esc(k.body||'').replace(/\n/g,'<br>')}</div>${k.res?`<div class="khres"><b>결과·근거</b> ${esc(k.res).replace(/\n/g,'<br>')}</div>`:''}${k.link&&/^https?:\/\//.test(k.link)?`<a href="${esc(k.link)}" target="_blank" rel="noopener">🔗 영상·자료 보기</a>`:''}
+     <div class="seg">${!mine&&me?`<button data-khl="${id}" class="${liked?'on':''}">👍 ${liked?'인정함':'인정하기'}</button>`:''}${IS_OWN()?`<button data-khb="${id}" class="${k.boss?'on':''}">⭐ ${k.boss?'대표 인정함':'대표 인정'}</button><button data-khp="${id}" class="${k.pub?'on':''}">${k.pub?'공개 해제':'모두에게 공개'}</button>`:''}${mine||IS_OWN()?`<button data-khe="${id}">수정</button><button data-khd="${id}">삭제</button>`:''}</div>`
+     :`<div class="khblur" aria-hidden="true"><i></i><i></i><i style="width:60%"></i></div><div class="khlk">🔒 <b>레벨 ${al} · ${KH_LV[al-1][0]}</b>이 되면 열려요. 지금 내 레벨은 ${ml}이에요.${nx!=null?` 다음 레벨까지 ${nx-my.p}점.`:''}</div>`}</div>`}).join('')||'<div class="lrempty sm">여기에 보일 노하우가 없어요.</div>'}</div>`;
+  b.querySelectorAll('[data-khf]').forEach(x=>x.onclick=()=>{khF=x.dataset.khf;RENDER.knowhow()});
+  $('#kh-cat').onchange=e=>{khCatF=e.target.value;RENDER.knowhow()};
+  b.querySelectorAll('[data-khl]').forEach(x=>x.onclick=()=>{const id=x.dataset.khl,k=S.knowhow[id],l={...(k.likes||{})};if(l[me])delete l[me];else l[me]=today();put('knowhow',id,{...k,likes:l});toast(l[me]?'인정했어요. 그 선생님 점수가 올라가요.':'인정을 취소했어요.')});
+  b.querySelectorAll('[data-khb]').forEach(x=>x.onclick=()=>{const id=x.dataset.khb,k=S.knowhow[id];put('knowhow',id,{...k,boss:!k.boss});toast(!k.boss?'대표 인정을 줬어요.':'대표 인정을 뺐어요.')});
+  b.querySelectorAll('[data-khp]').forEach(x=>x.onclick=()=>{const id=x.dataset.khp,k=S.knowhow[id];put('knowhow',id,{...k,pub:!k.pub})});
+  b.querySelectorAll('[data-khe]').forEach(x=>x.onclick=()=>khForm(x.dataset.khe));
+  b.querySelectorAll('[data-khd]').forEach(x=>x.onclick=()=>{if(confirm('이 노하우를 지울까요? 받은 인정 점수도 함께 사라져요.')){del('knowhow',x.dataset.khd);toast('지웠어요.')}});
+};
+function khForm(id){const me=khMe();if(!me&&!IS_OWN())return toast('선생님을 먼저 골라 주세요.');
+  const k=id?{...S.knowhow[id]}:{t:'',cat:KH_CAT[0],who:'',body:'',res:'',link:'',by:me};
+  modal(`<h2>${id?'노하우 수정':'내 운동 노하우 공유하기'}</h2><form id="khf" class="evform">
+  <label>제목<input id="kf-t" value="${esc(k.t)}" placeholder="예: 앉아서 일하는 허리 통증 회원 4주 프로그램" required></label>
+  <div class="evgrid"><label>분류<select id="kf-c">${KH_CAT.map(x=>`<option ${k.cat===x?'selected':''}>${x}</option>`).join('')}</select></label><label style="grid-column:span 2">누구에게 좋나요<input id="kf-w" value="${esc(k.who||'')}" placeholder="예: 허리 디스크 초기, 50대 여성"></label></div>
+  <label>방법 (운동·순서·세트·주의할 점)<textarea id="kf-b" rows="6" required placeholder="다른 선생님이 그대로 따라 할 수 있게 적어 주세요.">${esc(k.body||'')}</textarea></label>
+  <label>결과·근거 (어떤 회원이 어떻게 좋아졌나요)<textarea id="kf-r" rows="3" placeholder="예: 3명, 4주 뒤 통증 VAS(Visual Analog Scale, 통증 점수 0~10) 6→2">${esc(k.res||'')}</textarea></label>
+  <label>영상·자료 링크<input id="kf-l" value="${esc(k.link||'')}" placeholder="https://"></label>
+  <div class="seg" style="justify-content:flex-end"><button type="button" id="kf-x">취소</button><button class="pri">${id?'저장':'공유하기'}</button></div></form>`);
+  $('#kf-x').onclick=close;
+  $('#khf').onsubmit=e=>{e.preventDefault();const o={...k,t:val('kf-t').trim(),cat:val('kf-c'),who:val('kf-w').trim(),body:val('kf-b').trim(),res:val('kf-r').trim(),link:val('kf-l').trim(),by:k.by||me,at:k.at||(today()+' '+hm()),ed:id?today():undefined};if(!o.ed)delete o.ed;
+    put('knowhow',id||('kh'+Date.now().toString(36)),o);close();toast(id?'저장했어요.':`공유했어요. +${khCfg().share}점`)}}
+function khCfgForm(){const c=khCfg();modal(`<h2>점수·레벨 기준</h2><form id="khcf" class="evform">
+  <div class="evgrid"><label>노하우 공유 1개<input type="number" id="kc-s" value="${c.share}"></label><label>동료 인정 1명<input type="number" id="kc-p" value="${c.peer}"></label><label>대표 인정<input type="number" id="kc-b" value="${c.boss}"></label></div>
+  <h3>레벨이 되는 점수</h3><div class="evgrid">${KH_LV.map(([n,col],i)=>`<label><span style="color:${col};font-weight:800">레벨 ${i+1} · ${n}</span><input type="number" id="kc-t${i}" value="${c.th[i]}" ${i?'':'disabled'}></label>`).join('')}</div>
+  <div class="seg" style="justify-content:flex-end"><button type="button" id="kc-x">취소</button><button class="pri">저장</button></div></form>`);
+  $('#kc-x').onclick=close;
+  $('#khcf').onsubmit=e=>{e.preventDefault();const th=KH_LV.map((_,i)=>i?Math.max(0,+val('kc-t'+i)||0):0);for(let i=1;i<7;i++)if(th[i]<th[i-1])return toast('위 레벨보다 점수가 커야 해요.');put('settings','khcfg',{share:+val('kc-s')||0,peer:+val('kc-p')||0,boss:+val('kc-b')||0,th});close();toast('기준을 바꿨어요.')}}
+
+/* ===== 직원 첫 사용 안내 (튜토리얼) ===== */
+const TUT=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
+ {t:'바른몸 CRM에 오신 걸 환영해요 👋',b:['이 안내는 약 3분, 10단계예요. 화면에서 <b>파란 테두리</b>로 표시한 곳이 설명하는 자리예요.','<b>다음 →</b>을 누르면 그 메뉴로 직접 이동해서 보여 드려요.','퀘스트를 하나 넘길 때마다 <b>⭐ +10 XP</b>, 끝까지 가면 🏆 배지를 받아요.','오른쪽 위 <b>✕</b>는 지금만 닫기(다음 로그인 때 다시 떠요, 처음 7번까지), <b>그만 보기</b>는 더 이상 자동으로 안 뜨게 해요. 화면 위 <b>❔ 사용 안내</b>로 언제든 다시 볼 수 있어요.','우리 센터의 원칙: <b>"실제로 좋아지는 것, 그 본질이 무엇보다 중요하다."</b> 모든 기록은 회원이 실제로 좋아졌는지 확인하려고 남겨요.']},
+ {t:'① 맨 위 줄: 오늘 할 일 한눈에',sel:'#tbar',b:['<b>할 일 · 오늘 예약 · 홀딩 신청</b> 숫자: 누르면 그 목록으로 바로 가요.','<b>◆ 오늘의 브리핑</b>: 오늘 내 수업, 만료가 가까운 회원, 처리할 일을 한 창에 모아 보여 줘요. 출근하면 제일 먼저 누르세요.','<b>회원등록 ⊕</b>: 새 회원 등록 창이 열려요. 이름·휴대폰·유입 경로를 넣고 저장하면 회원 검색에 바로 나와요.','<b>잠재고객 ⊕</b>: 아직 등록 안 한 상담 문의 손님을 적어 두는 곳이에요.']},
+ {t:'② 회원 바로 찾기',sel:'.hsearch',b:['이름 일부나 휴대폰 번호 일부(예: 뒤 4자리)를 치면 아래에 최대 8명이 떠요.','이름 옆에 지금 쓰는 이용권이 같이 보여서 동명이인도 구분돼요.','누르면 <b>회원 상세</b> 창이 열려요. <b>Enter</b>를 치면 첫 번째 사람이 열리고, <b>Esc</b>는 지우기예요.','옆의 <b>🖥 / 📱</b> 버튼은 PC 화면·휴대폰 화면 전환이에요. 이 기기에 기억돼요.']},
+ {t:'③ 스케줄러 › 개인레슨 스케줄',go:'sched',sel:'#menu a[href="#sched"]',b:['직원 계정에서는 <b>내가 담당한 수업만</b> 보여요.','<b>빈 시간 칸을 누르면</b> 예약 창이 떠요 → 회원 이름 검색 → 쓸 이용권 선택(남은 횟수·만료일이 보여요) → 시간·메모 → <b>예약하기</b>.','<b>반복 예약</b>: 매주 같은 요일·시간을 한 번에 잡아요. 남은 횟수와 만료일을 넘으면 자동으로 멈추고, 겹치는 날은 미리 알려 줘요.','<b>수업 시간이 지나면 자동으로 출석</b> 처리돼요. 안 온 회원만 일정을 눌러 <b>결석</b>으로 바꾸세요.','일정은 끌어서 시간을 옮길 수 있고, 휴대폰에서는 좌우로 밀면 날짜가 바뀌어요.']},
+ {t:'④ 일정을 누르면: 레슨 기록',go:'sched',b:['일정을 누르면 창 맨 위에 <b>레슨 기록</b>이 있어요. 매 수업마다 여기만 쓰면 돼요.','<b>통증</b>: 몸 그림에서 아픈 곳을 누르고 0~10 점수를 골라요. <b>가동범위</b>: 막대를 눌러 %를 정해요. <b>근력</b>: N·G·F·P·T·Z 버튼.','<b>직전 수업 값이 미리 채워져</b> 있어서 바뀐 것만 고치면 돼요. 키보드 없이 마우스만으로 돼요.','<b>운동</b>을 누르면 "했음" 표시, 옆에서 힘든 정도(RPE)를 골라요. <b>학습 단계</b>(인식→이해→…→협응 8단계) 중 오늘 단계를 눌러요.','저장하면 회원 상세의 변화 그래프에 <b>▲좋아짐 / ▼낮아짐</b>으로 바로 반영돼요. 계약서가 없는 회원은 <b>전자계약서 미작성</b> 버튼이 보여요.']},
+ {t:'⑤ 고객관리 › 회원 검색·회원 상세',go:'members',sel:'#menu a[href="#members"]',b:['상세 검색으로 이용권 상태(이용중·임박·만료), 담당자, 유입 경로 등으로 걸러요.','회원을 누르면 상세 창: <b>이용권</b>(남은 횟수·만료일·홀딩), <b>출석·레슨</b>, <b>상담·레슨 일지</b>, <b>레슨 기록</b>(변화 그래프), <b>메타인지 테스트</b>(사전 설문) 탭이 있어요.','회원이 쉬어야 하면 이용권에서 <b>홀딩 신청</b>을 올리면 대표님이 승인해요.']},
+ {t:'⑥ 잠재고객·상담',go:'leads',sel:'#menu a[href="#leads"]',b:['상담 문의 손님은 <b>잠재고객 관리</b>에 쌓여요. 구글폼 사전 설문을 낸 사람은 자동으로 들어와요.','줄마다 <b>💬 연락</b>: 문자·카톡 문구가 준비돼 있어서 복사해서 보내면 돼요.','<b>🎙 상담</b>: 첫 방문 상담을 녹음하면 말한 내용이 글자로 바뀌고, 주요 내용 7칸으로 자동 정리돼요.']},
+ {t:'⑦ 인사관리: 내 정보',go:'staff',sel:'#menu a[href="#staff"]',b:['<b>임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일을 확인하세요.','<b>급여정산</b>에는 대표님이 확정한 <b>내 급여 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.']},
+ ...(kh?[{t:'⑧ 운동 노하우 · 선생님 레벨',go:'knowhow',sel:'#menu a[href="#knowhow"]',b:['<b>내가 공유한 만큼 볼 수 있어요.</b> 내 운동 프로그램·방법·결과를 올리면 '+c.share+'점.','동료 선생님이 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님이 <b>⭐ 인정</b>하면 '+c.boss+'점이 쌓여요.','점수가 쌓이면 레벨이 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 올라가요.','<b>나와 같거나 낮은 레벨</b> 선생님의 노하우는 전부 열리고, 높은 레벨 선생님 것은 제목만 보이다가 내가 그 레벨이 되면 열려요.','처음엔 <b>＋ 내 노하우 공유하기</b>부터 눌러 보세요.']}]:[]),
+ {t:'마지막: 기억할 세 가지',b:['1. 수업이 끝나면 <b>일정 → 레슨 기록</b>만 저장하면 돼요. 출석은 자동이에요.','2. 안 온 회원은 <b>결석</b>으로 바꿔 주세요. 남은 횟수가 정확해져요.','3. 모르면 화면 위 <b>❔ 사용 안내</b>를 다시 누르세요. 전문 용어에 마우스를 올리면 풀이가 떠요.','이제 시작해 볼까요? 🙌']}]};
+let tutI=0,tutOn=false;
+const TUT_MAX=7,tutKey=()=>'tut_'+(meId||'x');
+function tutRec(){let l={};try{l=JSON.parse(localStorage.getItem('bm-'+tutKey())||'{}')}catch(e){}const sv=(S.settings||{})[tutKey()]||{};return{n:Math.max(+l.n||0,+sv.n||0),stop:!!(l.stop||sv.stop),clr:Math.max(+l.clr||0,+sv.clr||0)}}
+function tutSave(o){const r={...tutRec(),...o};try{localStorage.setItem('bm-'+tutKey(),JSON.stringify(r))}catch(e){}if(meId)put('settings',tutKey(),{...r,at:today()+' '+hm(),by:meId})}
+function tutEnd(how){tutOn=false;const o=document.getElementById('tutov');if(o)o.remove();if(how==='stop'){tutSave({stop:true});toast('사용 안내를 그만 볼게요. 화면 위 ❔ 사용 안내로 언제든 다시 볼 수 있어요.')}else if(how==='clear'){tutSave({clr:tutRec().clr+1})}}
+function tutShow(){const L=TUT(),N=L.length;if(tutI>=N)return tutEnd('clear');const s=L[tutI],last=tutI===N-1,rec=tutRec();
+  const step=()=>{let o=document.getElementById('tutov');if(!o){o=document.createElement('div');o.id='tutov';document.body.appendChild(o)}
+   const el=s.sel&&document.querySelector(s.sel),r=el&&el.offsetParent!==null?el.getBoundingClientRect():null,xp=tutI*10,mx=(N-1)*10;
+   o.innerHTML=`${r?`<div class="tutring" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>`:'<div class="tutdim"></div>'}
+    <div class="tutbox${last?' win':''}" role="dialog" aria-label="사용 안내"><button type="button" class="tutx" data-tut="x" title="닫기 (다음 로그인 때 다시 떠요)" aria-label="닫기">✕</button>
+    <div class="tutn">🎮 퀘스트 <b>${tutI+1}</b> / ${N}<span class="tutdots">${L.map((_,i)=>`<i class="${i<tutI?'on':i===tutI?'cur':''}">${i<tutI?'★':''}</i>`).join('')}</span></div>
+    <div class="tutxp"><i style="width:${Math.round(xp/mx*100)}%"></i><span>⭐ ${xp} / ${mx} XP</span></div>
+    ${last?`<div class="tutwin">🏆<b>튜토리얼 완료!</b><span>배지 "바른몸 새내기" 획득 · 완주 ${rec.clr+1}회째</span></div>`:''}
+    <h3>${s.t}</h3><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="tutbt"><button type="button" data-tut="stop" title="다음 로그인부터 자동으로 뜨지 않아요">그만 보기</button><span class="tutcnt">로그인 ${Math.max(1,Math.min(rec.n,TUT_MAX))} / ${TUT_MAX}번째 안내</span>${tutI?'<button type="button" data-tut="prev">← 이전</button>':''}<button type="button" class="pri" data-tut="next">${last?'🚀 시작하기':tutI?'다음 퀘스트 → <small>+10 XP</small>':'게임 시작 ▶'}</button></div></div>`;
+   const bx=o.querySelector('.tutbox');if(r){const below=r.bottom+14+bx.offsetHeight<innerHeight;bx.style.top=(below?r.bottom+14:Math.max(10,r.top-14-bx.offsetHeight))+'px';bx.style.left=Math.max(10,Math.min(innerWidth-bx.offsetWidth-10,r.left))+'px'}else bx.classList.add('mid');
+   o.onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;const a=b.dataset.tut;if(a==='stop'){if(confirm('사용 안내를 그만 볼까요? 화면 위 ❔ 사용 안내로 언제든 다시 볼 수 있어요.'))tutEnd('stop');return}if(a==='x')return tutEnd('x');
+    if(a==='next'){if(last)return tutEnd('clear');const p=document.createElement('div');p.className='tutpop';p.textContent='+10 XP ⭐';bx.appendChild(p);tutI++;setTimeout(tutShow,260);return}tutI--;tutShow()}};
+  if(s.go&&location.hash.slice(1)!==s.go){location.hash=s.go;setTimeout(step,350)}else step()}
+function tutStart(){close();tutI=0;tutOn=true;tutShow()}
+addEventListener('resize',()=>{if(tutOn)tutShow()});
+(function tutBtn(){const b=document.getElementById('tb-brief');if(b&&!document.getElementById('tb-tut')){b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-tut" title="화면 사용법을 처음부터 다시 봐요">❔ 사용 안내</button><span class="sep">|</span>');document.getElementById('tb-tut').onclick=tutStart}})();
+/* 직원(대표 미리보기 포함)으로 로그인할 때마다 자동으로 띄움: 최대 7번, "그만 보기" 누르면 끝 */
+setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||document.querySelector('#modal.on'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
+  const sk='bm-tutss-'+meId;try{if(sessionStorage.getItem(sk))return}catch(e){}
+  const r=tutRec();try{sessionStorage.setItem(sk,'1')}catch(e){}if(r.stop||r.n>=TUT_MAX)return;tutSave({n:r.n+1});tutStart()},2000);
+const okR=k=>k==='knowhow'?featOn('staff','kh'):(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();
 }
