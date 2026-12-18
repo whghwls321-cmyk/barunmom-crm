@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797598302"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797604680"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1386,7 +1386,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow','trash','payobj'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow','trash','payobj','fb'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -7909,6 +7909,84 @@ setInterval(()=>{try{if(typeof ready==='undefined'||!ready)return;poDed33();poAu
 #pobn{background:#fff7e0;color:#5a4300;font-size:13px;padding:6px max(1.5vw,10px);display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid #f0dca0}#pobn button{padding:3px 10px;border-radius:8px;border:1px solid #d9b84a;background:#fff;font-weight:700;cursor:pointer}
 .poform .pokind{display:flex;flex-wrap:wrap;gap:6px}.poform .pokind label{border:1px solid #dbe4f0;border-radius:999px;padding:4px 10px;font-size:13px}.poform .porows label{display:flex;gap:8px;align-items:center;padding:3px 0}.poform .porows input{width:auto;margin:0}.poform .porows{overflow:auto;max-height:40vh;display:flex;flex-direction:column;gap:3px;font-size:13px}.poform textarea{width:100%;box-sizing:border-box}`;document.head.appendChild(st)})();
 window.BM_PO={go:poGo,slip:(s,y,t)=>{if(t)slTab=t;paySlip(s,y)},list:y=>{pyYm=y;RENDER.payroll()},pr:()=>S.payroll,ob:()=>S.payobj,cfg:k=>payHist(k)};
+
+/* ===== v6b 오류·건의: 모든 화면 맨 위 버튼 → 직원이 보내면 대표 화면에 빨간 배지·팝업. 컬렉션 fb {k,text,page,pn,by,at,st:new|doing|done,reply,imgs} ===== */
+const FB_K=[['오류','🐞 오류 신고','안 눌려요, 숫자가 틀려요, 화면이 이상해요'],['건의','💡 건의','이런 기능이 있으면 좋겠어요'],['질문','❓ 질문','이건 어떻게 해요?']];
+const FB_ST={new:['새 글','#d93025'],doing:['처리 중','#e37400'],done:['완료','#12924f']};
+const fbAll=()=>Object.entries(S.fb||{}).filter(([,x])=>x&&x.at).sort((a,b)=>b[1].at-a[1].at);
+const fbMine=()=>fbAll().filter(([,x])=>x.by===meId);
+const fbSeen=()=>{try{return JSON.parse(localStorage.getItem('bm-fb-seen')||'{}')}catch(e){return{}}};
+const fbSetSeen=o=>localStorage.setItem('bm-fb-seen',JSON.stringify(o));
+const fbPage=()=>{const h=(location.hash||'#home').slice(1).split('?')[0];const a=document.querySelector(`#menu a[href="#${h}"]`)||document.querySelector(`a[href="#${h}"]`);const h1=document.querySelector('#main h1');return{page:'#'+h,pn:(h1&&h1.textContent.trim())||(a&&a.textContent.trim()&&a.textContent.trim()!=='로그아웃'&&a.textContent.trim())||document.title.replace(/^바른몸 CRM\s*:\s*/,'')}};
+const fbT=t=>new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
+/* 알림 수: 대표 = 새 글, 직원 = 답이 달렸는데 아직 안 본 것 */
+function fbCount(){if(IS_OWN())return fbAll().filter(([,x])=>x.st==='new').length;const sn=fbSeen();return fbMine().filter(([id,x])=>(x.reply||x.st!=='new')&&sn[id]!==(x.rAt||x.stAt||0)).length}
+function fbBtn(){const t=document.getElementById('tbar');if(!t||!meId)return;let b=document.getElementById('fbbtn');
+  if(!b){t.insertAdjacentHTML('afterbegin','<button type="button" id="fbbtn"></button>');b=document.getElementById('fbbtn');b.onclick=()=>IS_OWN()?fbInbox():fbForm()}
+  const n=fbCount(),h=(IS_OWN()?'📥 오류·건의함':'💬 오류·건의')+(n?` <i>${n}</i>`:'');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+/* 보내기 창(직원·대표 모두) */
+function fbForm(){const P=fbPage();let k='오류',imgs=[],busy=0;const w=document.createElement('div');w.className='fbov';
+  const draw=()=>{w.innerHTML=`<div class="fbw"><div class="fbh"><b>💬 대표님께 오류·건의 보내기</b><button type="button" data-fbx aria-label="닫기">✕</button></div>
+   <div class="fbk">${FB_K.map(([v,l,d])=>`<button type="button" data-fbk="${v}" aria-pressed="${k===v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+   <div class="fbpg">보내는 사람: <b>${esc(sname(meId)||'')}</b> (실명) · 지금 화면: <b>${esc(P.pn)}</b> <span class="meta">(자동으로 같이 보내져요)</span></div>
+   <textarea id="fbtx" rows="4" maxlength="1000" placeholder="${k==='오류'?'무엇을 눌렀을 때 어떻게 됐는지 적어 주세요. 예) 일정 저장을 눌렀는데 안 돼요':k==='건의'?'어떤 게 있으면 좋겠는지 적어 주세요':'궁금한 것을 적어 주세요'}">${esc((w.querySelector&&w.querySelector('#fbtx')||{}).value||'')}</textarea>
+   <div class="fbimg">${imgs.map((x,i)=>`<span><img src="${esc(x.u)}" alt="첨부 사진"><button type="button" data-fbdel="${i}" aria-label="사진 빼기">✕</button></span>`).join('')}<label class="fbadd">📷 스크린샷·사진 붙이기 <small>(컴퓨터는 Ctrl+V도 돼요)</small>${busy?' (올리는 중…)':''}<input type="file" accept="image/*" multiple hidden id="fbfile"></label></div>
+   ${fbMine().length?`<details class="fbmy"><summary>내가 보낸 것 ${fbMine().length}건</summary>${fbMine().slice(0,20).map(([id,x])=>fbItem(id,x,false)).join('')}</details>`:''}
+   <div class="fbf"><button type="button" data-fbx>취소</button><button type="button" class="pri" id="fbsend" ${busy?'disabled':''}>보내기</button></div></div>`;
+   const sn=fbSeen();fbMine().forEach(([id,x])=>sn[id]=x.rAt||x.stAt||0);fbSetSeen(sn)};
+  draw();document.body.appendChild(w);
+  w.addEventListener('click',async e=>{const t=e.target;if(t===w||t.closest('[data-fbx]'))return w.remove();
+    const kb=t.closest('[data-fbk]');if(kb){const v=w.querySelector('#fbtx').value;k=kb.dataset.fbk;draw();w.querySelector('#fbtx').value=v;return}
+    const db=t.closest('[data-fbdel]');if(db){const v=w.querySelector('#fbtx').value;imgs.splice(+db.dataset.fbdel,1);draw();w.querySelector('#fbtx').value=v;return}
+    if(t.closest('#fbsend')){const text=w.querySelector('#fbtx').value.trim();if(!text&&!imgs.length)return toast('내용을 적거나 사진을 붙여 주세요.');
+      const id='fb'+Date.now()+Math.random().toString(36).slice(2,5);put('fb',id,{k,text,page:P.page,pn:P.pn,by:meId,byn:sname(meId)||'',at:Date.now(),st:'new',imgs:imgs.map(x=>x.p),mob:innerWidth<760});
+      w.remove();toast('대표님께 보냈어요. 답이 오면 맨 위 버튼에 숫자가 떠요.')}});
+  const fbUp=async(files)=>{const v=w.querySelector('#fbtx').value;for(const f of files){busy++;draw();w.querySelector('#fbtx').value=v;
+    try{const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const path=`fb/${today().slice(0,7)}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.jpg`;
+      if(window.SB&&window.SB.storage){const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error}
+      imgs.push({p:path,u:URL.createObjectURL(f)})}catch(er){toast('사진을 올리지 못했어요: '+((er&&er.message)||''))}busy--;draw();w.querySelector('#fbtx').value=v}};
+  w.addEventListener('change',e=>{if(e.target.id==='fbfile')fbUp([...e.target.files])});
+  w.addEventListener('paste',e=>{const F=[...((e.clipboardData||{}).items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(F.length){e.preventDefault();fbUp(F)}})}
+function fbItem(id,x,own){const st=FB_ST[x.st]||FB_ST.new,kk=(FB_K.find(q=>q[0]===x.k)||FB_K[0])[1];
+  return `<div class="fbit ${x.st}" data-fbid="${esc(id)}"><div class="fbit-h"><span class="fbst" style="background:${st[1]}">${st[0]}</span> <b>${esc(kk)}</b> <small>${esc(fbT(x.at))}${own?` · <b>${esc(x.byn||sname(x.by)||'')}</b>`:''} · ${esc(x.pn||x.page||'')}${x.mob?' · 📱':''}</small></div>
+   ${x.text?`<p>${esc(x.text).replace(/\n/g,'<br>')}</p>`:''}${(x.imgs||[]).length?`<div class="fbimgs">${x.imgs.map(p=>`<span data-fbp="${esc(p)}">📷</span>`).join('')}</div>`:''}
+   ${x.reply?`<p class="fbrep">대표 답: ${esc(x.reply)}</p>`:''}
+   ${own?`<div class="fbact"><input data-fbr="${esc(id)}" placeholder="답 쓰기 (선택)" value="" maxlength="300"><button type="button" class="sm" data-fbs="doing" data-fbi="${esc(id)}">처리 중</button><button type="button" class="sm pri" data-fbs="done" data-fbi="${esc(id)}">완료</button>${x.page?`<button type="button" class="sm" data-fbgo="${esc(x.page)}">그 화면 열기</button>`:''}</div>`:''}</div>`}
+/* 대표 건의함 */
+function fbInbox(){let f='open';const w=document.createElement('div');w.className='fbov';
+  const draw=()=>{const L=fbAll().filter(([,x])=>f==='all'||(f==='open'?x.st!=='done':x.st==='done'));const c=s=>fbAll().filter(([,x])=>s==='open'?x.st!=='done':x.st==='done').length;
+    w.innerHTML=`<div class="fbw wide"><div class="fbh"><b>📥 직원 오류·건의함</b><button type="button" data-fbx aria-label="닫기">✕</button></div>
+     <div class="fbtab">${[['open','처리할 것 '+c('open')],['done','완료 '+c('done')],['all','전체']].map(([v,l])=>`<button type="button" data-fbf="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}<button type="button" id="fbnew">＋ 나도 메모하기</button></div>
+     <div class="fbl">${L.map(([id,x])=>fbItem(id,x,true)).join('')||'<p class="meta" style="padding:20px;text-align:center">아직 없어요.</p>'}</div></div>`;
+    w.querySelectorAll('[data-fbp]').forEach(async el=>{try{const u=await window.BM_PHOTO_URL(el.dataset.fbp);el.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="첨부 사진"></a>`}catch(er){el.textContent='사진 없음'}})};
+  draw();document.body.appendChild(w);
+  const sn=fbSeen();fbAll().forEach(([id])=>sn['o_'+id]=1);fbSetSeen(sn);
+  w.addEventListener('click',e=>{const t=e.target;if(t===w||t.closest('[data-fbx]'))return w.remove();
+    const tb=t.closest('[data-fbf]');if(tb){f=tb.dataset.fbf;draw();return}
+    if(t.closest('#fbnew')){w.remove();fbForm();return}
+    const g=t.closest('[data-fbgo]');if(g){w.remove();location.hash=g.dataset.fbgo;return}
+    const s=t.closest('[data-fbs]');if(s){const id=s.dataset.fbi,x=S.fb[id];if(!x)return;const r=w.querySelector(`[data-fbr="${CSS.escape(id)}"]`),rv=r&&r.value.trim();
+      const o={...x,st:s.dataset.fbs,stAt:Date.now()};if(rv){o.reply=rv;o.rAt=Date.now()}put('fb',id,o);toast(s.dataset.fbs==='done'?'완료로 표시했어요.':'처리 중으로 표시했어요.');setTimeout(draw,200)}})}
+/* 대표: 새 글이 오면 팝업 */
+function fbPop(){if(!IS_OWN()||document.querySelector('.fbov,.fbpop'))return;const sn=fbSeen();const N=fbAll().filter(([id,x])=>x.st==='new'&&!sn['o_'+id]&&Date.now()-x.at<7*864e5);if(!N.length)return;
+  const [id,x]=N[0];const p=document.createElement('div');p.className='fbpop';const kk=(FB_K.find(q=>q[0]===x.k)||FB_K[0])[1];
+  p.innerHTML=`<b>🔔 ${esc(x.byn||sname(x.by)||'직원')}님 · ${esc(kk)}${N.length>1?` (외 ${N.length-1}건)`:''}</b><p>${esc((x.text||'사진').slice(0,120))}</p><div><button type="button" data-fbl>나중에</button><button type="button" class="pri" data-fbo>건의함 열기</button></div>`;
+  document.body.appendChild(p);const done=()=>{const s2=fbSeen();N.forEach(([i])=>s2['o_'+i]=1);fbSetSeen(s2);p.remove()};
+  p.querySelector('[data-fbl]').onclick=done;p.querySelector('[data-fbo]').onclick=()=>{done();fbInbox()}}
+setInterval(()=>{try{if(typeof ready==='undefined'||!ready)return;fbBtn();fbPop()}catch(e){}},2500);
+window.BM_FB={form:fbForm,inbox:fbInbox,all:()=>S.fb};
+(()=>{const st=document.createElement('style');st.textContent=`#fbbtn{background:#fff;color:#12924f;border:0;border-radius:999px;padding:3px 11px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}#fbbtn i{font-style:normal;background:#d93025;color:#fff;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;padding:0 5px;animation:fbpl 1.4s infinite}@keyframes fbpl{50%{transform:scale(1.15)}}
+.fbov{position:fixed;inset:0;background:rgb(15 25 45/.45);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:5vh 10px;overflow:auto}.fbw{background:#fff;border-radius:16px;width:min(560px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.25)}.fbw.wide{width:min(820px,100%)}
+.fbh{display:flex;justify-content:space-between;align-items:center;font-size:16px}.fbh button{border:0;background:#f1f4fa;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+.fbk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fbk button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:1.5px solid #dfe5ee;background:#fff;border-radius:12px;padding:9px 10px;cursor:pointer}.fbk button small{font-size:11px;color:#6b7a90;line-height:1.3}.fbk button[aria-pressed=true]{border-color:#12924f;background:#effaf3}
+@media(max-width:560px){.fbk{grid-template-columns:1fr}}.fbpg{font-size:12.5px;color:#44536a}#fbtx{width:100%;box-sizing:border-box;border:1px solid #dfe5ee;border-radius:10px;padding:10px;font-size:15px}
+.fbimg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fbimg span{position:relative}.fbimg img{width:64px;height:64px;object-fit:cover;border-radius:8px}.fbimg span button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#333;color:#fff;font-size:11px;cursor:pointer}
+.fbadd{border:1.5px dashed #b9c6d8;border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer;color:#44536a}.fbf{display:flex;justify-content:flex-end;gap:8px}.fbf button{padding:9px 16px;border-radius:10px;border:1px solid #d6deeb;background:#fff;font-weight:700;cursor:pointer}.fbf .pri{background:#12924f;border-color:#12924f;color:#fff}
+.fbtab{display:flex;gap:6px;flex-wrap:wrap}.fbtab button{border:1px solid #dfe5ee;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:13px}.fbtab button[aria-pressed=true]{background:#1b2a44;color:#fff;border-color:#1b2a44}#fbnew{margin-left:auto}
+.fbl{display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto}.fbit{border:1px solid #e3e8f0;border-radius:12px;padding:9px 11px;font-size:13.5px}.fbit.new{border-color:#f3b1ab;background:#fff8f7}.fbit p{margin:5px 0 0;line-height:1.5}.fbit-h small{color:#6b7a90}
+.fbst{color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px}.fbrep{color:#0b6b45;background:#effaf3;border-radius:8px;padding:5px 8px}.fbact{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}.fbact input{flex:1;min-width:140px}
+.fbimgs{display:flex;gap:6px;margin-top:6px}.fbimgs img{width:90px;height:90px;object-fit:cover;border-radius:8px}.fbmy{font-size:13px}.fbmy summary{cursor:pointer;color:#44536a}.fbmy .fbit{margin-top:6px}
+.fbpop{position:fixed;right:16px;bottom:16px;z-index:75;width:min(360px,calc(100vw - 32px));background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:14px 16px;border-top:5px solid #d93025;animation:fbin .35s}.fbpop p{margin:6px 0 10px;font-size:13.5px;color:#44536a}.fbpop div{display:flex;justify-content:flex-end;gap:8px}.fbpop button{padding:7px 13px;border-radius:9px;border:1px solid #d6deeb;background:#fff;font-weight:700;cursor:pointer}.fbpop .pri{background:#d93025;border-color:#d93025;color:#fff}@keyframes fbin{from{transform:translateY(30px);opacity:0}}`;document.head.appendChild(st)})();
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
