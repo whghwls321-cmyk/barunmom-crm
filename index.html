@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797593695"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797593784"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7429,7 +7429,7 @@ function mqRomH(){const it=mqEnsure('rom'),cur=mqSel('rom');if(!it)return '<div 
   const panel=`${mqJointBar('rom',cur)}${it.two?`<div class="mqsd">${['r','l'].map(s=>`<button type="button" data-mqs="${s}" aria-pressed="${it.s===s}">${MQ_SN[s]} ${s.toUpperCase()}</button>`).join('')}</div>`:''}
    <div class="mqmv">${mvs.map(x=>{const y=mqVal('rom',x);return `<button type="button" data-mqk="${esc(x.k)}" aria-pressed="${x.k===it.k}"><span>${esc(x.mv)}</span><em style="color:${y.has?lrPc(y.p):'#9aa6b8'}">${y.has?y.p+'%':'–'}</em>${x.done?'<i>✓</i>':''}</button>`}).join('')}</div>
    <div class="mqcard mqro"><div class="mqch"><b>${esc(it.j)} ${esc(it.mv)}${it.two?' · '+MQ_SN[it.s]:''}</b></div>
-    <div class="mqbig"><b id="mqdeg" style="color:${col}">${it.n>0?(deg===''?'–':deg)+'°':v.p+'%'}</b><div><span id="mqpct">${it.n>0?`정상 ${it.n}° 중 <b style="color:${col}">${v.p}%</b>`:'정상 0° 기준 %'}</span><small id="mqst">${v.has?'오늘 측정':'아직 안 잼 · 기본(정상)으로 보여요'}</small></div></div>
+    <div class="mqbig"><b id="mqdeg" style="color:${col}">${it.n>0?(v.has&&deg!==''?deg+'°':'–'):v.p+'%'}</b><div><span id="mqpct">${it.n>0?(v.has?`정상 ${it.n}° 중 <b style="color:${col}">${v.p}%</b>`:`정상 ${it.n}°`):'정상 0° 기준 %'}</span><small id="mqst">${v.has?'오늘 측정':'아직 안 잼 · 모형의 손끝을 끌어 올리세요'}</small></div></div>
     ${pv!==''?`<div class="lrprev">직전 ${it.n>0?esc(pv)+'° ('+esc(pvp)+'%)':esc(pvp)+'%'} ${lrTr(deg,pv)}</div>`:''}
     <input type="range" class="lrrange mqrs" id="mqrs" min="0" max="${it.n>0?it.n:100}" step="1" value="${it.n>0?(deg===''?it.n:deg):v.p}" style="--v:${v.p}%;--c:${col}">
     <div class="mqst">${(it.n>0?[['-5','−5°'],['-1','−1°'],['+1','＋1°'],['+5','＋5°'],['n','정상']]:[['-5','−5%'],['-1','−1%'],['+1','＋1%'],['+5','＋5%'],['n','100%']]).map(([o,l])=>`<button type="button" data-mqd="${o}">${l}</button>`).join('')}${v.has?'<button type="button" data-mqd="x" title="안 잰 것으로">↺</button>':''}</div></div>
@@ -7473,7 +7473,7 @@ function mqInit(T){const cv=document.getElementById('mqcv');if(!cv)return;const 
       const nT=cam.pr(tipW(mx));ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(nT[0],nT[1]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8a98b0';ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(`정상 ${mx}°`,nT[0],nT[1]-10);
       const c=lrPc(v.p);ctx.fillStyle=c+'33';ctx.strokeStyle=c;ctx.lineWidth=3;const ap=arcPts(0,t);ctx.beginPath();ctx.moveTo(P[0],P[1]);ap.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.fill();ctx.beginPath();ap.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
       const pv=lrPrevV('rom',it.k,it.s);if(pv!==''&&+pv>0&&+pv<=mx){const q=cam.pr(tipW(+pv));const d=Math.hypot(q[0]-P[0],q[1]-P[1])||1,ux=(q[0]-P[0])/d,uy=(q[1]-P[1])/d;ctx.strokeStyle='#7c4dff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(P[0]+ux*(Rr-10),P[1]+uy*(Rr-10));ctx.lineTo(P[0]+ux*(Rr+12),P[1]+uy*(Rr+12));ctx.stroke();ctx.fillStyle='#7c4dff';ctx.font='700 11px system-ui,sans-serif';ctx.fillText('직전 '+pv+'°',P[0]+ux*(Rr+26),P[1]+uy*(Rr+26))}
-      const lb=v.has?`${Math.round(t)}°`:'끌어서 재기 ✋';ctx.font='800 20px system-ui,sans-serif';const tw=ctx.measureText(lb).width+16;const lx=Math.max(tw/2+4,Math.min(W-tw/2-4,tipP[0]+(tipP[0]>P[0]?28:-28))),ly=Math.max(18,Math.min(H-18,tipP[1]));
+      const lb=v.has?`${Math.round(t)}°`:'끌어서 재기 ✋';ctx.font='800 20px system-ui,sans-serif';const tw=ctx.measureText(lb).width+16;const lx=Math.max(tw/2+4,Math.min(W-tw/2-4,tipP[0]+(tipP[0]>=P[0]?1:-1)*(tw/2+14))),ly=Math.max(18,Math.min(H-18,tipP[1]));
       ctx.fillStyle=c;ctx.beginPath();ctx.roundRect?ctx.roundRect(lx-tw/2,ly-15,tw,30,15):ctx.rect(lx-tw/2,ly-15,tw,30);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lb,lx,ly+1);ctx.textBaseline='alphabetic';
       ctx.beginPath();ctx.arc(tipP[0],tipP[1],9,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c;ctx.stroke()}
     if(M&&T==='mmt'){const q=cam.pr(tipW(t)),q2=cam.pr(tipW(Math.max(0,rev?t+25:t-25)));let dx=q2[0]-q[0],dy=q2[1]-q[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const L2=46,sx=q[0]-dx*14,sy=q[1]-dy*14,ex=sx+dx*L2,ey=sy+dy*L2;
