@@ -348,3 +348,14 @@ body.vmob .kcck-l div{grid-template-columns:18px 1fr}body.vmob .kcck-l span{grid
 #scqkj{border:1.5px solid #ff0000;background:#fff;color:#e03131;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;margin-left:8px}#scqkj:hover{background:#fff5f5}
 .kcbar{gap:6px}.kcbar .kcseg button{padding:5px 8px;font-size:12px}.kcbar .kcrs{height:27px}
 .kcpnb{background:#f2f4f6!important;border-color:#e5e8eb!important;color:#333d4b!important}
+/* 미국 주식 + 스캘핑 */
+#scl .scus{display:none;margin:6px 0 4px;padding:10px 12px;border-radius:12px;background:#f2f7ff;border:1px solid #d6e6ff}
+#scl.isus .scus{display:block}
+#scl.isus [data-rg="p"],#scl.isus [data-rg="cap"],#scl.isus .scchips:has([data-q]),#scl.isus [data-tg="noWarn"]{display:none}
+#scl .scus .scfind{width:100%;margin-top:6px;box-sizing:border-box}
+#uschips{flex-wrap:wrap;max-height:96px;overflow:auto}
+.sclim{display:flex;flex-direction:column;gap:3px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fff8e6;border:1px solid #ffe2a3;font-size:12.5px;color:#5f4b00;line-height:1.45}
+.sclim b{font-size:13px;color:#8a5a00}
+.scfee{margin:8px 0;font-size:13px}.scfee summary{cursor:pointer;color:#4e5968;padding:4px 0}.scfee summary b{color:#191f28}
+.kwsm.sc{background:#fff1f0;color:#e5323c;border-color:#ffc9c5;font-weight:700}
+body.vmob .sclim{font-size:12px}body.vmob #uschips{max-height:120px}

@@ -43,6 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
+VER = "us-scalp-1"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -363,10 +364,14 @@ def _kw_post(c, api_id, path, body, cont=None):
 
 
 def kw_price(c, code):
+    if is_us(code):
+        return kw_us_quote(c, code)["px"]
     return kw_num(kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code}).get("cur_prc"))
 
 
 def kw_daily(c, code):
+    if is_us(code):
+        return [r[4] for r in kw_us_chart(c, code, "d")]
     r = kw_post(c, "ka10081", "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"})
     rows = sorted(r.get("stk_dt_pole_chart_qry", []), key=lambda x: x.get("dt", ""))
     return [kw_num(x["cur_prc"]) for x in rows]
@@ -377,6 +382,8 @@ def kw_balance(c):
 
 
 def kw_holding(c, code):
+    if is_us(code):
+        return kw_us_holding(c, code)
     for x in kw_balance(c).get("acnt_evlt_remn_indv_tot", []):
         if str(x.get("stk_cd", ""))[-6:] == code:
             return int(kw_num(x.get("trde_able_qty", x.get("rmnd_qty", 0)))), kw_num(x.get("pur_pric", 0))
@@ -385,6 +392,8 @@ def kw_holding(c, code):
 
 def kw_order(c, code, side, qty, price=None):
     """price 없으면 시장가(trde_tp 3), 있으면 지정가(보통, trde_tp 0)"""
+    if is_us(code):
+        return kw_us_order(c, code, side, qty, price)
     api = {"buy": "kt10000", "sell": "kt10001"}[side]
     body = {"dmst_stex_tp": "KRX", "stk_cd": code, "ord_qty": str(int(qty)), "ord_uv": str(int(price)) if price else "",
             "trde_tp": "0" if price else "3", "cond_uv": ""}
@@ -422,6 +431,8 @@ def kw_stock_list(c, force=False):
 
 
 def kw_quote(c, code):
+    if is_us(code):
+        return kw_us_quote(c, code)
     r = kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code})
     sg = lambda v: float(str(v or "0").replace(",", "").replace("+", "") or 0)
     return {"code": code, "name": r.get("stk_nm", ""), "px": kw_num(r.get("cur_prc")), "ch": sg(r.get("flu_rt")),
@@ -443,6 +454,8 @@ def kw_pages(c, api, path, body, key, pages):
 
 def kw_orderbook(c, code):
     """호가 10단계: ka10004 /api/dostk/mrkcond"""
+    if is_us(code):
+        return kw_us_orderbook(c, code)
     r = kw_post(c, "ka10004", "/api/dostk/mrkcond", {"stk_cd": code})
     k = lambda side, i, t: ("%s_fpr_%s" % (side, t)) if i == 1 else ("%s_%dth_pre_%s" % (side, i, t))
     ask = [[kw_num(r.get(k("sel", i, "bid"))), kw_num(r.get(k("sel", i, "req")))] for i in range(1, 11)]
@@ -452,6 +465,8 @@ def kw_orderbook(c, code):
 
 def kw_chart(c, code, tf="d"):
     """차트: tf = d(일) w(주) m(월) y(년), 분(1,3,5,10,15,30,45,60), 틱(t1,t3,t5,t10,t30) -> [시간, 시가, 고가, 저가, 종가, 거래량]"""
+    if is_us(code):
+        return kw_us_chart(c, code, tf)
     tf = str(tf or "d")
     f = lambda x, k: kw_num(x.get(k)) or None
     if tf.isdigit() or (tf.startswith("t") and tf[1:].isdigit()):
@@ -473,8 +488,259 @@ def kw_chart(c, code, tf="d"):
     return [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")), kw_num(x.get("trde_qty"))] for x in rows if x.get("dt")]
 
 
+# ---------- 미국 주식 (키움 REST /api/us/*) ----------
+# 종목코드는 티커(AAPL 등). 값은 달러(USD), 원화 환산은 키움이 주는 기준환율(base_exrt).
+import re as _re
+US_RE = _re.compile(r"^[A-Z][A-Z.\-]{0,9}$")
+US_EXF = os.path.join(HOME, "us_ex.json")
+try:
+    from zoneinfo import ZoneInfo
+    ET = ZoneInfo("America/New_York")
+except Exception:  # 오래된 파이썬: 겨울(EST) 기준
+    ET = datetime.timezone(datetime.timedelta(hours=-5))
+# 자주 거래되는 미국 종목 (거래소: ND 나스닥, NY 뉴욕, NA 아멕스)
+US_POP = [
+    ("NVDA", "ND", "엔비디아"), ("AAPL", "ND", "애플"), ("MSFT", "ND", "마이크로소프트"), ("AMZN", "ND", "아마존"), ("GOOGL", "ND", "알파벳 A"),
+    ("META", "ND", "메타"), ("TSLA", "ND", "테슬라"), ("AVGO", "ND", "브로드컴"), ("AMD", "ND", "AMD"), ("NFLX", "ND", "넷플릭스"),
+    ("PLTR", "ND", "팔란티어"), ("COIN", "ND", "코인베이스"), ("MSTR", "ND", "스트래티지"), ("INTC", "ND", "인텔"), ("MU", "ND", "마이크론"),
+    ("QCOM", "ND", "퀄컴"), ("ARM", "ND", "ARM 홀딩스"), ("SMCI", "ND", "슈퍼마이크로"), ("ADBE", "ND", "어도비"), ("COST", "ND", "코스트코"),
+    ("PEP", "ND", "펩시코"), ("CSCO", "ND", "시스코"), ("PYPL", "ND", "페이팔"), ("ABNB", "ND", "에어비앤비"), ("MRVL", "ND", "마벨"),
+    ("SOFI", "ND", "소파이"), ("HOOD", "ND", "로빈후드"), ("RIVN", "ND", "리비안"), ("LCID", "ND", "루시드"), ("MARA", "ND", "마라 홀딩스"),
+    ("RIOT", "ND", "라이엇 플랫폼스"), ("IONQ", "NY", "아이온큐"), ("RGTI", "ND", "리게티"), ("QUBT", "ND", "퀀텀 컴퓨팅"), ("SOUN", "ND", "사운드하운드"),
+    ("APP", "ND", "앱러빈"), ("CRWD", "ND", "크라우드스트라이크"), ("PANW", "ND", "팔로알토"), ("ASML", "ND", "ASML"), ("TQQQ", "ND", "나스닥 3배(TQQQ)"),
+    ("SQQQ", "ND", "나스닥 -3배(SQQQ)"), ("QQQ", "ND", "나스닥100(QQQ)"), ("SOXL", "NA", "반도체 3배(SOXL)"), ("SOXS", "NA", "반도체 -3배(SOXS)"), ("SPY", "NA", "S&P500(SPY)"),
+    ("TSLL", "ND", "테슬라 2배(TSLL)"), ("NVDL", "ND", "엔비디아 2배(NVDL)"), ("TSM", "NY", "TSMC"), ("BRK.B", "NY", "버크셔 B"), ("JPM", "NY", "JP모건"),
+    ("V", "NY", "비자"), ("MA", "NY", "마스터카드"), ("WMT", "NY", "월마트"), ("XOM", "NY", "엑슨모빌"), ("UNH", "NY", "유나이티드헬스"),
+    ("LLY", "NY", "일라이 릴리"), ("JNJ", "NY", "존슨앤드존슨"), ("KO", "NY", "코카콜라"), ("DIS", "NY", "디즈니"), ("BA", "NY", "보잉"),
+    ("ORCL", "NY", "오라클"), ("CRM", "NY", "세일즈포스"), ("UBER", "NY", "우버"), ("SNOW", "NY", "스노우플레이크"), ("NKE", "NY", "나이키"),
+    ("GME", "NY", "게임스탑"), ("BABA", "NY", "알리바바"), ("NIO", "NY", "니오"), ("F", "NY", "포드"), ("GM", "NY", "GM"),
+    ("OKLO", "NY", "오클로"), ("SMR", "NY", "뉴스케일"), ("VST", "NY", "비스트라"), ("CEG", "ND", "컨스털레이션"), ("RKLB", "ND", "로켓랩"),
+    ("ASTS", "ND", "AST 스페이스모바일"), ("HIMS", "NY", "힘스앤허스"), ("CVNA", "NY", "카바나"), ("DELL", "NY", "델"), ("ANET", "NY", "아리스타"),
+]
+US_NAME = {t: n for t, e, n in US_POP}
+_FX = {"v": 0.0, "t": 0}
+
+
+def is_us(sym):
+    s = str(sym or "").upper()
+    return bool(US_RE.match(s)) and not s.startswith("KRW-")
+
+
+def et_now():
+    return datetime.datetime.now(ET)
+
+
+def us_open(ext=False):
+    """미국 정규장 9:30~16:00 (뉴욕 시간, 서머타임 자동) = 한국 겨울 23:30~06:00 / 여름 22:30~05:00. ext=True면 프리·애프터(4:00~20:00)까지"""
+    t = et_now()
+    m = t.hour * 60 + t.minute
+    return t.weekday() < 5 and ((240 <= m < 1200) if ext else (570 <= m < 960))
+
+
+def us_hours_kst():
+    t = et_now().replace(hour=9, minute=30, second=0, microsecond=0)
+    a = t.astimezone(KST)
+    b = (t + datetime.timedelta(minutes=390)).astimezone(KST)
+    return "%02d:%02d~%02d:%02d" % (a.hour, a.minute, b.hour, b.minute)
+
+
+def us_ex(c, tk):
+    """티커의 거래소(ND/NY/NA). 목록에 없으면 세 곳 다 물어보고 저장"""
+    tk = tk.upper()
+    for t, e, n in US_POP:
+        if t == tk:
+            return e
+    m = load(US_EXF, {})
+    if m.get(tk):
+        return m[tk]
+    for e in ("ND", "NY", "NA"):
+        try:
+            r = kw_post(c, "usa20100", "/api/us/mrkcond", {"stex_tp": e, "stk_cd": tk})
+            if kw_num(r.get("cur_prc")) > 0:
+                m[tk] = e
+                save(US_EXF, m)
+                return e
+        except Exception:
+            continue
+    raise RuntimeError("미국 종목 %s 을(를) 나스닥·뉴욕·아멕스에서 못 찾음" % tk)
+
+
+def _sg(v):
+    try:
+        return float(str(v or "0").replace(",", "").replace("+", "") or 0)
+    except ValueError:
+        return 0.0
+
+
+def kw_us_quote(c, tk):
+    tk = tk.upper()
+    e = us_ex(c, tk)
+    r = kw_post(c, "usa20100", "/api/us/mrkcond", {"stex_tp": e, "stk_cd": tk})
+    fx = kw_num(r.get("base_exrt"))
+    if fx:
+        _FX.update(v=fx, t=time.time())
+    return {"code": tk, "name": US_NAME.get(tk) or r.get("stk_nm") or tk, "px": kw_num(r.get("cur_prc")), "ch": _sg(r.get("flu_rt")),
+            "v": kw_num(r.get("acc_trde_qty")), "o": kw_num(r.get("open_pric")), "h": kw_num(r.get("high_pric")), "l": kw_num(r.get("low_pric")),
+            "pc": kw_num(r.get("base_close_pric")), "fx": fx or usd_krw(c), "ex": e, "cur": "USD", "us": True}
+
+
+def usd_krw(c):
+    """달러 환율 (키움 기준환율, 10분 저장)"""
+    if _FX["v"] and time.time() - _FX["t"] < 600:
+        return _FX["v"]
+    try:
+        kw_us_quote(c, "AAPL")
+    except Exception:
+        pass
+    return _FX["v"] or 1450.0
+
+
+def kw_us_orderbook(c, tk):
+    tk = tk.upper()
+    r = kw_post(c, "usa20101", "/api/us/mrkcond", {"stex_tp": us_ex(c, tk), "stk_cd": tk})
+    ask = [[kw_num(r.get("sel_%dbid" % i)), kw_num(r.get("sel_%dbid_req" % i))] for i in range(1, 11)]
+    bid = [[kw_num(r.get("buy_%dbid" % i)), kw_num(r.get("buy_%dbid_req" % i))] for i in range(1, 11)]
+    if not ask[0][0] and r.get("fpr_sel_bid"):
+        ask[0][0] = kw_num(r.get("fpr_sel_bid"))
+    if not bid[0][0] and r.get("fpr_buy_bid"):
+        bid[0][0] = kw_num(r.get("fpr_buy_bid"))
+    return {"ask": ask, "bid": bid, "tsel": sum(x[1] for x in ask), "tbuy": sum(x[1] for x in bid), "tm": r.get("bid_tm", ""), "cur": "USD"}
+
+
+def kw_us_chart(c, tk, tf="d"):
+    """미국 차트: 틱 usa06010, 분 usa06011, 일 06012, 주 06013, 월 06014, 년 06015 (시간은 뉴욕 시간)"""
+    tk = tk.upper()
+    tf = str(tf or "d")
+    e = us_ex(c, tk)
+    f = lambda x, k: kw_num(x.get(k)) or None
+    base = {"stex_tp": e, "stk_cd": tk, "upd_stkpc_tp": "1", "exrt_appl_tp": "0"}
+    if tf.isdigit() or (tf.startswith("t") and tf[1:].isdigit()):
+        tick = tf.startswith("t")
+        L = kw_pages(c, "usa06010" if tick else "usa06011", "/api/us/chart", dict(base, tic_scope=tf[1:] if tick else tf), "result_list", 1 if tick else 2)
+        out, seen = [], set()
+        for x in sorted(L, key=lambda x: str(x.get("cntr_tm", ""))):
+            t = str(x.get("cntr_tm", ""))
+            if len(t) < 12 or (t in seen and not tick):
+                continue
+            seen.add(t)
+            px = kw_num(x.get("cur_prc"))
+            out.append(["%s-%s-%s %s:%s%s" % (t[:4], t[4:6], t[6:8], t[8:10], t[10:12], (":" + t[12:14]) if tick and len(t) >= 14 else ""),
+                        f(x, "open_pric") or px, f(x, "high_pric") or px, f(x, "low_pric") or px, px, kw_num(x.get("trde_qty") or x.get("cntr_qty"))])
+        return out
+    api = {"w": "usa06013", "m": "usa06014", "y": "usa06015"}.get(tf, "usa06012")
+    L = kw_pages(c, api, "/api/us/chart", dict(base, strt_dt=et_now().strftime("%Y%m%d")), "result_list", {"d": 3, "w": 2}.get(tf, 1))
+    seen = set()
+    rows = sorted([x for x in L if x.get("dt") and not (x["dt"] in seen or seen.add(x["dt"]))], key=lambda x: x["dt"])
+    return [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")),
+             kw_num(x.get("acc_trde_qty"))] for x in rows]
+
+
+def us_px_str(p):
+    return ("%.2f" % p) if p >= 1 else ("%.4f" % p)
+
+
+def kw_us_order(c, tk, side, qty, price=None):
+    """미국 주문. 가격 없으면 지금가 ±0.5% 지정가(바로 체결되는 지정가, 시장가보다 안전)"""
+    tk = tk.upper()
+    if not price:
+        q = kw_us_quote(c, tk)
+        price = q["px"] * (1.005 if side == "buy" else 0.995)
+    api = {"buy": "ust20000", "sell": "ust20001"}[side]
+    return kw_post(c, api, "/api/us/ordr", {"stex_tp": us_ex(c, tk), "stk_cd": tk, "ord_qty": str(int(qty)), "ord_uv": us_px_str(float(price)), "trde_tp": "00"})
+
+
+def kw_us_cancel(c, ord_no, tk):
+    tk = tk.upper()
+    return kw_post(c, "ust20003", "/api/us/ordr", {"orig_ord_no": str(ord_no), "stex_tp": us_ex(c, tk), "stk_cd": tk})
+
+
+def kw_us_account(c):
+    b = kw_post(c, "ust21070", "/api/us/acnt", {})
+    rows = [{"code": x.get("stk_cd", ""), "name": x.get("frgn_stk_nm", ""), "qty": int(kw_num(x.get("poss_qty"))), "can": int(kw_num(x.get("sell_alowq"))),
+             "avg": kw_num(x.get("frgn_stk_book_uv")), "cur": kw_num(x.get("now_pric")), "eval": kw_num(x.get("evlt_amt")), "pl": _sg(x.get("pl_amt")),
+             "rt": _sg(x.get("pl_rt")), "eval_krw": kw_num(x.get("evlt_amt_krw")), "pl_krw": _sg(x.get("pl_amt_krw")), "fx": kw_num(x.get("exch_rate"))}
+            for x in b.get("result_list", []) or [] if kw_num(x.get("poss_qty"))]
+    out = {"cur": "USD", "eval": kw_num(b.get("tot_evlt_amt")), "pur": kw_num(b.get("tot_prch_amt")), "pl": _sg(b.get("tot_pl_amt")), "rt": _sg(b.get("tot_pl_rt")),
+           "eval_krw": kw_num(b.get("tot_evlt_amt_krw")), "pl_krw": _sg(b.get("tot_pl_amt_krw")), "tdy_pl": _sg(b.get("tdy_pl_amt")), "rows": rows}
+    try:
+        d = kw_post(c, "ust21110", "/api/us/acnt", {})
+        u = next((x for x in d.get("result_list", []) or [] if x.get("crnc_code") == "USD"), {})
+        out["cash"] = {"krw": kw_num(d.get("krw_entra")), "usd": kw_num(u.get("fc_entra")), "usd_ord": kw_num(u.get("fc_ord_alowa"))}
+    except Exception as e:
+        out["cash_err"] = str(e)[:200]
+    out["fx"] = usd_krw(c)
+    return out
+
+
+def kw_us_holding(c, tk):
+    for x in kw_us_account(c)["rows"]:
+        if x["code"].upper() == tk.upper():
+            return x["can"] or x["qty"], x["avg"]
+    return 0, 0.0
+
+
+def kw_us_unfilled(c):
+    r = kw_post(c, "ust21050", "/api/us/acnt", {"slby_tp": "0"})
+    return [{"ord_no": x.get("ord_no"), "code": x.get("stk_cd", ""), "name": x.get("frgn_stk_nm", ""), "side": x.get("slby_tp_nm", ""),
+             "qty": int(kw_num(x.get("ord_qty"))), "price": kw_num(x.get("ord_uv")), "left": int(kw_num(x.get("ord_remnq"))),
+             "done": int(kw_num(x.get("cntr_qty"))), "st": x.get("ord_stat", ""), "tm": x.get("ord_time", ""), "us": True} for x in r.get("result_list", []) or []]
+
+
+def screen_us(c, cond, limit=30):
+    """미국 조건 검색: 자주 거래되는 종목 목록을 지금 시세로 걸러냄 (+ 화면에서 넣은 티커)"""
+    g = lambda k: float(cond.get(k) or 0)
+    extra = [x.strip().upper() for x in str(cond.get("us_list") or "").replace(" ", ",").split(",") if x.strip()]
+    # 감시 종목(us_list)을 넣으면 그것만 봄 (호출 한도 초당 5회라 적을수록 빠름), 비우면 인기 종목 전체
+    tks = extra or [t for t, e, n in US_POP if cond.get("etf") or not n.endswith(")")]
+    q = str(cond.get("q") or "").strip().upper()
+    out = []
+    for tk in tks:
+        if q and q not in tk and q not in US_NAME.get(tk, "").upper():
+            continue
+        try:
+            x = kw_us_quote(c, tk)
+        except Exception:
+            continue
+        if not x["px"]:
+            continue
+        if g("chmin") and x["ch"] < g("chmin") or g("chmax") and x["ch"] > g("chmax") or g("vmin") and x["v"] < g("vmin"):
+            continue
+        out.append({"code": tk, "name": x["name"], "px": x["px"], "ch": x["ch"], "v": x["v"], "mk": "미국", "cap": 0, "fx": x["fx"]})
+    out.sort(key=lambda x: -abs(x["ch"]))
+    return out[:limit], len(tks)
+
+
+# ---------- 수수료·세금 (설정에서 바꿀 수 있음, %) ----------
+FEE_DEF = {"kr_fee": 0.015, "kr_tax": 0.20, "us_fee": 0.25, "us_sec": 0.0}
+
+
+def fees(sym, c=None):
+    """(살 때 %, 팔 때 %) — 국내: 수수료 0.015% + 팔 때 증권거래세 0.20%(2026), 미국: 수수료 0.25%(키움 기본, 이벤트면 0.07%)"""
+    f = dict(FEE_DEF)
+    try:
+        f.update((c or load(CFG, {})).get("fees") or {})
+    except Exception:
+        pass
+    if is_us(sym):
+        return f["us_fee"], f["us_fee"] + f["us_sec"]
+    return f["kr_fee"], f["kr_fee"] + f["kr_tax"]
+
+
+def krw_mult(c, sym):
+    return usd_krw(c) if is_us(sym) else 1.0
+
+
+def net_pl(c, sym, buy_px, sell_px, qty, fx_buy=None, fx_sell=None):
+    """수수료·세금 뺀 실제 손익(원)"""
+    bf, sf = fees(sym, c)
+    m = krw_mult(c, sym)
+    return qty * sell_px * (fx_sell or m) * (1 - sf / 100) - qty * buy_px * (fx_buy or m) * (1 + bf / 100)
+
+
 def screen(c, cond, live=True, limit=60):
     """조건 검색: 1단계 전체 종목(어제 종가·시가총액)으로 거르고, 2단계 남은 것만 지금 시세로 확인"""
+    if cond.get("mk") == "us":
+        return screen_us(c, cond, limit)
     L = kw_stock_list(c)
     g = lambda k: float(cond.get(k) or 0)
     mk = cond.get("mk", "all")
@@ -558,6 +824,8 @@ def kw_fills(c):
 
 
 def kw_cancel(c, ord_no, code, qty=0):
+    if is_us(code):
+        return kw_us_cancel(c, ord_no, code)
     return kw_post(c, "kt10003", "/api/dostk/ordr", {"dmst_stex_tp": "KRX", "orig_ord_no": str(ord_no), "stk_cd": code, "cncl_qty": str(int(qty))})
 
 
@@ -637,36 +905,43 @@ def paper_reset(amount):
     return p
 
 
-def paper_fill(sym, side, qty, px, why, name=""):
-    """연습 주문을 연습 계좌에 체결. 돈·수량이 모자라면 가능한 만큼만, 0이면 None"""
+def paper_fill(sym, side, qty, px, why, name="", fx=1.0):
+    """연습 주문을 연습 계좌(원화)에 체결. 미국 주식은 px=달러, fx=환율로 원화 환산.
+    수수료·세금(fees)을 실제처럼 뺌. 돈·수량이 모자라면 가능한 만큼만, 0이면 None"""
+    bf, sf = fees(sym)
+    fx = float(fx or 1.0)
     with _PAPER_LOCK:
         p = paper_get()
         pos = p["pos"].get(sym)
         if side == "buy":
-            fee = 0.00015
-            qty = min(qty, int(p["cash"] // (px * (1 + fee)))) if px else 0
+            fee = bf / 100
+            qty = min(qty, int(p["cash"] // (px * fx * (1 + fee)))) if px else 0
             if qty <= 0:
                 return None
-            cost = qty * px * (1 + fee)
+            cost = qty * px * fx * (1 + fee)
             p["cash"] -= cost
             if pos:
                 pos["avg"] = (pos["avg"] * pos["qty"] + qty * px) / (pos["qty"] + qty)
+                pos["cost"] = pos.get("cost", pos["avg"] * pos["qty"] * pos.get("fx", 1)) + cost
                 pos["qty"] += qty
             else:
-                p["pos"][sym] = {"qty": qty, "avg": px, "name": name, "t": now().isoformat()}
+                p["pos"][sym] = {"qty": qty, "avg": px, "name": name, "t": now().isoformat(), "fx": fx, "cost": cost, "us": is_us(sym)}
             pl = None
         else:
             have = pos["qty"] if pos else 0
             qty = min(qty, have)
             if qty <= 0:
                 return None
-            got = qty * px * (1 - 0.00015 - 0.0018)
-            pl = got - qty * pos["avg"]
+            got = qty * px * fx * (1 - sf / 100)
+            part = pos.get("cost", pos["avg"] * pos["qty"] * pos.get("fx", 1)) * qty / pos["qty"]
+            pl = got - part
+            if "cost" in pos:
+                pos["cost"] -= part
             p["cash"] += got
             pos["qty"] -= qty
             if pos["qty"] <= 0:
                 del p["pos"][sym]
-        p["hist"].insert(0, {"t": now().isoformat(), "sym": sym, "name": name or (pos or {}).get("name", ""), "side": side, "qty": qty, "px": px, "pl": None if pl is None else round(pl), "why": why})
+        p["hist"].insert(0, {"t": now().isoformat(), "sym": sym, "name": name or (pos or {}).get("name", ""), "side": side, "qty": qty, "px": px, "pl": None if pl is None else round(pl), "why": why, "us": is_us(sym), "fx": fx if is_us(sym) else None})
         p["hist"] = p["hist"][:300]
         save(PAPER, p)
         return qty
@@ -681,8 +956,12 @@ def paper_view(c):
             cur = st_price(c, code)
         except Exception:
             cur = x["avg"]
-        ev += cur * x["qty"]
-        rows.append({"code": code, "name": x.get("name", ""), "qty": x["qty"], "avg": x["avg"], "cur": cur, "eval": cur * x["qty"], "pl": (cur - x["avg"]) * x["qty"], "rt": (cur / x["avg"] - 1) * 100 if x["avg"] else 0})
+        m = usd_krw(c) if is_us(code) else 1.0
+        cost = x.get("cost", x["avg"] * x["qty"] * x.get("fx", 1))
+        e = cur * x["qty"] * m
+        ev += e
+        rows.append({"code": code, "name": x.get("name", ""), "qty": x["qty"], "avg": x["avg"], "cur": cur, "eval": e, "pl": e - cost,
+                     "rt": (e / cost - 1) * 100 if cost else 0, "us": is_us(code), "fx": m if is_us(code) else None})
     tot = p["cash"] + ev
     return {"start": p["start"], "cash": p["cash"], "eval": ev, "total": tot, "pl": tot - p["start"], "rt": (tot / p["start"] - 1) * 100 if p["start"] else 0, "rows": rows, "hist": p["hist"][:50], "t": p["t"]}
 
@@ -711,7 +990,8 @@ def order(c, sym, side, amount, why="수동", price=None):
             qty = int(amount)
         if price:
             px = float(price)
-        krw = qty * px
+        fx = usd_krw(c) if is_us(sym) else 1.0
+        krw = qty * px * fx
     if krw <= 0:
         return log("skip", sym=sym, side=side, why="수량 0")
     bad = check_limits(c, sym, krw, side)
@@ -720,16 +1000,16 @@ def order(c, sym, side, amount, why="수동", price=None):
         return log("blocked", sym=sym, side=side, krw=round(krw), why=bad)
     if not ok:
         if not coin:
-            nm = ""
+            nm = US_NAME.get(sym, "")
             try:
-                nm = next((x["name"] for x in load(STOCKS, {}).get("list", []) if x["code"] == sym), "")
+                nm = nm or next((x["name"] for x in load(STOCKS, {}).get("list", []) if x["code"] == sym), "")
             except Exception:
                 pass
-            got = paper_fill(sym, side, int(qty), px, why, nm)
+            got = paper_fill(sym, side, int(qty), px, why, nm, fx)
             if not got:
                 return log("skip", sym=sym, side=side, why="연습 계좌에 돈이 모자라요" if side == "buy" else "연습 계좌에 그 주식이 없어요")
             qty = got
-            krw = qty * px
+            krw = qty * px * fx
         rec = log("paper", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, not_live=why_not)
         print("📝 연습 주문(진짜로 안 보냄): %s %s %s원 — 이유: %s" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ","), ", ".join(why_not)))
     else:
@@ -963,7 +1243,10 @@ def bots_save(b):
 def bot_tick(c, bt):
     sym = bt["sym"]
     coin = is_coin(sym)
-    if not coin and not market_open():
+    if not coin and is_us(sym) and not us_open(bool(bt.get("ext"))):
+        bt["last"] = {"t": now().isoformat(), "sig": "wait", "why": "미국 장 시간이 아니에요 (한국 시간 %s)" % us_hours_kst()}
+        return
+    if not coin and not is_us(sym) and not market_open():
         bt["last"] = {"t": now().isoformat(), "sig": "wait", "why": "장 시간이 아니에요 (평일 9:00~15:20)"}
         return
     closes = upbit_candles(sym, 60) if coin else st_daily(c, sym)
@@ -986,7 +1269,7 @@ def bot_tick(c, bt):
     act = "hold"
     if want and not pos and not bt.get("wait"):
         amt = float(bt.get("krw", 100000))
-        r = order(c, sym, "buy", amt if coin else max(1, int(amt // px)), "자동:" + why)
+        r = order(c, sym, "buy", amt if coin else max(1, int(amt // (px * krw_mult(c, sym)))), "자동:" + why)
         act = "buy:" + r.get("kind", "")
         if r.get("kind") in ("paper", "LIVE"):
             bt["pos"] = {"px": px, "qty": r["qty"], "t": now().isoformat(), "live": r["kind"] == "LIVE"}
@@ -994,7 +1277,7 @@ def bot_tick(c, bt):
         r = order(c, sym, "sell", pos["qty"] if coin else int(pos["qty"]), "자동:" + why)
         act = "sell:" + r.get("kind", "")
         if r.get("kind") in ("paper", "LIVE"):
-            pl = (px - pos["px"]) * pos["qty"]
+            pl = (px - pos["px"]) * pos["qty"] if coin else net_pl(c, sym, pos["px"], px, pos["qty"])
             bt["pl"] = bt.get("pl", 0) + pl
             bt["n"] = bt.get("n", 0) + 1
             s = day_state()
@@ -1035,79 +1318,126 @@ def sc_load():
     return load(SCREENERS, [])
 
 
+def scalp_sig(c, code, sc):
+    """스캘핑 진입: 1분봉(또는 정한 분봉)에서 ① 직전 N봉 최고가 돌파 ② 거래량이 평균의 k배 ③ 20봉 평균 위 — 셋 다 맞아야 삼"""
+    tf = str(sc.get("scalp_tf") or "1")
+    n = int(sc.get("scalp_n") or 5)
+    vk = float(sc.get("scalp_vk") or 2)
+    rows = [r for r in (kw_chart(c, code, tf) or []) if r[4]]
+    if len(rows) < max(22, n + 2):
+        return False, "분봉 부족"
+    H = [r[2] or r[4] for r in rows]
+    C = [r[4] for r in rows]
+    V = [r[5] or 0 for r in rows]
+    hi = max(H[-n - 1:-1])
+    va = sum(V[-21:-1]) / 20 or 1
+    ma = sum(C[-20:]) / 20
+    ok1, ok2, ok3 = C[-1] > hi, V[-1] >= va * vk, C[-1] > ma
+    why = "%s분봉 %d봉 고점 %s · 거래량 %.1f배 · 20봉선 %s" % (tf, n, "돌파" if ok1 else "아래", V[-1] / va, "위" if ok3 else "아래")
+    return ok1 and ok2 and ok3, why
+
+
+def sc_us(sc):
+    return (sc.get("cond") or {}).get("mk") == "us"
+
+
 def sc_tick(c, sc):
-    """1분마다: 갖고 있는 것 익절/손절 → 빈자리 있으면 조건 검색해서 사기"""
+    """정한 간격(기본 60초, 스캘핑은 몇 초)마다: 갖고 있는 것 익절/손절 → 빈자리 있으면 조건 검색해서 사기.
+    손익은 수수료·세금 뺀 실제 돈(원). 미국 주식은 달러 값 × 환율."""
     t = now()
     sc.setdefault("pool", float(sc.get("budget", 0)))
     sc.setdefault("saved", 0.0)
     sc.setdefault("held", {})
     sc.setdefault("hist", [])
     sc.setdefault("cool", {})
-    if not market_open():
+    us = sc_us(sc)
+    if us and not us_open(bool(sc.get("ext"))):
+        sc["last"] = {"t": t.isoformat(), "why": "미국 장 시간이 아니에요 (한국 시간 %s%s)" % (us_hours_kst(), ", 프리·애프터 포함이면 18:00~10:00" if sc.get("ext") else "")}
+        return
+    if not us and not market_open():
         sc["last"] = {"t": t.isoformat(), "why": "장 시간이 아니에요 (평일 9:00~15:20)"}
         return
+    fx = usd_krw(c) if us else 1.0
     tp, sl, sv = float(sc.get("tp") or 0), float(sc.get("sl") or 0), float(sc.get("save_pct") or 0)
-    hm = t.hour * 60 + t.minute
+    lt = et_now() if us else t
+    hm = lt.hour * 60 + lt.minute
     win_ok = True
     if float(sc.get("win_to") or 0):
-        win_ok = float(sc.get("win_from") or 540) <= hm < float(sc["win_to"])
+        win_ok = float(sc.get("win_from") or (570 if us else 540)) <= hm < float(sc["win_to"])
     days = sc.get("days") or ""
-    if days and str(t.weekday()) not in str(days):
+    if days and str(lt.weekday()) not in str(days):
         win_ok = False
     msgs = []
-    for code, h in list(sc["held"].items()):
-        try:
-            px = kw_quote(c, code)["px"]
-        except Exception as e:
-            msgs.append("%s 시세 오류" % h.get("name", code))
-            continue
-        h["now"] = px
-        why = None
-        be = float(sc.get("be_pct") or 0)
-        if be:
-            h["peak"] = max(h.get("peak", h["px"]), px)
-            if h["peak"] >= h["px"] * (1 + be / 100):
-                st = max(h["px"] * 1.0005, h["peak"] * (1 - (sl or be) / 100))
-                h["stop"] = max(h.get("stop", 0), st)
-        if float(sc.get("split") or 0) and not h.get("half") and sl and px >= h["px"] * (1 + sl / 100) and int(h["qty"]) >= 2:
-            hq = int(h["qty"]) // 2
-            r = order(c, code, "sell", hq, "검색기 %s: 1R 절반 익절" % sc.get("name", ""))
-            if r.get("kind") in ("paper", "LIVE"):
-                got = hq * px; part = h["cost"] * hq / h["qty"]; pl = got - part; keep = pl * sv / 100 if pl > 0 else 0
-                sc["saved"] += keep; sc["pool"] += got - keep; sc["pl"] = sc.get("pl", 0) + pl
-                sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": hq, "buy": h["px"], "sell": px, "bt": h.get("t"), "pl": round(pl), "saved": round(keep), "why": "1R 절반 익절", "live": r.get("kind") == "LIVE"})
-                h["qty"] -= hq; h["cost"] -= part; h["half"] = True; h["stop"] = max(h.get("stop", 0), h["px"] * 1.0005)
-                msgs.append("%s 절반 익절 · 나머지 손절을 본전으로" % h.get("name", code))
-        if h.get("stop") and px <= h["stop"]:
-            why = "이익 잠금 %.2f%%" % ((px / h["px"] - 1) * 100)
-        elif tp and px >= h["px"] * (1 + tp / 100):
-            why = "익절 +%.2f%%" % ((px / h["px"] - 1) * 100)
-        elif sl and px <= h["px"] * (1 - sl / 100):
-            why = "손절 %.2f%%" % ((px / h["px"] - 1) * 100)
-        if not why:
-            continue
-        r = order(c, code, "sell", int(h["qty"]), "검색기 %s: %s" % (sc.get("name", ""), why))
+    tag = "스캘핑" if sc.get("scalp") else "검색기"
+
+    def close_part(code, h, q, px, why):
+        """q주 팔고 장부 정리. 팔렸으면 (순손익, 떼어 둔 돈)"""
+        r = order(c, code, "sell", int(q), "%s %s: %s" % (tag, sc.get("name", ""), why))
         if r.get("kind") not in ("paper", "LIVE"):
             msgs.append("%s 팔기 막힘: %s" % (h.get("name", code), r.get("why", r.get("kind"))))
-            continue
-        got = h["qty"] * px
-        pl = got - h["cost"]
+            return None
+        bf, sf = fees(code, c)
+        got = q * px * fx * (1 - sf / 100)
+        part = h["cost"] * q / h["qty"]
+        pl = got - part
         keep = pl * sv / 100 if pl > 0 else 0
         sc["saved"] += keep
         sc["pool"] += got - keep
         sc["pl"] = sc.get("pl", 0) + pl
+        sc["fee"] = sc.get("fee", 0) + q * px * fx * (bf + sf) / 100
+        sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": q, "buy": h["px"], "sell": px, "bt": h.get("t"),
+                              "pl": round(pl), "saved": round(keep), "why": why, "live": r.get("kind") == "LIVE", "us": us,
+                              "sec": int(time.time() - h.get("ts", time.time()))})
+        sc["hist"] = sc["hist"][:300]
+        h["qty"] -= q
+        h["cost"] -= part
+        return pl, keep
+
+    for code, h in list(sc["held"].items()):
+        try:
+            px = kw_quote(c, code)["px"]
+        except Exception:
+            msgs.append("%s 시세 오류" % h.get("name", code))
+            continue
+        h["now"] = px
+        bf, sf = fees(code, c)
+        cost_pct = (bf + sf) if sc.get("net") else 0  # 순이익 기준이면 왕복 비용만큼 목표를 올림
+        why = None
+        be = float(sc.get("be_pct") or 0)
+        if be:
+            h["peak"] = max(h.get("peak", h["px"]), px)
+            if h["peak"] >= h["px"] * (1 + (be + cost_pct) / 100):
+                st = max(h["px"] * (1 + cost_pct / 100 + 0.0005), h["peak"] * (1 - (sl or be) / 100))
+                h["stop"] = max(h.get("stop", 0), st)
+        if float(sc.get("split") or 0) and not h.get("half") and sl and px >= h["px"] * (1 + (sl + cost_pct) / 100) and int(h["qty"]) >= 2:
+            res = close_part(code, h, int(h["qty"]) // 2, px, "1R 절반 익절")
+            if res:
+                h["half"] = True
+                h["stop"] = max(h.get("stop", 0), h["px"] * (1 + cost_pct / 100 + 0.0005))
+                msgs.append("%s 절반 익절 · 나머지 손절을 본전으로" % h.get("name", code))
+        hold_max = float(sc.get("hold_max") or 0)
+        if h.get("stop") and px <= h["stop"]:
+            why = "이익 잠금 %.2f%%" % ((px / h["px"] - 1) * 100)
+        elif tp and px >= h["px"] * (1 + (tp + cost_pct) / 100):
+            why = "익절 +%.2f%%" % ((px / h["px"] - 1) * 100)
+        elif sl and px <= h["px"] * (1 - sl / 100):
+            why = "손절 %.2f%%" % ((px / h["px"] - 1) * 100)
+        elif hold_max and time.time() - h.get("ts", time.time()) >= hold_max * 60:
+            why = "시간 끝 %d분 (%.2f%%)" % (hold_max, (px / h["px"] - 1) * 100)
+        if not why:
+            continue
+        res = close_part(code, h, int(h["qty"]), px, why)
+        if not res:
+            continue
         sc["n"] = sc.get("n", 0) + 1
-        sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": h["qty"], "buy": h["px"], "sell": px, "bt": h.get("t"),
-                              "pl": round(pl), "saved": round(keep), "why": why, "live": r.get("kind") == "LIVE"})
-        sc["hist"] = sc["hist"][:200]
         sc["cool"][code] = time.time() + float(sc.get("cool_min", 30)) * 60
         del sc["held"][code]
-        msgs.append("%s %s · %s원 · 떼어 둠 %s원" % (h.get("name", code), why, format(round(pl), "+,"), format(round(keep), ",")))
+        msgs.append("%s %s · %s원 · 떼어 둠 %s원" % (h.get("name", code), why, format(round(res[0]), "+,"), format(round(res[1]), ",")))
     maxn = int(sc.get("maxn") or 5)
     every = float(sc.get("scan_min", 3)) * 60
     today = t.strftime("%Y-%m-%d")
     dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
-    dn = sum(1 for x in sc["hist"] if str(x.get("bt") or "").startswith(today)) + sum(1 for h in sc["held"].values() if str(h.get("t", "")).startswith(today))
+    dn = sum(1 for x in sc["hist"] if str(x.get("bt") or "").startswith(today) and x.get("why") != "1R 절반 익절") + sum(1 for h in sc["held"].values() if str(h.get("t", "")).startswith(today))
     base = float(sc.get("budget") or 0) or 1
     stop_why = None
     if float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
@@ -1116,6 +1446,11 @@ def sc_tick(c, sc):
         stop_why = "하루 목표 %s%% 달성 → 오늘은 새로 안 삼" % sc["day_goal"]
     elif int(sc.get("day_max") or 0) and dn >= int(sc["day_max"]):
         stop_why = "오늘 %d번 샀음 (하루 최대) → 새로 안 삼" % dn
+    elif int(sc.get("loss_streak") or 0):
+        k = int(sc["loss_streak"])
+        last = [x for x in sc["hist"] if str(x.get("t", "")).startswith(today) and x.get("why") != "1R 절반 익절"][:k]
+        if len(last) >= k and all(x.get("pl", 0) < 0 for x in last):
+            stop_why = "%d번 연속 손실 → 오늘은 쉼" % k
     if not stop_why and not win_ok:
         stop_why = "정한 거래 시간·요일이 아니라 새로 안 삼"
     if stop_why:
@@ -1124,12 +1459,23 @@ def sc_tick(c, sc):
         sc["_scan"] = time.time()
         found, total = screen(c, sc.get("cond", {}), live=True, limit=30)
         sc["found"] = [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch")} for x in found[:30]]
+        tried = 0
         for x in found:
             if len(sc["held"]) >= maxn:
                 break
             code = x["code"]
             if code in sc["held"] or sc["cool"].get(code, 0) > time.time():
                 continue
+            if sc.get("scalp"):
+                tried += 1
+                if tried > int(sc.get("scalp_k") or 6):  # 호출 한도 때문에 한 번에 몇 종목만 분봉 확인
+                    break
+                try:
+                    ok, swhy = scalp_sig(c, code, sc)
+                except Exception as e:
+                    ok, swhy = False, str(e)[:60]
+                if not ok:
+                    continue
             per = float(sc.get("per") or 0) or sc["pool"] / max(1, maxn - len(sc["held"]))
             rk = float(sc.get("risk_pct") or 0)
             if rk and sl:
@@ -1145,48 +1491,62 @@ def sc_tick(c, sc):
                         continue
                 except Exception:
                     pass
-            qty = int(per // px) if px else 0
+            bf, sf = fees(code, c)
+            qty = int(per // (px * fx * (1 + bf / 100))) if px else 0
             if qty < 1:
                 continue
-            r = order(c, code, "buy", qty, "검색기 %s: 조건 맞음" % sc.get("name", ""))
+            r = order(c, code, "buy", qty, "%s %s: %s" % (tag, sc.get("name", ""), swhy if sc.get("scalp") else "조건 맞음"))
             if r.get("kind") not in ("paper", "LIVE"):
                 msgs.append("%s 사기 막힘: %s" % (x["name"], r.get("why", r.get("kind"))))
                 continue
             bpx = r.get("price") or px
-            sc["held"][code] = {"name": x["name"], "px": bpx, "qty": qty, "cost": qty * bpx, "t": t.isoformat(), "live": r.get("kind") == "LIVE"}
-            sc["pool"] -= qty * bpx
-            msgs.append("%s %d주 삼 (%s원)" % (x["name"], qty, format(round(qty * bpx), ",")))
+            qty = int(r.get("qty") or qty)
+            cost = qty * bpx * fx * (1 + bf / 100)
+            sc["held"][code] = {"name": x["name"], "px": bpx, "qty": qty, "cost": cost, "t": t.isoformat(), "ts": time.time(), "live": r.get("kind") == "LIVE", "us": us, "fx": fx}
+            sc["pool"] -= cost
+            msgs.append("%s %d주 삼 (%s원)" % (x["name"], qty, format(round(cost), ",")))
         msgs.insert(0, "조건 맞는 종목 %d개" % len(found))
-    sc["last"] = {"t": t.isoformat(), "why": " · ".join(msgs) or "변화 없음"}
+    sc["last"] = {"t": t.isoformat(), "why": " · ".join(msgs) or "변화 없음", "fx": fx if us else None}
 
 
 def sc_loop():
+    """검색기마다 정한 간격(tick_s 초, 기본 60)으로 돌림. 스캘핑은 3~10초."""
     while True:
+        nap = 60.0
         try:
             if not os.path.exists(STOP):
                 c = cfg()
                 with _BL:
                     ss = sc_load()
+                ran = False
                 for sc in ss:
                     if sc.get("on"):
+                        every = max(3.0, float(sc.get("tick_s") or 60))
+                        nap = min(nap, every)
+                        if time.time() - float(sc.get("_tick", 0)) < every - 0.5:
+                            continue
+                        sc["_tick"] = time.time()
+                        ran = True
                         try:
                             sc_tick(c, sc)
                         except Exception as e:
                             sc["last"] = {"t": now().isoformat(), "why": "오류: " + str(e)[:200]}
                             log("error", screener=sc.get("id"), why=str(e)[:300])
-                with _BL:
-                    cur = {x.get("id"): x for x in sc_load()}
-                    for sc in ss:
-                        if sc.get("id") in cur:
-                            # 화면에서 그 사이 바꾼 설정(on, 조건)은 살리고, 돈·보유 상태만 엔진 값으로
-                            keep = cur[sc["id"]]
-                            for k in ("pool", "saved", "held", "hist", "cool", "pl", "n", "last", "found", "_scan"):
-                                if k in sc:
-                                    keep[k] = sc[k]
-                    save(SCREENERS, list(cur.values()))
+                if ran:
+                    with _BL:
+                        cur = {x.get("id"): x for x in sc_load()}
+                        for sc in ss:
+                            if sc.get("id") in cur:
+                                # 화면에서 그 사이 바꾼 설정(on, 조건)은 살리고, 돈·보유 상태만 엔진 값으로
+                                keep = cur[sc["id"]]
+                                for k in ("pool", "saved", "held", "hist", "cool", "pl", "n", "fee", "last", "found", "_scan", "_tick"):
+                                    if k in sc:
+                                        keep[k] = sc[k]
+                        save(SCREENERS, list(cur.values()))
         except Exception as e:
             log("error", why="sc_loop " + str(e)[:300])
-        time.sleep(60)
+        time.sleep(nap)
+
 
 
 
@@ -1239,7 +1599,9 @@ def serve(port=8787):
                 return self._send(200, {"ok": True, "live": ok, "why": why, "broker": "kiwoom" if st_kiwoom(c) else "kis",
                                         "mock": (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True), "cfg_live": bool(c.get("live")), "env_live": os.environ.get("BARUNMOM_LIVE") == "YES", "key": st_has_key(c),
                                         "upbit_key": bool(c["upbit"]["access_key"]), "coin_live": live_ok(c, "KRW-BTC")[0], "coin_why": live_ok(c, "KRW-BTC")[1], "limits": L, "spent": s.get("spent", 0),
-                                        "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP), "ip": my_ip(), "ip_err": dict(KW_IPERR)})
+                                        "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP), "ip": my_ip(), "ip_err": dict(KW_IPERR),
+                                        "open": market_open(), "us_open": us_open(), "us_ext": us_open(True), "us_hours": us_hours_kst(), "fx": _FX["v"],
+                                        "fees": dict(FEE_DEF, **(c.get("fees") or {})), "ver": VER})
             if self.path.startswith("/coinbal"):
                 try:
                     if not c["upbit"]["access_key"]:
@@ -1261,11 +1623,13 @@ def serve(port=8787):
                     return self._send(200, {"ok": True, "raw": b})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/uslist"):
+                return self._send(200, {"ok": True, "list": [{"code": t, "ex": e, "name": n} for t, e, n in US_POP], "open": us_open(), "hours": us_hours_kst()})
             if self.path.startswith("/account"):
                 try:
                     if not st_kiwoom(c) or not st_has_key(c):
                         return self._send(200, {"ok": False, "err": "키움 키 없음"})
-                    a = kw_account(c)
+                    a = kw_us_account(c) if "mkt=us" in self.path else kw_account(c)
                     a["ok"] = True
                     a["t"] = now().isoformat()
                     return self._send(200, a)
@@ -1305,6 +1669,8 @@ def serve(port=8787):
                 try:
                     if not st_kiwoom(c) or not st_has_key(c):
                         return self._send(200, {"ok": False, "err": "키움 키 없음"})
+                    if "mkt=us" in self.path:
+                        return self._send(200, {"ok": True, "open": kw_us_unfilled(c), "fills": []})
                     return self._send(200, {"ok": True, "open": kw_unfilled(c), "fills": kw_fills(c)})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
@@ -1403,6 +1769,20 @@ def serve(port=8787):
                         r = kw_modify(c, q["ord_no"], code, q["price"], q.get("qty", 0))
                     log("cancel" if self.path.startswith("/cancel") else "modify", sym=code, ord_no=q.get("ord_no"), result=r)
                     return self._send(200, {"ok": True, "res": r})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/fees"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    c = cfg()
+                    f = dict(FEE_DEF, **(c.get("fees") or {}))
+                    for k in FEE_DEF:
+                        if k in q:
+                            f[k] = max(0.0, min(2.0, float(q[k])))
+                    c["fees"] = f
+                    save(CFG, c)
+                    return self._send(200, {"ok": True, "fees": f})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/live"):
