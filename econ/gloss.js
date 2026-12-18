@@ -64,3 +64,14 @@ GLA.push(
  ['KRX','Korea Exchange','한국거래소','코스피·코스닥 주식을 사고파는 공식 거래소.'],
  ['KOSDAQ','Korea Securities Dealers Automated Quotation','코스닥','중소·기술·바이오 기업이 많은 한국 주식시장.']
 );
+GLA.push(
+ ['13F','Form 13F (SEC Form 13F-HR, Holdings Report)','13F 보유 주식 보고서','미국 주식을 1억 달러(약 1,350억 원) 넘게 굴리는 기관은 석 달마다, 분기가 끝나고 45일 안에 "무엇을 몇 주 들고 있나"를 미국 증권거래위원회에 내야 해요. 그래서 큰손이 산 걸 최대 4달 늦게 알 수 있어요.'],
+ ['SEC','U.S. Securities and Exchange Commission','미국 증권거래위원회','미국 주식시장을 감독하는 정부 기관. 회사·기관이 낸 공시를 EDGAR 사이트에 무료로 공개해요.'],
+ ['EDGAR','Electronic Data Gathering, Analysis, and Retrieval','미국 전자 공시 시스템','SEC가 운영하는 공시 사이트. 13F도 여기서 누구나 볼 수 있어요.'],
+ ['CIK','Central Index Key','공시 고유 번호','SEC가 회사·기관마다 붙인 번호. 이 번호로 공시를 찾아요.'],
+ ['ETF','Exchange Traded Fund','상장지수펀드','지수(예: S&P 500)를 그대로 따라가는 묶음 상품을 주식처럼 사고파는 것.'],
+ ['LNG','Liquefied Natural Gas','액화 천연가스','천연가스를 아주 차갑게 해서 액체로 만든 것. 배로 실어 나라끼리 사고팔아요.'],
+ ['TSMC','Taiwan Semiconductor Manufacturing Company','대만 반도체 제조 회사','세계 1위 반도체 위탁 생산 회사. 애플·엔비디아 칩을 만들어요.'],
+ ['ASML','Advanced Semiconductor Materials Lithography','ASML(네덜란드 반도체 장비 회사)','최신 반도체를 찍어 내는 노광 장비를 세계에서 거의 혼자 만드는 회사.']
+);
+GLA.push(['CNN','Cable News Network','미국 케이블 뉴스 방송사','미국 24시간 뉴스 방송. 주식 시장 분위기를 0~100으로 보여 주는 "공포·탐욕 지수"를 매일 발표해요.']);
