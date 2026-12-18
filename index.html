@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797582781"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797591312"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7121,10 +7121,10 @@ const MX2=[
  ['sarco','가정의학과','재활의학과','근감소·낙상 위험',[/넘어|낙상/,/근육.{0,4}(빠|줄|감소)|근감소/,/다리.{0,4}힘이? ?(없|약)/],['스쿼트','한 발 균형','카프 레이즈'],['SHE19'],'근감소증','fall prevention exercise older adults',0,'근력·균형 운동은 낙상을 줄인다는 근거가 높아요(코크란).'],
  ['nutri','가정의학과','소화기내과','영양 부족·빈혈',[/(입맛|식욕).{0,4}(없|떨어)/,/빈혈|철분/,/(살이|체중).{0,6}(많이|급하게) ?(빠|쪘|늘)/,/끼니.{0,4}(거르|안 ?먹)/],[],[],'빈혈','anemia fatigue',0,'식사·체중 변화·어지럼은 회복과 안전에 영향을 줘요. 계속되면 기본 피검사를 권해요.']];
 const MX2_EX={'버드독':'버드 독','데드버그':'데드 버그','캣카우':'캣 카우','카프 레이즈':'카프 레이즈','한 발 균형':'한 발 균형'};
-const MX2_HALF=()=>+((((S.settings||{}).mx)||{}).half)||60;
+const MX2_HALF=()=>+((((S.settings||{}).mx)||{}).half)||180;const MX2_FLOOR=.2;
 function mx2Day(d){if(!d)return null;let m=String(d).match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);if(!m)return null;return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')}
 function mx2Today(){return(typeof D!=='undefined'&&D.t)?D.t:new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
-function mx2W(d){const x=mx2Day(d);if(!x)return{w:.5,age:null};const age=Math.max(0,Math.round((Date.parse(mx2Today())-Date.parse(x))/864e5));return{w:Math.max(.05,Math.pow(.5,age/MX2_HALF())),age}}
+function mx2W(d){const x=mx2Day(d);if(!x)return{w:.5,age:null};const age=Math.max(0,Math.round((Date.parse(mx2Today())-Date.parse(x))/864e5));return{w:MX2_FLOOR+(1-MX2_FLOOR)*Math.pow(.5,age/MX2_HALF()),age}}
 /* 노션 일지는 v5a 가 12개만 넣었어요 → 전부(최대 30개) 넣고, 설문 날짜도 붙여요 */
 function mx2Texts(mid){const m=S.members[mid]||{},T=[];const sv=typeof svOf==='function'?svOf(m):null;
   if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&!/타임스탬프|timestamp|이름|연락처|전화/i.test(q))T.push({src:'메타인지 테스트',d:mx2Day(sv.ts)||mx2Day(sv.at)||'',t:String(q).replace(/\s+/g,' ').slice(0,60)+' → '+a})});
@@ -7151,7 +7151,7 @@ function mx2Ex(R){const red=R.find(h=>h.red&&h.sc>=40);const sc={},why={};
   let L=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n])=>({n,why:why[n]}));if(red)L=L.filter(x=>x.n==='호흡').slice(0,1);return{red,L}}
 function mx2Fig(n){try{const k=sfKind(MX2_EX[n]||n);if(!k)return '';const ps=Array.isArray(SF[k])?SF[k]:[SF[k],SF[k]];return `<span class="mx2fig">${sfSvg(ps[0],n+' 시작')}<i>→</i>${sfSvg(ps[1],n+' 끝')}</span>`}catch(e){return ''}}
 window.BM_SFIG=mx2Fig;
-function mx2Half(){const h=MX2_HALF();return `<div class="mx2half"><b>시간 가중치</b> 최근 기록일수록 크게 봐요. 반으로 줄어드는 기간: ${[30,60,90,180].map(d=>IS_OWN()?`<button type="button" class="sm" data-mxh="${d}" aria-pressed="${h===d}">${d}일</button>`:`<span${h===d?' class="on"':''}>${d}일</span>`).join('')} <span class="meta">예) ${h}일 전 일지는 오늘 일지의 50%, ${h*2}일 전은 25%만 반영</span></div>`}
+function mx2Half(){const h=MX2_HALF(),F=MX2_FLOOR,pc=a=>Math.round(100*(F+(1-F)*Math.pow(.5,a/h)));return `<div class="mx2half"><b>시간 가중치</b> 최근 기록일수록 크게, 오래된 기록도 0이 되지 않고 아주 천천히 ${Math.round(F*100)}%까지만 줄어요. 속도: ${[[90,'빠르게'],[180,'보통'],[365,'천천히'],[730,'아주 천천히']].map(([d,l])=>IS_OWN()?`<button type="button" class="sm" data-mxh="${d}" aria-pressed="${h===d}">${l}</button>`:`<span${h===d?' class="on"':''}>${l}</span>`).join('')} <span class="meta">지금: 1달 전 ${pc(30)}% · 3달 전 ${pc(90)}% · 6달 전 ${pc(180)}% · 1년 전 ${pc(365)}% · 3년 전 ${pc(1095)}%</span></div>`}
 mxView=function(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.mx||{});
   if(!hc.health&&!ownSkip())return '<div class="mlwarn">건강정보 수집·이용 동의를 먼저 기록해 주세요(다층 해석 화면 위쪽).</div>';
   const T=mx2Texts(mid),nN=T.filter(x=>x.src==='노션 일지').length,nS=T.filter(x=>x.src==='메타인지 테스트').length,EX=mx2Ex(R);
