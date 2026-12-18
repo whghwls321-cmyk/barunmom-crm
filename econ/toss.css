@@ -312,3 +312,4 @@ body.vmob .scchh{grid-template-columns:1fr;grid-template-areas:"nm" "fw" "q"}
 .kwo .kwbuy{background:#e0263a!important;box-shadow:0 2px 8px rgba(224,38,58,.25)}.kwo .kwbuy:hover{background:#c41d30!important}
 .kwo .kwsell{background:#1d5fd8;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(29,95,216,.25)}
 .sckw .kword{overflow-x:auto}.sckw .kwtb{white-space:nowrap;font-size:12px}
+.kwip{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff4e6;border:1px solid #ffd8a8;border-radius:16px;padding:14px 18px;margin-bottom:4px}.kwip b{color:#d9480f;font-size:15px}.kwip span{flex:1;min-width:260px;font-size:13px;color:#4e5968}.kwip code{background:#fff;border:1px solid #ffd8a8;border-radius:6px;padding:1px 6px;font-weight:700;color:#191f28}.kwip .kwbuy{text-decoration:none}

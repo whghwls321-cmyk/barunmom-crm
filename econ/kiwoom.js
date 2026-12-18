@@ -4,6 +4,7 @@
 const U='http://127.0.0.1:8787',E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=v=>Math.round(+v||0).toLocaleString('ko-KR');const LM=l=>l.max_order_krw>0||l.max_daily_krw>0?`한도 1회 ${l.max_order_krw>0?N(l.max_order_krw)+'원':'없음'} · 하루 ${l.max_daily_krw>0?N(l.max_daily_krw)+'원':'없음'}`:'한도 없음';
 async function j(p,o){const r=await fetch(U+p,Object.assign({signal:AbortSignal.timeout(4000)},o||{}));return r.json()}
+function ipBan(st){const e=st&&st.ip_err;if(!e||!e.msg)return'';return`<div class="kwip"><b>⚠️ 키움이 지금 인터넷 주소를 막고 있어요</b><span>이 맥북의 지금 주소 <code>${E(e.ip||st.ip||'?')}</code> 가 키움에 등록돼 있지 않아요. 집·센터처럼 장소가 바뀌면 주소가 달라져요. 키움에는 주소를 10개까지 등록할 수 있어서, 한 번씩만 등록해 두면 다음부터는 안 막혀요.</span><a class="kwbuy" href="https://openapi.kiwoom.com" target="_blank" rel="noopener">키움 IP 등록 화면 열기</a></div>`}
 async function status(){try{return await j('/status')}catch(e){return null}}
 function mode(st){if(!st)return['🔌','연결 안 됨','off'];if(st.stop)return['⛔','비상 정지 중','off'];if(!st.key)return['🔑','키 아직 없음','off'];
   if(st.live)return st.mock?['🧪','키움 모의투자로 진짜 주문(가짜 돈)','mock']:['🔴','실전 — 진짜 돈 주문','live'];return['📝','연습 (기록만, 안 보냄)','paper']}
@@ -75,7 +76,7 @@ async function page(m){m=m||document.getElementById('m');const tok=(page.k=(page
   if(!st){W.innerHTML=`<section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>맥북이 켜져 있고 연결 프로그램이 돌고 있어야 키움 계좌가 보여요. 맥북을 다시 켰다면 연결 프로그램을 다시 켜야 해요.</p></section>`;return}
   if(!st.key){W.innerHTML=`<section class="t2card kwhero off"><h2>🔑 키움 키가 아직 없어요</h2></section>`;return}
   const md=mode(st);let a;try{a=await j('/account')}catch(e){a={ok:false,err:'연결 끊김'}}if(tok!==page.k)return;
-  if(!a.ok){W.innerHTML=`<section class="t2card kwhero off"><h2>계좌를 못 불러왔어요</h2><p>${E(a.err)}</p><button class="kwrun" onclick="KW.page()">다시 불러오기</button></section>`;return}
+  if(!a.ok){const st2=await status();W.innerHTML=ipBan(st2)+`<section class="t2card kwhero off"><h2>계좌를 못 불러왔어요</h2><p>${E(a.err)}</p><button class="kwrun" onclick="KW.page()">다시 불러오기</button></section>`;return}
   const cash=a.cash||{},tot=a.asset||(a.eval+(cash.d2||cash.entr||0)),up=a.pl>=0,cls=up?'up':'dn',sg=v=>(v>=0?'+':'')+N(v);
   const rows=a.rows.slice().sort((x,y)=>y.eval-x.eval),cashV=Math.max(0,cash.d2||cash.entr||0),parts=[...rows.map(r=>({n:r.name,v:r.eval})),{n:'현금',v:cashV}].filter(x=>x.v>0),sum=parts.reduce((s,x)=>s+x.v,0)||1;
   const COL=['#3182f6','#00c4b4','#ffb300','#f04452','#7b61ff','#ff7a45','#8bc34a','#00a3ff','#c06cff','#5f6b7a'];
@@ -192,9 +193,9 @@ function scChart(box,S,force){if(!box)return;const s=scSelGet();
   scLoad(force==='sel');scHead(box,S)}
 async function scSum(el,S,st){if(!el)return;let a=_scc.acc;if(!a||Date.now()-a.at>14000){try{a=await j('/account');a.at=Date.now();_scc.acc=a}catch(e){a=null}}
   const pool=S.reduce((x,sc)=>x+(sc.on?(+sc.pool||0):0),0),saved=S.reduce((x,sc)=>x+(+sc.saved||0),0),md=mode(st);
-  if(!a||!a.ok){el.innerHTML=`<div class="scsk big"><span>지금 투자할 수 있는 돈</span><b>-</b><small>${E(a&&a.err||'계좌를 못 불러왔어요')}</small></div>`;return}
+  const ban=ipBan(st);if(!a||!a.ok){el.innerHTML=ban+`<div class="scsk big"><span>지금 투자할 수 있는 돈</span><b>-</b><small>${E(a&&a.err||'계좌를 못 불러왔어요')}</small></div>`;return}
   const c=a.cash||{},ord=c.ord!=null?c.ord:(c.d2||0),tot=a.asset||(a.eval+(c.d2||c.entr||0)),sg=v=>(v>=0?'+':'')+N(v);
-  el.innerHTML=`<div class="scsk big"><span>지금 투자할 수 있는 돈 <i>주문 가능 금액</i></span><b>${N(ord)}<small>원</small></b><small>출금 가능 ${N(c.out)}원</small></div>
+  el.innerHTML=ban+`<div class="scsk big"><span>지금 투자할 수 있는 돈 <i>주문 가능 금액</i></span><b>${N(ord)}<small>원</small></b><small>출금 가능 ${N(c.out)}원</small></div>
    <div class="scsk"><span>총자산</span><b>${N(tot)}원</b><small>예수금 (이틀 뒤) ${N(c.d2)}원</small></div>
    <div class="scsk"><span>주식 평가</span><b>${N(a.eval)}원</b><small class="${a.pl>=0?'up':'dn'}">손익 ${sg(a.pl)}원 (${(a.rt>=0?'+':'')+(+a.rt||0).toFixed(2)}%)</small></div>
    <div class="scsk"><span>자동 매매가 굴리는 돈</span><b>${N(pool)}원</b><small>떼어 둔 돈 🔒 ${N(saved)}원</small></div>

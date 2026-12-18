@@ -316,7 +316,43 @@ def _kw_gap():
         _KW_LAST[0] = time.time()
 
 
-def kw_post(c, api_id, path, body, cont=None):
+KW_IPERR = {}
+_MYIP = {"ip": "", "t": 0}
+
+
+def my_ip():
+    """이 맥북의 바깥 인터넷 주소 (5분 저장)"""
+    if time.time() - _MYIP["t"] > 300:
+        try:
+            with urllib.request.urlopen("https://api.ipify.org", timeout=5) as f:
+                _MYIP["ip"] = f.read().decode().strip()[:45]
+        except Exception:
+            pass
+        _MYIP["t"] = time.time()
+    return _MYIP["ip"]
+
+
+def kw_post(c, api_id, path, body, cont=None, _retry=True):
+    try:
+        r = _kw_post(c, api_id, path, body, cont)
+        KW_IPERR.clear()
+        return r
+    except RuntimeError as e:
+        m = str(e)
+        if "IP" in m or "8010" in m:
+            if _retry:
+                # 인터넷 주소가 바뀌면 옛 주소로 받은 토큰도 막힘 → 토큰 새로 받고 한 번 더
+                try:
+                    os.remove(KW_TOKEN)
+                except OSError:
+                    pass
+                return kw_post(c, api_id, path, body, cont, False)
+            _MYIP["t"] = 0
+            KW_IPERR.update({"msg": m[:200], "ip": my_ip(), "t": now().isoformat()})
+        raise
+
+
+def _kw_post(c, api_id, path, body, cont=None):
     h = {"authorization": "Bearer " + kw_token(c), "api-id": api_id, "cont-yn": "Y" if cont else "N", "next-key": cont or "",
          "Content-Type": "application/json;charset=UTF-8"}
     _kw_gap()
@@ -1007,7 +1043,7 @@ def serve(port=8787):
                 return self._send(200, {"ok": True, "live": ok, "why": why, "broker": "kiwoom" if st_kiwoom(c) else "kis",
                                         "mock": (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True), "cfg_live": bool(c.get("live")), "env_live": os.environ.get("BARUNMOM_LIVE") == "YES", "key": st_has_key(c),
                                         "upbit_key": bool(c["upbit"]["access_key"]), "coin_live": live_ok(c, "KRW-BTC")[0], "coin_why": live_ok(c, "KRW-BTC")[1], "limits": L, "spent": s.get("spent", 0),
-                                        "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP)})
+                                        "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP), "ip": my_ip(), "ip_err": dict(KW_IPERR)})
             if self.path.startswith("/coinbal"):
                 try:
                     if not c["upbit"]["access_key"]:
