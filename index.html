@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797595077"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797595217"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7649,6 +7649,20 @@ surveyBind=function(id){_surveyBindV0(id);try{const cv=document.getElementById('
 .svmore summary{cursor:pointer;font-size:12px;color:#1f6bff;padding:4px 0}.svmore[open] summary{margin-bottom:5px}
 @media(max-width:760px){.svsum{grid-template-columns:110px 1fr}.svfig canvas{width:110px;height:200px}.svscore b{font-size:32px}.svgs{grid-template-columns:1fr}}
 `;document.head.appendChild(st)})();
+/* ===== v5w 휴대폰 뒤로가기: 창(팝업)이 열려 있으면 닫기만, 첫 화면에서는 "한 번 더 누르면 나가요" ===== */
+(()=>{try{if(window.BM_BACK)return;window.BM_BACK=1;let skip=0;
+  const st=()=>(history.state&&history.state.bm)||'';
+  if(st()!=='g'){history.replaceState({...(history.state||{}),bm:'root'},'');history.pushState({bm:'g'},'')}
+  const mo=document.getElementById('modal');const isOpen=()=>mo&&mo.classList.contains('on');
+  if(mo)new MutationObserver(()=>{const on=isOpen();if(on&&st()!=='m'){history.pushState({bm:'m'},'')}else if(!on&&st()==='m'){skip=1;history.back()}}).observe(mo,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('popstate',e=>{if(skip){skip=0;return}
+    if(isOpen()){const x=document.querySelector('#box [data-x]');if(x)x.click();else close();if(isOpen())close();return}
+    if(st()==='root'){const old=document.getElementById('bmexit');if(old){bye();return}history.pushState({bm:'g'},'');ask2()}});
+  const bye=()=>{try{window.close()}catch(_){}setTimeout(()=>{skip=1;history.go(-2)},80)};
+  const ask2=()=>{const d=document.createElement('div');d.id='bmexit';d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center';
+    d.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px 20px 16px;width:min(300px,86vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div style="font-size:17px;font-weight:700;color:#1b2a44;margin-bottom:6px">종료할까요?</div><div style="font-size:13px;color:#6b7a90;margin-bottom:16px">뒤로 버튼을 한 번 더 눌러도 종료돼요.</div><div style="display:flex;gap:8px"><button type="button" data-bx="n" style="flex:1;padding:11px;border-radius:12px;border:1px solid #d5deec;background:#fff;font-size:15px">취소</button><button type="button" data-bx="y" style="flex:1;padding:11px;border-radius:12px;border:0;background:#12924f;color:#fff;font-weight:700;font-size:15px">종료</button></div></div>';
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.bx==='y')bye()});document.body.appendChild(d);setTimeout(()=>{const x=document.getElementById('bmexit');if(x)x.remove()},6000)};
+}catch(e){console.error('back',e)}})();
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
