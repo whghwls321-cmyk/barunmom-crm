@@ -28,9 +28,9 @@ function boot(){const m=$('#m'),D=window.NWD||{};
   const cs=['KOR','USA','CHN','JPN','DEU','GBR','IND','FRA','RUS','TWN','VNM','SAU','BRA','CAN','AUS','ISR','UKR','TUR','IDN','MEX'];
   m.innerHTML=`<div class="nw"><div class="nwl"><section class="t2card nwhero"><div class="t2lab">오늘의 뉴스 <span class="t2pill">${E(D.at||'')} 정리</span></div><div class="t2h2">${E(D.head||'오늘 세계는')}</div>${(D.three||[]).map(x=>`<div class="nw3">${E(x)}</div>`).join('')}</section>
     ${dayCard('🌍 세계',D.world)}${dayCard('🇰🇷 한국',D.kr)}${dayCard('📈 시장·돈',D.mk)}<p class="t2fine">매일 아침 7시쯤 AI가 여러 언론 기사를 읽고 짧게 다시 써요. 제목을 누르면 원문 기사로 가요.</p></div>
-    <div class="nwr"><section class="t2card"><h3>나라별 실시간 <small>지난 24시간 · 구글 뉴스</small></h3><div class="whty" id="nwcs">${cs.map(k=>`<button data-nc="${k}" class="${S.c===k?'on':''}">${E((window.CN_KO&&CN_KO[k])||k)}</button>`).join('')}</div><div id="nwlive"><div class="t2empty">불러오는 중…</div></div>
+    <div class="nwr"><section class="t2card"><h3>CNN 공포·탐욕 지수 <small>미국 주식 시장 분위기 · 10분마다</small></h3><div id="nwfg"></div></section><section class="t2card"><h3>나라별 실시간 <small>지난 24시간 · 구글 뉴스</small></h3><div class="whty" id="nwcs">${cs.map(k=>`<button data-nc="${k}" class="${S.c===k?'on':''}">${E((window.CN_KO&&CN_KO[k])||k)}</button>`).join('')}</div><div id="nwlive"><div class="t2empty">불러오는 중…</div></div>
     <p class="t2fine">출처: 구글 뉴스(한국어 기사, 그 나라 이름으로 찾은 지난 24시간) · 안 될 때는 <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT ↗</a>(그 나라 언론, 자동 번역).</p></section></div></div>`;
-  m.onclick=e=>{const b=e.target.closest('[data-nc]');if(!b)return;S.c=b.dataset.nc;document.querySelectorAll('#nwcs button').forEach(x=>x.classList.toggle('on',x===b));load()};load()}
+  window.FG&&FG.into(document.getElementById('nwfg'));m.onclick=e=>{const b=e.target.closest('[data-nc]');if(!b)return;S.c=b.dataset.nc;document.querySelectorAll('#nwcs button').forEach(x=>x.classList.toggle('on',x===b));load()};load()}
 async function load(){const b=$('#nwlive');if(!b)return;b.innerHTML='<div class="t2empty">불러오는 중…</div>';const k=S.c;try{const v=await live(k);if(S.c===k&&$('#nwlive'))b.innerHTML=listHtml(v)}catch(e){b.innerHTML='<div class="t2empty">뉴스 서버가 잠깐 바빠요. 몇 초 뒤 다시 눌러 주세요.</div>'}}
 window.NW={boot,live,listHtml,tag,cw};
 })();

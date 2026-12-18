@@ -115,7 +115,7 @@ async function stock(){T.ss=LS.get('t2-ss',T.ss);stopT();coinStop();const m=$('#
     if(t.dataset.sl){T.sl=t.dataset.sl;$('#t2ls').innerHTML=sRowsHtml();$$('[data-sl]').forEach(b=>b.classList.toggle('on',b===t));return}if(t.dataset.sp){T.sper=t.dataset.sp;LS.set('t2-sper',T.sper);sDetail();return}if(t.dataset.ord)sOrder(t.dataset.ord)}}
 
 /* ======================= 홈 ======================= */
-function home(){stopT();coinStop();const m=$('#m');m.innerHTML='<div class="t2h" id="t2home"><div class="t2empty">불러오는 중…</div></div>';
+function home(){stopT();coinStop();const m=$('#m');m.innerHTML='<div class="t2h"><section class="t2card"><h3>지금 시장 분위기 <small>CNN 공포·탐욕 지수</small></h3><div id="t2fg"></div></section></div><div class="t2h" id="t2home"><div class="t2empty">불러오는 중…</div></div>';window.FG&&FG.into(document.getElementById('t2fg'));
   Promise.all([loadYo(),coinInit().catch(()=>{})]).then(()=>{hPaint();T.tm.push(setInterval(async()=>{if(!$('#t2home')){stopT();return}try{for(let i=0;i<C.mkts.length;i+=100){const t=await bj('ticker?markets='+C.mkts.slice(i,i+100).join(','));t.forEach(x=>C.tk[x.market]=Object.assign(C.tk[x.market]||{},x))}}catch(e){}if(!$('#t2home').matches(':hover'))hPaint()},6000))});
   m.onclick=e=>{const t=e.target.closest('[data-go]');if(!t)return;const g=t.dataset.go;if(g.startsWith('KRW-')){T.cs=g;LS.set('t2-cs',g);location.hash='#coin'}else if(g.startsWith('#'))location.hash=g;else{T.ss=g;LS.set('t2-ss',g);location.hash='#kstock'}}}
 function hPaint(){const b=$('#t2home');if(!b)return;const Tt=ihTot(),tot=Tt.ce+Tt.se,ti=Tt.ci+Tt.si,pl=tot-ti,ca=CA(),sa=SA();

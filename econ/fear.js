@@ -1,0 +1,26 @@
+/* 공포·탐욕 지수: CNN Fear & Greed(미국 주식, 0~100) + 코인 공포·탐욕(alternative.me). 둘 다 무료·브라우저에서 바로 읽힘, 10분마다 갱신 */
+(function(){
+const $=s=>document.querySelector(s);const D={cnn:null,cr:null,at:0};
+const KO={'extreme fear':'극단적 공포','fear':'공포','neutral':'중립','greed':'탐욕','extreme greed':'극단적 탐욕','Extreme Fear':'극단적 공포','Fear':'공포','Neutral':'중립','Greed':'탐욕','Extreme Greed':'극단적 탐욕'};
+const SUB=[['market_momentum_sp500','주가 흐름','S&P 500이 125일 평균보다 얼마나 위·아래인가'],['stock_price_strength','신고가 종목 수','52주 최고가 종목 vs 최저가 종목'],['stock_price_breadth','오르는 종목 폭','오른 종목 거래량 vs 내린 종목 거래량'],['put_call_options','풋·콜 옵션','하락에 거는 옵션(풋)이 많으면 공포'],['market_volatility_vix','변동성(VIX)','VIX가 평균보다 높으면 공포'],['safe_haven_demand','안전자산 수요','주식보다 국채로 돈이 몰리면 공포'],['junk_bond_demand','위험 채권 수요','고위험 채권 이자 차이가 작으면 탐욕']];
+const col=v=>v<25?'#f04452':v<45?'#ff8a3d':v<55?'#8b95a1':v<75?'#3fbf7f':'#00a86b';
+async function load(){if(Date.now()-D.at<600000&&D.cnn)return D;D.at=Date.now();
+  await Promise.all([fetch('https://production.dataviz.cnn.io/index/fearandgreed/graphdata').then(r=>r.json()).then(j=>D.cnn=j).catch(()=>{}),fetch('https://api.alternative.me/fng/?limit=31').then(r=>r.json()).then(j=>D.cr=j.data).catch(()=>{})]);return D}
+function gauge(v,sz=180){const a=Math.PI*(1-v/100),cx=sz/2,cy=sz*.55,r=sz*.42,x=cx+Math.cos(a)*r,y=cy-Math.sin(a)*r;const seg=[[0,25,'#f04452'],[25,45,'#ff8a3d'],[45,55,'#c4c9d0'],[55,75,'#3fbf7f'],[75,100,'#00a86b']].map(([s,e,c])=>{const a1=Math.PI*(1-s/100),a2=Math.PI*(1-e/100);return`<path d="M${cx+Math.cos(a1)*r} ${cy-Math.sin(a1)*r} A${r} ${r} 0 0 1 ${cx+Math.cos(a2)*r} ${cy-Math.sin(a2)*r}" stroke="${c}" stroke-width="${sz*.07}" fill="none"/>`}).join('');
+  return`<svg viewBox="0 0 ${sz} ${sz*.62}" width="100%" style="max-width:${sz}px">${seg}<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#191f28" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#191f28"/></svg>`}
+function line(arr){if(!arr||arr.length<3)return'';const W=320,H=70,y=v=>H-4-v/100*(H-8),x=i=>i/(arr.length-1)*W;return`<svg viewBox="0 0 ${W} ${H}" width="100%" class="fgl"><rect x="0" y="${y(25)}" width="${W}" height="${y(0)-y(25)}" fill="rgba(240,68,82,.08)"/><rect x="0" y="${y(100)}" width="${W}" height="${y(75)-y(100)}" fill="rgba(0,168,107,.08)"/><polyline fill="none" stroke="#3182f6" stroke-width="2" points="${arr.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/></svg>`}
+function card(){const c=D.cnn&&D.cnn.fear_and_greed;if(!c)return'<div class="t2empty">공포·탐욕 지수를 불러오지 못했어요.</div>';const v=Math.round(c.score),h=(D.cnn.fear_and_greed_historical||{}).data||[];
+  const pv=(lab,x)=>x==null?'':`<div><span>${lab}</span><b style="color:${col(x)}">${Math.round(x)}</b></div>`;const cr=D.cr&&D.cr[0];
+  return`<div class="fg"><div class="fgg">${gauge(v)}<div class="fgv" style="color:${col(v)}">${v}<small>${KO[c.rating]||c.rating}</small></div></div>
+   <p class="fgx">0에 가까울수록 사람들이 겁먹고 팔고(싸게 살 기회일 수도), 100에 가까울수록 욕심내서 사요(거품 주의). 워런 버핏: "남들이 겁낼 때 욕심내라."</p>
+   <div class="fgp">${pv('어제',c.previous_close)}${pv('1주 전',c.previous_1_week)}${pv('1달 전',c.previous_1_month)}${pv('1년 전',c.previous_1_year)}</div>
+   <div class="fgs">1년 흐름</div>${line(h.map(d=>d.y))}
+   <div class="fgs">무엇 때문에 (7가지 신호)</div>${SUB.map(([k,n,d])=>{const s=D.cnn[k];if(!s)return'';const x=Math.round(s.score);return`<div class="fgi"><span>${n}<small>${d}</small></span><i><i style="width:${x}%;background:${col(x)}"></i></i><b style="color:${col(x)}">${KO[s.rating]||s.rating}</b></div>`}).join('')}
+   ${cr?`<div class="fgs">코인 공포·탐욕 <small>비트코인 시장</small></div><div class="fgc"><b style="color:${col(+cr.value)}">${cr.value}</b> ${KO[cr.value_classification]||cr.value_classification}${D.cr.length>7?` <small>· 1주 전 ${D.cr[7].value} · 1달 전 ${D.cr[D.cr.length-1].value}</small>`:''}</div>`:''}
+   <p class="t2fine">출처: <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">CNN Fear & Greed Index ↗</a> (${new Date(c.timestamp).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준) · 코인: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me ↗</a></p></div>`}
+function open(){let m=$('#fgm');if(!m){m=document.createElement('div');m.id='fgm';m.className='fgm';m.onclick=e=>{if(e.target===m||e.target.closest('.fgclose'))m.classList.remove('on')};document.body.appendChild(m)}
+  m.innerHTML='<div class="fgbox"><button class="fgclose">✕</button><h3>CNN 공포·탐욕 지수</h3><div class="t2empty">불러오는 중…</div></div>';m.classList.add('on');load().then(()=>{const b=m.querySelector('.fgbox');if(b)b.innerHTML='<button class="fgclose">✕</button><h3>CNN 공포·탐욕 지수 <small>Fear & Greed Index</small></h3>'+card()})}
+async function chip(){await load();const c=D.cnn&&D.cnn.fear_and_greed;if(!c)return'';const v=Math.round(c.score);return`<span class="fgchip" onclick="FG.open()" title="누르면 자세히"><i style="background:${col(v)}"></i>공포·탐욕 <b style="color:${col(v)}">${v}</b> ${KO[c.rating]||''}</span>`}
+async function into(el){if(!el)return;el.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();el.innerHTML=card()}
+window.FG={load,open,chip,into,card};
+})();

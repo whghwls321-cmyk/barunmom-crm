@@ -74,3 +74,4 @@ GLA.push(
  ['TSMC','Taiwan Semiconductor Manufacturing Company','대만 반도체 제조 회사','세계 1위 반도체 위탁 생산 회사. 애플·엔비디아 칩을 만들어요.'],
  ['ASML','Advanced Semiconductor Materials Lithography','ASML(네덜란드 반도체 장비 회사)','최신 반도체를 찍어 내는 노광 장비를 세계에서 거의 혼자 만드는 회사.']
 );
+GLA.push(['CNN','Cable News Network','미국 케이블 뉴스 방송사','미국 24시간 뉴스 방송. 주식 시장 분위기를 0~100으로 보여 주는 "공포·탐욕 지수"를 매일 발표해요.']);
