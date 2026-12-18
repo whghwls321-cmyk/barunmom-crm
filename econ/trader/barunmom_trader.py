@@ -653,6 +653,58 @@ def main(a):
             lines = []
         print("\n".join(lines) or "기록 없음")
         return
+    if cmd == "kiwoom-keys":
+        # 키움 사이트에서 내려받은 App Key / App Secret 파일을 찾아 설정에 넣음 (키는 화면에 앞 4자리만 보여 줌)
+        import glob, re
+        if not os.path.exists(CFG):
+            os.makedirs(HOME, exist_ok=True)
+            os.chmod(HOME, 0o700)
+            save(CFG, DEFAULT)
+        dl = a[1] if len(a) > 1 else os.path.expanduser("~/Downloads")
+        fs = [f for f in glob.glob(os.path.join(dl, "*")) if os.path.isfile(f) and time.time() - os.path.getmtime(f) < 6 * 3600
+              and os.path.getsize(f) < 20000 and not f.endswith((".pkg", ".dmg", ".zip", ".pdf", ".png", ".jpg"))]
+        fs.sort(key=os.path.getmtime, reverse=True)
+        def tok(f):
+            try:
+                t = open(f, encoding="utf-8", errors="ignore").read()
+            except Exception:
+                return None
+            m = sorted(re.findall(r"[A-Za-z0-9_\-]{20,}", t), key=len, reverse=True)
+            return m[0] if m else None
+        app = sec = None
+        cand = [(f, tok(f)) for f in fs[:10]]
+        cand = [(f, k) for f, k in cand if k]
+        for f, k in cand:
+            n = os.path.basename(f).lower()
+            if sec is None and ("sec" in n or "시크릿" in n):
+                sec = (f, k)
+            elif app is None and ("app" in n or "앱" in n):
+                app = (f, k)
+        if (app is None or sec is None) and len(cand) >= 2:
+            older, newer = sorted(cand[:2], key=lambda x: os.path.getmtime(x[0]))
+            app, sec = app or older, sec or newer
+        if not app or not sec or app[1] == sec[1]:
+            sys.exit("다운로드 폴더에서 키 파일 두 개를 못 찾았어요. 찾은 파일: " + ", ".join(os.path.basename(f) for f, _ in cand))
+        c = cfg()
+        c["stock_broker"] = "kiwoom"
+        c["kiwoom"].update({"app_key": app[1], "secret_key": sec[1], "mock": False})
+        save(CFG, c)
+        os.chmod(CFG, 0o600)
+        try:
+            os.remove(KW_TOKEN)
+        except FileNotFoundError:
+            pass
+        print("키움 키 넣었어요 (실전 서버) — App Key %s… (%s) · Secret %s… (%s)" % (app[1][:4], os.path.basename(app[0]), sec[1][:4], os.path.basename(sec[0])))
+        print("확인: python3 %s check" % sys.argv[0])
+        return
+    if cmd == "live":
+        c = cfg()
+        on = len(a) > 1 and a[1] == "on"
+        c["live"] = on
+        save(CFG, c)
+        log("live", on=on)
+        print("진짜 주문:", "🔴 켬 (serve/run 을 BARUNMOM_LIVE=YES 로 실행할 때만 나가요)" if on else "📝 끔 (연습만)")
+        return
     c = cfg()
     if cmd == "status":
         ok, why = live_ok(c)
