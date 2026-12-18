@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797579437"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797579563"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -959,7 +959,7 @@ async function loadAcct(){const {data}=await sb.from('accounts').select('*').eq(
 function showLogin(role,cr){let ls={};try{ls=localStorage}catch(e){}
   role=role||(/[?&]m(=|&|$)/.test(location.search)?'member':ls['bm-role'])||'owner';
   const tab=(k,l)=>`<button type="button" data-role="${k}" style="flex:1;font-size:15px;padding:10px;${role===k?'background:#004FEC;color:#fff;border-color:#004FEC':''}">${l}</button>`;
-  gate(`<h2>로그인</h2><div style="display:flex;gap:6px">${tab('owner','대표')}${tab('staff','직원')}${tab('member','회원')}</div>`+(role==='member'?memberForm(cr):`<form id="sl"><label>휴대폰 번호<input id="sl-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000" value="${esc(ls['bm-phone']||'')}"></label><label>비밀번호<input id="sl-w" type="password" autocomplete="current-password" required></label><label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="sl-k" ${ls['bm-keep']==='0'?'':'checked'} style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 자동 로그인)</label><div class="er"></div><button class="p">로그인</button></form>${role==='staff'?'<button class="ln" id="sl-r">처음이에요 · 임직원 등록</button>':''}<p>${role==='owner'?'대표 비밀번호를 잊었으면 Claude에게 말해 주세요.':'비밀번호를 잊었으면 대표님께 말씀해 주세요.'}</p>`));
+  gate(`<h2>로그인</h2><div style="display:flex;gap:6px">${tab('owner','대표')}${tab('staff','직원')}${tab('member','회원')}</div>`+(role==='member'?memberForm(cr):`<form id="sl"><label>휴대폰 번호<input id="sl-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000" value="${esc(ls['bm-phone']||'')}"></label><label>비밀번호<input id="sl-w" type="password" autocomplete="current-password" required></label><label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="sl-k" ${ls['bm-keep']==='0'?'':'checked'} style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 자동 로그인)</label><div class="er"></div><button class="p">로그인</button></form><button type="button" id="sl-r" style="width:100%;margin-top:8px;font-size:15px;font-weight:700;padding:11px;border:2px solid #004FEC;color:#004FEC;background:#fff;border-radius:8px;cursor:pointer">회원가입 (처음이에요 · 직원 등록)</button><p>${role==='owner'?'대표 비밀번호를 잊었으면 Claude에게 말해 주세요.':'비밀번호를 잊었으면 대표님께 말씀해 주세요.'}</p>`));
   document.querySelectorAll('#sbg [data-role]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('bm-role',b.dataset.role)}catch(e){}if(sess&&b.dataset.role!=='member'){history.replaceState(null,'',location.pathname+location.hash);return after()}showLogin(b.dataset.role)});
   if(role==='member')return bindMember();
   if($g('#sl-r'))$g('#sl-r').onclick=()=>showRegister();
@@ -969,19 +969,20 @@ function showLogin(role,cr){let ls={};try{ls=localStorage}catch(e){}
     sess=data.session;after()}}
 async function showRegister(){let st={};try{const r=await sb.rpc('center_status');st=r.data||{}}catch(e){}
   const first=!st.owner;
-  gate(`<h2>${first?'대표 등록 (처음 한 번)':'임직원 등록'}</h2><p>${first?'처음 등록하는 분이 대표가 돼요. 직원들이 가입할 때 쓸 센터 비밀번호도 정해 주세요.':'대표님께 받은 센터 비밀번호를 넣고, 내 정보와 비밀번호를 만들어 주세요.'}</p>
-  <form id="sr"><label>${first?'센터 비밀번호 새로 정하기 (4자 이상)':'센터 비밀번호'}<input id="sr-c" type="password" required minlength="4" autocomplete="off"></label><label>이름<input id="sr-n" required maxlength="20"></label><label>휴대폰 번호 (로그인 아이디)<input id="sr-p" inputmode="tel" required placeholder="010-0000-0000"></label><label>내 비밀번호 (6자 이상)<input id="sr-w" type="password" required minlength="6" autocomplete="new-password"></label><label>비밀번호 확인<input id="sr-w2" type="password" required minlength="6" autocomplete="new-password"></label><div class="er"></div><button class="p">등록하고 시작</button></form>${sess?'':'<button class="ln" id="sr-l">이미 등록했어요 · 로그인</button>'}`);
+  gate(`<h2>${first?'대표 등록 (처음 한 번)':'회원가입 (직원)'}</h2><p>${first?'처음 등록하는 분이 대표가 돼요. 직원들이 가입할 때 쓸 센터 비밀번호도 정해 주세요.':'이름·휴대폰 번호·비밀번호를 넣고 가입 신청하면, 대표님이 수락하는 대로 바로 쓸 수 있어요.'}</p>
+  <form id="sr"><label>${first?'센터 비밀번호 새로 정하기 (4자 이상)':'센터 비밀번호 (모르면 비워 두세요)'}<input id="sr-c" type="password" ${first?'required minlength="4"':''} autocomplete="off"></label><label>이름<input id="sr-n" required maxlength="20"></label><label>휴대폰 번호 (로그인 아이디)<input id="sr-p" inputmode="tel" required placeholder="010-0000-0000"></label><label>내 비밀번호 (6자 이상)<input id="sr-w" type="password" required minlength="6" autocomplete="new-password"></label><label>비밀번호 확인<input id="sr-w2" type="password" required minlength="6" autocomplete="new-password"></label><div class="er"></div><button class="p">${first?'등록하고 시작':'가입 신청'}</button></form>${sess?'':'<button class="ln" id="sr-l">이미 등록했어요 · 로그인</button>'}`);
   if($g('#sr-l'))$g('#sr-l').onclick=showLogin;
   $g('#sr').onsubmit=async e=>{e.preventDefault();err('');const ph=digits($g('#sr-p').value);if(ph.length<10)return err('휴대폰 번호를 확인해 주세요.');if($g('#sr-w').value!==$g('#sr-w2').value)return err('비밀번호가 서로 달라요.');
     const btn=$g('#sr button.p');btn.disabled=true;btn.textContent='등록 중…';
     try{if(!sess){const {data,error}=await sb.auth.signUp({email:mail(ph),password:$g('#sr-w').value});
         if(error){if(/registered|exists/i.test(error.message)){err('이미 등록된 번호예요. 로그인해 주세요.')}else err('등록하지 못했어요: '+error.message);btn.disabled=false;btn.textContent='등록하고 시작';return}
         sess=data.session;if(!sess){err('서버 설정에서 이메일 확인 끄기가 필요해요. 대표님께 알려 주세요.');btn.disabled=false;btn.textContent='등록하고 시작';return}}
-      const {error}=await sb.rpc('register_staff',{p_hash:await sha('center:'+$g('#sr-c').value.trim()),p_name:$g('#sr-n').value.trim(),p_phone:ph});
+      const cc=$g('#sr-c').value.trim();const {error}=(first||cc)?await sb.rpc('register_staff',{p_hash:await sha('center:'+cc),p_name:$g('#sr-n').value.trim(),p_phone:ph}):await sb.rpc('request_staff',{p_name:$g('#sr-n').value.trim(),p_phone:ph});
       if(error){err(error.message.replace(/^.*?: /,''));btn.disabled=false;btn.textContent='등록하고 시작';return}
       after(true)}catch(x){err('네트워크 오류예요. 다시 시도해 주세요.');btn.disabled=false;btn.textContent='등록하고 시작'}}}
+function showWait(){gate(`<h2>가입 신청 완료</h2><p>대표님이 <b>수락</b>하면 바로 쓸 수 있어요. 수락 후 아래 버튼을 눌러 주세요.</p><button class="p" id="sw-r">수락됐는지 확인</button><button id="so">로그아웃</button>`);$g('#sw-r').onclick=()=>location.reload();$g('#so').onclick=()=>sb.auth.signOut().then(()=>location.reload())}
 function showOff(){gate(`<h2>사용이 중지된 계정이에요</h2><p>대표님께 문의해 주세요.</p><button id="so">다른 계정으로 로그인</button>`);$g('#so').onclick=()=>sb.auth.signOut().then(()=>location.reload())}
-async function after(justReg){await loadAcct();if(!acct)return showRegister();if(!acct.active)return showOff();
+async function after(justReg){await loadAcct();if(!acct)return showRegister();if(!acct.active)return /^rq_/.test(acct.staff_id||'')?showWait():showOff();
   try{sessionStorage.setItem('bm-auth',sess.user.id)}catch(e){}
   if(justReg&&acct.role==='대표'){return showImport(true)}
   if(/[?&]import\b/.test(location.search)&&acct.role==='대표')return showImport(false);
@@ -1216,7 +1217,16 @@ function mkStaffUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-
     const b=e.target.querySelector('button');b.disabled=true;b.textContent='만드는 중…';
     try{const who=await mkStaff(nIn.value.trim(),ph,pw,w.querySelector('#mkst-c').value);E.style.color='#0a7a3a';E.textContent=`완료: ${who} 선생님이 ${ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')} + 입력한 비밀번호로 로그인할 수 있어요. 권한은 아래 목록에서 정하세요.`;w.querySelector('#mkst-w').value='';w.querySelector('#mkst-c').value=''}
     catch(x){E.textContent=x.message||'만들지 못했어요.'}b.disabled=false;b.textContent='계정 만들기'}}
-setInterval(()=>{try{mkStaffUI()}catch(e){}},800);
+let rqAt=0,rqList=[];
+async function rqLoad(){rqAt=Date.now();const {data}=await sb.from('accounts').select('uid,name,phone,staff_id,created_at').eq('active',false);rqList=(data||[]).filter(a=>/^rq_/.test(a.staff_id||''))}
+function rqUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv'))return;if(Date.now()-rqAt>30000)rqLoad().catch(()=>{});
+  let bn=document.querySelector('#rqbn');if(rqList.length&&location.hash!=='#staff'){if(!bn){bn=document.createElement('a');bn.id='rqbn';bn.href='#staff';bn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:8000;background:#e5484d;color:#fff;font-weight:700;padding:10px 16px;border-radius:22px;box-shadow:0 4px 14px rgb(0 0 0/.2);text-decoration:none';document.body.append(bn)}bn.textContent=`직원 가입 신청 ${rqList.length}건 · 수락하기`}else if(bn)bn.remove();
+  if(location.hash!=='#staff')return;const w=document.querySelector('#mkst');if(!w)return;let box=w.querySelector('#rqbox');const key=rqList.map(a=>a.uid).join(',');if(box&&box.dataset.k===key)return;if(!box){box=document.createElement('div');box.id='rqbox';w.prepend(box)}box.dataset.k=key;
+  box.innerHTML=rqList.length?`<div style="border:2px solid #e5484d;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff5f5"><b>직원 가입 신청 ${rqList.length}건</b>${rqList.map(a=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span style="min-width:160px">${esc(a.name||'')} · ${String(a.phone||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')} <small style="color:#888">${String(a.created_at||'').slice(5,16).replace('T',' ')}</small></span><button type="button" data-ok="${a.uid}" style="font:inherit;font-weight:700;background:#004FEC;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer">수락</button><button type="button" data-no="${a.uid}" style="font:inherit;border:1px solid #ccc;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer">거절</button></div>`).join('')}<div id="rq-m" style="font-size:13px;margin-top:6px;color:#0a7a3a"></div></div>`:'';
+  box.onclick=async e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no;if(!ok&&!no)return;e.target.disabled=true;const M=box.querySelector('#rq-m');
+    const r=ok?await sb.rpc('approve_staff',{p_uid:ok}):await sb.rpc('reject_staff',{p_uid:no});if(r.error){M.style.color='#d33';M.textContent=r.error.message.replace(/^.*?: /,'');e.target.disabled=false;return}
+    M.textContent=ok?(r.data&&r.data.linked?'수락했어요. 기존 직원 정보(예약·회원)에 연결됐어요.':'수락했어요. 새 직원으로 등록됐어요.'):'거절했어요.';await rqLoad();box.dataset.k='x'}}
+setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
