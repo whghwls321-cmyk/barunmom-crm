@@ -213,3 +213,11 @@ body.ctmode{overflow:hidden}
 .kwnew{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}.kwnew input{width:110px;padding:7px;border:1px solid #d1d6db;border-radius:8px}
 
 #kwp{width:96px}.kword{margin-top:10px;font-size:13px}.kword summary{cursor:pointer;font-weight:700;color:#4e5968}.kwtb{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.kwtb th,.kwtb td{padding:6px 4px;border-bottom:1px solid #f2f4f6;text-align:left}.kwtb button{margin-right:4px;border:1px solid #d1d6db;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+
+.kwpg{max-width:1100px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}.kwhero{padding:22px}.kwhero.live{box-shadow:0 0 0 2px #f04452}.kwtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kwlab{font-size:14px;color:#6b7684;font-weight:700}.kwtot{font-size:38px;font-weight:800;letter-spacing:-1px}.kwtot small{font-size:20px;margin-left:2px}.kwpl{font-size:16px;font-weight:700}
+.kwtr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.kwref{border:1px solid #d1d6db;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}.kwt{font-size:12px;color:#8b95a1}
+.kwstack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:16px;background:#f2f4f6}.kwstack i{display:block;height:100%}.kwleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:#4e5968}.kwleg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.kwgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kwk{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 3px #0000000d}.kwk span{font-size:13px;color:#6b7684}.kwk b{font-size:21px}.kwk em{font-style:normal;font-size:12px;color:#8b95a1}
+.kwtw{overflow-x:auto}.kwhold td small{display:block;color:#8b95a1;font-size:11px}.kwhold td,.kwhold th{white-space:nowrap;padding:9px 8px}
+@media(max-width:760px){.kwgrid{grid-template-columns:1fr 1fr}.kwtot{font-size:30px}}

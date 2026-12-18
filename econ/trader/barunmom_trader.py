@@ -338,6 +338,33 @@ def kw_order(c, code, side, qty, price=None):
     return kw_post(c, api, "/api/dostk/ordr", body)
 
 
+def kw_deposit(c):
+    return kw_post(c, "kt00001", "/api/dostk/acnt", {"qry_tp": "3"})
+
+
+def kw_account(c):
+    b = kw_balance(c)
+    rows = [{"code": str(x.get("stk_cd", ""))[-6:], "name": x.get("stk_nm", ""), "qty": int(kw_num(x.get("rmnd_qty"))),
+             "can": int(kw_num(x.get("trde_able_qty"))), "avg": kw_num(x.get("pur_pric")), "cur": kw_num(x.get("cur_prc")),
+             "pl": float(str(x.get("evltv_prft", "0")).replace(",", "") or 0), "rt": float(str(x.get("prft_rt", "0")).replace(",", "") or 0)}
+            for x in b.get("acnt_evlt_remn_indv_tot", [])]
+    for r in rows:
+        r["eval"] = r["qty"] * r["cur"]
+        r["pur"] = r["qty"] * r["avg"]
+    pur = kw_num(b.get("tot_pur_amt")) or sum(r["pur"] for r in rows)
+    ev = kw_num(b.get("tot_evlt_amt")) or sum(r["eval"] for r in rows)
+    pl = float(str(b.get("tot_evlt_pl", "") or "").replace(",", "") or 0) if b.get("tot_evlt_pl") not in (None, "") else ev - pur
+    out = {"asset": kw_num(b.get("prsm_dpst_aset_amt")), "eval": ev, "pur": pur, "pl": pl,
+           "rt": (pl / pur * 100) if pur else 0, "rows": rows}
+    try:
+        d = kw_deposit(c)
+        out["cash"] = {"entr": kw_num(d.get("entr")), "ord": kw_num(d.get("ord_alow_amt")), "out": kw_num(d.get("pymn_alow_amt")),
+                       "d1": kw_num(d.get("d1_entra")), "d2": kw_num(d.get("d2_entra")), "uncla": kw_num(d.get("ch_uncla"))}
+    except Exception as e:
+        out["cash_err"] = str(e)[:200]
+    return out
+
+
 def kw_unfilled(c):
     r = kw_post(c, "ka10075", "/api/dostk/acnt", {"all_stk_tp": "0", "trde_tp": "0", "stex_tp": "0"})
     return [{"ord_no": x.get("ord_no"), "code": str(x.get("stk_cd", ""))[-6:], "name": x.get("stk_nm", ""), "side": x.get("io_tp_nm", ""),
@@ -747,6 +774,16 @@ def serve(port=8787):
                                  "rt": float(str(x.get("prft_rt", "0")) or 0)} for x in b.get("acnt_evlt_remn_indv_tot", [])]
                         return self._send(200, {"ok": True, "asset": kw_num(b.get("prsm_dpst_aset_amt")), "eval": kw_num(b.get("tot_evlt_amt")), "rows": rows})
                     return self._send(200, {"ok": True, "raw": b})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/account"):
+                try:
+                    if not st_kiwoom(c) or not st_has_key(c):
+                        return self._send(200, {"ok": False, "err": "키움 키 없음"})
+                    a = kw_account(c)
+                    a["ok"] = True
+                    a["t"] = now().isoformat()
+                    return self._send(200, a)
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/orders"):

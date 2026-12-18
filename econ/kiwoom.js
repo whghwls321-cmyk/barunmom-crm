@@ -68,5 +68,29 @@ async function bots(el,cur){el=typeof el==='string'?document.querySelector(el):e
   el.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{const bt=B.find(x=>x.id===b.dataset.bdel);if(bt.pos&&!confirm('이 자동 매매는 아직 산 것을 갖고 있어요. 지워도 산 주식은 계좌에 그대로 남아요. 지울까요?'))return;
     try{await j('/bots/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:bt.id})})}catch(e){}re()});
   clearTimeout(bots._t);bots._t=setTimeout(()=>{if(document.body.contains(el))re()},30000)}
-window.KW={status,into,coin,bots};
+async function page(m){m=m||document.getElementById('m');const tok=(page.k=(page.k||0)+1);
+  if(!m.querySelector('#kwpg'))m.innerHTML='<div class="kwpg" id="kwpg"><div class="t2empty">키움 계좌를 불러오는 중…</div></div>';const W=m.querySelector('#kwpg');
+  const st=await status();if(tok!==page.k)return;
+  if(!st){W.innerHTML=`<section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>맥북이 켜져 있고 연결 프로그램이 돌고 있어야 키움 계좌가 보여요. 맥북을 다시 켰다면 연결 프로그램을 다시 켜야 해요.</p></section>`;return}
+  if(!st.key){W.innerHTML=`<section class="t2card kwhero off"><h2>🔑 키움 키가 아직 없어요</h2></section>`;return}
+  const md=mode(st);let a;try{a=await j('/account')}catch(e){a={ok:false,err:'연결 끊김'}}if(tok!==page.k)return;
+  if(!a.ok){W.innerHTML=`<section class="t2card kwhero off"><h2>계좌를 못 불러왔어요</h2><p>${E(a.err)}</p><button class="kwrun" onclick="KW.page()">다시 불러오기</button></section>`;return}
+  const cash=a.cash||{},tot=a.asset||(a.eval+(cash.d2||cash.entr||0)),up=a.pl>=0,cls=up?'up':'dn',sg=v=>(v>=0?'+':'')+N(v);
+  const rows=a.rows.slice().sort((x,y)=>y.eval-x.eval),cashV=Math.max(0,cash.d2||cash.entr||0),parts=[...rows.map(r=>({n:r.name,v:r.eval})),{n:'현금',v:cashV}].filter(x=>x.v>0),sum=parts.reduce((s,x)=>s+x.v,0)||1;
+  const COL=['#3182f6','#00c4b4','#ffb300','#f04452','#7b61ff','#ff7a45','#8bc34a','#00a3ff','#c06cff','#5f6b7a'];
+  W.innerHTML=`<section class="t2card kwhero ${md[2]}"><div class="kwtop"><div><div class="kwlab">내 키움 계좌 · ${E(md[0]+' '+md[1])}</div><div class="kwtot">${N(tot)}<small>원</small></div>
+     <div class="kwpl ${cls}">주식 평가손익 ${sg(a.pl)}원 (${(a.rt>=0?'+':'')+a.rt.toFixed(2)}%)</div></div><div class="kwtr">${TG(st)}<button class="kwref" onclick="KW.page()">↻ 새로고침</button><span class="kwt">${new Date(a.t).toLocaleTimeString('ko-KR')} 기준 · 20초마다 자동</span></div></div>
+   <div class="kwstack">${parts.map((x,i)=>`<i style="width:${(x.v/sum*100).toFixed(2)}%;background:${x.n==='현금'?'#d1d6db':COL[i%COL.length]}" title="${E(x.n)} ${N(x.v)}원 (${(x.v/sum*100).toFixed(1)}%)"></i>`).join('')}</div>
+   <div class="kwleg">${parts.map((x,i)=>`<span><b style="background:${x.n==='현금'?'#d1d6db':COL[i%COL.length]}"></b>${E(x.n)} ${(x.v/sum*100).toFixed(1)}%</span>`).join('')}</div></section>
+  <div class="kwgrid"><div class="kwk"><span>주식 평가금액</span><b>${N(a.eval)}원</b><em>산 돈 ${N(a.pur)}원</em></div><div class="kwk"><span>예수금 (지금 현금)</span><b>${N(cash.entr)}원</b><em>이틀 뒤(D+2) ${N(cash.d2)}원</em></div>
+   <div class="kwk"><span>주문 가능 금액</span><b>${N(cash.ord)}원</b><em>지금 바로 살 수 있는 돈</em></div><div class="kwk"><span>출금 가능 금액</span><b>${N(cash.out)}원</b><em>${cash.uncla?'<span class="dn">미수 '+N(cash.uncla)+'원</span>':'미수 없음'}</em></div></div>
+  <section class="t2card"><h3>갖고 있는 주식 ${rows.length}개</h3>${rows.length?`<div class="kwtw"><table class="kwtb kwhold"><tr><th>종목</th><th>수량</th><th>평균 산 값</th><th>지금 값</th><th>평가금액</th><th>손익</th><th>수익률</th><th>비중</th><th></th></tr>
+   ${rows.map(r=>`<tr><td><b>${E(r.name)}</b><small>${E(r.code)}</small></td><td>${N(r.qty)}주</td><td>${N(r.avg)}</td><td>${N(r.cur)}</td><td>${N(r.eval)}</td><td class="${r.pl>=0?'up':'dn'}">${sg(r.pl)}</td><td class="${r.rt>=0?'up':'dn'}">${(r.rt>=0?'+':'')+r.rt.toFixed(2)}%</td><td>${(r.eval/sum*100).toFixed(1)}%</td><td><button data-kwgo="${E(r.code)}">주문</button></td></tr>`).join('')}</table></div>`:'<div class="t2empty">갖고 있는 주식이 없어요</div>'}</section>
+  <section class="t2card"><h3>오늘 주문</h3><div id="kwpord"><div class="t2empty">불러오는 중…</div></div></section>
+  <section class="t2card"><h3>자동 매매</h3><div id="kwpbot"></div><p class="t2fine">새 자동 매매는 <a href="#bot">자동 투자</a> → 주식에서 종목·방법을 고르고 만들어요. 위 금액은 키움 서버 값 그대로예요(추정 예탁 자산 = 주식 평가 + D+2 예수금).</p></section>`;
+  bindTG(W,()=>page(m));ords(W.querySelector('#kwpord'),()=>page(m));
+  const f=rows[0]||{code:'005930',name:'삼성전자'};bots(W.querySelector('#kwpbot'),{sym:f.code,name:f.name,sk:'ma',P:{s:5,l:20},sl:5,tp:0});
+  W.querySelectorAll('[data-kwgo]').forEach(b=>b.onclick=()=>{const c=b.dataset.kwgo;try{localStorage.setItem('t2-ss',JSON.stringify(c+'.KS'))}catch(e){}location.hash='#kstock'});
+  clearTimeout(page._t);page._t=setTimeout(()=>{if(document.body.contains(W)&&location.hash.startsWith('#kiwoom'))page(m)},20000)}
+window.KW={status,into,coin,bots,page};
 })();
