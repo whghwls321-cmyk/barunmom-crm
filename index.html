@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797593453"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797593649"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7563,6 +7563,91 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='mqrs'||!L
 .mqgs button b{font-size:17px;color:var(--c)}.mqgs button span{font-size:12px;font-weight:700;color:#1b2a44}.mqgs button small{font-size:11px;color:#6b7a90}.mqgs button[aria-pressed=true]{background:var(--c)}.mqgs button[aria-pressed=true] *{color:#fff}
 .mqtbl{align-self:flex-start;border:0;background:none;color:#5b6b82;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px}.mqback{margin-bottom:10px}
 @media(max-width:760px){.mqw{grid-template-columns:1fr}.mqc canvas{height:360px}.mqseg button{font-size:10px;padding:6px 1px 5px}.mqgs{grid-template-columns:repeat(2,1fr)}.mqvs button span{display:none}}
+`;document.head.appendChild(st)})();
+/* ===== v5v 메타인지 테스트(사전설문) 보기 좋게: 항목별 건강 주의 색 · 3초 요약 · 사람 모형 · 나머지 접기 ===== */
+const SVR_C=['','#22a06b','#e6b800','#f08a24','#e0322b'],SVR_BG=['','#e9f7ef','#fff8d6','#ffeedd','#ffe3e1'],SVR_N=['','괜찮음','살펴볼 것','주의','먼저 확인'];
+const SVR_REF={nrs:['통증 점수 구간: 1~3 가벼움 · 4~6 중간 · 7~10 심함','https://pubmed.ncbi.nlm.nih.gov/?term=Boonstra+2014+cutoff+points+mild+moderate+severe+pain+numeric+rating+scale'],
+ iasp:['3개월 넘는 통증 = 만성 통증 (국제통증학회 IASP)','https://pubmed.ncbi.nlm.nih.gov/?term=Treede+2019+chronic+pain+ICD-11+classification'],
+ neuro:['저림·화끈거림 = 신경 관련 통증 신호일 수 있음','https://pubmed.ncbi.nlm.nih.gov/?term=Bouhassira+2005+DN4+neuropathic+pain+questionnaire'],
+ wpi:['아픈 곳이 많을수록(넓게 퍼진 통증) 관리가 더 필요','https://pubmed.ncbi.nlm.nih.gov/?term=Wolfe+2016+fibromyalgia+diagnostic+criteria+revisions'],
+ acsm:['고혈압·당뇨·심장병은 운동 전 확인 필요 (미국스포츠의학회 ACSM)','https://pubmed.ncbi.nlm.nih.gov/?term=Riebe+2015+updating+ACSM+recommendations+exercise+preparticipation+health+screening'],
+ sleep:['잠을 못 자면 통증이 더 심해짐','https://pubmed.ncbi.nlm.nih.gov/?term=Finan+2013+association+of+sleep+and+pain+update'],
+ who:['주 150분 이상 걷기·활동 권장 (세계보건기구 WHO)','https://pubmed.ncbi.nlm.nih.gov/?term=Bull+2020+World+Health+Organization+guidelines+physical+activity+sedentary+behaviour'],
+ bmi:['체질량지수(BMI): 23~24.9 과체중 · 25 이상 비만 (대한비만학회 기준)','https://pubmed.ncbi.nlm.nih.gov/?term=Korean+Society+for+the+Study+of+Obesity+2022+guideline+obesity'],
+ stress:['스트레스는 통증을 오래 가게 하는 요인','https://pubmed.ncbi.nlm.nih.gov/?term=stress+chronic+musculoskeletal+pain+systematic+review'],
+ alc:['주 2회 넘는 음주는 회복·수면에 불리','https://pubmed.ncbi.nlm.nih.gov/?term=alcohol+sleep+recovery+systematic+review'],
+ sed:['오래 앉아 있는 생활은 허리·목 통증 위험을 높임','https://pubmed.ncbi.nlm.nih.gov/?term=sedentary+behaviour+low+back+pain+systematic+review'],
+ surg:['수술·시술 이력은 운동 범위를 정하기 전에 확인','https://pubmed.ncbi.nlm.nih.gov/?term=exercise+after+spinal+surgery+rehabilitation+review']};
+const svNum=a=>{const m=String(a).match(/^\s*(\d+)/);return m?+m[1]:null};
+/* 질문별 규칙: [정규식, 그룹, 짧은 이름, (답)=>[단계 0~4, 이유, 근거키]] */
+const SVR=[
+ [/11-2/,'pain','가장 아픈 곳 통증 점수',a=>{const n=svNum(a);if(n==null)return[0];return n>=7?[4,`${n}점 = 심한 통증(7~10)`,'nrs']:n>=4?[3,`${n}점 = 중간 통증(4~6)`,'nrs']:n===3?[2,'3점 = 가벼운 통증','nrs']:[1,`${n}점 = 거의 없음`,'nrs']}],
+ [/11-3/,'pain','통증 기간',a=>{const n=svNum(a),t=String(a);if(/5~10년|년 이상/.test(t))return[4,'1년 넘게 지속 = 만성 통증','iasp'];if(n===3||/1~6/.test(t))return[3,'1~6개월 = 만성으로 넘어가는 시기(3개월 기준)','iasp'];if(n===2||/한 달/.test(t))return[2,'한 달 이내','iasp'];if(n===1||/일주일/.test(t))return[1,'일주일 이내 = 급성','iasp'];return[2,'기간 확인 필요','iasp']}],
+ [/^11\. 불편한곳/,'pain','',a=>{const t=String(a);if(/저림|화끈/.test(t))return[3,'저림·화끈거림 = 신경 증상 가능','neuro'];if(/^통증|, 통증|통증,/.test(t)&&!/^움직일때만 통증$/.test(t))return[2,'통증','nrs'];if(/움직일때만/.test(t))return[2,'움직일 때 통증','nrs'];if(/무거운/.test(t))return[1,'무거운 느낌','nrs'];return[1,'']}],
+ [/11-1/,'hx','병원 진단명',a=>{const t=String(a).trim();if(!t||/^(없|x|아니|무|-|\.)/i.test(t))return[0];return/디스크|협착|측만|골절|파열|수술|탈구|인공|류마티스|강직/.test(t)?[3,'구조적 진단이 있어요','surg']:[2,'진단명이 있어요','surg']}],
+ [/^12\. 시술/,'hx','시술·수술',a=>/네|했습니다/.test(a)&&!/아니오/.test(a)?[3,'시술·수술 이력 있음','surg']:[1,'없음']],
+ [/^12-1/,'hx','시술·수술 내용',a=>String(a).trim()?[3,'','surg']:[0]],[/^12-2/,'hx','시술·수술 시기',a=>String(a).trim()?[2,'','surg']:[0]],
+ [/^13\./,'hx','성인병',a=>{const t=String(a);if(/심근|심장|뇌졸중|협심/.test(t))return[4,'심장·뇌혈관 질환','acsm'];if(/고혈압|당뇨|고지혈/.test(t))return[3,'만성질환 있음','acsm'];if(/저혈압|의심/.test(t))return[2,'확인 필요','acsm'];return[1,'없음']}],
+ [/^15\./,'life','수면',a=>{const n=svNum(a);return n>=5?[4,'거의 매일 못 잠','sleep']:n===4?[3,'주 2~3회 이상 못 잠','sleep']:n===3?[2,'주 1회 이상 설침','sleep']:[1,'잘 잠','sleep']}],
+ [/^22\./,'life','스트레스',a=>{const n=svNum(a);return n>=5?[4,'건강 악화의 주된 원인','stress']:n===4?[3,'삶의 질이 낮음','stress']:n===3?[2,'불편함을 느낌','stress']:[1,'괜찮음','stress']}],
+ [/^21\./,'life','소화',a=>{const n=svNum(a);return n>=3?[3,'소화가 잘 안 됨','stress']:n===2?[2,'가끔 문제','stress']:[1,'잘 됨']}],
+ [/^18\./,'life','음주',a=>{const n=svNum(a);return n>=5?[3,'주 2~4회 이상','alc']:n===4?[2,'주 1회 이상','alc']:[1,'적음','alc']}],
+ [/^16\.하루 걷는/,'life','하루 걷는 시간',a=>{const n=svNum(a);return n===1?[3,'30분 미만 = 활동 부족','who']:n===2?[2,'1시간 이하','who']:[1,'충분','who']}],
+ [/^20\./,'life','물 섭취',a=>{const n=svNum(a);return n===1?[2,'500ml 정도로 적음','']:[1,'']}],
+ [/^17\./,'life','최근 체중 변화',a=>/감소/.test(a)?[2,'최근 감소 (이유 확인)','']:/증가/.test(a)?[2,'최근 증가','bmi']:[1,'변화 없음']],
+ [/^14\./,'life','비 오는 날',a=>{const n=svNum(a);return n===2?[2,'비 오면 더 안 좋음','']:[1,'']}],
+ [/^10\./,'life','생활·직업 환경',a=>{const n=svNum(a);return n===1?[2,'오래 앉아 있음','sed']:n===5?[2,'반복 작업','sed']:[1,'']}],
+ [/^31\./,'life','내 몸 점수(100점)',a=>{const n=svNum(a);if(n==null)return[0];return n<=30?[4,`${n}점 = 매우 낮게 느낌`,'']:n<=50?[3,`${n}점`,'']:n<=70?[2,`${n}점`,'']:[1,`${n}점`,'']}],
+ [/^28\./,'goal','운동 방해 요소',a=>/아파서/.test(a)?[3,'아파서 못 함','nrs']:/좋아지지 않/.test(a)?[2,'해도 안 좋아짐','']:[0]]];
+const SVG_N={pain:'통증·몸',hx:'병력',life:'생활 습관',goal:'목표·선호',etc:'그 밖의 답'};
+const SV_PART={목:['nk'],어깨:['uaR','uaL'],등:['tr'],가슴:['tr'],팔:['uaR','uaL','faR','faL'],손목:['hdR','hdL'],복부:['tr'],허리:['pel','tr'],다리:['thR','thL','shR','shL'],골반:['pel'],무릎:['shR','shL'],발목:['ftR','ftL'],발바닥:['ftR','ftL'],발등:['ftR','ftL'],발가락:['ftR','ftL']};
+function svRisk(s){const R=[];let ht=null,wt=null;
+  s.q.forEach((q,i)=>{const a=s.a[i];if(a==null||String(a).trim()===''||/타임스탬프|timestamp/i.test(q))return;const qq=String(q).trim();
+    if(/^5\./.test(qq))ht=parseFloat(a);if(/^6\./.test(qq))wt=parseFloat(a);
+    const rule=SVR.find(r=>r[0].test(qq));let lv=0,why='',ref='',g='etc',nm=qq.replace(/^\s*[\d-]+\.?\s*/,'').replace(/\s+/g,' ').slice(0,40),part='';
+    if(rule){const o=rule[3](a)||[0];[lv,why,ref]=[o[0]||0,o[1]||'',o[2]||''];g=rule[1];if(rule[2])nm=rule[2];const pm=qq.match(/불편한곳.*\[(.+)\]/);if(pm){part=pm[1];nm='불편한 곳 · '+part}}
+    else if(/^9\.|^25\. 목표|^24\.|^27\.|^26\.|^29\.|^23\.|원하시는 선생님|^8\.|^7|^30\./.test(qq))g='goal';
+    R.push({q:qq,nm,a:String(a),lv,why,ref,g,part})});
+  if(ht>100&&wt>20){const b=wt/Math.pow(ht/100,2),lv=b>=30?4:b>=25?3:b>=23?2:b<18.5?2:1;R.push({q:'BMI',nm:'BMI 체질량지수(계산)',a:`${b.toFixed(1)} (키 ${ht}cm · 몸무게 ${wt}kg)`,lv,why:b>=30?'고도 비만(30 이상)':b>=25?'비만(25 이상)':b>=23?'과체중(23~24.9)':b<18.5?'저체중(18.5 미만)':'정상',ref:'bmi',g:'life'})}
+  const parts=R.filter(x=>x.part);if(parts.length>=5)R.push({q:'부위 수',nm:'불편한 곳 개수(계산)',a:parts.length+'곳',lv:parts.length>=8?4:3,why:'여러 곳이 동시에 불편함',ref:'wpi',g:'pain'});
+  return R}
+function svScore(R){const W=[0,0,1,3,6];const raw=R.reduce((t,x)=>t+W[x.lv],0);return Math.min(100,Math.round(raw/70*100))}
+surveyTab=function(id,m){const s=m.survey||svOf(m),c=svCfg();
+  const head=`<div class="jbar"><div><b>${esc(s&&s.form||c.name)}</b> ${s?`<span class="meta">${s.ts?esc(s.ts)+' 응답'+(s.n>1?' (총 '+s.n+'회 중 최근 것)':''):esc(new Date(s.at).toLocaleDateString('ko-KR'))+' 불러옴'}</span>`:''}</div><div><button id="sv-get" ${MCP&&c.sheet?'':'disabled'}>${s?'다시 불러오기':'설문 불러오기'}</button></div></div>`;
+  if(!s)return head+(!c.sheet&&!Object.keys(S.surveys||{}).length?`<div class="fi"><p class="note">구글 폼 응답이 저장되는 구글 시트 주소를 넣으면, 회원 이름이나 전화번호로 응답을 찾아 여기에 보여 줘요.</p><div class="fl"><input id="sv-url" placeholder="https://docs.google.com/spreadsheets/d/..."><button class="pri" id="sv-save">연결</button></div></div>`:'')+'<p class="empty">아직 불러온 설문이 없어요.</p>';
+  const R=svRisk(s),sc=svScore(R),cnt=[0,0,0,0,0];R.forEach(x=>cnt[x.lv]++);const top=R.filter(x=>x.lv>=3).sort((a,b)=>b.lv-a.lv);
+  const want=R.find(x=>/^9\./.test(x.q)),freq=R.find(x=>/^25\. 목표/.test(x.q)),pain=R.find(x=>/11-2/.test(x.q)),dur=R.find(x=>/11-3/.test(x.q));
+  const scC=sc>=60?4:sc>=35?3:sc>=15?2:1;
+  const row=x=>`<div class="svr l${x.lv}" style="--bg:${SVR_BG[x.lv]||'#fff'};--c:${SVR_C[x.lv]||'#c9d1de'}"><div class="svq">${esc(x.nm)}</div><div class="sva">${esc(x.a.replace(/^\s*\d+\.\s*/,''))}</div>${x.lv>=2?`<div class="svw"><b>${SVR_N[x.lv]}</b>${x.why?' · '+esc(x.why):''}${x.ref&&SVR_REF[x.ref]?` <a href="${SVR_REF[x.ref][1]}" target="_blank" rel="noopener" title="${esc(SVR_REF[x.ref][0])}">근거</a>`:''}</div>`:''}</div>`;
+  const groups=['pain','hx','life','goal','etc'].map(g=>{const L=R.filter(x=>x.g===g);if(!L.length)return'';const hi=L.filter(x=>x.lv>=2).sort((a,b)=>b.lv-a.lv),lo=L.filter(x=>x.lv<2);
+    return `<div class="svg"><div class="svgh"><b>${SVG_N[g]}</b>${[4,3,2].map(l=>{const n=hi.filter(x=>x.lv===l).length;return n?`<i style="background:${SVR_C[l]}">${n}</i>`:''}).join('')}</div>${hi.map(row).join('')}${lo.length?(g==='pain'||g==='hx'||!hi.length&&g!=='etc'?lo.map(row).join(''):`<details class="svmore"><summary>괜찮은 답 ${lo.length}개 보기</summary>${lo.map(row).join('')}</details>`):''}</div>`}).join('');
+  return head+`<div class="svsum"><div class="svfig"><canvas id="svcv" aria-label="불편한 곳 사람 모형"></canvas><div class="svfl">불편한 곳</div></div>
+   <div class="svsr"><div class="svscore" style="--c:${SVR_C[scC]}"><b>${sc}</b><span>건강 주의 점수<br><small>0 좋음 · 100 주의 많음 (진단 아님)</small></span></div>
+    <div class="svcnt">${[4,3,2,1].map(l=>`<span style="--c:${SVR_C[l]};--bg:${SVR_BG[l]}"><i></i>${SVR_N[l]} <b>${cnt[l]}</b></span>`).join('')}</div>
+    <div class="svkey">${pain?`<div><em>통증</em><b style="color:${SVR_C[pain.lv]}">${esc(String(svNum(pain.a)??pain.a))}점</b>${dur?` · <b style="color:${SVR_C[dur.lv]}">${esc(dur.a.replace(/^\s*\d+\.\s*/,''))}</b>`:''}</div>`:''}${want?`<div><em>바라는 점</em>${esc(want.a.replace(/\d+\.\s*/g,''))}</div>`:''}${freq?`<div><em>방문</em>${esc(freq.a)}</div>`:''}</div>
+    ${top.length?`<div class="svtop"><em>먼저 볼 것</em>${top.slice(0,8).map(x=>`<span style="--c:${SVR_C[x.lv]};--bg:${SVR_BG[x.lv]}">${esc(x.nm.replace('불편한 곳 · ',''))}${x.why?' · '+esc(x.why):''}</span>`).join('')}</div>`:''}</div></div>
+   ${s.sum?`<details class="svmore"><summary>AI 요약 보기</summary><div class="fi jtxt">${esc(s.sum)}</div></details>`:''}
+   <div class="svlg">${[1,2,3,4].map(l=>`<span style="--c:${SVR_C[l]};--bg:${SVR_BG[l]}"><i></i>${SVR_N[l]}</span>`).join('')}<details><summary>색 기준·근거</summary><ul>${Object.values(SVR_REF).map(([t,u])=>`<li>${esc(t)} <a href="${u}" target="_blank" rel="noopener">PubMed</a></li>`).join('')}</ul><p class="note">항목마다 정한 기준(위 근거)으로 색을 칠한 거예요. 의학적 진단이 아니에요. 빨강·주황은 레슨 전에 직접 물어보고 확인하세요.</p></details></div>
+   <div class="svgs">${groups}</div>`};
+const _surveyBindV0=surveyBind;
+surveyBind=function(id){_surveyBindV0(id);try{const cv=document.getElementById('svcv');if(!cv||typeof mqPaint!=='function')return;const m=S.members[id]||{},s=m.survey||svOf(m);if(!s)return;
+  const R=svRisk(s),bl={};R.filter(x=>x.part).forEach(x=>(SV_PART[x.part]||[]).forEach(b=>bl[b]=Math.max(bl[b]||0,x.lv)));
+  const ctx=cv.getContext('2d'),dpr=Math.max(1,window.devicePixelRatio||1);const b=cv.getBoundingClientRect();const W=b.width,H=b.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const keep={...MQV};MQV={...MQ_VIEWS.front,zoom:1.05};const cam=mqCam(W,H);mqPaint(ctx,W,H,cam,{},bn=>bl[bn]?SVR_C[bl[bn]]:null);MQV=keep}catch(e){console.error('sv',e)}};
+(()=>{const st=document.createElement('style');st.textContent=`
+.svsum{display:grid;grid-template-columns:170px 1fr;gap:14px;background:#fff;border:1px solid #e1e8f3;border-radius:16px;padding:12px;margin:10px 0}
+.svfig{position:relative}.svfig canvas{width:170px;height:280px;display:block;border-radius:12px}.svfl{position:absolute;top:6px;left:8px;font-size:11px;color:#6b7a90;font-weight:600}
+.svsr{display:flex;flex-direction:column;gap:9px;min-width:0}.svscore{display:flex;align-items:center;gap:10px}.svscore b{font-size:42px;font-weight:800;color:var(--c);line-height:1}.svscore span{font-size:13px;font-weight:700;color:#1b2a44}.svscore small{font-weight:400;color:#8a98b0;font-size:11px}
+.svcnt{display:flex;flex-wrap:wrap;gap:6px}.svcnt span,.svlg>span{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border-radius:999px;padding:3px 10px;font-size:12px;color:#1b2a44}.svcnt i,.svlg i{width:9px;height:9px;border-radius:50%;background:var(--c)}.svcnt b{color:var(--c)}
+.svkey{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#1b2a44}.svkey em,.svtop em{font-style:normal;color:#6b7a90;font-size:12px;margin-right:6px;font-weight:600}
+.svtop{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.svtop span{background:var(--bg);border:1px solid var(--c);color:#1b2a44;border-radius:8px;padding:3px 8px;font-size:12px}
+.svlg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:12px}.svlg details{font-size:12px;color:#44536a}.svlg summary{cursor:pointer;color:#1f6bff}.svlg ul{margin:6px 0;padding-left:18px}.svlg li{margin:2px 0}
+.svgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.svg{background:#fff;border:1px solid #e1e8f3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.svgh{display:flex;align-items:center;gap:5px;margin-bottom:3px}.svgh b{font-size:14px;color:#1b2a44;margin-right:4px}.svgh i{font-style:normal;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;line-height:18px}
+.svr{background:var(--bg);border-left:4px solid var(--c);border-radius:8px;padding:6px 9px}.svr.l0,.svr.l1{background:#fafbfd}.svq{font-size:11.5px;color:#6b7a90}.sva{font-size:13.5px;color:#1b2a44;font-weight:600;word-break:keep-all}
+.svr.l4{box-shadow:0 0 0 1.5px #e0322b inset}.svr.l4 .sva{color:#b3261e}.svw{font-size:11.5px;color:#44536a;margin-top:2px}.svw b{color:var(--c)}.svw a{color:#1f6bff;margin-left:4px}
+.svmore summary{cursor:pointer;font-size:12px;color:#1f6bff;padding:4px 0}.svmore[open] summary{margin-bottom:5px}
+@media(max-width:760px){.svsum{grid-template-columns:110px 1fr}.svfig canvas{width:110px;height:200px}.svscore b{font-size:32px}.svgs{grid-template-columns:1fr}}
 `;document.head.appendChild(st)})();
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
