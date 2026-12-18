@@ -6,10 +6,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data.js')
 UA = {'User-Agent': 'Mozilla/5.0 (economy dashboard data refresh)'}
 
-def get(url, tries=4):
+def get(url, tries=2):
     for a in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:
             print('retry', url, e, file=sys.stderr); time.sleep(5 * (a + 1))
