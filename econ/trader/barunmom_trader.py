@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "srv-1"
+VER = "srv-2"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -1902,6 +1902,9 @@ def m_trade(B, i, tp, sl, H, bf, sf):
     e = B[i][4]
     be = e * (1 + bf / 100) / (1 - sf / 100)
     for j in range(i + 1, min(len(B), i + H + 1)):
+        if B[j][0][:10] != B[i][0][:10]:  # 날짜가 바뀌면(장 마감) 앞 봉 종가에 정리 — 밤 넘겨 들고 있지 않음
+            x = B[j - 1][4]
+            return (x * (1 - sf / 100)) / (e * (1 + bf / 100)) * 100 - 100, j - 1
         if B[j][3] <= e * (1 - sl / 100):
             x = e * (1 - sl / 100)
             return (x * (1 - sf / 100)) / (e * (1 + bf / 100)) * 100 - 100, j
@@ -1956,7 +1959,7 @@ def ai_score(m, x):
     return 1 / (1 + _m.exp(-max(-30, min(30, z))))
 
 
-def math_run(c, mk="us"):
+def math_run(c, mk="us", reg_only=True):
     """1분봉 전체로: ①보유시간별 움직임 분포 ②신호×익절×손절×보유 격자 기대값 ③앞 70%로 고르고 뒤 30%로 검증 ④AI(로지스틱 회귀) 학습"""
     global _MATH
     _MATH = dict(_MATH, st="run", t0=now().isoformat())
@@ -1970,6 +1973,8 @@ def math_run(c, mk="us"):
         except Exception as e:
             rows = []
         B = [r for r in bars_merge(code, rows) if r[1] and r[2] and r[3] and r[4]]
+        if is_us(code) and reg_only:  # 정규장(뉴욕 09:30~15:59)만 — 프리·애프터는 거래가 적어 움직임이 작음
+            B = [r for r in B if "09:30" <= r[0][11:16] <= "15:59"]
         if len(B) >= 120:
             D[code] = B
     if not D:
@@ -2073,6 +2078,7 @@ def math_run(c, mk="us"):
              "to": max(B[-1][0] for B in D.values()), "hz": hz, "top": top, "by_sig": sorted(best_sig.values(), key=lambda x: -x["tr"]["ev"]), "tested": len(res),
              "ai": ai and {k: v for k, v in ai.items() if k in ("thr", "base", "test_n", "test_hit", "test_base", "names", "w", "goal")}, "alt": alt,
              "sign": M_SIGN, "win": [x for x in top if x["ok"]][:3]}
+    _MATH["reg_only"] = bool(reg_only and mk == "us")
     _MATHS[mk] = _MATH
     save(MATH_F, _MATHS)
     # 찾은 규칙 저장 + 검증까지 이긴 1등은 연습으로 자동 실행 (실전이면 안 함)
