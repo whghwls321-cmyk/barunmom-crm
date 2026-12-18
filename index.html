@@ -6970,21 +6970,29 @@ function lsCustomer(r){const rec=r.rec||{},s=rec.sum||{},m=S.members[r.mid]||{};
   parts.push('본 레슨일지는 운동 지도 및 건강 관리 목적으로 작성되었으며, 의료적 판단이나 치료를 대체하지 않습니다.');return parts.filter(Boolean).join('\n\n')}
 /* --- 녹음 --- */
 function lsStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
-  if(!LR)return;lrCollect();const rec=LR.r.rec=LR.r.rec||{txt:'',sec:0};const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;
-  LSR={on:true,rec:r,R:LR.r,t0:Date.now(),base:rec.sec||0,last:0,live:'',media:null,chunks:[]};
+  if(!LR)return;lrCollect();const rec=LR.r.rec=LR.r.rec||{txt:'',sec:0};
+  LSR={on:true,rec:null,R:LR.r,t0:Date.now(),base:rec.sec||0,last:0,live:'',media:null,chunks:[],n:0,act:Date.now(),st:'연결 중…',err:''};
   const stamp=()=>{const s=LSR.base+(Date.now()-LSR.t0)/1000;if(Date.now()-LSR.last>45000){LSR.last=Date.now();return (rec.txt?'\n':'')+'['+lsFmt(s)+'] '}return ' '};
-  r.onresult=e=>{let fin='',itm='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=s.trim()+'. ';else itm+=s}
-    if(fin.trim()){rec.txt=(rec.txt||'').replace(/\s+$/,'')+stamp()+fin.trim();const ta=document.getElementById('ls-txt');if(ta&&LR&&LR.r===LSR.R){ta.value=rec.txt;ta.scrollTop=ta.scrollHeight}lsDraft()}
-    LSR.live=itm;const lv=document.getElementById('ls-live');if(lv)lv.textContent=itm};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('마이크 사용을 허용해 주세요.');lsStop()}};
-  r.onend=()=>{if(LSR&&LSR.on&&LSR.rec===r){try{r.start()}catch(x){}}};
-  try{r.start()}catch(x){toast('녹음을 시작하지 못했어요.');LSR=null;return}
+  const add=t=>{t=(t||'').trim();if(!t)return;rec.txt=(rec.txt||'').replace(/\s+$/,'')+stamp()+t+(/[.?!]$/.test(t)?'':'.');const ta=document.getElementById('ls-txt');if(ta&&LR&&LR.r===LSR.R){ta.value=rec.txt;ta.scrollTop=ta.scrollHeight}lsDraft()};
+  const mk=()=>{if(!LSR||!LSR.on)return;const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;LSR.rec=r;LSR.n++;
+    r.onstart=()=>{if(LSR&&LSR.rec===r){LSR.act=Date.now();lsSt('듣는 중')}};
+    r.onspeechstart=()=>{if(LSR&&LSR.rec===r)lsSt('말소리 들림')};
+    r.onresult=e=>{if(!LSR||LSR.rec!==r)return;LSR.act=Date.now();let fin='',itm='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t.trim()+' ';else itm+=t}
+      if(fin.trim())add(fin);LSR.live=itm;const lv=document.getElementById('ls-live');if(lv)lv.textContent=itm;lsSt('받아 적는 중')};
+    r.onerror=e=>{if(!LSR||LSR.rec!==r)return;LSR.err=e.error;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('마이크 사용을 허용해 주세요.');lsStop();return}
+      lsSt(e.error==='no-speech'?'조용해서 다시 듣는 중':e.error==='audio-capture'?'마이크를 못 찾아요 · 다시 시도 중':e.error==='network'?'인터넷 연결 끊김 · 다시 시도 중':'다시 연결 중')};
+    r.onend=()=>{if(!LSR||LSR.rec!==r)return;if(LSR.live&&LSR.live.trim()){add(LSR.live);LSR.live='';const lv=document.getElementById('ls-live');if(lv)lv.textContent=''}/* 끝날 때 남은 글 살리기 */
+      if(LSR.on){lsSt('다시 연결 중');setTimeout(mk,LSR.err==='network'||LSR.err==='audio-capture'?1500:250);LSR.err=''}};
+    try{r.start()}catch(x){setTimeout(mk,800)}};
+  LSR.mk=mk;mk();
   if(localStorage.getItem('bm-lsaudio')==='1'&&navigator.mediaDevices&&window.MediaRecorder&&window.SB){navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(!LSR||!LSR.on){st.getTracks().forEach(t=>t.stop());return}
     const mr=new MediaRecorder(st,{audioBitsPerSecond:24000});LSR.media=mr;LSR.stream=st;mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)LSR&&LSR.chunks.push(ev.data)};mr.start(10000)}).catch(()=>{})}
   LSR.timer=setInterval(lsTick,500);lsDrawSafe()}
-function lsTick(){if(!LSR)return;if(!LR||LR.r!==LSR.R){lsStop(true);return}const s=LSR.base+(Date.now()-LSR.t0)/1000;document.querySelectorAll('.lsclock').forEach(el=>el.textContent=lsFmt(s));
+function lsSt(t){if(LSR)LSR.st=t;const el=document.getElementById('ls-st');if(el)el.textContent=t}
+function lsTick(){if(!LSR)return;if(!LR||LR.r!==LSR.R){lsStop(true);return}if(LSR.on&&Date.now()-LSR.act>20000){LSR.act=Date.now();const o=LSR.rec;LSR.rec=null;if(LSR.live&&LSR.live.trim()){const R=LSR.R.rec;R.txt=(R.txt||'').replace(/\s+$/,'')+' '+LSR.live.trim()+'.';LSR.live=''}try{o&&o.abort()}catch(x){}lsSt('다시 연결 중');LSR.mk()}const s=LSR.base+(Date.now()-LSR.t0)/1000;document.querySelectorAll('.lsclock').forEach(el=>el.textContent=lsFmt(s));
   if(!document.querySelector('#lrw .lsrpill')){const tb=document.querySelector('#lrw .lrtopb');if(tb)tb.insertAdjacentHTML('afterbegin',`<button type="button" class="lsrpill" data-lrtab="rec">● 녹음 중 <b class="lsclock">${lsFmt(s)}</b></button>`)}}
-function lsStop(gone,quiet){if(!LSR)return;const L=LSR;LSR=null;L.on=false;clearInterval(L.timer);try{L.rec.stop()}catch(x){}
+function lsStop(gone,quiet){if(!LSR)return;const L=LSR;LSR=null;L.on=false;clearInterval(L.timer);try{L.rec&&L.rec.stop()}catch(x){}
   const rec=L.R.rec=L.R.rec||{txt:''};rec.sec=Math.round(L.base+(Date.now()-L.t0)/1000);if(L.live&&L.live.trim())rec.txt=(rec.txt||'').replace(/\s+$/,'')+' '+L.live.trim()+'.';
   if(L.media){const mr=L.media;const rid=(LR&&LR.r===L.R)?(LR.rid||(LR.rid0=LR.rid0||uid())):(L.R._rid=L.R._rid||uid());
     mr.onstop=async()=>{try{L.stream.getTracks().forEach(t=>t.stop())}catch(x){}const blob=new Blob(L.chunks,{type:'audio/webm'});if(blob.size<2000)return;
@@ -7013,7 +7021,7 @@ function lsTab(r){const rec=r.rec||{},on=!!(LSR&&LSR.R===r),SR=window.SpeechReco
   return `<div class="lsw">
   ${SR?'':'<div class="crwarn">이 브라우저는 음성 인식을 지원하지 않아요. 크롬(PC·안드로이드)에서 열어 주세요. 다른 녹음 앱에서 만든 글을 아래에 붙여넣어도 돼요.</div>'}
   ${dr&&dr.txt?`<div class="lsdraft">저장 안 하고 닫은 녹음 글이 있어요 (${esc(lsFmt(dr.sec||0))}, ${dr.txt.length.toLocaleString()}자). <button type="button" class="sm pri" data-lsdr>불러오기</button> <button type="button" class="sm" data-lsdrx>버리기</button></div>`:''}
-  <div class="crbar"><button type="button" class="crgo${on?' on':''}" data-lsgo ${SR?'':'disabled'}><i></i><span>${on?'녹음 멈추기':(rec.txt?'이어서 녹음':'녹음 시작')}</span></button><div class="crtime lsclock">${lsFmt(rec.sec||0)}</div>
+  <div class="crbar"><button type="button" class="crgo${on?' on':''}" data-lsgo ${SR?'':'disabled'}><i></i><span>${on?'녹음 멈추기':(rec.txt?'이어서 녹음':'녹음 시작')}</span></button><div class="crtime lsclock">${lsFmt(rec.sec||0)}</div>${on?`<span class="lsst" id="ls-st">${esc((LSR&&LSR.st)||'')}</span>`:''}
     <div class="crmeta">말이 글자로 바뀌고, 멈추면 바로 요약돼요. 녹음하면서 다른 탭(VAS·운동)을 눌러도 계속 받아 적어요.<label class="lsopt"><input type="checkbox" data-lsaud ${localStorage.getItem('bm-lsaudio')==='1'?'checked':''}> 녹음 파일도 저장 (다시 듣기용, 1시간 약 11MB)</label></div></div>
   <label class="crlab">받아 적은 글 <em>[분:초]는 녹음 시작부터 지난 시간 · 직접 고쳐도 돼요 · 통화 녹음 앱 글을 붙여넣어도 돼요</em><textarea id="ls-txt" rows="7" placeholder="녹음을 시작하면 여기에 글자가 채워져요.">${esc(rec.txt||'')}</textarea></label><div class="crlive" id="ls-live"></div>
   ${sug.length?`<div class="lssugw"><div class="lrbh"><b>말에서 찾은 기록 → 누르면 바로 넣어요</b><span>숫자를 말한 곳만 찾아요. 마우스를 올리면 근거 문장이 보여요.</span></div><div class="lssugl">${sug.join('')}<button type="button" class="sm" data-lsall>모두 넣기</button></div></div>`:''}
@@ -7062,7 +7070,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lsai{border:1px dashed #c9b8f5;background:#faf8ff;border-radius:10px;padding:10px 12px;margin-top:12px;display:flex;flex-direction:column;gap:4px;font-size:13px}.lsai.ok{border-style:solid}.lsai span{color:#6b7280;font-size:12.5px}
 .lsaih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lsaih span{flex:1}.lsair{margin-top:6px}.lsair b{font-size:12.5px;color:#6a3de8}.lsair ul{margin:2px 0 0 18px;padding:0}.lsair li{margin:2px 0;line-height:1.5}
 .lsdraft{background:#fff7e6;border:1px solid #f5d38a;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
-.lsrpill{background:#ffe9e8;color:#d12a22;border:1px solid #f5b5b1;border-radius:16px;padding:5px 12px;font-weight:700;font-size:12.5px;animation:lspulse 1.4s infinite}.lsrpill b{font-variant-numeric:tabular-nums}
+.lsst{font-size:12px;font-weight:700;color:#0b8f5a;background:#e6f6ee;border-radius:10px;padding:3px 9px;white-space:nowrap}.lsrpill{background:#ffe9e8;color:#d12a22;border:1px solid #f5b5b1;border-radius:16px;padding:5px 12px;font-weight:700;font-size:12.5px;animation:lspulse 1.4s infinite}.lsrpill b{font-variant-numeric:tabular-nums}
 @keyframes lspulse{50%{opacity:.55}}
 .lraud audio{width:100%;max-width:320px}
 </style>`);
