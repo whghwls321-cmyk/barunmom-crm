@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "us-scalp-6"
+VER = "us-scalp-7"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -991,7 +991,10 @@ def paper_view(c):
     rows = []
     for code, x in p["pos"].items():
         try:
-            cur = st_price(c, code)
+            qc = _QC.get(code)
+            cur = qc[1]["px"] if qc and time.time() - qc[0] < 15 else st_price(c, code)
+            if not (qc and time.time() - qc[0] < 15):
+                _QC[code] = (time.time(), {"px": cur, "name": x.get("name", "")})
         except Exception:
             cur = x["avg"]
         m = usd_krw(c) if is_us(code) else 1.0
@@ -1631,12 +1634,14 @@ def sc_loop():
 JOURNAL = os.path.join(HOME, "journal.jsonl")
 RULES = os.path.join(HOME, "rules.json")
 _JL = threading.Lock()
-RULE_KEYS = ("hf", "scalp", "scalp_lv", "tp", "sl", "hold_s", "hold_max", "maxn", "tick_s", "be_pct", "split", "day_loss", "day_max", "cool_min", "sig_mode")
+RULE_KEYS = ("hf", "scalp", "scalp_lv", "tp", "sl", "hold_s", "hold_max", "maxn", "tick_s", "be_pct", "split", "day_loss", "day_max", "cool_min", "sig_mode", "jump", "dip")
 
 
 def rule_desc(sc):
     if sc.get("hf"):
-        return "초고속: 오르는 틱에 사고 손익분기+%s%% 익절·−%s%% 손절·%s초 정리·동시 %s종목" % (sc.get("tp"), sc.get("sl"), sc.get("hold_s"), sc.get("maxn"))
+        sm = sc.get("sig_mode") or "up"
+        sig = {"up": "안 내려가는 틱", "strict": "3틱 연속 오름", "jump": "한 틱에 +%s%% 튐" % (sc.get("jump") or 0.1), "dip": "−%s%% 빠졌다 반등" % (sc.get("dip") or 0.15)}.get(sm, sm)
+        return "초고속(%s에 삼): 손익분기+%s%% 익절·−%s%% 손절·%s초 정리·동시 %s" % (sig, sc.get("tp"), sc.get("sl"), sc.get("hold_s"), sc.get("maxn") or "무제한")
     if sc.get("scalp"):
         return "%s: 손익분기+%s%% 익절·−%s%% 손절·%s분 정리·동시 %s종목" % ("빠른 스캘핑(1분봉 오름)" if int(sc.get("scalp_lv") or 1) >= 2 else "스캘핑(1분봉 돌파+거래량)", sc.get("tp"), sc.get("sl"), sc.get("hold_max") or "-", sc.get("maxn"))
     return "조건 검색: 손익분기+%s%% 익절·−%s%% 손절·동시 %s종목" % (sc.get("tp"), sc.get("sl"), sc.get("maxn"))
@@ -1681,6 +1686,17 @@ def journal_read(n=5000):
 HF_US = "NVDA,TQQQ,SOXL,PLTR,INTC,SOFI,F,RIVN,MARA,IONQ"
 HF_KR = "005930,000660,005380,035420,035720,068270,105560,055550,012330,028260"
 _HFP = {}
+_QC = {}  # 시세 잠깐 저장 {code: (time, quote)} — 여러 초고속 규칙이 같은 종목을 동시에 볼 때 키움 호출 줄이기
+
+
+def q_cached(c, code, age=1.0):
+    x = _QC.get(code)
+    if x and time.time() - x[0] < age:
+        return x[1]
+    q = kw_quote(c, code)
+    if q and q.get("px"):
+        _QC[code] = (time.time(), q)
+    return q
 
 
 def hf_close(c, sc, code, h, px, why, fx):
@@ -1742,13 +1758,13 @@ def hf_tick(c, sc):
     chk = {x["code"]: x for x in sc.get("chk") or []}
     for code in picks:
         try:
-            q = kw_quote(c, code)
+            q = q_cached(c, code)
         except Exception as e:
             continue
         px = q["px"]
         if not px:
             continue
-        P = _HFP.setdefault(code, [])
+        P = _HFP.setdefault((sc.get("id"), code), [])
         P.append(px)
         del P[:-8]
         h = sc["held"].get(code)
@@ -1774,14 +1790,24 @@ def hf_tick(c, sc):
         mode = sc.get("sig_mode") or "up"
         if mode == "strict":
             up = len(P) >= 3 and P[-1] > P[-2] > P[-3]
+        elif mode == "jump":  # 한 번에 확 튀어 오를 때만 (직전 대비 +jump% 이상)
+            up = len(P) >= 2 and mv >= float(sc.get("jump") or 0.1)
+        elif mode == "dip":  # 잠깐 확 빠졌을 때 줍기 (최근 고점 대비 -dip% 이하 + 바로 반등 시작)
+            hi = max(P[-6:]) if P else px
+            up = len(P) >= 3 and px <= hi * (1 - float(sc.get("dip") or 0.15) / 100) and P[-1] >= P[-2]
         why_c = "가격 흐름 %s (직전 대비 %+.3f%%)" % ("↑ 살 신호" if up else "↓ 안 삼", mv)
         chk[code] = {"code": code, "name": q.get("name", code), "px": px, "ch": q.get("ch"), "ok": up, "why": why_c}
         if stop_why or not up or len(sc["held"]) >= maxn or sc["cool"].get(code, 0) > time.time():
             continue
         one = px * fx * (1 + bf / 100)
         per = float(sc.get("per") or 0) or (sc["pool"] / max(1, maxn - len(sc["held"])) if maxn < 10 ** 6 else float(sc.get("budget") or sc["pool"]) / 10)
+        if not c.get("live"):  # 연습: 실제 연습 계좌 남은 돈의 1/4까지만 (여러 규칙이 같이 돌아도 돈이 바닥나지 않게)
+            try:
+                per = min(per, paper_get()["cash"] / 4)
+            except Exception:
+                pass
         qty = int(per // one) if one else 0
-        if qty < 1 and sc["pool"] >= one:
+        if qty < 1 and sc["pool"] >= one and per >= one:
             qty = 1
         if qty < 1:
             continue
