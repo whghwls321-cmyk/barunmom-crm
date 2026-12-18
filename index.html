@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797595686"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797595955"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7828,9 +7828,12 @@ const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
  {k:'receipt',ic:'🧾',t:'결제·영수증 사진',d:'담당자 입력, 카드 영수증 사진 필수',kw:'결제 영수증 카드 사진 담당자 금액 현금 계좌 단말기 정산 환불',s:[{t:'결제 등록',sel:'.hsearch',b:['회원을 찾아 회원 상세에서 <b>이용권 판매</b>를 눌러요: 종류 → 상품 → 결제.','결제 수단·금액, <b>담당자(결제받은 사람)</b>를 꼭 적어요.']},{t:'카드 영수증 사진(필수)',b:['카드 결제면 단말기에서 나온 <b>카드 영수증을 휴대폰으로 찍어</b> 사진을 저장해요. 사진이 있어야 결제 등록이 끝나요.','PC에서 등록 중이면 휴대폰으로 같은 화면을 열어 찍거나, 사진 파일을 올려요.']}]},
  {k:'contract',ic:'✍️',t:'전자계약서',d:'가입 때 한 번, 마우스·손가락 서명',kw:'전자계약서 계약 서명 가입 동의 개인정보 미작성',s:[
   {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.','<b>회계관리 › 전자계약서 조회</b>에서 회원별로 다시 볼 수 있어요(권한이 있을 때).']}]},
- {k:'pay',ic:'💰',t:'내 정보·급여 명세서',d:'내 수업 시간, 확정된 내 명세서',kw:'급여 월급 명세서 정산 수당 내 정보 휴일 수업 시간 비밀번호',s:[
+ {k:'pay',ic:'💰',t:'급여·인센티브 일정',d:'1일 공지 → 1~5일 이의 제기 → 확정 → 20일 지급',kw:'급여 월급 명세서 정산 수당 인센티브 이의 제기 확정 지급 20일 3.3 공제 부가세 비율 내 정보 휴일 수업 시간',s:[
   {t:'임직원 관리(내 줄)',go:'staff',ck:1,sel:'#menu a[href="#staff"]',b:['<b>인사관리 › 임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일·예약 설정을 확인하세요.']},
-  {t:'급여정산',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>인사관리 › 급여정산</b>에는 대표님이 <b>확정한 내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.','레슨 수당은 이용권별 단가 × 출석한 수업 수로 계산돼요. 궁금한 점은 대표님께 물어보세요.']}]},
+  {t:'급여정산 열기',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>급여정산</b>을 눌러 보세요. 대표님이 올린 <b>내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.']},
+  {t:'인센티브는 어떻게 계산되나요',go:'payroll',b:['매달 <b>1일부터 말일까지</b> 한 수업·판매를 모아 계산해요.','레슨 수당 = <b>결제 금액 ÷ 1.1</b>(부가세 10% 빼기) × <b>내 수당 비율</b>. 명세서에서 수업마다 계산식을 볼 수 있어요.','지급할 때 <b>3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 떼고 들어가요.']},
+  {t:'1일 공지 → 1~5일 이의 제기',go:'payroll',b:['매달 <b>1일</b>에 지난달 명세서가 공지로 떠요.','<b>1일부터 5일까지</b> 명세서를 확인하고, 빠진 수업·틀린 금액이 있으면 <b>이의 제기</b>로 무엇이 잘못됐는지 대표님께 알려요.','5일이 지나면 이의 제기를 할 수 없으니 꼭 그 안에 확인하세요.']},
+  {t:'대표 확정 → 20일 지급',go:'payroll',b:['이의가 없으면 대표님이 <b>확정</b>을 눌러 바로 급여가 정산돼요. 이의가 있으면 고친 뒤 확정해요.','확정된 급여는 매달 <b>20일</b>에 지급돼요.']}]},
  ...(kh?[{k:'kh',ic:'🌈',t:'운동 노하우·레벨',d:'공유한 만큼 열려요',kw:'노하우 레벨 공유 인정 점수 잠김 열림 프로그램 무지개',s:[
   {t:'내가 공유한 만큼 볼 수 있어요',go:'knowhow',pre:'staff',ck:1,sel:'#subs a[href="#knowhow"]',b:['<b>인사관리 › 운동 노하우</b>에서 <b>＋ 내 노하우 공유하기</b>를 누르고 제목·분류·대상·방법·결과를 적어요. 공유 1개 = '+c.share+'점.','동료가 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님 <b>⭐ 인정</b>은 '+c.boss+'점.','점수가 쌓이면 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 레벨이 올라요.','<b>내 레벨과 같거나 낮은</b> 선생님 노하우는 전부 열리고, 높은 레벨 것은 제목만 보이다가 그 레벨이 되면 열려요.']}]}]:[]),
  {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
@@ -7896,7 +7899,7 @@ const GM_R={home:{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전�
  bookings:{ph:'resv',o:[['resv','📅 예약 잡기'],['attend','✅ 출석·결석']]},
  contracts:{ph:'sell',o:[['contract','✍️ 전자계약서 받기']]},
  passes:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},sales:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},
- staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 내 급여 명세서 보기']]},
+ staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 급여 일정·이의 제기·계산 방법']]},
  knowhow:{ph:'',o:[['kh','🌈 노하우 공유하고 레벨 올리기']]}};
 function gmDraw(){let t=document.getElementById('gm-tog');const app=typeof ready!=='undefined'&&ready&&!document.getElementById('sbg')&&!document.getElementById('scgate');
   if(!app){if(t)t.remove();const p=document.getElementById('gm-pan');if(p)p.remove();return}
