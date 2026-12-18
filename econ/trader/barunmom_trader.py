@@ -412,7 +412,7 @@ def screen(c, cond, live=True, limit=60):
             continue
         if cond.get("noWarn", True) and (str(x.get("warn", "0")) not in ("0", "") or "정지" in str(x.get("st", "")) or "관리" in str(x.get("st", ""))):
             continue
-        if not cond.get("etf") and any(w in x["name"] for w in ("KODEX", "TIGER", "KBSTAR", "ACE ", "SOL ", "HANARO", "ARIRANG", "KOSEF", "RISE ", "PLUS ", "ETN")):
+        if not cond.get("etf") and (not str(x.get("up", "")).strip() or any(w in x["name"] for w in ("KODEX", "TIGER", "KBSTAR", "ACE ", "SOL ", "HANARO", "ARIRANG", "KOSEF", "RISE ", "PLUS ", "ETN", "TIME ", "1Q ", "WON ", "KIWOOM ", "TRUSTON"))):
             continue
         if q and q not in x["name"] and q not in x.get("up", ""):
             continue
