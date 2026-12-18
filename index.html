@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797604680"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797605437"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -424,7 +424,7 @@ html.mnav,html.mnav body{overflow:hidden}html.mnav header{z-index:160;position:s
 #menu .car{display:none}
 #menu .dd{display:block;position:static;box-shadow:none;border:0;border-radius:0;padding:2px 0 8px;min-width:0;background:#f7f9fc}
 #menu .dd a{padding:11px 30px;font-size:15px;min-height:44px;display:flex;align-items:center}
-#subs{scrollbar-width:none}#subs::-webkit-scrollbar{display:none}#subs a{padding:10px 9px;font-size:14px}
+#subs{scrollbar-width:none;justify-content:flex-start}#subs::-webkit-scrollbar{display:none}#subs a{padding:10px 9px;font-size:14px}
 main{padding:12px 10px 70px}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .head{gap:8px}.head h1{font-size:21px}
@@ -965,47 +965,50 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 <div id="gate" hidden></div>
 
 <script>/* ===== 따라하기 가이드 엔진(BMG): 누를 곳을 파란 네모로, 누르면 다음 단계 + 로그인 화면 직원 회원가입 따라하기 ===== */
-window.BMG=(function(){let C=null,poll=null,wt=0,last='';
+window.BMG=(function(){let C=null,poll=null,wt=0,last='',ht=null;
 const q=s=>{if(!s)return null;try{const e=document.querySelector(s);return e&&e.getClientRects().length?e:null}catch(x){return null}};
-function ov(){let o=document.getElementById('bmg');if(!o){o=document.createElement('div');o.id='bmg';o.innerHTML='<div class="bmgflow"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgr"></div><div class="bmgbox" role="dialog" aria-label="가이드"></div>';document.body.appendChild(o);
-  o.addEventListener('click',e=>{const b=e.target.closest('[data-bmg]');if(!b||!C)return;const a=b.dataset.bmg;if(a==='next')return next();if(a==='prev'){if(C.i>0){C.i--;C.onStep&&C.onStep(C.i);draw()}return}if(a==='x'){const c=C;stop();c.onEnd&&c.onEnd('x');return}C.on&&C.on(a)})}
+function ov(){let o=document.getElementById('bmg');if(!o){o=document.createElement('div');o.id='bmg';o.innerHTML='<div class="bmgflow"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgr"></div><div class="bmgptr"><span class="bmgpi">👆</span><span class="bmgpt">여기를 누르세요</span></div><div class="bmgbox" role="dialog" aria-label="가이드"></div>';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-bmg]');if(!b||!C)return;const a=b.dataset.bmg;if(a==='next')return next();if(a==='prev'){if(C.i>0){C.i--;C.onStep&&C.onStep(C.i);draw()}return}if(a==='x'){const c=C;stop();c.onEnd&&c.onEnd('x');return}if(a==='more'){o.querySelector('.bmgbox').classList.toggle('open');last='';return place()}C.on&&C.on(a)})}
   o.style.zIndex=C.z||9000;return o}
-function stop(){C=null;clearInterval(poll);const o=document.getElementById('bmg');if(o)o.remove()}
+function stop(){C=null;clearInterval(poll);clearTimeout(ht);const o=document.getElementById('bmg');if(o)o.remove()}
 function next(){if(!C)return;if(C.i>=C.L.length-1){const c=C;stop();c.onEnd&&c.onEnd('clear');return}C.i++;C.onStep&&C.onStep(C.i);draw()}
-function place(){if(!C)return;const s=C.L[C.i],o=ov(),t=q(s.sel),B=o.querySelectorAll('.bmgb'),R=o.querySelector('.bmgr'),bx=o.querySelector('.bmgbox');
+function place(){if(!C)return;const s=C.L[C.i],o=ov(),t0=q(s.sel),v=!t0&&s.sel&&/^#menu /.test(s.sel)?q('#h-menu'):null,t=t0||v,B=o.querySelectorAll('.bmgb'),R=o.querySelector('.bmgr'),bx=o.querySelector('.bmgbox'),P=o.querySelector('.bmgptr');
   if(!t&&s.sel&&Date.now()-wt<(s.wait||3500))return;if(!t&&s.back&&C.i>0){C.i--;C.L[C.i]._warn=s.back;C.onStep&&C.onStep(C.i);return draw()}
-  const W=innerWidth,H=innerHeight;let r=null;if(t){r=t.getBoundingClientRect();if(r.bottom<0||r.top>H){t.scrollIntoView({block:'center'});r=t.getBoundingClientRect()}}
-  const key=(r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'none')+'|'+C.i+'|'+W+'x'+H;if(key===last)return;last=key;
-  if(!t&&s.sel&&!s._miss){s._miss=1;if(s.go&&s.ck){s._ck0=1}}
+  const W=innerWidth,H=innerHeight;let r=null;if(t){r=t.getBoundingClientRect();if(r.bottom<0||r.top>H){t.scrollIntoView({block:'center'});r=t.getBoundingClientRect()}if(r.left<0||r.right>W){try{t.scrollIntoView({block:'nearest',inline:'center'})}catch(x){}r=t.getBoundingClientRect()}}
+  const key=(r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'none')+'|'+C.i+'|'+W+'x'+H+'|'+(C.hint?1:0)+(v?'v':'')+'|'+bx.className;if(key===last)return;last=key;bx.classList.toggle('via',!!v);P.querySelector('.bmgpt').textContent=v?'먼저 ☰ 메뉴를 누르세요':'여기를 누르세요';
+  bx.classList.toggle('miss',!!(s.ck&&!t));
   const p=6,x1=r?Math.max(0,r.left-p):0,y1=r?Math.max(0,r.top-p):0,x2=r?Math.min(W,r.right+p):0,y2=r?Math.min(H,r.bottom+p):0;
-  if(r){const S=(e,l,tp,w,h)=>Object.assign(e.style,{left:l+'px',top:tp+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px',display:'block'});S(B[0],0,0,W,y1);S(B[1],0,y2,W,H-y2);S(B[2],0,y1,x1,y2-y1);S(B[3],x2,y1,W-x2,y2-y1);Object.assign(R.style,{display:'block',left:x1+'px',top:y1+'px',width:(x2-x1)+'px',height:(y2-y1)+'px'});R.classList.toggle('ck',!!(s.ck&&!s._ck0))}
+  if(r){const S=(e,l,tp,w,h)=>Object.assign(e.style,{left:l+'px',top:tp+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px',display:'block'});S(B[0],0,0,W,y1);S(B[1],0,y2,W,H-y2);S(B[2],0,y1,x1,y2-y1);S(B[3],x2,y1,W-x2,y2-y1);Object.assign(R.style,{display:'block',left:x1+'px',top:y1+'px',width:(x2-x1)+'px',height:(y2-y1)+'px'});R.classList.toggle('ck',!!s.ck)}
   else{Object.assign(B[0].style,{left:0,top:0,width:W+'px',height:H+'px',display:'block'});[1,2,3].forEach(i=>B[i].style.display='none');R.style.display='none'}
-  {const fl=o.querySelector('.bmgflow');if(fl)fl.classList.toggle('rt',!!(r&&r.left<175));}bx.classList.toggle('mid',!r);bx.style.left=bx.style.top='';if(r){const bh=bx.offsetHeight,bw=bx.offsetWidth;const below=y2+12+bh<H;bx.style.top=(below?y2+12:Math.max(8,y1-12-bh))+'px';bx.style.left=Math.max(8,Math.min(W-bw-8,x1))+'px'}}
+  if(r&&s.ck&&(C.hint||v)){P.style.display='flex';P.style.left=Math.max(4,Math.min(W-200,r.left+r.width/2-14))+'px';P.style.top=Math.max(4,Math.min(H-60,r.top+r.height/2))+'px'}else P.style.display='none';
+  {const fl=o.querySelector('.bmgflow');if(fl)fl.classList.toggle('rt',!!(r&&r.left<185));}
+  bx.classList.toggle('mid',!r);bx.style.left=bx.style.top='';if(r){const bh=bx.offsetHeight,bw=bx.offsetWidth;const below=y2+14+bh<H;bx.style.top=(below?y2+14:Math.max(8,y1-14-bh))+'px';bx.style.left=Math.max(8,Math.min(W-bw-8,x1))+'px'}}
 function draw(){if(!C)return;const s=C.L[C.i];if(s.skip&&s.skip()){return next()}const o=ov(),N=C.L.length,lastS=C.i===N-1,ck=s.ck;
-  if(s.pre&&!q(s.sel))location.hash=s.pre;if(s.go&&!ck&&typeof s.go==='string'&&location.hash.slice(1)!==s.go)location.hash=s.go;if(typeof s.go==='function')s.go();
-  const fl=o.querySelector('.bmgflow');if(C.flow){let ph=null;for(let k=C.i;k>=0;k--)if(C.L[k].ph){ph=C.L[k].ph;break}const ci=C.flow.findIndex(f=>f[0]===ph),done=C.i>=C.L.length-1&&ci<0?C.flow.length:ci;fl.style.display='flex';fl.innerHTML='<b class="bmgft">고객 여정</b>'+C.flow.map((f,k)=>`${k?'<i class="bmgar">↓</i>':''}<div class="bmgfs ${k<done||(ci<0&&C.i>1)?'on':''} ${k===ci?'cur':''}"><span>${k<ci||(ci<0&&C.i>1)?'✓':f[1]}</span>${f[2]}</div>`).join('')}else fl.style.display='none';
-  delete s._miss;delete s._ck0;wt=Date.now();last='';setTimeout(()=>{if(C&&C.L[C.i]===s)delete s._warn},100);
-  const bx=o.querySelector('.bmgbox');bx.innerHTML=`<button type="button" class="bmgx" data-bmg="x" title="닫기" aria-label="닫기">✕</button>
-   <div class="bmgn">${C.head?C.head(C):''} · <b>${C.i+1}</b> / ${N}<span class="bmgd">${C.L.map((_,i)=>`<i class="${i<C.i?'on':i===C.i?'cur':''}">${i<C.i?'✓':''}</i>`).join('')}</span></div>
-   <div class="bmgp"><i style="width:${Math.round((C.i+1)/N*100)}%"></i></div>
-   ${s._warn?`<div class="bmgwarn">⚠️ ${s._warn}</div>`:''}<h3>${s.t}</h3>${s.b&&s.b.length?`<ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
-   ${ck?`<div class="bmgtap">👆 <b>파란 네모</b>를 눌러 보세요. 누르면 다음으로 넘어가요.</div>`:''}
-   <div class="bmgbt">${C.foot?C.foot(C):''}<span></span>${C.i?'<button type="button" data-bmg="prev">← 이전</button>':''}<button type="button" class="${ck?'sk':'pri'}" data-bmg="next">${ck?'건너뛰기 →':lastS?(C.endL||'✓ 끝'):(C.i?'다음 →':(C.startL||'시작 ▶'))}</button></div>`;
+  if(s.pre&&!q(s.sel))location.hash=s.pre;if(s.go&&typeof s.go==='string'&&!(ck&&/^#(menu|subs) /.test(s.sel||''))&&location.hash.slice(1)!==s.go)location.hash=s.go;if(typeof s.go==='function')s.go();
+  const fl=o.querySelector('.bmgflow');if(C.flow){let ph=null;for(let k=C.i;k>=0;k--)if(C.L[k].ph){ph=C.L[k].ph;break}const ci=C.flow.findIndex(f=>f[0]===ph),end=ci<0&&C.L.slice(0,C.i).some(x=>x.ph);fl.style.display='flex';fl.innerHTML='<b class="bmgft">'+(C.flowT||'손님 흐름')+'</b>'+C.flow.map((f,k)=>`${k?'<i class="bmgar">↓</i>':''}<div class="bmgfs ${k<ci||end?'on':''} ${k===ci?'cur':''}"><span>${k<ci||end?'✓':f[1]}</span>${f[2]}</div>`).join('')}else fl.style.display='none';
+  C.hint=false;clearTimeout(ht);if(ck)ht=setTimeout(()=>{if(C&&C.L[C.i]===s){C.hint=true;last='';place()}},3000);
+  wt=Date.now();last='';setTimeout(()=>{if(C&&C.L[C.i]===s)delete s._warn},100);
+  const bx=o.querySelector('.bmgbox');bx.className='bmgbox';bx.innerHTML=`<button type="button" class="bmgx" data-bmg="x" title="닫기" aria-label="닫기">✕</button>
+   <div class="bmgn">${C.head?C.head(C):''} · ${C.i+1} / ${N}</div><div class="bmgp"><i style="width:${Math.round((C.i+1)/N*100)}%"></i></div>
+   ${s._warn?`<div class="bmgwarn">⚠️ ${s._warn}</div>`:''}<h3>${s.t}</h3>
+   ${ck?'<div class="bmgtap">👆 파란 네모를 눌러 보세요</div><div class="bmgvia">휴대폰은 먼저 ☰ 메뉴를 눌러요</div>':''}
+   ${s.b&&s.b.length?`<button type="button" class="bmgmore" data-bmg="more">자세히 ▾</button><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+   <div class="bmgbt">${C.foot?C.foot(C):''}<span></span>${C.i?'<button type="button" data-bmg="prev">← 이전</button>':''}<button type="button" class="pri${ck?' fb':''}" data-bmg="next">${ck?'화면에 없어요 · 다음':lastS?(C.endL||'✓ 끝'):(C.i?'다음 →':(C.startL||'시작 ▶'))}</button></div>`;
   clearInterval(poll);place();poll=setInterval(place,250)}
 document.addEventListener('click',e=>{if(!C)return;const s=C.L[C.i];if(!s||!s.ck)return;const t=q(s.sel);if(t&&t.contains(e.target)&&!e.target.closest('#bmg')){const i=C.i;setTimeout(()=>{if(C&&C.i===i)next()},s.after||450)}},true);
 addEventListener('resize',()=>{last='';place()});addEventListener('scroll',()=>{last='';place()},true);
 return {run(cfg){stop();C=cfg;C.i=C.i||0;draw()},stop,next,get on(){return !!C},get cfg(){return C}}})();
 /* ---- 로그인 화면: 직원 회원가입 따라하기 ---- */
 (function(){const LG=[
- {t:'① 직원·매니저 탭 누르기',b:['로그인 화면 위에 <b>대표 · 직원·매니저 · 회원</b> 탭이 있어요.','선생님은 <b>직원·매니저</b>를 눌러요. 이 CRM에서 <b>직원과 매니저는 같은 말</b>이에요.'],sel:'#sbg [data-role=staff]',ck:1,skip:()=>{try{return localStorage.getItem('bm-role')==='staff'&&!!document.querySelector('#sl-r')}catch(e){return false}}},
- {t:'② 회원가입 누르기',b:['처음이면 아래쪽 <b>회원가입 (처음이에요 · 직원 등록)</b>을 눌러요.','이미 가입했으면 ✕로 닫고 휴대폰 번호·비밀번호로 로그인하면 돼요.'],sel:'#sl-r',ck:1},
- {t:'③ 센터 비밀번호',b:['대표님께 받은 <b>센터 비밀번호</b>가 있으면 넣어요. 넣으면 바로 쓸 수 있어요.','모르면 <b>비워 두세요</b>. 대표님이 가입 신청을 <b>수락</b>하면 쓸 수 있어요.','다 했으면 <b>다음 →</b>'],sel:'#sr-c'},
- {t:'④ 이름',b:['선생님 <b>이름</b>을 적어요. 회원과 스케줄에 이 이름이 보여요.'],sel:'#sr-n'},
- {t:'⑤ 휴대폰 번호 = 로그인 아이디',b:['<b>휴대폰 번호</b>를 적어요(예: 010-1234-5678).','이 번호가 앞으로 <b>로그인 아이디</b>가 돼요.'],sel:'#sr-p'},
- {t:'⑥ 내 비밀번호',b:['로그인할 때 쓸 <b>비밀번호를 6자 이상</b>으로 정해요.','다른 사람에게 알려 주지 마세요. 잊으면 대표님이 새로 정해 줄 수 있어요.'],sel:'#sr-w'},
- {t:'⑦ 비밀번호 한 번 더',b:['같은 비밀번호를 <b>한 번 더</b> 적어요.'],sel:'#sr-w2'},
- {t:'⑧ 가입 신청 누르기',b:['<b>가입 신청</b>을 눌러요.','빨간 글씨가 뜨면 그 칸을 고치고 다시 눌러요.'],sel:'#sr button.p',ck:1,after:1500},
- {t:'⑨ 대표님 수락 기다리기',b:['신청 완료! 대표님 화면에 <b>가입 신청 팝업</b>이 떠요.','대표님이 수락하면 <b>수락됐는지 확인</b>을 눌러요. 센터 비밀번호를 넣었다면 바로 들어가져요.','들어가면 <b>CRM 사용 가이드</b>가 이어서 자동으로 떠요. 거기서도 파란 네모만 따라 누르면 돼요.'],sel:'#sw-r',wait:6000,back:'가입 신청이 아직 안 됐어요. 빨간 글씨를 확인하고 그 칸을 고친 뒤 다시 눌러 주세요.'}];
+ {t:'"직원·매니저"를 눌러요.',b:['로그인 화면 위에 <b>대표 · 직원·매니저 · 회원</b> 탭이 있어요.','선생님은 <b>직원·매니저</b>를 눌러요. 이 CRM에서 <b>직원과 매니저는 같은 말</b>이에요.'],sel:'#sbg [data-role=staff]',ck:1,skip:()=>{try{return localStorage.getItem('bm-role')==='staff'&&!!document.querySelector('#sl-r')}catch(e){return false}}},
+ {t:'"회원가입"을 눌러요.',b:['처음이면 아래쪽 <b>회원가입 (처음이에요 · 직원 등록)</b>을 눌러요.','이미 가입했으면 ✕로 닫고 휴대폰 번호·비밀번호로 로그인하면 돼요.'],sel:'#sl-r',ck:1},
+ {t:'센터 비밀번호를 알면 적어요. 모르면 비워요.',b:['대표님께 받은 <b>센터 비밀번호</b>가 있으면 넣어요. 넣으면 바로 쓸 수 있어요.','모르면 <b>비워 두세요</b>. 대표님이 가입 신청을 <b>수락</b>하면 쓸 수 있어요.','다 했으면 <b>다음 →</b>'],sel:'#sr-c'},
+ {t:'내 이름을 적어요.',b:['선생님 <b>이름</b>을 적어요. 회원과 스케줄에 이 이름이 보여요.'],sel:'#sr-n'},
+ {t:'내 휴대폰 번호를 적어요.',b:['<b>휴대폰 번호</b>를 적어요(예: 010-1234-5678).','이 번호가 앞으로 <b>로그인 아이디</b>가 돼요.'],sel:'#sr-p'},
+ {t:'비밀번호를 6자 이상 정해요.',b:['로그인할 때 쓸 <b>비밀번호를 6자 이상</b>으로 정해요.','다른 사람에게 알려 주지 마세요. 잊으면 대표님이 새로 정해 줄 수 있어요.'],sel:'#sr-w'},
+ {t:'같은 비밀번호를 한 번 더 적어요.',b:['같은 비밀번호를 <b>한 번 더</b> 적어요.'],sel:'#sr-w2'},
+ {t:'"가입 신청"을 눌러요.',b:['<b>가입 신청</b>을 눌러요.','빨간 글씨가 뜨면 그 칸을 고치고 다시 눌러요.'],sel:'#sr button.p',ck:1,after:1500},
+ {t:'대표님이 수락할 때까지 기다려요.',b:['신청 완료! 대표님 화면에 <b>가입 신청 팝업</b>이 떠요.','대표님이 수락하면 <b>수락됐는지 확인</b>을 눌러요. 센터 비밀번호를 넣었다면 바로 들어가져요.','들어가면 <b>CRM 사용 가이드</b>가 이어서 자동으로 떠요. 거기서도 파란 네모만 따라 누르면 돼요.'],sel:'#sw-r',wait:6000,back:'가입 신청이 아직 안 됐어요. 빨간 글씨를 확인하고 그 칸을 고친 뒤 다시 눌러 주세요.'}];
  function start(){try{localStorage.setItem('bm-sgd','1')}catch(e){}window.BMG.run({L:LG,z:10050,head:()=>'🧭 직원·매니저 회원가입 따라하기',startL:'따라하기 ▶',endL:'✓ 알겠어요'})}
  setInterval(()=>{const g=document.getElementById('sbg');let p=document.getElementById('bmg-sg');
   const show=g&&!window.BMG.on&&(document.querySelector('#sl-r')||document.querySelector('#sr-n'))&&!/대표 등록/.test((g.querySelector('h2')||{}).textContent||'');
@@ -1024,6 +1027,9 @@ return {run(cfg){stop();C=cfg;C.i=C.i||0;draw()},stop,next,get on(){return !!C},
 #bmg .bmgwarn{background:#fff4e0;color:#8a5200;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:6px 0}#bmg .bmgtap{background:#eef3ff;color:#0a3fd1;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-bottom:10px}
 #bmg .bmgbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bmg .bmgbt>span{flex:1}#bmg .bmgbt button{font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;border:1px solid #d6deeb;background:#fff;cursor:pointer;font-weight:700;color:#1b2333}#bmg .bmgbt .pri{background:#0a4dff;color:#fff;border-color:#0a4dff}#bmg .bmgbt .sk{font-size:12px;color:#6b7486;font-weight:600}#bmg .bmgcnt{font-size:11px;color:#6b7486}
 #bmg .bmgflow{position:fixed;z-index:3;left:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:stretch;gap:0;width:168px;background:rgba(255,255,255,.96);border-radius:14px;padding:10px 8px;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;font-size:12px}#bmg .bmgflow.rt{left:auto;right:8px}#bmg .bmgft{font-size:12px;color:#0a4dff;text-align:center;margin-bottom:4px}#bmg .bmgar{font-style:normal;text-align:center;color:#c2cbda;font-size:11px;line-height:12px}#bmg .bmgfs{display:flex;gap:6px;align-items:center;padding:5px 7px;font-size:13px;border-radius:8px;color:#8a93a6;font-weight:600;transition:all .3s}#bmg .bmgfs span{width:20px;text-align:center}#bmg .bmgfs.on{color:#2e9d4f}#bmg .bmgfs.cur{background:#0a4dff;color:#fff;box-shadow:0 0 0 3px rgba(10,77,255,.25),0 0 18px rgba(10,77,255,.6);transform:scale(1.04);font-weight:800}@media(max-width:700px){#bmg .bmgflow{top:auto;bottom:6px;left:6px;right:6px;transform:none;width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:6px}#bmg .bmgft,#bmg .bmgar{display:none}#bmg .bmgfs{padding:2px 4px;font-size:10px}}
+#bmg .bmgbox{width:min(460px,calc(100vw - 16px))!important;padding:18px 20px!important}#bmg h3{font-size:22px!important;line-height:1.4!important;margin:10px 0 12px!important;word-break:keep-all}#bmg .bmgbox ul{display:none}#bmg .bmgbox.open ul{display:block}#bmg .bmgmore{border:0;background:none;color:#6b7486;font:inherit;font-size:13px;cursor:pointer;padding:0 0 8px}#bmg .bmgbox.open .bmgmore{display:none}#bmg .bmgtap{font-size:15px!important;font-weight:700}#bmg .bmgbt button{font-size:16px!important;padding:10px 16px!important}#bmg .bmgbt .fb{display:none}#bmg .bmgbox.miss .bmgbt .fb{display:inline-block}#bmg .bmgn{font-size:12px}
+#bmg .bmgptr{position:fixed;z-index:5;display:none;align-items:center;gap:6px;pointer-events:none;animation:bmgpt 1s ease-in-out infinite}#bmg .bmgpi{font-size:40px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}#bmg .bmgpt{background:#0a4dff;color:#fff;font-weight:800;font-size:16px;padding:8px 12px;border-radius:999px;box-shadow:0 6px 16px rgba(10,77,255,.4);white-space:nowrap}@keyframes bmgpt{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-8px)}}
+body:has(#bmg) #gm-tog{display:none}#bmg .bmgcnt{white-space:nowrap}@media(max-width:480px){#bmg .bmgcnt{display:none}}#bmg .bmgvia{display:none;margin-top:6px;font-weight:800;color:#e65100;font-size:16px}#bmg .bmgbox.via .bmgvia{display:block}#bmg .bmgbox.via .bmgtap{display:none}
 #bmg-sg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10040;font:inherit;font-size:14px;font-weight:800;padding:10px 16px;border-radius:999px;border:2px solid #0a4dff;background:#fff;color:#0a4dff;box-shadow:0 6px 18px rgba(10,77,255,.2);cursor:pointer}</style>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
@@ -8057,8 +8063,8 @@ function khCfgForm(){const c=khCfg();modal(`<h2>점수·레벨 기준</h2><form 
   $('#khcf').onsubmit=e=>{e.preventDefault();const th=KH_LV.map((_,i)=>i?Math.max(0,+val('kc-t'+i)||0):0);for(let i=1;i<7;i++)if(th[i]<th[i-1])return toast('위 레벨보다 점수가 커야 해요.');put('settings','khcfg',{share:+val('kc-s')||0,peer:+val('kc-p')||0,boss:+val('kc-b')||0,th});close();toast('기준을 바꿨어요.')}}
 
 /* ===== 직원 가이드: 첫 안내(로그인마다 7번까지) + 주제별 가이드 + 궁금한 거 물어보기(무료, 가이드 내용 검색) ===== */
-const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
- {k:'tour',ic:'🧭',t:'고객이 와서 나갈 때까지',d:'문의부터 재등록까지 전 과정',kw:'전체 흐름 과정 고객 문의 상담 등록 재등록 순서',s:GD_TOUR().slice(1)},
+const GD_TOPICS=()=>{return [
+ {k:'tour',ic:'🧭',t:'기본 가이드',d:'스케줄러 → 고객관리 → 이용권 판매',kw:'전체 흐름 과정 기본 처음 스케줄러 고객관리 이용권 판매 순서',s:GD_TOUR().slice(1)},
  {k:'resv',ic:'📅',t:'예약 잡기',d:'빈 시간 클릭 → 회원 → 이용권 → 예약',kw:'예약 잡기 레슨 시간 회원 이용권 메모 미등록',s:[
   {t:'개인레슨 스케줄 열기',go:'sched',ck:1,sel:'#menu a[href="#sched"]',b:['상단 메뉴 <b>스케줄러</b>를 눌러요. 개인레슨 스케줄이 열려요.','직원 계정에서는 <b>내 담당 수업만</b> 보여요. 위쪽 <b>일·3일·주·월</b> 버튼으로 보기 범위를 바꿔요.']},
   {t:'빈 시간 누르기',go:'sched',sel:'#cal',b:['예약하고 싶은 날짜·시간의 <b>빈 칸을 누르면</b> 예약 창이 열려요.','창 위 탭 <b>기타 스케줄 등록하기</b>는 회원 없는 일정(회의·휴식)용이에요.']},
@@ -8086,46 +8092,51 @@ const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
  {k:'lead',ic:'💬',t:'잠재고객·상담·연락',d:'문의 손님 관리, 상담 녹음, 문자·카톡 문구',kw:'잠재고객 상담 문의 녹음 첫 방문 문자 카톡 연락 구글폼 설문',s:[
   {t:'잠재고객 관리',go:'leads',pre:'members',ck:1,sel:'#subs a[href="#leads"]',b:['상담 문의 손님은 <b>고객관리 › 잠재고객 관리</b>에 쌓여요. 구글폼 사전 설문을 낸 사람은 자동으로 들어와요.','위 줄 <b>잠재고객 ⊕</b>로 직접 추가할 수도 있어요.']},
   {t:'💬 연락·🎙 상담',go:'leads',b:['줄마다 <b>💬 연락</b>: 문자·카톡 문구가 준비돼 있어서 복사해 보내면 돼요.','<b>🎙 상담</b>: 첫 방문 상담을 녹음하면 말이 글자로 바뀌고 <b>7칸으로 자동 정리</b>돼 상담 일지가 돼요(크롬 무료 음성 인식).']}]},
+ {k:'sell',ic:'💳',t:'현장 판매 이용권',d:'회원 창 → 이용권 판매 → 결제',kw:'이용권 판매 현장 판매 상품 결제 담당 카드 현금 계좌 미수금 등록 재등록',s:GD_SELL().slice(0,-1)},
  {k:'receipt',ic:'🧾',t:'결제·영수증 사진',d:'담당자 입력, 카드 영수증 사진 필수',kw:'결제 영수증 카드 사진 담당자 금액 현금 계좌 단말기 정산 환불',s:[{t:'결제 등록',sel:'.hsearch',b:['회원을 찾아 회원 상세에서 <b>이용권 판매</b>를 눌러요: 종류 → 상품 → 결제.','결제 수단·금액, <b>담당자(결제받은 사람)</b>를 꼭 적어요.']},{t:'카드 영수증 사진(필수)',b:['카드 결제면 단말기에서 나온 <b>카드 영수증을 휴대폰으로 찍어</b> 사진을 저장해요. 사진이 있어야 결제 등록이 끝나요.','PC에서 등록 중이면 휴대폰으로 같은 화면을 열어 찍거나, 사진 파일을 올려요.']}]},
  {k:'contract',ic:'✍️',t:'전자계약서',d:'가입 때 한 번, 마우스·손가락 서명',kw:'전자계약서 계약 서명 가입 동의 개인정보 미작성',s:[
-  {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.','<b>회계관리 › 전자계약서 조회</b>에서 회원별로 다시 볼 수 있어요(권한이 있을 때).']}]},
- {k:'pay',ic:'💰',t:'급여·인센티브 일정',d:'1일 공지 → 1~5일 이의 제기 → 확정 → 20일 지급',kw:'급여 월급 명세서 정산 수당 인센티브 이의 제기 확정 지급 20일 3.3 공제 부가세 비율 내 정보 휴일 수업 시간',s:[
-  {t:'임직원 관리(내 줄)',go:'staff',ck:1,sel:'#menu a[href="#staff"]',b:['<b>인사관리 › 임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일·예약 설정을 확인하세요.']},
-  {t:'급여정산 열기',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>급여정산</b>을 눌러 보세요. 대표님이 올린 <b>내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.']},
-  {t:'인센티브는 어떻게 계산되나요',go:'payroll',b:['매달 <b>1일부터 말일까지</b> 한 수업·판매를 모아 계산해요.','레슨 수당 = <b>결제 금액 ÷ 1.1</b>(부가세 10% 빼기) × <b>내 수당 비율</b>. 명세서에서 수업마다 계산식을 볼 수 있어요.','지급할 때 <b>내 공제율</b>(보통 3.3% = 사업소득세 3% + 지방소득세 0.3%, 계약에 따라 4.4%)을 떼고 들어가요. 내 공제율은 명세서 맨 위 계산 설명에 나와요.']},
-  {t:'1일 공지 → 1~5일 이의 제기',go:'payroll',b:['매달 <b>1일</b>에 지난달 명세서가 공지로 떠요.','<b>1일부터 5일까지</b> 명세서를 확인하고, 빠진 수업·틀린 금액이 있으면 <b>이의 제기</b>로 무엇이 잘못됐는지 대표님께 알려요.','5일이 지나면 이의 제기를 할 수 없으니 꼭 그 안에 확인하세요.']},
-  {t:'대표 확정 → 20일 지급',go:'payroll',b:['이의가 없으면 대표님이 <b>확정</b>을 눌러 바로 급여가 정산돼요. 이의가 있으면 고친 뒤 확정해요.','확정된 급여는 매달 <b>20일</b>에 지급돼요.']}]},
- ...(kh?[{k:'kh',ic:'🌈',t:'운동 노하우·레벨',d:'공유한 만큼 열려요',kw:'노하우 레벨 공유 인정 점수 잠김 열림 프로그램 무지개',s:[
-  {t:'내가 공유한 만큼 볼 수 있어요',go:'knowhow',pre:'staff',ck:1,sel:'#subs a[href="#knowhow"]',b:['<b>인사관리 › 운동 노하우</b>에서 <b>＋ 내 노하우 공유하기</b>를 누르고 제목·분류·대상·방법·결과를 적어요. 공유 1개 = '+c.share+'점.','동료가 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님 <b>⭐ 인정</b>은 '+c.boss+'점.','점수가 쌓이면 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 레벨이 올라요.','<b>내 레벨과 같거나 낮은</b> 선생님 노하우는 전부 열리고, 높은 레벨 것은 제목만 보이다가 그 레벨이 되면 열려요.']}]}]:[]),
+  {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.']}]},
  {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
   {t:'휴대폰·PC 화면',sel:'#vw-tog',b:['<b>🖥 / 📱</b> 버튼으로 PC 화면·휴대폰 화면을 바꿔요. 이 기기에 기억돼요.','전문 용어·영어 약자에 <b>마우스를 올리거나 길게 누르면</b> 풀이 말풍선이 떠요.']}]}]};
 const GD_FLOW=[['lead','📞','문의·잠재고객'],['sv','🧠','메타인지 설문'],['cs','🎙','첫 상담·녹음'],['sell','💳','이용권·결제·계약서'],['resv','📅','예약'],['prep','📋','수업 준비'],['lrec','📝','레슨 기록'],['att','✅','출석'],['next','🔔','다음 예약·알림'],['re','🔁','재등록']];
-const GD_TOUR=()=>{const kh=featOn('staff','kh');return [
- {t:'고객이 와서 나갈 때까지 👋',b:['가입 → 대표님 수락 → 직원 계약서 서명까지 마쳤어요. 이제 <b>실제 업무 순서</b>를 배워요.','이 가이드는 <b>고객 한 명이 처음 문의해서 재등록할 때까지</b> 전 과정을 따라가요. 왼쪽 흐름표에서 지금 단계에 <b>불이 켜져요</b>.','<b>파란 네모</b>가 보이면 직접 눌러 보세요. 누르면 다음 단계로 넘어가요.','이 CRM에서 <b>직원과 매니저는 같은 말</b>이에요.','✕는 이번만 닫기(로그인할 때마다 처음 7번까지 다시 떠요), <b>그만 보기</b>는 자동으로 안 뜨게 해요.']},
- {ph:'lead',t:'① 문의가 오면: 잠재고객 등록',sel:'#tb-lead',ck:1,b:['전화·카톡·네이버로 문의가 오면 맨 위 <b>잠재고객 ⊕</b>를 눌러 보세요.','이름·연락처·<b>유입 경로</b>(어디서 알고 왔는지)를 적어 두면 놓치지 않아요.']},
- {ph:'lead',t:'잠재고객 입력 창',sel:'#box',go:()=>{},b:['이 창에 이름·연락처·유입 경로·메모를 적고 저장해요.','지금은 연습이니 저장하지 않아도 돼요. <b>다음 →</b>을 누르면 창이 닫혀요.']},
- {ph:'lead',t:'잠재고객 관리 보기',sel:'#subs a[href="#leads"]',pre:'members',go:()=>close(),ck:1,b:['<b>잠재고객 관리</b>를 눌러 보세요. 문의 손님이 모두 여기 쌓여요.','줄마다 <b>💬 연락</b>을 누르면 문자·카톡 문구가 준비돼 있어 복사해서 보내면 돼요.']},
- {ph:'sv',t:'② 메타인지 설문(사전 설문)',go:'leads',b:['방문 전에 <b>구글폼 사전 설문(메타인지 테스트)</b> 링크를 보내요. 응답하면 <b>자동으로 CRM에 들어와</b> 잠재고객이 돼요.','설문이 어려운 분(어르신 등)은 수업 준비 창 <b>🧠 메타인지 › 상담사가 대신 작성하기</b>로 같이 물어보며 클릭으로 적어요.','응답은 회원 상세 <b>메타인지 테스트</b> 탭에서 볼 수 있어요.']},
- {ph:'cs',t:'③ 첫 방문 상담·녹음',sel:'#main [data-crl]',go:'leads',b:['상담 때 줄의 <b>🎙 상담</b>을 누르면 녹음이 시작돼요. 말이 글자로 바뀌고 <b>7칸으로 자동 정리</b>돼 첫 방문 상담일지가 돼요.','회원이 된 뒤에는 회원 상세 <b>상담·레슨 일지</b> 탭에서 다시 볼 수 있어요.','(목록이 비어 있으면 파란 네모가 안 보일 수 있어요. 그대로 <b>다음 →</b>)']},
- {ph:'sell',t:'④ 회원 등록·이용권 판매',sel:'.hsearch',b:['등록하기로 하면 맨 위 <b>회원등록 ⊕</b>로 회원을 만들고, 회원 상세에서 <b>이용권 판매</b>를 눌러요.','종류 → 상품 → 결제 순서로 고르면 끝. 진행 중인 <b>이벤트 할인</b>이 있으면 자동으로 알려 줘요.','이미 있는 회원은 이 검색칸에서 이름·번호로 찾아요.']},
- {ph:'sell',t:'결제 등록·영수증 사진(필수)',b:['결제를 받으면 <b>결제 수단·금액과 담당자(결제받은 사람)</b>를 꼭 적어요.','카드 결제면 단말기에서 <b>카드 영수증</b>이 나와요. 그 영수증을 <b>휴대폰으로 찍어 사진을 저장</b>해야 결제 등록이 끝나요(필수).','사진은 결제 내역에 붙어서 나중에 정산·환불 때 바로 확인할 수 있어요.']},
- {ph:'sell',t:'전자계약서 서명',b:['이용권을 팔면 <b>전자계약서 작성</b>을 제안해요. 가입 때 <b>한 번만</b> 받으면 돼요.','회원이 내용을 읽고 <b>마우스·손가락으로 서명</b>하면 저장돼요. 계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 떠요.']},
- {ph:'resv',t:'⑤ 예약 잡기',sel:'#menu a[href="#sched"]',go:'sched',ck:1,b:['<b>스케줄러</b>를 눌러 보세요. 직원·매니저 계정에서는 <b>내 담당 수업만</b> 보여요.']},
- {ph:'resv',t:'빈 시간 눌러 예약',sel:'#cal',go:'sched',b:['<b>빈 칸을 누르면</b> 예약 창: 회원 검색 → 이용권(남은 횟수·만료일) → 시간·메모 → <b>예약하기</b>.','<b>반복 예약</b>으로 매주 같은 시간을 한 번에 잡아요. 겹치는 날은 미리 알려 줘요. 일정은 끌어서 옮겨요.']},
- {ph:'prep',t:'⑥ 수업 전: 수업 준비 창',sel:'#cal',go:'sched',b:['수업 전에 그 <b>일정을 누르면 "수업 준비" 창</b>이 떠요.','<b>🤖 AI 제안</b>(오늘 할 운동·근거), <b>🧬 다학제 가설</b>(위험 신호·진료과 권고), <b>📊 다층 해석·다음 범위</b>(RPE·부하 범위), <b>🧠 메타인지</b>(설문 답), <b>📓 노션 일지</b>(지난 레슨 일지)를 탭으로 봐요.','모든 제안에는 <b>근거·이유</b>가 같이 있어요. 판단은 선생님이 해요.']},
- {ph:'lrec',t:'⑦ 수업 중·후: 레슨 기록',sel:'#cal',go:'sched',b:['수업 준비 창의 <b>📝 오늘 레슨 기록</b>을 눌러요. <b>직전 수업 값이 미리 채워져</b> 있어 바뀐 것만 고쳐요.','<b>통증 VAS</b>(몸 그림 클릭), <b>가동범위 ROM</b>(막대 클릭), <b>근력 MMT</b>(N·G·F·P·T·Z), <b>운동·RPE</b>, <b>학습 단계</b> 8단계.','<b>🎙 녹음</b> 탭: 수업을 녹음하면 글로 바뀌고 요약돼 레슨 기록에 붙어요. 저장하면 회원 변화 그래프에 ▲▼로 보여요.']},
- {ph:'att',t:'⑧ 출석·결석',sel:'#cal',go:'sched',b:['<b>수업 시간이 지나면 자동으로 출석</b>되고 남은 횟수가 1회 줄어요.','안 온 회원만 일정을 눌러 <b>결석</b>으로 바꿔요. 미리 연락 온 경우는 <b>예약 취소</b>.']},
- {ph:'next',t:'⑨ 다음 예약·알림',sel:'#cal',go:'sched',b:['수업이 끝나면 바로 <b>다음 예약</b>을 잡아요(반복 예약이면 이미 잡혀 있어요).','예약 전날에는 <b>예약 안내 알림</b>이 알림 대기함에 준비돼요. 💬 카톡·문자 버튼으로 보내요(무료 방식).','회원은 회원용 화면에서 남은 횟수·다음 수업·내 몸 변화를 직접 볼 수 있어요.']},
- {ph:'re',t:'⑩ 재등록: 회원 관리',sel:'#subs a[href="#mcare"]',pre:'members',go:'mcare',ck:1,b:['<b>회원 관리</b>를 눌러 보세요. <b>만료 임박·남은 횟수가 적은 회원</b>을 모아 보여 줘요.','이 회원들에게 연락해 변화 그래프를 보여 주고 <b>재등록</b>(이용권 판매 → 만료 전 재등록)을 안내해요. 그러면 다시 ⑤ 예약부터 반복돼요.']},
- ...(kh?[{t:'보너스: 운동 노하우',sel:'#subs a[href="#knowhow"]',pre:'staff',go:'knowhow',ck:1,b:['<b>운동 노하우</b>를 눌러 보세요. <b>내가 공유한 만큼 볼 수 있어요.</b> 공유하고 인정받으면 레벨이 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join('→')+'으로 올라요.']}]:[]),
- {t:'끝! 📚 가이드 누르기',sel:'#tb-tut',ck:1,b:['마지막으로 화면 위 <b>📚 가이드</b>를 눌러 보세요. 단계별로 <b>궁금한 주제를 골라</b> 더 자세히 배우고, <b>궁금한 거 물어보기</b>로 답을 찾을 수 있어요.']}]};
+const GD_TFLOW=[['sch','📅','스케줄러'],['cust','👤','고객관리'],['sell','💳','이용권 판매']];
+const gdM1=()=>Object.keys(S.members||{}).find(k=>S.members[k]&&!S.members[k].deleted&&mineM(k));
+const gdOpenM=()=>{if(!document.querySelector('#modal.on')){const id=gdM1();if(id)openMember(id)}};
+const GD_SELL=()=>[
+ {ph:'sell',t:'이용권은 회원 창에서 팔아요. "이용권 판매"를 눌러요.',sel:'#mm-sell',ck:1,go:gdOpenM,skip:()=>!gdM1(),b:['회원 이름을 찾아서 회원 창을 연 다음 눌러요.']},
+ {ph:'sell',t:'먼저 상품을 골라요.',sel:'#pf-prod',b:['종류를 먼저 고르면 상품이 줄어서 찾기 쉬워요.','고르면 횟수·가격이 저절로 들어가요.']},
+ {ph:'sell',t:'"판매 담당"에 내 이름이 있는지 봐요.',sel:'#pf-staff',b:['결제받은 사람 이름이에요. 수당 계산에 쓰여요.']},
+ {ph:'sell',t:'결제 수단과 금액을 적어요.',sel:'#pf-lines',b:['카드·현금·계좌를 나눠 받을 수 있어요.','덜 받은 금액은 미수금으로 남아요.']},
+ {ph:'sell',t:'카드 영수증은 꼭 휴대폰으로 찍어요.',b:['사진이 있어야 결제가 끝나요.']},
+ {ph:'sell',t:'연습이니까 지금은 저장하지 않아요.',go:()=>close(),b:['진짜 팔 때는 맨 아래 "판매 등록"을 눌러요.']},
+ {ph:'sell',t:'처음 온 손님은 계약서에 서명을 받아요.',b:['손님이 손가락이나 마우스로 서명해요. 처음 한 번만요.']}];
+const GD_TOUR=()=>{const pv=canMenu('pass');return [
+ {t:'가입 → 대표님 수락 → 계약서까지 끝났어요 🎉'},
+ {t:'이제 실제 일하는 순서를 배워요.',b:['왼쪽(휴대폰은 위)에 지금 배우는 곳이 파랗게 켜져요.']},
+ {t:'파란 네모가 나오면 그곳을 눌러요.',b:['3초 안에 못 찾으면 손가락 👆이 알려 줘요.']},
+ {ph:'sch',t:'스케줄러를 눌러요.',sel:'#menu a[href="#sched"]',go:'sched',ck:1,b:['내 수업만 보여요.']},
+ {ph:'sch',t:'"오늘"을 누르면 오늘로 와요.',sel:'#sc-now',go:'sched',ck:1,b:['‹ › 를 누르면 하루씩 넘어가요.']},
+ {ph:'sch',t:'"일"을 누르면 하루만 크게 보여요.',sel:'#sc-view [data-v="day"]',go:'sched',ck:1,b:['"주"를 누르면 일주일이 보여요.']},
+ {ph:'sch',t:'빈 칸을 누르면 예약을 잡아요.',sel:'#cal',go:'sched',b:['손님 이름 찾기 → 이용권 고르기 → 예약하기.','매주 같은 시간은 "반복"으로 한 번에 잡아요.']},
+ {ph:'sch',t:'예약을 누르면 레슨 기록을 적어요.',sel:'#cal',go:'sched',b:['지난번 기록이 미리 들어 있어요. 바뀐 것만 고쳐요.']},
+ {ph:'sch',t:'출석은 저절로 돼요.',sel:'#cal',go:'sched',b:['수업 시간이 지나면 출석이 돼요.']},
+ {ph:'sch',t:'안 온 손님만 "결석"으로 바꿔요.',sel:'#cal',go:'sched',b:['예약을 눌러서 결석으로 바꿔요.']},
+ {ph:'cust',t:'고객관리를 눌러요.',sel:'#menu a[href="#members"]',go:'members',ck:1},
+ {ph:'cust',t:'여기에 이름이나 전화번호를 써요.',sel:'.msbar',go:'members',b:['이름 한 글자, 번호 뒤 4자리만 써도 찾아요.']},
+ {ph:'cust',t:'회원 한 명을 눌러 보세요.',sel:'#main tr[data-open]',go:'members',ck:1,b:['회원 창이 열려요.']},
+ {ph:'cust',t:'이 창에 회원의 모든 것이 있어요.',sel:'#box',go:gdOpenM,skip:()=>!gdM1(),b:['위쪽 탭: 이용권 · 출석 · 상담 · 레슨 기록.','남은 횟수와 끝나는 날을 꼭 봐요.']},
+ ...GD_SELL(),
+ {ph:'cust',t:'문의한 손님은 "잠재고객 관리"에 있어요.',sel:'#subs a[href="#leads"]',pre:'members',ck:1,b:['💬를 누르면 보낼 문자가 준비돼 있어요.']},
+ {ph:'cust',t:'횟수가 얼마 안 남은 회원은 "회원 관리"에 있어요.',sel:'#subs a[href="#mcare"]',pre:'members',ck:1,b:['연락해서 다시 등록을 권해요.']},
+ ...(pv?[{ph:'sell',t:'파는 이용권 목록은 "이용권 관리"에 있어요.',sel:'#menu a[href="#products"]',go:'products',ck:1,b:['상품 이름·횟수·가격을 여기서 봐요.']}]:[]),
+ {t:'모르면 언제든 여기를 눌러요.',sel:'#tb-tut',ck:1,b:['궁금한 걸 골라서 배우거나 물어볼 수 있어요.']}]};
 let tutI=0,tutOn=false,tutL=[],tutTopic='';
 const TUT_MAX=7,tutKey=()=>'tut_'+(meId||'x');
 function tutRec(){let l={};try{l=JSON.parse(localStorage.getItem('bm-'+tutKey())||'{}')}catch(e){}const sv=(S.settings||{})[tutKey()]||{};return{n:Math.max(+l.n||0,+sv.n||0),stop:!!(l.stop||sv.stop),clr:Math.max(+l.clr||0,+sv.clr||0),done:{...(sv.done||{}),...(l.done||{})}}}
 function tutSave(o){const r={...tutRec(),...o};try{localStorage.setItem('bm-'+tutKey(),JSON.stringify(r))}catch(e){}if(meId)put('settings',tutKey(),{...r,at:today()+' '+hm(),by:meId})}
 function tutEnd(how){tutOn=false;if(window.BMG&&BMG.on)BMG.stop();if(how==='stop'){tutSave({stop:true});toast('자동 가이드를 그만 볼게요. 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.')}else if(how==='clear'){const r=tutRec();tutSave(tutTopic?{done:{...r.done,[tutTopic]:today()}}:{clr:r.clr+1});if(tutTopic){toast('✓ 「'+(GD_TOPICS().find(x=>x.k===tutTopic)||{}).t+'」 가이드를 마쳤어요.');setTimeout(gdHub,350)}}}
 function tutStart(topic,at){close();tutTopic=topic||'';tutL=(topic?((GD_TOPICS().find(x=>x.k===topic)||{}).s||[]):GD_TOUR()).map(x=>({...x}));tutI=at||0;tutOn=true;const tp=tutTopic&&GD_TOPICS().find(x=>x.k===tutTopic);
-  BMG.run({L:tutL,i:tutI,z:9000,flow:(!tutTopic||tutTopic==='tour')?GD_FLOW:null,head:()=>'📘 '+(tp?esc(tp.ic+' '+tp.t):'고객 여정 가이드'),startL:'가이드 ▶',endL:tp?'✓ 다 배웠어요':'🚀 시작하기',
+  BMG.run({L:tutL,i:tutI,z:9000,flow:(!tutTopic||tutTopic==='tour')?GD_TFLOW:null,flowT:'오늘 배울 것',head:()=>'📘 '+(tp?esc(tp.ic+' '+tp.t):'기본 가이드'),startL:'가이드 ▶',endL:tp?'✓ 다 배웠어요':'🚀 시작하기',
    foot:()=>tp?'<button type="button" data-bmg="hub">📚 주제 목록</button>':(()=>{const r=tutRec();return `<button type="button" data-bmg="stop" title="다음 로그인부터 자동으로 뜨지 않아요">그만 보기</button><span class="bmgcnt">로그인 ${Math.max(1,Math.min(r.n,TUT_MAX))} / ${TUT_MAX}번째</span>`})(),
    onStep:i=>{tutI=i},on:a=>{if(a==='stop'){if(confirm('자동 가이드를 그만 볼까요? 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.'))tutEnd('stop')}else if(a==='hub'){tutEnd('x');gdHub()}},
    onEnd:h=>{tutOn=false;tutEnd(h==='clear'?'clear':'x')}})}
@@ -8150,24 +8161,23 @@ function gdHub(){const T=GD_TOPICS(),rec=tutRec(),dn=T.filter(x=>rec.done[x.k]).
 /* ===== 가이드 켜기/끄기(모든 화면) + 켜져 있으면 화면을 옮길 때마다 "다음에 뭐 하고 싶으세요?" ===== */
 const GM_K=()=>'bm-gmode-'+(meId||'x');
 const gmOn=()=>{let v=null;try{v=localStorage.getItem(GM_K())}catch(e){}return v===null?!IS_OWN():v==='1'};
-const GM_R={home:{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전체 흐름'],['resv','📅 예약 잡기'],['lrec','📝 레슨 기록 쓰기']]},
+const GM_R={home:{ph:'',o:[['tour','🧭 기본 가이드 (스케줄러·고객·판매)'],['resv','📅 예약 잡기'],['lrec','📝 레슨 기록 쓰기']]},
  leads:{ph:'lead',o:[['lead','💬 잠재고객 연락·상담 녹음'],['tour','🧭 다음 단계(설문→상담→결제) 이어 보기']]},
  consults:{ph:'cs',o:[['lead','🎙 첫 방문 상담 녹음하기']]},
- members:{ph:'sell',o:[['member','👤 회원 찾기·회원 상세'],['receipt','🧾 결제·영수증 사진'],['hold','⏸ 홀딩 신청']]},
+ members:{ph:'sell',o:[['member','👤 회원 찾기·회원 상세'],['sell','💳 이용권 판매하기'],['receipt','🧾 결제·영수증 사진'],['hold','⏸ 홀딩 신청']]},
  mcare:{ph:'re',o:[['member','🔁 만료 임박 회원 연락·재등록'],['receipt','🧾 재등록 결제·영수증']]},
  holdbox:{ph:'',o:[['hold','⏸ 홀딩 신청·승인']]},
  sched:{ph:'resv',o:[['resv','📅 예약 잡기'],['repeat','🔁 반복 예약·일정 옮기기'],['attend','✅ 출석·결석 바꾸기'],['lrec','📝 레슨 기록 쓰기']]},
  bookings:{ph:'resv',o:[['resv','📅 예약 잡기'],['attend','✅ 출석·결석']]},
  contracts:{ph:'sell',o:[['contract','✍️ 전자계약서 받기']]},
  passes:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},sales:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},
- staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 급여 일정·이의 제기·계산 방법']]},
- knowhow:{ph:'',o:[['kh','🌈 노하우 공유하고 레벨 올리기']]}};
+ products:{ph:'sell',o:[['sell','💳 이용권 판매하기'],['receipt','🧾 결제·영수증 사진']]}};
 function gmDraw(){let t=document.getElementById('gm-tog');const app=typeof ready!=='undefined'&&ready&&!document.getElementById('sbg')&&!document.getElementById('scgate');
   if(!app){if(t)t.remove();const p=document.getElementById('gm-pan');if(p)p.remove();return}
   if(!t){t=document.createElement('button');t.type='button';t.id='gm-tog';document.body.appendChild(t);t.onclick=()=>{const on=!gmOn();try{localStorage.setItem(GM_K(),on?'1':'0')}catch(e){}gmDraw();if(on)gmPanel(true);else{const p=document.getElementById('gm-pan');if(p)p.remove();if(window.BMG&&BMG.on)BMG.stop()}toast(on?'가이드를 켰어요. 화면을 옮길 때마다 다음 할 일을 골라 드려요.':'가이드를 껐어요. 언제든 다시 켤 수 있어요.')}}
   const on=gmOn();t.className=on?'on':'';t.innerHTML=`🧭 가이드 <b>${on?'켜짐':'꺼짐'}</b>`;t.title=on?'누르면 가이드를 꺼요':'누르면 가이드를 켜요'}
 function gmPanel(force){const old=document.getElementById('gm-pan');if(old)old.remove();if(!gmOn()||(window.BMG&&BMG.on))return;
-  const r=location.hash.slice(1)||'home',d=GM_R[r]||{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전체 흐름']]};const T=GD_TOPICS();
+  const r=location.hash.slice(1)||'home',d=GM_R[r]||{ph:'',o:[['tour','🧭 기본 가이드 (스케줄러·고객·판매)']]};const T=GD_TOPICS();
   const opts=d.o.filter(([k])=>k==='tour'||T.some(x=>x.k===k));const ci=GD_FLOW.findIndex(f=>f[0]===d.ph);
   const nm=(()=>{for(const m of MENU)for(const[k,l]of m[2])if(k===r)return l;return '홈'})();
   const p=document.createElement('div');p.id='gm-pan';
