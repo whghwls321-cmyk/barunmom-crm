@@ -1270,7 +1270,12 @@ setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
     if(wide()){let f=document.getElementById('vwfr');if(v==='m'){if(!f){f=document.createElement('div');f.id='vwfr';f.innerHTML='<iframe title="휴대폰 화면" src="'+location.href.replace(/#.*$/,'')+location.hash+'"></iframe>';document.body.append(f)}}else if(f)f.remove()}
     else{const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content',v==='pc'?'width=1280':'width=device-width,initial-scale=1');setTimeout(()=>window.scrollTo(0,0),50)}
     paint()}
-  function bar(){if(document.getElementById('vwbar'))return paint();const b=document.createElement('div');b.id='vwbar';b.innerHTML='<button type="button" data-v="m">📱 휴대폰 화면</button><button type="button" data-v="pc">💻 노트북 화면</button>';b.onclick=e=>{const x=e.target.closest('[data-v]');if(x)setV(x.dataset.v)};document.body.append(b);paint()}
+  const own=()=>!!(acct&&acct.role==='대표'&&sess&&!sessionStorage.getItem('bm-pv')&&!document.querySelector('.mbw,#mbtop'));
+  function bar(){let b=document.getElementById('vwbar');if(b){const o=own();b.querySelectorAll('[data-x]').forEach(x=>x.style.display=o?'':'none');return paint()}b=document.createElement('div');b.id='vwbar';b.innerHTML='<button type="button" data-v="m">📱 휴대폰 화면</button><button type="button" data-v="pc">💻 노트북 화면</button><button type="button" data-x="st" style="display:none">👤 직원 화면</button><button type="button" data-x="mb" style="display:none">🙋 고객 화면</button>';
+    b.onclick=e=>{const x=e.target.closest('[data-v],[data-x]');if(!x)return;if(x.dataset.v)return setV(x.dataset.v);if(!own())return;
+      if(x.dataset.x==='st')pickStaff().then(()=>{const o=$g('#pv-own');if(o)o.textContent='← 대표 화면으로'});
+      else pickMember(acct.phone).then(()=>{const k=$g('#pm-b');if(k){k.textContent='← 대표 화면으로';k.onclick=()=>hide()}})};
+    document.body.append(b);bar()}
   const go=()=>{bar();setInterval(bar,2000)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
@@ -1443,7 +1448,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산'],['knowhow','운동 노하우']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','2027 정부 예산']]],
+ ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','나라 살림']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -4945,8 +4950,8 @@ function lrTab(mid){const L=lrOf(mid);
   return head+stHead+`<div class="lrlist">${L.map(([rid,r])=>{const vas=(r.vas||[]).filter(v=>v.s!==''&&v.s!=null).sort((a,b)=>b.s-a.s);const low=(r.rom||[]).filter(x=>[x.rp,x.lp].some(v=>v!==''&&v!=null&&+v<80)).length;
     const ex=(r.ex||[]).filter(e=>e.n),rp=ex.filter(e=>e.rpe!==''&&e.rpe!=null);
     return `<div class="lritem"><div class="lrdate"><b>${esc((r.date||'').slice(5).replace('-','/'))}</b><span>${esc(wd(r.date||today()))}요일</span></div><div class="grow">
-      <div class="lrchips">${r.stg!==''&&r.stg!=null?`<span class="lrchip" style="--c:#0b8f5a">${+r.stg+1}단계 ${esc(stN[+r.stg]||'')}</span>`:''}${vas.slice(0,4).map(v=>`<span class="lrchip" style="--c:${lrVc(v.s)}">${esc(LR_PN[v.p]||v.p)} ${esc(v.s)}</span>`).join('')}${low?`<span class="lrchip" style="--c:#e0322b">ROM 80% 미만 ${low}곳</span>`:''}${ex.length?`<span class="lrchip" style="--c:#1f6bff">운동 ${ex.length}개${rp.length?' · RPE '+(rp.reduce((s,e)=>s+(+e.rpe),0)/rp.length).toFixed(1):''}</span>`:''}${(r.media||[]).length?`<span class="lrchip" style="--c:#039be5">사진·영상 ${r.media.length}</span>`:''}</div>
-      <div class="note">${esc(sname(r.staff)||'')}${r.note?' · '+esc(r.note.slice(0,80)):''}</div></div><button class="sm" data-lred="${esc(rid)}">열기</button></div>`}).join('')}</div>`}
+      <div class="lrchips">${r.stg!==''&&r.stg!=null?`<span class="lrchip" style="--c:#0b8f5a">${+r.stg+1}단계 ${esc(stN[+r.stg]||'')}</span>`:''}${vas.slice(0,4).map(v=>`<span class="lrchip" style="--c:${lrVc(v.s)}">${esc(LR_PN[v.p]||v.p)} ${esc(v.s)}</span>`).join('')}${low?`<span class="lrchip" style="--c:#e0322b">ROM 80% 미만 ${low}곳</span>`:''}${ex.length?`<span class="lrchip" style="--c:#1f6bff">운동 ${ex.length}개${rp.length?' · RPE '+(rp.reduce((s,e)=>s+(+e.rpe),0)/rp.length).toFixed(1):''}</span>`:''}${(r.media||[]).length?`<span class="lrchip" style="--c:#039be5">사진·영상 ${r.media.length}</span>`:''}${r.rec&&(r.rec.txt||'').trim()?`<span class="lrchip" style="--c:#6a3de8">🎙 ${r.rec.src==='ai'?'Claude 요약':'녹음 요약'}</span>`:''}</div>
+      <div class="note">${esc(sname(r.staff)||'')}${r.rec&&r.rec.sum&&(r.rec.sum.core||[])[0]?' · '+esc(r.rec.sum.core[0].slice(0,90)):r.note?' · '+esc(r.note.slice(0,80)):''}</div></div><button class="sm" data-lred="${esc(rid)}">열기</button></div>`}).join('')}</div>`}
 /* ----- 기록 창 ----- */
 let LR=null;
 function lrOpen(mid,rid,date){const cfg=lrCfg();let r;
@@ -4976,7 +4981,7 @@ function lrRomLive(el,p){const c=el.closest('.lrrc');if(!c)return;const K=c.data
 function lrPrevV(kind,k,side){const p=LR.prev;if(!p)return'';const x=(p[kind]||[]).find(y=>y.k===k);if(!x)return'';const v=x[side];return v===''||v==null?'':v}
 function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.getElementById('lrw');if(!w)return;
   const romMap=Object.fromEntries((r.rom||[]).map(x=>[x.k,x])),mmtMap=Object.fromEntries((r.mmt||[]).map(x=>[x.k,x]));
-  const tabs=[['vas','통증 VAS',(r.vas||[]).length],['rom','관절 ROM',(r.rom||[]).filter(x=>[x.r,x.l].some(v=>v!==''&&v!=null)).length],['mmt','근력 MMT',(r.mmt||[]).filter(x=>x.r||x.l).length],['ex','오늘 운동 · RPE',(r.ex||[]).filter(e=>e.n).length],['load','부하 · 통증 반응',[r.nd,r.srpe].filter(v=>v!==''&&v!=null).length],['media','사진·영상·메모',(r.media||[]).length]];
+  const tabs=[['vas','통증 VAS',(r.vas||[]).length],['rom','관절 ROM',(r.rom||[]).filter(x=>[x.r,x.l].some(v=>v!==''&&v!=null)).length],['mmt','근력 MMT',(r.mmt||[]).filter(x=>x.r||x.l).length],['ex','오늘 운동 · RPE',(r.ex||[]).filter(e=>e.n).length],['load','부하 · 통증 반응',[r.nd,r.srpe].filter(v=>v!==''&&v!=null).length],['media','사진·영상·메모',(r.media||[]).length],...(typeof lsTab==='function'&&featOn('staff','ls')?[['rec','🎙 녹음·요약',r.rec&&(r.rec.txt||'').trim()?1:0]]:[])];
   let body='';
   if(LR.tab==='vas')body=`<div class="lrvas">${typeof lr3dOn==='function'&&lr3dOn()?lr3dHtml():lrBody(r.vas)+'<button type="button" class="sm lr3back" data-lr3d>3D 몸으로</button>'}<div class="grow"><p class="lrhint">몸을 끌어서 돌리고 아픈 곳의 점을 누른 뒤, 0~10 중 회원이 말한 점수를 눌러 주세요. 여러 곳을 골라도 돼요. 앞에서 볼 때 그림의 왼쪽이 회원의 <b>오른쪽(R)</b>이에요.</p>
     ${(r.vas||[]).length?(r.vas||[]).map((v,i)=>{const pv=prev&&(prev.vas||[]).find(x=>x.p===v.p);return `<div class="lrvrow"><div class="lrvn"><b>${esc(LR_PN[v.p]||v.p)}</b>${pv?`<span>직전 ${esc(pv.s)}</span>${lrTr(v.s,pv.s,1)}`:''}</div><div class="lrscale">${[...Array(11)].map((_,n)=>`<button type="button" data-lrvs="${i}|${n}" aria-pressed="${+v.s===n}" style="--c:${lrVc(n)}">${n}</button>`).join('')}</div><button type="button" class="lrx" data-lrvd="${i}" aria-label="빼기">×</button></div>`}).join(''):'<div class="lrempty sm">아직 고른 부위가 없어요.</div>'}</div></div>`;
@@ -5007,17 +5012,18 @@ function lrDraw(){const{r,cfg,prev}=LR,m=S.members[r.mid]||{};const w=document.g
       <div class="lrrpe"><span>RPE</span>${[...Array(11)].map((_,n)=>`<button type="button" data-lrrp="${i}|${n}" aria-pressed="${e.rpe!==''&&e.rpe!=null&&+e.rpe===n}" style="--c:${n>=9?'#e0322b':n>=7?'#f08a24':n>=4?'#1f6bff':'#22a06b'}">${n}</button>`).join('')}</div><div class="lrmv2"><button type="button" data-lrmv="${i}|-1" aria-label="위로" ${i?'':'disabled'}>▲</button><button type="button" data-lrmv="${i}|1" aria-label="아래로" ${i<(r.ex||[]).length-1?'':'disabled'}>▼</button></div><button type="button" class="lrx" data-lred2="${i}" aria-label="빼기">×</button></div>`).join('')||'<div class="lrempty sm">아직 추가한 운동이 없어요.</div>'}</div>
     <button type="button" class="lradd" data-lradd>＋ 운동 직접 추가</button>`}
   if(LR.tab==='load'&&typeof mlLoadTab==='function')body=mlLoadTab(r);
+  if(LR.tab==='rec'&&typeof lsTab==='function')body=lsTab(r);
   if(LR.tab==='media'){body=`<label class="lrlab">레슨 메모<textarea id="lr-note" rows="4" placeholder="오늘 레슨에서 본 것, 다음에 할 것">${esc(r.note||'')}</textarea></label>
-    <div class="lrmed">${(r.media||[]).map((x,i)=>`<div class="lrmi">${x.t==='link'?`<a href="${esc(x.u)}" target="_blank" rel="noopener" class="lrlink"><b>${esc(x.title||lrHost(x.u))}</b><span>${esc(lrHost(x.u))}</span></a>`:`<div class="lrth" data-lrpath="${esc(x.p)}" data-lrt="${esc(x.t)}">${x.t==='video'?'▶ 영상':'사진'} 불러오는 중…</div>`}<button type="button" class="lrx" data-lrmd="${i}" aria-label="빼기">×</button></div>`).join('')}</div>
+    <div class="lrmed">${(r.media||[]).map((x,i)=>`<div class="lrmi">${x.t==='link'?`<a href="${esc(x.u)}" target="_blank" rel="noopener" class="lrlink"><b>${esc(x.title||lrHost(x.u))}</b><span>${esc(lrHost(x.u))}</span></a>`:`<div class="lrth" data-lrpath="${esc(x.p)}" data-lrt="${esc(x.t)}" data-lrn="${esc(x.n||'')}">${x.t==='video'?'▶ 영상':x.t==='audio'?'🎙 녹음':'사진'} 불러오는 중…</div>`}<button type="button" class="lrx" data-lrmd="${i}" aria-label="빼기">×</button></div>`).join('')}</div>
     <div class="lrup"><label class="lrbtn">📷 사진·영상 올리기<input type="file" id="lr-file" accept="image/*,video/*" multiple hidden></label><div class="lrlinkin"><input id="lr-url" placeholder="노션·구글 드라이브·유튜브 공유 링크 붙여넣기"><button type="button" class="sm" id="lr-addurl">링크 추가</button></div></div>
     <p class="note">사진·영상은 무료 저장 공간(1GB)에 올라가요. 긴 영상은 구글 드라이브나 유튜브에 올리고 링크를 붙이는 게 좋아요.</p>`}
   w.innerHTML=`<div class="lrtop"><div><h2>${esc(m.name||'')} 레슨 기록</h2><div class="lrsub"><input type="date" id="lr-date" value="${esc(r.date)}"> <select id="lr-staff">${staffOpts(r.staff)}</select>${LR.r.from&&!LR.rid?`<span class="lrfrom">↺ 직전 기록(${esc((S.lrec[LR.r.from]||{}).date||'')})을 불러왔어요. 바뀐 것만 고치세요.</span>`:''}</div></div>
     <div class="lrtopb">${IS_OWN()?'<button type="button" class="sm" id="lr-cfg">항목 편집</button>':''}${LR.rid&&IS_OWN()?'<button type="button" class="sm dan" id="lr-del">삭제</button>':''}<button type="button" class="sm" data-x>닫기</button><button type="button" id="lr-save" class="lrsave">✔ 저장</button></div></div>
     <div class="lrstgw"><div class="lrstgh"><b>오늘 회원의 학습 단계</b>${prev&&prev.stg!==''&&prev.stg!=null?`<span>직전 ${esc(cfg.stg[+prev.stg]||'')}</span>`:''}</div><div class="lrstgsel">${cfg.stg.map((nm,k)=>`<button type="button" data-lrsg="${k}" aria-pressed="${r.stg!==''&&r.stg!=null&&+r.stg===k}" class="${r.stg!==''&&r.stg!=null&&k<=+r.stg?'on':''}" style="--c:${LR_SC[Math.round(k*(LR_SC.length-1)/Math.max(1,cfg.stg.length-1))]}"><i>${k+1}</i>${esc(nm)}</button>`).join('<span class="lrarr">›</span>')}</div></div>
     <div class="lrtabs">${tabs.map(([k,l,n])=>`<button type="button" data-lrtab="${k}" aria-pressed="${LR.tab===k}">${l}${n?`<i>${n}</i>`:''}</button>`).join('')}</div><div class="lrbody">${body}</div>`;
-  if(LR.tab==='media')lrThumbs();if(LR.tab==='vas'&&typeof lr3dOn==='function'&&lr3dOn())lr3dInit()}
+  if(LR.tab==='media')lrThumbs();if(LR.tab==='rec'&&LR.rid&&LSAI[LR.rid]===undefined){LSAI[LR.rid]=null;lsAiLoad(LR.rid)}if(typeof LSR!=='undefined'&&LSR&&LSR.R===r)lsTick();if(LR.tab==='vas'&&typeof lr3dOn==='function'&&lr3dOn())lr3dInit()}
 const lrHost=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /notion/.test(h)?'노션':/drive|docs\.google/.test(h)?'구글 드라이브':/youtu/.test(h)?'유튜브':h}catch(e){return '링크'}};
-async function lrThumbs(){for(const el of document.querySelectorAll('#lrw [data-lrpath]')){if(el.dataset.done)continue;el.dataset.done=1;try{const u=await window.BM_PHOTO_URL(el.dataset.lrpath);el.innerHTML=el.dataset.lrt==='video'?`<video src="${esc(u)}" controls playsinline preload="metadata"></video>`:`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="레슨 사진"></a>`}catch(e){el.textContent='열 수 없어요'}}}
+async function lrThumbs(){for(const el of document.querySelectorAll('#lrw [data-lrpath]')){if(el.dataset.done)continue;el.dataset.done=1;try{const u=await window.BM_PHOTO_URL(el.dataset.lrpath);el.innerHTML=el.dataset.lrt==='audio'?`<div class="lraud"><b>🎙 ${esc(el.dataset.lrn||'레슨 녹음')}</b><audio src="${esc(u)}" controls preload="none"></audio></div>`:el.dataset.lrt==='video'?`<video src="${esc(u)}" controls playsinline preload="metadata"></video>`:`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="레슨 사진"></a>`}catch(e){el.textContent='열 수 없어요'}}}
 function lrSet(kind,k,side,field,val){const arr=LR.r[kind]=LR.r[kind]||[];let x=arr.find(y=>y.k===k);if(!x){x={k};arr.push(x)}x[side+(field||'')]=val;return x}
 document.addEventListener('click',e=>{const t=e.target;
   const nw=t.closest('[data-lrnew]');if(nw){lrOpen(nw.dataset.lrnew);return}
@@ -5069,9 +5075,9 @@ document.addEventListener('change',async e=>{const t=e.target;if(!LR||t.id!=='lr
   lrDraw()});
 function lrShrink(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
 function lrCollect(){if(!LR)return;const w=document.getElementById('lrw');if(!w)return;
-  const dt=document.getElementById('lr-date'),sf=document.getElementById('lr-staff'),nt=document.getElementById('lr-note');if(dt)LR.r.date=dt.value||today();if(sf)LR.r.staff=sf.value;if(nt)LR.r.note=nt.value;
+  const dt=document.getElementById('lr-date'),sf=document.getElementById('lr-staff'),nt=document.getElementById('lr-note');if(dt)LR.r.date=dt.value||today();if(sf)LR.r.staff=sf.value;if(nt)LR.r.note=nt.value;if(typeof lsCollect==='function')lsCollect();
   w.querySelectorAll('[data-lre]').forEach(i=>{const[ix,f]=i.dataset.lre.split('|');const e2=LR.r.ex[+ix];if(e2)e2[f]=f==='n'?i.value.trim():(i.value===''?'':+i.value)})}
-function lrSave(){lrCollect();const r=LR.r;r.ex=(r.ex||[]).filter(e=>e.n);r.rom=(r.rom||[]).filter(x=>['r','l','rp','lp'].some(s=>x[s]!==''&&x[s]!=null));r.mmt=(r.mmt||[]).filter(x=>x.r||x.l);
+function lrSave(){lrCollect();const r=LR.r;if(typeof lsBeforeSave==='function')lsBeforeSave(r);r.ex=(r.ex||[]).filter(e=>e.n);r.rom=(r.rom||[]).filter(x=>['r','l','rp','lp'].some(s=>x[s]!==''&&x[s]!=null));r.mmt=(r.mmt||[]).filter(x=>x.r||x.l);
   const id=LR.rid||LR.r0id||LR.rid0||uid();delete r.from;r.at=r.at||Date.now();if(typeof mlPredict==='function'){try{r.pred=mlPredict(r)}catch(e){}}r.upd=Date.now();r.by=r.by||meId;put('lrec',id,r);
   const mid=r.mid;LR=null;close();toast('레슨 기록을 저장했어요.');if(typeof openMember==='function'){openMember(mid);setTimeout(()=>{mTab='lrec';drawMember()},30)}}
 function lrCfgEdit(){const c=lrCfg();lrCollect();const keep=LR;
@@ -6831,6 +6837,164 @@ function cmaMount(){const b=document.getElementById('cm-body');if(!b||!IS_OWN())
   const c=w.querySelector('#cma-csv');if(c)c.onclick=()=>{const L=cmList().map(x=>({...x,s:cmScore(x)}));const own=L.find(x=>x.own||/바른몸/.test(x.name||''));const rows=[['센터','종류','주소','종합','인지도','전문성','평판','유튜브','인스타','블로그','자격','거리km','자료채움%']].concat(L.map(x=>[x.name,x.kind,x.addr,x.s.tot,x.s.aw,x.s.ex,x.s.rp??'',x.ytSub||'',x.igF||'',x.blog||'',x.cert||'',own&&x!==own?cmaKm(own,x)??'':'',cmaFill(x)]));
     const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='센터비교_'+today()+'.csv';a.click()}}
 setTimeout(function(){const _r=RENDER.cmap;RENDER.cmap=function(){const r=_r.apply(this,arguments);try{setTimeout(cmaMount,80)}catch(e){}return r};if(document.getElementById("cm-body"))setTimeout(cmaMount,80)},400);
+
+/* ----- v5p 레슨 녹음 → 글 → 요약 → 레슨 기록 연결 (무료: 브라우저 음성 인식 + 규칙 요약 + Claude 정밀 요약 봇) ----- */
+FEAT_L.push(['ls','레슨 녹음 · 요약']);
+let LSR=null;const LSAI={};
+const LS_K=[['core','이번 세션의 핵심','오늘 배움의 핵심 한두 줄'],['s1','[1] 오늘의 상태 요약','현재 느낌·불편·움직임'],['s2','[2] 문제 원인 분석','관찰 사실과 가능한 해석(단정 금지)'],['s3','[3] 오늘 진행한 운동','운동·목적·수치(kg·회·세트)·원리 문단'],['s4','[4] 변화 및 피드백','잘된 점·보완할 점·회원이 한 말'],['s5','[5] 다음 단계 및 과제','집 과제·다음 확인·질문 하나'],['prin','연결 원리 · 내부','BRM2 주원리 1 + 보조, 근거'],['chk','확인 사항 · 내부','확인한 것·못한 것·다음 수업에서 확인']];
+const LS_BRM=[["001","중력","몸과 물건은 왜 아래로 당겨질까요?"],["002","질량과 무게","체중계의 숫자와 운동에서 느끼는 무거움은 같을까요?"],["003","힘의 방향","같은 힘인데 왜 다른 곳으로 움직일까요?"],["004","힘의 합","힘을 쓰는데 왜 움직이지 않을까요?"],["005","가속도","속도가 빠른 것과 속도를 바꾸는 것은 어떻게 다를까요?"],["006","작용과 반작용","발로 바닥을 밀 때 몸은 무엇의 힘을 받을까요?"],["007","마찰","바닥이 달라지면 왜 운동도 달라질까요?"],["008","토크","무게는 같은데 왜 관절의 부담은 달라질까요?"],["009","모멘트팔","팔다리를 접으면 왜 쉬워질 수 있을까요?"],["010","회전 평형","움직이지 않고 버티려면 무엇이 균형을 이뤄야 할까요?"],["011","지지면","발 간격과 손 지지가 왜 균형을 바꿀까요?"],["012","무게중심","몸의 중심은 늘 배꼽에 있을까요?"],["013","중심 이동","발을 옮기기 전에 몸은 무엇을 준비할까요?"],["014","접촉과 지지","손끝을 대는 것과 몸을 기대는 것은 같을까요?"],["015","충격량","같은 움직임을 멈춰도 느낌이 왜 다를까요?"],["016","감속","내려오는 동작에도 힘이 필요할까요?"],["017","관성","움직이기 시작할 때와 멈출 때 왜 힘이 들까요?"],["018","일과 힘","버티기 운동은 움직이지 않는데 왜 힘들까요?"],["019","파워","힘이 센 것과 빨리 힘을 쓰는 것은 같을까요?"],["020","탄성","늘어난 것이 돌아오는 힘은 어디에서 올까요?"],["021","근수축의 세 방식","근육을 쓴다는 것은 늘 짧아진다는 뜻일까요?"],["022","운동단위","뇌의 신호는 어떻게 근육의 힘으로 이어질까요?"],["023","힘의 단계 조절","왜 모든 동작에 최대한 힘을 줄 필요는 없을까요?"],["024","길이와 힘의 관계","같은 근육인데 관절 각도에 따라 느낌이 왜 달라질까요?"],["025","힘과 수축 속도의 관계","같은 무게라도 왜 속도가 중요할까요?"],["026","협력근","운동 이름에 나온 근육만 일할까요?"],["027","길항근","반대쪽 근육은 그냥 쉬기만 해야 할까요?"],["028","공동수축","관절 양쪽 근육이 함께 힘주면 무슨 일이 생길까요?"],["029","근지구력","한 번 할 수 있는 것과 여러 번 할 수 있는 것은 왜 다를까요?"],["030","신경 적응","근육이 커지기 전에도 운동이 나아질 수 있을까요?"],["031","감각 입력과 통합","몸을 잘 움직이려면 무엇을 느껴야 할까요?"],["032","시각","표식을 보면 왜 동작이 달라질 수 있을까요?"],["033","고유감각","팔을 보지 않아도 위치를 느끼는 이유는 무엇일까요?"],["034","전정감각","고개를 움직여도 방향을 유지하는 데 무엇이 필요할까요?"],["035","감각의 조합과 비중","눈·발·귀의 정보 중 하나만 믿으면 될까요?"],["036","예측 조절","움직이기 전에 몸이 준비하는 것은 무엇일까요?"],["037","반응 조절","예상과 달라졌을 때 몸은 어떻게 수정할까요?"],["038","균형 회복 전략","흔들릴 때 발을 옮기면 실패일까요?"],["039","사람·과제·환경","센터에서는 되는데 집에서는 왜 다를까요?"],["040","주의와 이중 과제","이야기하며 걷는 일도 다른 과제일까요?"],["041","이해와 수행","설명을 이해했는데 왜 몸은 바로 안 될까요?"],["042","목표가 있는 반복","반복 횟수만 채우면 익숙해질까요?"],["043","외적 초점","몸의 부위 대신 결과를 떠올리면 도움이 될까요?"],["044","내재적 피드백","동작이 끝난 뒤 내가 느낀 것은 어떤 정보일까요?"],["045","추가 피드백","거울·영상·설명은 무엇을 도와줄까요?"],["046","피드백의 간격","매번 답을 들으면 가장 빨리 배울까요?"],["047","변화가 있는 연습","같은 조건만 반복하면 생활에도 잘 이어질까요?"],["048","파지와 학습","오늘 잘한 동작이 내 것이 됐는지 어떻게 알까요?"],["049","학습의 전이","레슨에서 배운 동작을 생활에서도 쓸 수 있을까요?"],["050","도전 수준과 학습","쉬워야 배울까요, 어려워야 배울까요?"],["051","압력 차와 환기","숨은 왜 저절로 드나들까요?"],["052","유산소운동과 무산소운동","걷기와 전력 달리기는 왜 힘든 방식이 다를까요?"],["053","환기 요구와 운동 강도","힘든 운동에서 숨이 달라지는 이유는 무엇일까요?"],["054","ATP","근육은 무슨 에너지로 움직일까요?"],["055","에너지 공급 경로","짧은 운동과 오래 하는 운동은 무엇이 다를까요?"],["056","미토콘드리아","체력은 근육 크기만의 문제일까요?"],["057","순환과 운반","근육이 움직이는데 왜 심장과 혈관도 중요할까요?"],["058","항상성","몸은 같은 상태를 계속 유지해야 건강한 걸까요?"],["059","피로감과 수행 저하","힘들다는 느낌과 할 수 있는 능력은 같을까요?"],["060","회복","휴식은 운동을 안 하는 빈 시간일까요?"],["061","특이적 적응","운동을 하면 모든 능력이 똑같이 좋아질까요?"],["062","점진적 과부하","언제 운동을 더 어렵게 만들어야 할까요?"],["063","강도와 운동량","운동을 많이 한 것과 세게 한 것은 같을까요?"],["064","휴식 간격","다음 세트를 바로 시작해도 될까요?"],["065","변화의 시간표","한 번 편해진 것과 몸이 적응한 것은 같을까요?"],["066","가역성","쉬었다가 다시 운동할 때 왜 이전과 다를까요?"],["067","근비대와 기능","근육이 커지면 모든 동작도 좋아질까요?"],["068","유산소 적응","오래 움직이는 능력은 어떻게 길러질까요?"],["069","당일 상태와 변동","어제 되던 동작이 오늘 안 되면 퇴보한 걸까요?"],["070","지속과 활동의 누적","긴 운동을 못 하는 날은 아무 의미가 없을까요?"],["071","관절의 구조","모든 관절을 같은 방식으로 움직여도 될까요?"],["072","움직임의 면과 축","앞으로·옆으로·돌리기는 어떻게 구분할까요?"],["073","관절면의 접촉과 움직임","팔이 움직일 때 관절 안에서는 무엇을 봐야 할까요?"],["074","힘줄","근육의 힘은 어떻게 뼈에 전달될까요?"],["075","인대","힘줄과 인대는 같은 것인가요?"],["076","연골과 윤활","관절은 뼈끼리 마른 채 비비는 구조일까요?"],["077","뼈의 재형성","뼈는 다 만들어지면 그대로일까요?"],["078","기계적 신호의 생물학적 변환","몸은 힘을 받았다는 사실을 어떻게 알아챌까요?"],["079","여러 관절의 연결","팔 운동에서 몸통과 다리도 볼 필요가 있을까요?"],["080","가동범위와 조절 범위","멀리 움직일 수 있으면 충분한 걸까요?"],["081","운동량","움직이는 몸을 멈출 때 무엇을 생각해야 할까요?"],["082","운동에너지","속도가 조금 달라져도 왜 다르게 준비해야 할까요?"],["083","중력 위치에너지","같은 무게를 더 높이 올리면 무엇이 달라질까요?"],["084","지레와 기계적 이점","근육은 어떻게 작은 거리에서 팔다리를 움직일까요?"],["085","응력과 하중 분포","같은 힘도 어떻게 전달되는지가 중요할까요?"],["086","변형률","얼마나 늘어났는지만 보면 될까요?"],["087","점탄성과 시간","같은 힘을 주어도 시간이 지나면 반응이 달라질까요?"],["088","정적·동적 균형","멈춰 서는 것과 걷는 균형은 같은가요?"],["089","자유도와 협응","같은 목표에 꼭 같은 자세로 도착해야 할까요?"],["090","기술과 체력의 구성","한 가지를 잘하면 운동 능력 전체가 좋은 걸까요?"],["091","보편성과 개인차","같은 원리를 배워도 왜 방법은 달라질까요?"],["092","절대강도와 상대강도","같은 5kg이면 모두에게 같은 운동일까요?"],["093","관찰과 인과 해석","기울어졌다는 사실만으로 원인을 알 수 있을까요?"],["094","조건을 통제한 비교","어떤 방법이 도움이 됐는지 어떻게 살필까요?"],["095","통증과 기능","덜 아프면 모든 문제가 해결된 걸까요?"],["096","측정과 변동","숫자가 조금 좋아지면 확실히 발전한 걸까요?"],["097","외부부하와 내부 반응","운동을 똑같이 했는데 몸의 반응은 왜 다를까요?"],["098","용량과 반응","더 많이 하면 더 많이 좋아질까요?"],["099","일반 원칙과 개인 적용","연구에서 좋다는데 나에게도 그대로 맞을까요?"],["100","관찰·시도·확인·수정","운동의 정답을 한 번 정하면 끝일까요?"]];
+const LS_PR=[['009',/(몸 ?가까이|붙여서|팔꿈치를? ?(굽|구부)|짧게 ?잡|멀리 ?들)/],['011',/(발 ?간격|보폭|넓게 ?서|좁게 ?서|한 ?발|손 ?짚)/],['013',/(체중을? ?(옮|실)|무게를? ?(옮|실)|중심 ?이동|뒤꿈치로)/],['012',/무게 ?중심/],['006',/(바닥을? ?(밀|눌러|누르)|지면을? ?밀)/],['016',/(천천히 ?내려|내려올 ?때|버티면서 ?내려)/],['018',/(버티|버텨|유지하|등척)/],['025',/(빠르게|속도|템포|슬로우)/],['028',/(같이 ?힘|동시에 ?힘|복압|배에 ?힘)/],['033',/(눈 ?감|느껴 ?보|감각)/],['032',/(거울|표시를? ?보)/],['045',/(영상을? ?보|거울을? ?보|찍은 ?영상)/],['062',/(무게를? ?(올|늘)|더 ?무겁|단계를? ?올)/],['064',/(쉬었다|쉬고 ?하|휴식)/],['080',/(가동 ?범위|끝까지|범위)/],['041',/(머리로는|이해는 ?되는데|알겠는데)/],['069',/(오늘 ?컨디션|컨디션)/],['060',/(회복|푹 ?쉬)/],['095',/(덜 ?아프|안 ?아프)/]];
+const LS_RE={why:/(왜|때문|원인|이유|약해|굳어|굳은|짧아|긴장|틀어|쏠려|무너)/,
+ ex:/([0-9]+ ?(kg|키로|킬로|회|번|개|세트|초)|스쿼트|런지|브릿지|플랭크|데드|프레스|로우|컬|레이즈|푸시업|푸쉬업|스트레칭|크런치|힙힌지|스텝|점프|워킹|걷기|매달리기|덤벨|바벨|케틀벨|밴드|리포머|캐딜락|체어|바렐)/,
+ fb:/(좋아|편해|가벼|나아|어려|어렵|힘들|잘 ?되|잘했|잘하|안 ?돼|안 ?되|느낌|느껴|시원|자극|덜 뻐근)/,
+ body:/(아프|아파|아픈|통증|저리|저림|뻐근|결리|결려|당기|당겨|붓|부었|시리|쑤시|찌릿|불편|편해|좋아졌|나아졌|가벼워|덜 아|안 아|뭉쳤|뭉친|VAS|브이에이에스)/,
+ dec:/(하기로|하자|할게요|할께요|하겠습니다|하겠어요|정했|결정|으로 가요|로 가요|바꿔|바꾸|늘려|줄여|늘리|줄이|다음부터|이제부터|주 ?[1-7] ?회|[0-9]+ ?회권|예약|등록|빼고|빼요|추가해)/,
+ tm:/(숙제|집에서|틈틈이|해 ?오세요|해 ?보세요|하세요|해 ?주세요|드세요|챙기세요|피하세요|하지 마세요|조심하세요|[0-9]+ ?(번|회|세트|분|초)씩)/,
+ tt:/(제가 |저희가|알아볼게|알아봐 ?드|보내드|보내 드|찾아볼|찾아 ?드|준비해|준비할|확인해 ?볼|확인해 ?드|연락드|연락 드|공유해|정리해 ?드)/,
+ next:/(다음 ?(시간|레슨|수업|번|주)|다음에|다음엔|담에)/};
+const LS_STOP=new Set('그리고 그래서 그러면 그러니까 근데 그런데 이제 지금 조금 좀 약간 진짜 정말 너무 이렇게 저렇게 그렇게 이거 저거 그거 여기 거기 저기 우리 제가 저는 네 예 아 음 어 그냥 막 뭐 이런 저런 그런 했어요 해요 있어요 없어요 같아요 거예요 하는 하고 해서 되는 돼요 됐어요 있는 없는 하면 회원님 선생님'.split(' '));
+const LS_FILL=/^(네+|예|아+|음+|어+|그렇죠|맞아요|좋아요|오케이|자|그쵸|감사합니다)[.?!\s]*$/;
+const LS_PART=[[/허리/,'lb'],[/목(?!표|적|요일|소리)/,'neck'],[/골반|엉덩이/,'pel'],[/등|날개뼈|견갑/,'ub'],[/가슴/,'chest'],[/머리|두통/,'head'],[/어깨/,'sh'],[/팔꿈치/,'el'],[/손목/,'wr'],[/고관절/,'hip'],[/허벅지/,'th'],[/무릎/,'kn'],[/종아리/,'ca'],[/발목/,'an'],[/발바닥|발(?!목|가락)/,'ft']];
+const LS_NUM={영:0,빵:0,하나:1,한:1,둘:2,두:2,셋:3,세:3,넷:4,네:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9,열:10};
+const lsFmt=s=>{s=Math.max(0,Math.floor(s));return pad(Math.floor(s/60))+':'+pad(s%60)};
+function lsSents(t){const out=[];let st='';String(t||'').split('\n').forEach(line=>{const m=line.match(/^\s*\[(\d{1,3}:\d{2})\]\s*/);if(m){st=m[1];line=line.slice(m[0].length)}
+  line.split(/(?<=[.?!。])\s+/).map(s=>s.trim()).filter(Boolean).forEach(s=>out.push({s,st}))});return out}
+function lsNum(x){if(x==null)return null;if(/^\d+$/.test(x))return +x;return LS_NUM[x]??null}
+function lsFacts(t){/* 말에서 VAS·RPE·운동 찾기 */const vas=[],ex=[];let srpe=null;const fav=lrCfg().fav||[];
+  lsSents(t).forEach(({s,st})=>{
+    LS_PART.forEach(([re,k])=>{const m=s.match(re);if(!m)return;const after=s.slice(m.index,m.index+28);
+      const n=after.match(/(\d{1,2}|열|아홉|여덟|일곱|여섯|다섯|넷|셋|둘|하나|영)\s*(점|정도|쯤|이요|이에요|예요)/);if(!n)return;const v=lsNum(n[1]);if(v==null||v>10)return;
+      const side=/오른|우측/.test(s.slice(Math.max(0,m.index-8),m.index+2))?'R':/왼|좌측/.test(s.slice(Math.max(0,m.index-8),m.index+2))?'L':'';
+      const sided=['sh','el','wr','hip','th','kn','ca','an','ft'].includes(k);const ps=sided?(side?[k+side]:[k+'R',k+'L']):[k];
+      ps.forEach(p=>{if(LR_PN[p]&&!vas.some(x=>x.p===p&&x.s===v))vas.push({p,s:v,why:s,st,amb:sided&&!side})})});
+    const r=s.match(/(RPE|알피이|힘든 ?정도|힘들기|강도)[^0-9]{0,8}(\d{1,2})/)||s.match(/(\d{1,2})\s*(점)?\s*(정도|쯤)?\s*힘들/);
+    if(r){const v=+(r[2]&&/\d/.test(r[2])?r[2]:r[1]);if(v>=0&&v<=10)srpe={v,why:s,st}}
+    fav.forEach(f=>{const nf=f.replace(/\s+/g,'');if(nf.length>1&&s.replace(/\s+/g,'').includes(nf)&&!ex.some(e=>e.n===f))ex.push({n:f,why:s,st})})});
+  return{vas,srpe,ex}}
+function lsRule(t){const ss=lsSents(t).filter(x=>x.s.length>=6&&!LS_FILL.test(x.s));const sum=Object.fromEntries(LS_K.map(k=>[k[0],[]]));if(!ss.length)return sum;
+  const tok=s=>s.replace(/[^가-힣a-zA-Z0-9\s]/g,' ').split(/\s+/).map(w=>w.replace(/(은|는|이|가|을|를|에|에서|으로|로|도|만|요|의|랑|하고|까지|부터)$/,'')).filter(w=>w.length>1&&!LS_STOP.has(w));
+  const tf={};ss.forEach(x=>tok(x.s).forEach(w=>tf[w]=(tf[w]||0)+1));const tag=x=>x.st?` (${x.st})`:'';
+  const fav=(lrCfg().fav||[]).map(f=>f.replace(/\s+/g,'')).filter(f=>f.length>1);const isEx=s=>LS_RE.ex.test(s)||fav.some(f=>s.replace(/\s+/g,'').includes(f));
+  const pr={};
+  ss.forEach((x,i)=>{let sc=tok(x.s).reduce((a,w)=>a+Math.min(tf[w],5),0)/Math.sqrt(Math.max(4,tok(x.s).length));const S0=x.s+tag(x);
+    if(LS_RE.body.test(x.s)){sum.s1.push(S0);sc+=1.2}if(LS_RE.why.test(x.s)){sum.s2.push(S0);sc+=1}const nm=fav.some(f=>x.s.replace(/\s+/g,'').includes(f))||/(스쿼트|런지|브릿지|플랭크|데드|프레스|로우|컬|레이즈|덤벨|바벨|케틀벨|밴드|리포머)/.test(x.s);if(isEx(x.s)&&!LS_RE.tm.test(x.s)&&!(LS_RE.dec.test(x.s)&&!nm)){sum.s3.push(S0);sc+=1}if(LS_RE.fb.test(x.s)){sum.s4.push(S0);sc+=.8}
+    if(LS_RE.tm.test(x.s)||LS_RE.next.test(x.s)||(LS_RE.dec.test(x.s)&&!/오늘/.test(x.s))){sum.s5.push(S0);sc+=1.5}if(LS_RE.tt.test(x.s))sum.chk.push('선생님 할 일: '+S0);
+    LS_PR.forEach(([id,re])=>{if(re.test(x.s))(pr[id]=pr[id]||[]).push(x)});if(/\d/.test(x.s))sc+=.5;x.sc=sc;x.i=i});
+  const nCore=Math.min(4,Math.max(1,Math.round(ss.length/10)));
+  sum.core=[...ss].sort((a,b)=>b.sc-a.sc).slice(0,nCore).sort((a,b)=>a.i-b.i).map(x=>x.s+tag(x));
+  const top=Object.entries(pr).sort((a,b)=>b[1].length-a[1].length).slice(0,2);
+  top.forEach(([id,xs],k)=>{const b=LS_BRM.find(z=>z[0]===id);if(b)sum.prin.push(`${k?'보조':'주원리'} BRM2-${id} ${b[1]} — 후보, 담당자 확인 필요. 근거: "${xs[0].s}"${tag(xs[0])}`)});
+  if(top.length){const b=LS_BRM.find(z=>z[0]===top[0][0]);if(b)sum.s5.push('다음 레슨 질문: '+b[2])}
+  if(!sum.s3.some(x=>/\d/.test(x)))sum.chk.push('아직 확인하지 못한 것: 운동 수치(중량·횟수·세트)가 녹음에 없어요.');
+  if(!sum.s1.length)sum.chk.push('아직 확인하지 못한 것: 오늘의 통증·불편 정도');
+  LS_K.forEach(([k])=>{sum[k]=[...new Set(sum[k])].slice(0,k==='core'?4:6)});return sum}
+function lsCustomer(r){const rec=r.rec||{},s=rec.sum||{},m=S.members[r.mid]||{};const L=k=>(s[k]||[]).map(x=>'- '+x.replace(/\s*\(\d{1,3}:\d{2}\)\s*$/,'')).join('\n');
+  const parts=[`${m.name||''}님의 레슨일지${rec.title?' | '+rec.title:''}`,`${r.date||''} · 담당 ${sname(r.staff)||''}`];
+  if((s.core||[]).length)parts.push('■ 이번 세션의 핵심\n'+L('core'));
+  LS_K.slice(1,6).forEach(([k,l])=>parts.push(l+'\n'+((s[k]||[]).length?L(k):'- 미확인')));
+  if(rec.src==='ai'&&(s.prin||[]).length)parts.push('오늘의 원리\n'+(s.prin||[]).filter(x=>!/후보/.test(x)).map(x=>'- '+x.split(' — ')[0].replace(/^(주원리|보조)\s*/,'')).join('\n'));
+  parts.push('본 레슨일지는 운동 지도 및 건강 관리 목적으로 작성되었으며, 의료적 판단이나 치료를 대체하지 않습니다.');return parts.filter(Boolean).join('\n\n')}
+/* --- 녹음 --- */
+function lsStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
+  if(!LR)return;lrCollect();const rec=LR.r.rec=LR.r.rec||{txt:'',sec:0};const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;
+  LSR={on:true,rec:r,R:LR.r,t0:Date.now(),base:rec.sec||0,last:0,live:'',media:null,chunks:[]};
+  const stamp=()=>{const s=LSR.base+(Date.now()-LSR.t0)/1000;if(Date.now()-LSR.last>45000){LSR.last=Date.now();return (rec.txt?'\n':'')+'['+lsFmt(s)+'] '}return ' '};
+  r.onresult=e=>{let fin='',itm='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=s.trim()+'. ';else itm+=s}
+    if(fin.trim()){rec.txt=(rec.txt||'').replace(/\s+$/,'')+stamp()+fin.trim();const ta=document.getElementById('ls-txt');if(ta&&LR&&LR.r===LSR.R){ta.value=rec.txt;ta.scrollTop=ta.scrollHeight}lsDraft()}
+    LSR.live=itm;const lv=document.getElementById('ls-live');if(lv)lv.textContent=itm};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('마이크 사용을 허용해 주세요.');lsStop()}};
+  r.onend=()=>{if(LSR&&LSR.on&&LSR.rec===r){try{r.start()}catch(x){}}};
+  try{r.start()}catch(x){toast('녹음을 시작하지 못했어요.');LSR=null;return}
+  if(localStorage.getItem('bm-lsaudio')==='1'&&navigator.mediaDevices&&window.MediaRecorder&&window.SB){navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(!LSR||!LSR.on){st.getTracks().forEach(t=>t.stop());return}
+    const mr=new MediaRecorder(st,{audioBitsPerSecond:24000});LSR.media=mr;LSR.stream=st;mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)LSR&&LSR.chunks.push(ev.data)};mr.start(10000)}).catch(()=>{})}
+  LSR.timer=setInterval(lsTick,500);lsDrawSafe()}
+function lsTick(){if(!LSR)return;if(!LR||LR.r!==LSR.R){lsStop(true);return}const s=LSR.base+(Date.now()-LSR.t0)/1000;document.querySelectorAll('.lsclock').forEach(el=>el.textContent=lsFmt(s));
+  if(!document.querySelector('#lrw .lsrpill')){const tb=document.querySelector('#lrw .lrtopb');if(tb)tb.insertAdjacentHTML('afterbegin',`<button type="button" class="lsrpill" data-lrtab="rec">● 녹음 중 <b class="lsclock">${lsFmt(s)}</b></button>`)}}
+function lsStop(gone,quiet){if(!LSR)return;const L=LSR;LSR=null;L.on=false;clearInterval(L.timer);try{L.rec.stop()}catch(x){}
+  const rec=L.R.rec=L.R.rec||{txt:''};rec.sec=Math.round(L.base+(Date.now()-L.t0)/1000);if(L.live&&L.live.trim())rec.txt=(rec.txt||'').replace(/\s+$/,'')+' '+L.live.trim()+'.';
+  if(L.media){const mr=L.media;const rid=(LR&&LR.r===L.R)?(LR.rid||(LR.rid0=LR.rid0||uid())):(L.R._rid=L.R._rid||uid());
+    mr.onstop=async()=>{try{L.stream.getTracks().forEach(t=>t.stop())}catch(x){}const blob=new Blob(L.chunks,{type:'audio/webm'});if(blob.size<2000)return;
+      const path=`lrec/${L.R.mid}/${rid}/rec_${Date.now()}.webm`,item={t:'audio',p:path,n:'레슨 녹음 '+lsFmt(rec.sec),at:Date.now()};
+      try{const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'audio/webm',upsert:false});if(error)throw error;
+        if(LR&&LR.r===L.R){(L.R.media=L.R.media||[]).push(item);lsDrawSafe()}else if(S.lrec[rid]){const x=S.lrec[rid];put('lrec',rid,{...x,media:[...(x.media||[]),item]})}else{(L.R.media=L.R.media||[]).push(item)}
+        toast('녹음 파일을 올렸어요.')}catch(x){toast('녹음 파일을 못 올렸어요: '+(x.message||x))}};
+    try{mr.stop()}catch(x){}}
+  lsDraft();if(gone){if((rec.txt||'').trim())toast('레슨 기록 창이 닫혀 녹음을 멈췄어요. 받아 적은 글은 다시 열면 불러올 수 있어요.');return}
+  if((rec.txt||'').trim()&&(!lsHasSum(rec)||(!rec.edited&&rec.src!=='ai'))){rec.sum=lsRule(rec.txt);rec.src='rule'}if(!quiet)lsDrawSafe()}
+const lsHasSum=rec=>!!(rec&&rec.sum&&LS_K.some(([k])=>(rec.sum[k]||[]).length));
+function lsDraftKey(r){return 'bm-lsdraft-'+r.mid+'-'+(r.date||today())}
+function lsDraft(){try{const R=(LSR&&LSR.R)||(LR&&LR.r);if(R&&R.rec&&R.rec.txt)localStorage.setItem(lsDraftKey(R),JSON.stringify({txt:R.rec.txt,sec:R.rec.sec||0,at:Date.now()}))}catch(x){}}
+function lsDrawSafe(){if(LR&&LR.tab==='rec'){const ta=document.getElementById('ls-txt');const y=ta?ta.scrollTop:0;lrDraw();const t2=document.getElementById('ls-txt');if(t2)t2.scrollTop=LSR?t2.scrollHeight:y}else if(LR)lrDraw()}
+/* --- 화면 --- */
+function lsTab(r){const rec=r.rec||{},on=!!(LSR&&LSR.R===r),SR=window.SpeechRecognition||window.webkitSpeechRecognition,sum=rec.sum||{};
+  let dr=null;try{if(!(rec.txt||'').trim())dr=JSON.parse(localStorage.getItem(lsDraftKey(r))||'null')}catch(x){}
+  const f=(rec.txt||'').trim()?lsFacts(rec.txt):{vas:[],ex:[],srpe:null};const ai=LR.rid&&LSAI[LR.rid];
+  const has=new Set((r.vas||[]).map(v=>v.p+'|'+v.s)),hasEx=new Set((r.ex||[]).map(e=>e.n));
+  const sug=[...f.vas.filter(v=>!has.has(v.p+'|'+v.s)).map(v=>`<button type="button" class="lssug" data-lsv="${esc(v.p)}|${v.s}" title="${esc(v.why)}"><b>통증 VAS</b> ${esc(LR_PN[v.p])} ${v.s}${v.amb?' <i>좌우?</i>':''}${v.st?` <em>${esc(v.st)}</em>`:''}</button>`),
+    ...(f.srpe&&+r.srpe!==f.srpe.v?[`<button type="button" class="lssug" data-lsr="${f.srpe.v}" title="${esc(f.srpe.why)}"><b>수업 전체 RPE</b> ${f.srpe.v}${f.srpe.st?` <em>${esc(f.srpe.st)}</em>`:''}</button>`]:[]),
+    ...f.ex.filter(e=>!hasEx.has(e.n)).map(e=>`<button type="button" class="lssug" data-lse="${esc(e.n)}" title="${esc(e.why)}"><b>오늘 운동</b> ${esc(e.n)}${e.st?` <em>${esc(e.st)}</em>`:''}</button>`)];
+  const aiBox=!LR.rid?'':ai&&ai.sum?`<div class="lsai ok"><div class="lsaih"><b>🤖 Claude 정밀 요약</b><span>${esc(new Date(ai.at||Date.now()).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} 정리${ai.stale?' · 그 뒤로 글이 바뀌었어요':''}</span>${rec.src==='ai'&&!ai.stale?'<i class="lsuse">지금 쓰는 요약</i>':'<button type="button" class="sm pri" data-lsuseai>이 요약으로 바꾸기</button>'}</div>
+      ${ai.title?`<div class="lsair"><b>제목</b> ${esc(ai.title)}</div>`:''}${LS_K.map(([k,l])=>(ai.sum[k]||[]).length?`<div class="lsair"><b>${l}</b><ul>${ai.sum[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'').join('')}${ai.note?`<p class="note">${esc(ai.note)}</p>`:''}</div>`
+    :rec.ai==='wait'?`<div class="lsai"><b>🤖 Claude 정밀 요약 기다리는 중</b><span>저장된 글을 Claude가 1시간 안에 노션 레슨일지 지침 그대로 다시 써서 여기에 붙여요. 추가 비용 없어요.</span></div>`:'';
+  return `<div class="lsw">
+  ${SR?'':'<div class="crwarn">이 브라우저는 음성 인식을 지원하지 않아요. 크롬(PC·안드로이드)에서 열어 주세요. 다른 녹음 앱에서 만든 글을 아래에 붙여넣어도 돼요.</div>'}
+  ${dr&&dr.txt?`<div class="lsdraft">저장 안 하고 닫은 녹음 글이 있어요 (${esc(lsFmt(dr.sec||0))}, ${dr.txt.length.toLocaleString()}자). <button type="button" class="sm pri" data-lsdr>불러오기</button> <button type="button" class="sm" data-lsdrx>버리기</button></div>`:''}
+  <div class="crbar"><button type="button" class="crgo${on?' on':''}" data-lsgo ${SR?'':'disabled'}><i></i><span>${on?'녹음 멈추기':(rec.txt?'이어서 녹음':'녹음 시작')}</span></button><div class="crtime lsclock">${lsFmt(rec.sec||0)}</div>
+    <div class="crmeta">말이 글자로 바뀌고, 멈추면 바로 요약돼요. 녹음하면서 다른 탭(VAS·운동)을 눌러도 계속 받아 적어요.<label class="lsopt"><input type="checkbox" data-lsaud ${localStorage.getItem('bm-lsaudio')==='1'?'checked':''}> 녹음 파일도 저장 (다시 듣기용, 1시간 약 11MB)</label></div></div>
+  <label class="crlab">받아 적은 글 <em>[분:초]는 녹음 시작부터 지난 시간 · 직접 고쳐도 돼요 · 통화 녹음 앱 글을 붙여넣어도 돼요</em><textarea id="ls-txt" rows="7" placeholder="녹음을 시작하면 여기에 글자가 채워져요.">${esc(rec.txt||'')}</textarea></label><div class="crlive" id="ls-live"></div>
+  ${sug.length?`<div class="lssugw"><div class="lrbh"><b>말에서 찾은 기록 → 누르면 바로 넣어요</b><span>숫자를 말한 곳만 찾아요. 마우스를 올리면 근거 문장이 보여요.</span></div><div class="lssugl">${sug.join('')}<button type="button" class="sm" data-lsall>모두 넣기</button></div></div>`:''}
+  <div class="crsum"><div class="crsh"><b>레슨일지 요약 ${rec.src==='ai'?'<i class="lsuse">Claude 정리</i>':rec.src==='rule'?'<i class="lsuse g">바로 요약</i>':''}</b><span><button type="button" class="sm" data-lsrule>↻ 지금 글로 다시 요약</button> <button type="button" class="sm" data-lsnote>레슨 메모에 넣기</button> <button type="button" class="sm pri" data-lscopy>📋 회원용 일지 복사</button></span></div>
+    <label class="lstitle"><span>제목 한 줄 <em>오늘 배움의 의미 (예: 발바닥으로 바닥을 미는 감각 익히기)</em></span><input data-lstitle value="${esc(rec.title||'')}" placeholder="Claude 정밀 요약이 오면 자동으로 채워져요"></label>
+    <div class="lsgrid">${LS_K.map(([k,l,h])=>`<label><span>${l}<em>${h}</em></span><textarea data-lsk="${k}" rows="${['s3','s5'].includes(k)?5:k==='core'?3:4}" placeholder="한 줄에 하나씩">${esc((sum[k]||[]).join('\n'))}</textarea></label>`).join('')}</div>
+    <p class="note">형식은 노션 AI 레슨일지 지침(기록 담당 직원용 통합 지시문 · 보편성 원리 하나 깨우치기 · 100원리 색인)과 같아요. 바로 요약은 브라우저 안에서 문장 속 단어로 고르는 무료 방식이라 문장을 그대로 옮겨요. 괄호 안 (분:초)가 근거 위치예요. 저장하면 Claude가 같은 지침으로 다시 쓴 정밀 일지가 1시간 안에 아래에 붙어요. '내부' 칸은 회원용 복사에 들어가지 않아요.</p>
+    <label class="lsopt"><input type="checkbox" data-lsai ${rec.noai?'':'checked'}> 저장하면 Claude 정밀 요약 받기</label></div>
+  ${aiBox}</div>`}
+function lsCollect(){if(!LR)return;const ta=document.getElementById('ls-txt');if(!ta)return;const rec=LR.r.rec=LR.r.rec||{};rec.txt=ta.value;
+  const sum={};let any=false;document.querySelectorAll('#lrw [data-lsk]').forEach(el=>{sum[el.dataset.lsk]=el.value.split('\n').map(s=>s.trim()).filter(Boolean);if(sum[el.dataset.lsk].length)any=true});
+  if(any||lsHasSum(rec))rec.sum=sum;const ti=document.querySelector('#lrw [data-lstitle]');if(ti)rec.title=ti.value.trim();const c=document.querySelector('#lrw [data-lsai]');if(c)rec.noai=!c.checked}
+function lsBeforeSave(r){if(LSR&&LSR.R===r)lsStop(false,true);const rec=r.rec;if(!rec)return;if(!(rec.txt||'').trim()&&!lsHasSum(rec)){delete r.rec;return}
+  const h0=lsHash(rec.txt||'');if((rec.txt||'').trim()&&(!lsHasSum(rec)||(h0!==rec.h&&!rec.edited&&rec.src!=='ai'))){rec.sum=lsRule(rec.txt);rec.src='rule'}
+  const h=lsHash(rec.txt||'');if(h!==rec.h){rec.h=h;rec.at=Date.now();if(!rec.noai&&(rec.txt||'').trim().length>=40)rec.ai='wait'}
+  if(rec.noai&&rec.ai==='wait')delete rec.ai;try{localStorage.removeItem(lsDraftKey(r))}catch(x){}}
+function lsHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h.toString(36)}
+async function lsAiLoad(rid){if(!rid||typeof SB==='undefined'||!window.SB)return;try{const{data}=await SB.from('docs').select('data').eq('col','botlog').eq('id','lsum_'+rid).maybeSingle();
+  const d=data&&data.data;const r=S.lrec[rid];if(d){d.stale=!!(r&&r.rec&&d.h&&r.rec.h&&d.h!==r.rec.h);LSAI[rid]=d}else LSAI[rid]=null;
+  if(d&&r&&r.rec&&r.rec.ai==='wait'&&!d.stale)put('lrec',rid,{...r,rec:{...r.rec,ai:'done'}});
+  if(LR&&LR.rid===rid&&LR.tab==='rec'&&d)lsDrawSafe()}catch(x){}}
+function lsApplyV(p,s){const a=LR.r.vas=LR.r.vas||[];const x=a.find(v=>v.p===p);if(x)x.s=s;else a.push({p,s})}
+function lsApplyE(n){const a=LR.r.ex=LR.r.ex||[];if(!a.some(e=>e.n===n))a.push({n,done:true})}
+document.addEventListener('click',e=>{const t=e.target;if(!LR||!t.closest||!t.closest('#lrw'))return;
+  if(t.closest('[data-lsgo]')){lsCollect();if(LSR&&LSR.R===LR.r)lsStop();else lsStart();return}
+  if(t.closest('[data-lsrule]')){lsCollect();const rec=LR.r.rec||{};if(!(rec.txt||'').trim())return toast('받아 적은 글이 없어요.');rec.sum=lsRule(rec.txt);rec.src='rule';rec.edited=false;lsDrawSafe();toast('지금 글로 다시 요약했어요.');return}
+  if(t.closest('[data-lsnote]')){lsCollect();const s=(LR.r.rec||{}).sum||{};const txt=LS_K.filter(([k])=>(s[k]||[]).length).map(([k,l])=>`■ ${l}\n`+s[k].map(x=>'- '+x).join('\n')).join('\n');if(!txt)return toast('요약이 비어 있어요.');
+    LR.r.note=((LR.r.note||'').replace(/\n*■ 핵심 요약[\s\S]*$/,'')+(LR.r.note?'\n\n':'')+txt).trim();toast('레슨 메모(사진·영상·메모 탭)에 넣었어요.');return}
+  if(t.closest('[data-lscopy]')){lsCollect();const tx=lsCustomer(LR.r);if(typeof copy==='function')copy(tx,'회원용 일지를 복사했어요. 카톡·문자에 붙여넣으면 돼요.');else navigator.clipboard.writeText(tx);return}
+  if(t.closest('[data-lsuseai]')){lsCollect();const ai=LSAI[LR.rid];if(!ai)return;const rec=LR.r.rec=LR.r.rec||{};rec.sum=JSON.parse(JSON.stringify(ai.sum));if(ai.title)rec.title=ai.title;rec.src='ai';rec.edited=false;rec.ai='done';lsDrawSafe();toast('Claude 요약으로 바꿨어요. 저장을 눌러 주세요.');return}
+  const v=t.closest('[data-lsv]');if(v){lsCollect();const[p,s]=v.dataset.lsv.split('|');lsApplyV(p,+s);toast(`${LR_PN[p]} 통증 ${s}을(를) 넣었어요.`);lsDrawSafe();return}
+  const rp=t.closest('[data-lsr]');if(rp){lsCollect();LR.r.srpe=+rp.dataset.lsr;toast('수업 전체 RPE를 넣었어요.');lsDrawSafe();return}
+  const ex=t.closest('[data-lse]');if(ex){lsCollect();lsApplyE(ex.dataset.lse);toast('오늘 운동에 넣었어요.');lsDrawSafe();return}
+  if(t.closest('[data-lsall]')){lsCollect();const f=lsFacts((LR.r.rec||{}).txt||'');f.vas.filter(x=>!x.amb).forEach(x=>lsApplyV(x.p,x.s));if(f.srpe)LR.r.srpe=f.srpe.v;f.ex.forEach(x=>lsApplyE(x.n));toast('찾은 기록을 넣었어요. 좌우가 불분명한 통증은 직접 골라 주세요.');lsDrawSafe();return}
+  if(t.closest('[data-lsdr]')){try{const d=JSON.parse(localStorage.getItem(lsDraftKey(LR.r))||'null');if(d){LR.r.rec={...(LR.r.rec||{}),txt:d.txt,sec:d.sec||0};LR.r.rec.sum=lsRule(d.txt);LR.r.rec.src='rule'}}catch(x){}lsDrawSafe();return}
+  if(t.closest('[data-lsdrx]')){if(!confirm('저장 안 한 녹음 글을 버릴까요?'))return;try{localStorage.removeItem(lsDraftKey(LR.r))}catch(x){}lsDrawSafe();return}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-lsaud]')){localStorage.setItem('bm-lsaudio',t.checked?'1':'0');if(t.checked&&LSR)toast('다음 녹음부터 파일도 저장돼요.')}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ls-txt'&&LR){(LR.r.rec=LR.r.rec||{}).txt=t.value;lsDraft()}if(t.matches&&t.matches('[data-lsk]')&&LR){(LR.r.rec=LR.r.rec||{}).edited=true}});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.lsw .crbar{margin-bottom:10px}.lsw .crmeta{line-height:1.5}.lsopt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4a5568;margin-top:4px;font-weight:500}.lsopt input{width:auto;margin:0}
+.crlab em,.lsgrid em{font-style:normal;font-weight:400;color:#8a94a6;font-size:12px;margin-left:6px}
+.lsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-top:8px}.lstitle{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;margin-top:8px}.lstitle em{font-style:normal;font-weight:400;color:#8a94a6;font-size:12px;margin-left:6px}.lsgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}.lsgrid textarea{font-size:13px;line-height:1.5}
+.lssugw{border:1px solid #d6e4ff;background:#f5f9ff;border-radius:10px;padding:10px 12px;margin:10px 0}.lssugl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lssug{border:1px solid #b9cdf7;background:#fff;border-radius:18px;padding:5px 11px;font-size:13px;cursor:pointer}.lssug:hover{background:#e8f0ff}.lssug b{color:#1f6bff;margin-right:4px;font-size:11.5px}.lssug em{font-style:normal;color:#8a94a6;font-size:11px}.lssug i{font-style:normal;color:#e0322b;font-size:11px}
+.lsuse{font-style:normal;font-size:11px;font-weight:700;color:#6a3de8;background:#f0ebff;border-radius:10px;padding:2px 8px;margin-left:6px}.lsuse.g{color:#0b8f5a;background:#e6f6ee}
+.lsai{border:1px dashed #c9b8f5;background:#faf8ff;border-radius:10px;padding:10px 12px;margin-top:12px;display:flex;flex-direction:column;gap:4px;font-size:13px}.lsai.ok{border-style:solid}.lsai span{color:#6b7280;font-size:12.5px}
+.lsaih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lsaih span{flex:1}.lsair{margin-top:6px}.lsair b{font-size:12.5px;color:#6a3de8}.lsair ul{margin:2px 0 0 18px;padding:0}.lsair li{margin:2px 0;line-height:1.5}
+.lsdraft{background:#fff7e6;border:1px solid #f5d38a;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.lsrpill{background:#ffe9e8;color:#d12a22;border:1px solid #f5b5b1;border-radius:16px;padding:5px 12px;font-weight:700;font-size:12.5px;animation:lspulse 1.4s infinite}.lsrpill b{font-variant-numeric:tabular-nums}
+@keyframes lspulse{50%{opacity:.55}}
+.lraud audio{width:100%;max-width:320px}
+</style>`);
+GLA.push(['STT','Speech To Text','음성을 글자로 바꾸기','말소리를 듣고 글자로 받아 적는 기술. 바른몸 CRM은 크롬에 들어 있는 무료 음성 인식을 써요.']);
+
+
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
