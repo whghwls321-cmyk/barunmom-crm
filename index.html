@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797581506"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797581543"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -503,7 +503,7 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .khfil select{width:auto;min-width:150px}
 .gdask{display:flex;gap:8px;margin:8px 0}.gdask input{flex:1;font-size:15px}.gdres{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.gdr{border:1px solid var(--line);border-left:4px solid #0a4dff;border-radius:10px;padding:10px;background:var(--bg2)}.gdr ul{margin:6px 0 6px 18px;padding:0;font-size:13.5px;line-height:1.55}.gdr button{font-size:13px}
 .gdprog{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-size:13px}.gdprog .tutxp{flex:1;margin:0}
-.gdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.gdc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-size:22px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}.gdc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,40,90,.08);border-color:#0a4dff}.gdc b{font-size:14px}.gdc small{font-size:12px;color:var(--mut)}.gdc.done{background:#f0faf4;border-color:#9fd8b6}.gdc.tour{background:#eef3ff;border-color:#b9ccff}
+.gdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.gdc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-size:22px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}.gdc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,40,90,.08);border-color:#0a4dff}.gdc b{font-size:14px}.gdc small{font-size:12px;color:var(--mut);white-space:normal;line-height:1.35}.gdc b{white-space:normal}.gdc.done{background:#f0faf4;border-color:#9fd8b6}.gdc.tour{background:#eef3ff;border-color:#b9ccff}
 .lrempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:2px dashed #dde5f2;border-radius:16px;color:#6b7587}.lrempty b{color:#1d2433;font-size:16px}.lrempty.sm{padding:14px}
 .lrtblw{overflow-x:auto}
 .lrtbl{width:100%;border-collapse:separate;border-spacing:0}.lrtbl th{font-size:12px;color:#6b7587;text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf3;background:#fafbfe;position:sticky;top:0}
@@ -959,6 +959,65 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 <div id="toast" aria-live="polite"></div>
 <div id="gate" hidden></div>
 
+<script>/* ===== 따라하기 가이드 엔진(BMG): 누를 곳을 파란 네모로, 누르면 다음 단계 + 로그인 화면 직원 회원가입 따라하기 ===== */
+window.BMG=(function(){let C=null,poll=null,wt=0,last='';
+const q=s=>{if(!s)return null;try{const e=document.querySelector(s);return e&&e.getClientRects().length?e:null}catch(x){return null}};
+function ov(){let o=document.getElementById('bmg');if(!o){o=document.createElement('div');o.id='bmg';o.innerHTML='<div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgr"></div><div class="bmgbox" role="dialog" aria-label="가이드"></div>';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-bmg]');if(!b||!C)return;const a=b.dataset.bmg;if(a==='next')return next();if(a==='prev'){if(C.i>0){C.i--;C.onStep&&C.onStep(C.i);draw()}return}if(a==='x'){const c=C;stop();c.onEnd&&c.onEnd('x');return}C.on&&C.on(a)})}
+  o.style.zIndex=C.z||9000;return o}
+function stop(){C=null;clearInterval(poll);const o=document.getElementById('bmg');if(o)o.remove()}
+function next(){if(!C)return;if(C.i>=C.L.length-1){const c=C;stop();c.onEnd&&c.onEnd('clear');return}C.i++;C.onStep&&C.onStep(C.i);draw()}
+function place(){if(!C)return;const s=C.L[C.i],o=ov(),t=q(s.sel),B=o.querySelectorAll('.bmgb'),R=o.querySelector('.bmgr'),bx=o.querySelector('.bmgbox');
+  if(!t&&s.sel&&Date.now()-wt<(s.wait||3500))return;if(!t&&s.back&&C.i>0){C.i--;C.L[C.i]._warn=s.back;C.onStep&&C.onStep(C.i);return draw()}
+  const W=innerWidth,H=innerHeight;let r=null;if(t){r=t.getBoundingClientRect();if(r.bottom<0||r.top>H){t.scrollIntoView({block:'center'});r=t.getBoundingClientRect()}}
+  const key=(r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'none')+'|'+C.i+'|'+W+'x'+H;if(key===last)return;last=key;
+  if(!t&&s.sel&&!s._miss){s._miss=1;if(s.go&&s.ck){s._ck0=1}}
+  const p=6,x1=r?Math.max(0,r.left-p):0,y1=r?Math.max(0,r.top-p):0,x2=r?Math.min(W,r.right+p):0,y2=r?Math.min(H,r.bottom+p):0;
+  if(r){const S=(e,l,tp,w,h)=>Object.assign(e.style,{left:l+'px',top:tp+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px',display:'block'});S(B[0],0,0,W,y1);S(B[1],0,y2,W,H-y2);S(B[2],0,y1,x1,y2-y1);S(B[3],x2,y1,W-x2,y2-y1);Object.assign(R.style,{display:'block',left:x1+'px',top:y1+'px',width:(x2-x1)+'px',height:(y2-y1)+'px'});R.classList.toggle('ck',!!(s.ck&&!s._ck0))}
+  else{Object.assign(B[0].style,{left:0,top:0,width:W+'px',height:H+'px',display:'block'});[1,2,3].forEach(i=>B[i].style.display='none');R.style.display='none'}
+  bx.classList.toggle('mid',!r);bx.style.left=bx.style.top='';if(r){const bh=bx.offsetHeight,bw=bx.offsetWidth;const below=y2+12+bh<H;bx.style.top=(below?y2+12:Math.max(8,y1-12-bh))+'px';bx.style.left=Math.max(8,Math.min(W-bw-8,x1))+'px'}}
+function draw(){if(!C)return;const s=C.L[C.i];if(s.skip&&s.skip()){return next()}const o=ov(),N=C.L.length,lastS=C.i===N-1,ck=s.ck;
+  if(s.pre&&!q(s.sel))location.hash=s.pre;if(s.go&&!ck&&typeof s.go==='string'&&location.hash.slice(1)!==s.go)location.hash=s.go;if(typeof s.go==='function')s.go();
+  delete s._miss;delete s._ck0;wt=Date.now();last='';setTimeout(()=>{if(C&&C.L[C.i]===s)delete s._warn},100);
+  const bx=o.querySelector('.bmgbox');bx.innerHTML=`<button type="button" class="bmgx" data-bmg="x" title="닫기" aria-label="닫기">✕</button>
+   <div class="bmgn">${C.head?C.head(C):''} · <b>${C.i+1}</b> / ${N}<span class="bmgd">${C.L.map((_,i)=>`<i class="${i<C.i?'on':i===C.i?'cur':''}">${i<C.i?'✓':''}</i>`).join('')}</span></div>
+   <div class="bmgp"><i style="width:${Math.round((C.i+1)/N*100)}%"></i></div>
+   ${s._warn?`<div class="bmgwarn">⚠️ ${s._warn}</div>`:''}<h3>${s.t}</h3>${s.b&&s.b.length?`<ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+   ${ck?`<div class="bmgtap">👆 <b>파란 네모</b>를 눌러 보세요. 누르면 다음으로 넘어가요.</div>`:''}
+   <div class="bmgbt">${C.foot?C.foot(C):''}<span></span>${C.i?'<button type="button" data-bmg="prev">← 이전</button>':''}<button type="button" class="${ck?'sk':'pri'}" data-bmg="next">${ck?'건너뛰기 →':lastS?(C.endL||'✓ 끝'):(C.i?'다음 →':(C.startL||'시작 ▶'))}</button></div>`;
+  clearInterval(poll);place();poll=setInterval(place,250)}
+document.addEventListener('click',e=>{if(!C)return;const s=C.L[C.i];if(!s||!s.ck)return;const t=q(s.sel);if(t&&t.contains(e.target)&&!e.target.closest('#bmg')){const i=C.i;setTimeout(()=>{if(C&&C.i===i)next()},s.after||450)}},true);
+addEventListener('resize',()=>{last='';place()});addEventListener('scroll',()=>{last='';place()},true);
+return {run(cfg){stop();C=cfg;C.i=C.i||0;draw()},stop,next,get on(){return !!C},get cfg(){return C}}})();
+/* ---- 로그인 화면: 직원 회원가입 따라하기 ---- */
+(function(){const LG=[
+ {t:'① 직원 탭 누르기',b:['로그인 화면 위에 <b>대표 · 직원 · 회원</b> 탭이 있어요.','선생님은 <b>직원</b>을 눌러요.'],sel:'#sbg [data-role=staff]',ck:1,skip:()=>{try{return localStorage.getItem('bm-role')==='staff'&&!!document.querySelector('#sl-r')}catch(e){return false}}},
+ {t:'② 회원가입 누르기',b:['처음이면 아래쪽 <b>회원가입 (처음이에요 · 직원 등록)</b>을 눌러요.','이미 가입했으면 ✕로 닫고 휴대폰 번호·비밀번호로 로그인하면 돼요.'],sel:'#sl-r',ck:1},
+ {t:'③ 센터 비밀번호',b:['대표님께 받은 <b>센터 비밀번호</b>가 있으면 넣어요. 넣으면 바로 쓸 수 있어요.','모르면 <b>비워 두세요</b>. 대표님이 가입 신청을 <b>수락</b>하면 쓸 수 있어요.','다 했으면 <b>다음 →</b>'],sel:'#sr-c'},
+ {t:'④ 이름',b:['선생님 <b>이름</b>을 적어요. 회원과 스케줄에 이 이름이 보여요.'],sel:'#sr-n'},
+ {t:'⑤ 휴대폰 번호 = 로그인 아이디',b:['<b>휴대폰 번호</b>를 적어요(예: 010-1234-5678).','이 번호가 앞으로 <b>로그인 아이디</b>가 돼요.'],sel:'#sr-p'},
+ {t:'⑥ 내 비밀번호',b:['로그인할 때 쓸 <b>비밀번호를 6자 이상</b>으로 정해요.','다른 사람에게 알려 주지 마세요. 잊으면 대표님이 새로 정해 줄 수 있어요.'],sel:'#sr-w'},
+ {t:'⑦ 비밀번호 한 번 더',b:['같은 비밀번호를 <b>한 번 더</b> 적어요.'],sel:'#sr-w2'},
+ {t:'⑧ 가입 신청 누르기',b:['<b>가입 신청</b>을 눌러요.','빨간 글씨가 뜨면 그 칸을 고치고 다시 눌러요.'],sel:'#sr button.p',ck:1,after:1500},
+ {t:'⑨ 대표님 수락 기다리기',b:['신청 완료! 대표님 화면에 <b>가입 신청 팝업</b>이 떠요.','대표님이 수락하면 <b>수락됐는지 확인</b>을 눌러요. 센터 비밀번호를 넣었다면 바로 들어가져요.','들어가면 <b>CRM 사용 가이드</b>가 이어서 자동으로 떠요. 거기서도 파란 네모만 따라 누르면 돼요.'],sel:'#sw-r',wait:6000,back:'가입 신청이 아직 안 됐어요. 빨간 글씨를 확인하고 그 칸을 고친 뒤 다시 눌러 주세요.'}];
+ function start(){try{localStorage.setItem('bm-sgd','1')}catch(e){}window.BMG.run({L:LG,z:10050,head:()=>'🧭 직원 회원가입 따라하기',startL:'따라하기 ▶',endL:'✓ 알겠어요'})}
+ setInterval(()=>{const g=document.getElementById('sbg');let p=document.getElementById('bmg-sg');
+  const show=g&&!window.BMG.on&&(document.querySelector('#sl-r')||document.querySelector('#sr-n'))&&!/대표 등록/.test((g.querySelector('h2')||{}).textContent||'');
+  if(!show){if(p)p.remove();return}
+  if(!p){p=document.createElement('button');p.id='bmg-sg';p.type='button';p.textContent='👆 처음이세요? 직원 회원가입 따라하기';p.onclick=start;document.body.appendChild(p)}
+  let seen=false;try{seen=!!(localStorage.getItem('bm-sgd')||localStorage.getItem('bm-phone'))}catch(e){}
+  if(!seen&&document.querySelector('#sl-r'))start()},700)})();
+</script>
+<style>#bmg{position:fixed;inset:0;pointer-events:none}#bmg .bmgb{position:fixed;background:rgba(15,25,45,.58);pointer-events:auto;display:none}
+#bmg .bmgr{position:fixed;border:3px solid #0a4dff;border-radius:10px;pointer-events:none;display:none;box-shadow:0 0 0 3px rgba(10,77,255,.25)}#bmg .bmgr.ck{animation:bmgpulse 1.2s infinite}@keyframes bmgpulse{0%,100%{box-shadow:0 0 0 3px rgba(10,77,255,.35)}50%{box-shadow:0 0 0 10px rgba(10,77,255,.12)}}
+#bmg .bmgbox{position:fixed;pointer-events:auto;width:min(430px,calc(100vw - 16px));background:#fff;color:#1b2333;border-radius:16px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-family:inherit}#bmg .bmgbox.mid{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+#bmg h3{margin:6px 0 8px;font-size:17px}#bmg ul{margin:0 0 10px 18px;padding:0;line-height:1.6;font-size:14px;max-height:45vh;overflow:auto}#bmg li{margin-bottom:3px}
+#bmg .bmgx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#6b7486}
+#bmg .bmgn{font-size:12px;color:#6b7486;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-right:24px}.bmgd{display:flex;gap:3px}.bmgd i{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#dde3ee;font-size:8px;color:#fff;font-style:normal}.bmgd i.on{background:#2e9d4f}.bmgd i.cur{background:#0a4dff;box-shadow:0 0 0 2px #cfdcff}
+#bmg .bmgp{height:6px;border-radius:3px;background:#eef2f8;margin:8px 0 2px;overflow:hidden}#bmg .bmgp i{display:block;height:100%;background:#0a4dff;transition:width .3s}
+#bmg .bmgwarn{background:#fff4e0;color:#8a5200;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:6px 0}#bmg .bmgtap{background:#eef3ff;color:#0a3fd1;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-bottom:10px}
+#bmg .bmgbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bmg .bmgbt>span{flex:1}#bmg .bmgbt button{font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;border:1px solid #d6deeb;background:#fff;cursor:pointer;font-weight:700;color:#1b2333}#bmg .bmgbt .pri{background:#0a4dff;color:#fff;border-color:#0a4dff}#bmg .bmgbt .sk{font-size:12px;color:#6b7486;font-weight:600}#bmg .bmgcnt{font-size:11px;color:#6b7486}
+#bmg-sg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10040;font:inherit;font-size:14px;font-weight:800;padding:10px 16px;border-radius:999px;border:2px solid #0a4dff;background:#fff;color:#0a4dff;box-shadow:0 6px 18px rgba(10,77,255,.2);cursor:pointer}</style>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script>/* ===== 바른몸 CRM 웹 서버 연결 (Supabase): 로그인·임직원 등록·데이터 ===== */
@@ -7070,7 +7129,7 @@ function khCfgForm(){const c=khCfg();modal(`<h2>점수·레벨 기준</h2><form 
 /* ===== 직원 가이드: 첫 안내(로그인마다 7번까지) + 주제별 가이드 + 궁금한 거 물어보기(무료, 가이드 내용 검색) ===== */
 const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
  {k:'resv',ic:'📅',t:'예약 잡기',d:'빈 시간 클릭 → 회원 → 이용권 → 예약',kw:'예약 잡기 레슨 시간 회원 이용권 메모 미등록',s:[
-  {t:'개인레슨 스케줄 열기',go:'sched',sel:'#menu a[href="#sched"]',b:['상단 메뉴 <b>스케줄러 › 개인레슨 스케줄</b>을 눌러요.','직원 계정에서는 <b>내 담당 수업만</b> 보여요. 위쪽 <b>일·3일·주·월</b> 버튼으로 보기 범위를 바꿔요.']},
+  {t:'개인레슨 스케줄 열기',go:'sched',ck:1,sel:'#menu a[href="#sched"]',b:['상단 메뉴 <b>스케줄러</b>를 눌러요. 개인레슨 스케줄이 열려요.','직원 계정에서는 <b>내 담당 수업만</b> 보여요. 위쪽 <b>일·3일·주·월</b> 버튼으로 보기 범위를 바꿔요.']},
   {t:'빈 시간 누르기',go:'sched',sel:'#cal',b:['예약하고 싶은 날짜·시간의 <b>빈 칸을 누르면</b> 예약 창이 열려요.','창 위 탭 <b>기타 스케줄 등록하기</b>는 회원 없는 일정(회의·휴식)용이에요.']},
   {t:'회원·이용권 고르기',go:'sched',b:['이름 일부나 번호 뒤 4자리로 <b>회원을 검색</b>해 고르세요.','그 회원의 이용권이 <b>담당·만료일·이용·잔여·예약 수</b>와 함께 떠요. 이번 수업에 쓸 이용권을 눌러요.','남은 횟수가 0이거나 만료됐으면 고를 수 없어요. 회원에게 재등록 안내를 해 주세요.']},
   {t:'시간·메모 → 예약하기',go:'sched',b:['시작 시간을 확인하고 필요하면 <b>메모</b>(예: 허리 통증 있음)를 적어요.','<b>예약하기</b>를 누르면 스케줄에 바로 보여요. 같은 시간에 다른 예약이 있으면 경고가 떠요.','등록 전 체험 손님은 <b>미등록 회원 예약</b>으로 잡을 수 있어요.']}]},
@@ -7089,46 +7148,47 @@ const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
   {t:'오늘의 학습 단계 누르기',go:'sched',b:['레슨 기록에서 오늘 회원이 있는 단계를 눌러요: <b>인식 → 이해 → 액션 → 피드백 → 반복 → 체화 → 자연스러움 → 협응</b>.','회원 화면에도 "지금 나는 어디쯤"으로 진행 바가 보여요. 회원 동기부여에 써 주세요.']}]},
  {k:'member',ic:'👤',t:'회원 찾기·회원 상세',d:'이용권·출석·상담·레슨 기록 탭',kw:'회원 검색 찾기 상세 이용권 남은 횟수 만료 출석 상담 일지 메타인지 설문 가족',s:[
   {t:'회원 빨리 찾기',sel:'.hsearch',b:['화면 위 검색칸에 <b>이름 일부나 번호 일부</b>를 치면 최대 8명이 떠요. <b>Enter</b>는 첫 번째 사람 열기.']},
-  {t:'회원 검색 메뉴',go:'members',sel:'#menu a[href="#members"]',b:['<b>고객관리 › 회원 검색</b>에서 이용권 상태(이용중·임박·만료), 담당자, 유입 경로 등으로 걸러요.']},
+  {t:'회원 검색 메뉴',go:'members',ck:1,sel:'#menu a[href="#members"]',b:['<b>고객관리 › 회원 검색</b>에서 이용권 상태(이용중·임박·만료), 담당자, 유입 경로 등으로 걸러요.']},
   {t:'회원 상세 탭',go:'members',b:['회원을 누르면 탭: <b>홈 · 이용권 · 판매내역 · 출석·레슨 · 상담·레슨 일지 · 레슨 기록 · 메타인지 테스트</b>.','이용권 탭에서 남은 횟수·만료일·홀딩, <b>가족 회원권</b>(가족이 횟수를 같이 씀)을 확인해요.']}]},
  {k:'hold',ic:'⏸',t:'홀딩(일시정지) 신청',d:'회원이 쉴 때 기간 멈추기',kw:'홀딩 일시정지 정지 쉬기 연장 여행 부상',s:[
   {t:'홀딩 신청 올리기',go:'members',b:['회원 상세 › 이용권에서 <b>홀딩 신청</b>을 누르고 시작·끝 날짜와 이유를 적어요.','대표님이 <b>홀딩 신청 승인함</b>에서 승인하면 만료일이 그만큼 늘어나요. 위 줄 "홀딩 신청 n건"에 숫자로 보여요.']}]},
  {k:'lead',ic:'💬',t:'잠재고객·상담·연락',d:'문의 손님 관리, 상담 녹음, 문자·카톡 문구',kw:'잠재고객 상담 문의 녹음 첫 방문 문자 카톡 연락 구글폼 설문',s:[
-  {t:'잠재고객 관리',go:'leads',sel:'#menu a[href="#leads"]',b:['상담 문의 손님은 <b>고객관리 › 잠재고객 관리</b>에 쌓여요. 구글폼 사전 설문을 낸 사람은 자동으로 들어와요.','위 줄 <b>잠재고객 ⊕</b>로 직접 추가할 수도 있어요.']},
+  {t:'잠재고객 관리',go:'leads',pre:'members',ck:1,sel:'#subs a[href="#leads"]',b:['상담 문의 손님은 <b>고객관리 › 잠재고객 관리</b>에 쌓여요. 구글폼 사전 설문을 낸 사람은 자동으로 들어와요.','위 줄 <b>잠재고객 ⊕</b>로 직접 추가할 수도 있어요.']},
   {t:'💬 연락·🎙 상담',go:'leads',b:['줄마다 <b>💬 연락</b>: 문자·카톡 문구가 준비돼 있어서 복사해 보내면 돼요.','<b>🎙 상담</b>: 첫 방문 상담을 녹음하면 말이 글자로 바뀌고 <b>7칸으로 자동 정리</b>돼 상담 일지가 돼요(크롬 무료 음성 인식).']}]},
  {k:'contract',ic:'✍️',t:'전자계약서',d:'가입 때 한 번, 마우스·손가락 서명',kw:'전자계약서 계약 서명 가입 동의 개인정보 미작성',s:[
   {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.','<b>회계관리 › 전자계약서 조회</b>에서 회원별로 다시 볼 수 있어요(권한이 있을 때).']}]},
  {k:'pay',ic:'💰',t:'내 정보·급여 명세서',d:'내 수업 시간, 확정된 내 명세서',kw:'급여 월급 명세서 정산 수당 내 정보 휴일 수업 시간 비밀번호',s:[
-  {t:'임직원 관리(내 줄)',go:'staff',sel:'#menu a[href="#staff"]',b:['<b>인사관리 › 임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일·예약 설정을 확인하세요.']},
-  {t:'급여정산',go:'payroll',b:['<b>인사관리 › 급여정산</b>에는 대표님이 <b>확정한 내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.','레슨 수당은 이용권별 단가 × 출석한 수업 수로 계산돼요. 궁금한 점은 대표님께 물어보세요.']}]},
+  {t:'임직원 관리(내 줄)',go:'staff',ck:1,sel:'#menu a[href="#staff"]',b:['<b>인사관리 › 임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일·예약 설정을 확인하세요.']},
+  {t:'급여정산',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>인사관리 › 급여정산</b>에는 대표님이 <b>확정한 내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.','레슨 수당은 이용권별 단가 × 출석한 수업 수로 계산돼요. 궁금한 점은 대표님께 물어보세요.']}]},
  ...(kh?[{k:'kh',ic:'🌈',t:'운동 노하우·레벨',d:'공유한 만큼 열려요',kw:'노하우 레벨 공유 인정 점수 잠김 열림 프로그램 무지개',s:[
-  {t:'내가 공유한 만큼 볼 수 있어요',go:'knowhow',sel:'#menu a[href="#knowhow"]',b:['<b>인사관리 › 운동 노하우</b>에서 <b>＋ 내 노하우 공유하기</b>를 누르고 제목·분류·대상·방법·결과를 적어요. 공유 1개 = '+c.share+'점.','동료가 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님 <b>⭐ 인정</b>은 '+c.boss+'점.','점수가 쌓이면 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 레벨이 올라요.','<b>내 레벨과 같거나 낮은</b> 선생님 노하우는 전부 열리고, 높은 레벨 것은 제목만 보이다가 그 레벨이 되면 열려요.']}]}]:[]),
+  {t:'내가 공유한 만큼 볼 수 있어요',go:'knowhow',pre:'staff',ck:1,sel:'#subs a[href="#knowhow"]',b:['<b>인사관리 › 운동 노하우</b>에서 <b>＋ 내 노하우 공유하기</b>를 누르고 제목·분류·대상·방법·결과를 적어요. 공유 1개 = '+c.share+'점.','동료가 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님 <b>⭐ 인정</b>은 '+c.boss+'점.','점수가 쌓이면 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 레벨이 올라요.','<b>내 레벨과 같거나 낮은</b> 선생님 노하우는 전부 열리고, 높은 레벨 것은 제목만 보이다가 그 레벨이 되면 열려요.']}]}]:[]),
  {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
   {t:'휴대폰·PC 화면',sel:'#vw-tog',b:['<b>🖥 / 📱</b> 버튼으로 PC 화면·휴대폰 화면을 바꿔요. 이 기기에 기억돼요.','전문 용어·영어 약자에 <b>마우스를 올리거나 길게 누르면</b> 풀이 말풍선이 떠요.']}]}]};
-const GD_TOUR=()=>{const T=GD_TOPICS(),g=k=>(T.find(x=>x.k===k)||{s:[]}).s;return [
- {t:'바른몸 CRM 가이드 👋',b:['처음 쓰는 선생님을 위한 <b>기본 가이드</b>예요. 약 3분이면 끝나요.','화면에서 <b>파란 테두리</b>가 설명하는 자리예요. <b>다음 →</b>을 누르면 그 메뉴로 직접 이동해요.','오른쪽 위 <b>✕</b>는 이번만 닫기(로그인할 때마다 처음 7번까지 다시 떠요), <b>그만 보기</b>는 자동으로 안 뜨게 해요.','더 자세히 알고 싶은 건 화면 위 <b>📚 가이드</b>에서 <b>주제를 골라</b> 배우거나, <b>궁금한 거 물어보기</b>에 적어 보세요.','우리 센터의 원칙: <b>"실제로 좋아지는 것, 그 본질이 무엇보다 중요하다."</b>']},
- {t:'맨 위 줄: 오늘 할 일',sel:'#tbar',b:['<b>할 일 · 오늘 예약 · 홀딩 신청</b> 숫자를 누르면 그 목록으로 가요.','<b>◆ 오늘의 브리핑</b>: 오늘 내 수업, 만료가 가까운 회원, 처리할 일을 한 창에 모아 보여 줘요.','<b>회원등록 ⊕</b> 새 회원 등록, <b>잠재고객 ⊕</b> 상담 문의 손님 적기.']},
- g('member')[0],g('resv')[0],g('resv')[1],g('attend')[1],g('lrec')[0],g('member')[1],g('pay')[0],...g('kh'),
- {t:'끝! 이제 시작해요 🚀',b:['1. 수업이 끝나면 <b>일정 → 레슨 기록</b>만 저장하면 돼요. 출석은 자동이에요.','2. 안 온 회원은 <b>결석</b>으로 바꿔 주세요.','3. 더 궁금하면 화면 위 <b>📚 가이드</b>: 주제별 자세한 가이드와 <b>궁금한 거 물어보기</b>가 있어요.']}].filter(Boolean)};
+const GD_TOUR=()=>{const kh=featOn('staff','kh');return [
+ {t:'바른몸 CRM 가이드 👋',b:['가입을 마치고 들어오셨어요! 이제 CRM 쓰는 법을 <b>직접 눌러 보며</b> 배워요. 약 3분.','<b>파란 네모</b>가 보이면 그곳을 눌러 보세요. 누르면 다음 단계로 넘어가요.','오른쪽 위 <b>✕</b>는 이번만 닫기(로그인할 때마다 처음 7번까지 다시 떠요), <b>그만 보기</b>는 자동으로 안 뜨게 해요.','우리 센터의 원칙: <b>"실제로 좋아지는 것, 그 본질이 무엇보다 중요하다."</b>']},
+ {t:'맨 위 줄: 오늘 할 일',sel:'#tbar',b:['<b>할 일 · 오늘 예약 · 홀딩 신청</b> 숫자를 누르면 그 목록으로 가요.','<b>회원등록 ⊕</b> 새 회원 등록, <b>잠재고객 ⊕</b> 상담 문의 손님 적기.']},
+ {t:'오늘의 브리핑 누르기',sel:'#tb-brief',ck:1,b:['<b>◆ 오늘의 브리핑</b>을 눌러 보세요. 오늘 내 수업, 만료가 가까운 회원, 처리할 일을 한 창에 모아 보여 줘요.','출근하면 제일 먼저 누르는 버튼이에요.']},
+ {t:'브리핑 창 보기',sel:'#box',go:()=>{},b:['이 창에서 오늘 할 일을 확인해요.','다 봤으면 <b>다음 →</b>을 누르세요. 창은 자동으로 닫혀요.']},
+ {t:'회원 빨리 찾기',sel:'.hsearch',go:()=>close(),ck:1,b:['검색칸을 눌러 보세요. <b>이름 일부나 번호 뒤 4자리</b>를 치면 최대 8명이 떠요.','누르면 회원 상세가 열려요. <b>Enter</b>는 첫 번째 사람 열기.']},
+ {t:'스케줄러 누르기',sel:'#menu a[href="#sched"]',go:'sched',ck:1,b:['상단 메뉴 <b>스케줄러</b>를 눌러 보세요.','개인레슨 스케줄이 열리고, 직원 계정에서는 <b>내 담당 수업만</b> 보여요.']},
+ {t:'예약 잡는 법',sel:'#cal',go:'sched',b:['예약하고 싶은 시간의 <b>빈 칸을 누르면</b> 예약 창이 떠요.','회원 이름 검색 → 쓸 <b>이용권</b> 고르기(남은 횟수·만료일 표시) → 시간·메모 → <b>예약하기</b>.','<b>반복 예약</b>으로 매주 같은 시간을 한 번에 잡고, 일정을 <b>끌어서</b> 옮길 수 있어요.']},
+ {t:'출석은 자동, 결석만 바꾸기',sel:'#cal',go:'sched',b:['<b>수업 시간이 지나면 자동으로 출석</b>돼요.','안 온 회원만 일정을 눌러 <b>결석</b>으로 바꿔 주세요.','일정을 누르면 창 맨 위에 <b>레슨 기록</b>(통증·가동범위·근력·운동)이 있어요. 직전 값이 채워져 있어 바뀐 것만 고치면 돼요.']},
+ {t:'고객관리 누르기',sel:'#menu a[href="#members"]',go:'members',ck:1,b:['<b>고객관리</b>를 눌러 보세요. 회원 검색 화면이 열려요.','회원을 누르면 이용권·출석·상담 일지·레슨 기록 탭을 볼 수 있어요.']},
+ {t:'잠재고객 관리 누르기',sel:'#subs a[href="#leads"]',pre:'members',go:'leads',ck:1,b:['아래 줄의 <b>잠재고객 관리</b>를 눌러 보세요.','상담 문의 손님이 여기 쌓여요. 줄마다 <b>💬 연락</b>(문자·카톡 문구), <b>🎙 상담</b>(녹음하면 자동 정리)이 있어요.']},
+ {t:'인사관리 누르기',sel:'#menu a[href="#staff"]',go:'staff',ck:1,b:['<b>인사관리</b>를 눌러 보세요.','내 정보(수업 시간·휴일)와 대표님이 확정한 <b>내 급여 명세서</b>만 보여요.']},
+ ...(kh?[{t:'운동 노하우 누르기',sel:'#subs a[href="#knowhow"]',pre:'staff',go:'knowhow',ck:1,b:['<b>운동 노하우</b>를 눌러 보세요.','<b>내가 공유한 만큼 볼 수 있어요.</b> 노하우를 올리고 동료·대표님께 인정받으면 레벨이 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join('→')+'으로 올라 더 많은 노하우가 열려요.']}]:[]),
+ {t:'📚 가이드 누르기',sel:'#tb-tut',ck:1,b:['마지막! 화면 위 <b>📚 가이드</b>를 눌러 보세요.','예약·레슨 기록·급여 등 <b>궁금한 주제를 골라</b> 더 자세히 배우고, <b>궁금한 거 물어보기</b>에 적으면 답을 찾아 줘요.']}]};
 let tutI=0,tutOn=false,tutL=[],tutTopic='';
 const TUT_MAX=7,tutKey=()=>'tut_'+(meId||'x');
 function tutRec(){let l={};try{l=JSON.parse(localStorage.getItem('bm-'+tutKey())||'{}')}catch(e){}const sv=(S.settings||{})[tutKey()]||{};return{n:Math.max(+l.n||0,+sv.n||0),stop:!!(l.stop||sv.stop),clr:Math.max(+l.clr||0,+sv.clr||0),done:{...(sv.done||{}),...(l.done||{})}}}
 function tutSave(o){const r={...tutRec(),...o};try{localStorage.setItem('bm-'+tutKey(),JSON.stringify(r))}catch(e){}if(meId)put('settings',tutKey(),{...r,at:today()+' '+hm(),by:meId})}
-function tutEnd(how){tutOn=false;const o=document.getElementById('tutov');if(o)o.remove();if(how==='stop'){tutSave({stop:true});toast('자동 가이드를 그만 볼게요. 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.')}else if(how==='clear'){const r=tutRec();tutSave(tutTopic?{done:{...r.done,[tutTopic]:today()}}:{clr:r.clr+1});if(tutTopic)toast('✓ 「'+(GD_TOPICS().find(x=>x.k===tutTopic)||{}).t+'」 가이드를 마쳤어요.')}}
-function tutShow(){const L=tutL,N=L.length;if(tutI>=N)return tutEnd('clear');const s=L[tutI],last=tutI===N-1,rec=tutRec(),tp=tutTopic&&GD_TOPICS().find(x=>x.k===tutTopic);
-  const step=()=>{let o=document.getElementById('tutov');if(!o){o=document.createElement('div');o.id='tutov';document.body.appendChild(o)}
-   const el=s.sel&&document.querySelector(s.sel),r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
-   o.innerHTML=`${r?`<div class="tutring" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>`:'<div class="tutdim"></div>'}
-    <div class="tutbox" role="dialog" aria-label="가이드"><button type="button" class="tutx" data-tut="x" title="닫기" aria-label="닫기">✕</button>
-    <div class="tutn">📘 ${tp?esc(tp.ic+' '+tp.t):'기본 가이드'} · <b>${tutI+1}</b> / ${N}<span class="tutdots">${L.map((_,i)=>`<i class="${i<tutI?'on':i===tutI?'cur':''}">${i<tutI?'✓':''}</i>`).join('')}</span></div>
-    <div class="tutxp"><i style="width:${Math.round((tutI+1)/N*100)}%"></i><span>${Math.round((tutI+1)/N*100)}%</span></div>
-    <h3>${s.t}</h3><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>
-    <div class="tutbt">${tp?'<button type="button" data-tut="hub">📚 주제 목록</button>':`<button type="button" data-tut="stop" title="다음 로그인부터 자동으로 뜨지 않아요">그만 보기</button><span class="tutcnt">로그인 ${Math.max(1,Math.min(rec.n,TUT_MAX))} / ${TUT_MAX}번째</span>`}<span></span>${tutI?'<button type="button" data-tut="prev">← 이전</button>':''}<button type="button" class="pri" data-tut="next">${last?(tp?'✓ 다 배웠어요':'🚀 시작하기'):tutI?'다음 →':'가이드 ▶'}</button></div></div>`;
-   const bx=o.querySelector('.tutbox');if(r){const below=r.bottom+14+bx.offsetHeight<innerHeight;bx.style.top=(below?r.bottom+14:Math.max(10,r.top-14-bx.offsetHeight))+'px';bx.style.left=Math.max(10,Math.min(innerWidth-bx.offsetWidth-10,r.left))+'px'}else bx.classList.add('mid');
-   o.onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;const a=b.dataset.tut;if(a==='stop'){if(confirm('자동 가이드를 그만 볼까요? 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.'))tutEnd('stop');return}if(a==='x')return tutEnd('x');if(a==='hub'){tutEnd('x');return gdHub()}
-    if(a==='next'){if(last){tutEnd('clear');if(tutTopic)setTimeout(gdHub,300);return}tutI++;tutShow();return}tutI--;tutShow()}};
-  if(s.go&&location.hash.slice(1)!==s.go){location.hash=s.go;setTimeout(step,350)}else step()}
-function tutStart(topic){close();tutTopic=topic||'';tutL=topic?((GD_TOPICS().find(x=>x.k===topic)||{}).s||[]):GD_TOUR();tutI=0;tutOn=true;tutShow()}
+function tutEnd(how){tutOn=false;if(window.BMG&&BMG.on)BMG.stop();if(how==='stop'){tutSave({stop:true});toast('자동 가이드를 그만 볼게요. 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.')}else if(how==='clear'){const r=tutRec();tutSave(tutTopic?{done:{...r.done,[tutTopic]:today()}}:{clr:r.clr+1});if(tutTopic){toast('✓ 「'+(GD_TOPICS().find(x=>x.k===tutTopic)||{}).t+'」 가이드를 마쳤어요.');setTimeout(gdHub,350)}}}
+function tutStart(topic,at){close();tutTopic=topic||'';tutL=(topic?((GD_TOPICS().find(x=>x.k===topic)||{}).s||[]):GD_TOUR()).map(x=>({...x}));tutI=at||0;tutOn=true;const tp=tutTopic&&GD_TOPICS().find(x=>x.k===tutTopic);
+  BMG.run({L:tutL,i:tutI,z:9000,head:()=>'📘 '+(tp?esc(tp.ic+' '+tp.t):'기본 가이드'),startL:'가이드 ▶',endL:tp?'✓ 다 배웠어요':'🚀 시작하기',
+   foot:()=>tp?'<button type="button" data-bmg="hub">📚 주제 목록</button>':(()=>{const r=tutRec();return `<button type="button" data-bmg="stop" title="다음 로그인부터 자동으로 뜨지 않아요">그만 보기</button><span class="bmgcnt">로그인 ${Math.max(1,Math.min(r.n,TUT_MAX))} / ${TUT_MAX}번째</span>`})(),
+   onStep:i=>{tutI=i},on:a=>{if(a==='stop'){if(confirm('자동 가이드를 그만 볼까요? 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.'))tutEnd('stop')}else if(a==='hub'){tutEnd('x');gdHub()}},
+   onEnd:h=>{tutOn=false;tutEnd(h==='clear'?'clear':'x')}})}
+function tutShow(){tutStart(tutTopic,tutI)}
 /* 궁금한 거 물어보기: 무료(외부 AI 없이) 가이드 내용 + 용어 사전에서 가장 비슷한 답 찾기 */
 function gdAsk(q){const T=GD_TOPICS(),w=String(q||'').toLowerCase().replace(/[?？.!,]/g,' ').split(/\s+/).filter(x=>x.length>1);if(!w.length)return [];
   const strip=h=>String(h).replace(/<[^>]+>/g,'');const sc=t=>{t=t.toLowerCase();let n=0;w.forEach(x=>{const y=x.length>2?x.replace(/(은|는|이|가|을|를|에|에서|으로|로|하려면|하나요|해요|하는|방법|어떻게|뭐|어디)$/,''):x;if(y&&t.includes(y))n+=y.length>1?2:1});return n};
@@ -7140,11 +7200,10 @@ function gdHub(){const T=GD_TOPICS(),rec=tutRec(),dn=T.filter(x=>rec.done[x.k]).
   <div class="gdask"><input id="gd-q" placeholder="궁금한 거 물어보기 (예: 결석은 어떻게 바꿔요? / 반복 예약 / ROM이 뭐예요?)" autocomplete="off"><button type="button" class="pri" id="gd-go">물어보기</button></div><div id="gd-ans"></div>
   <div class="gdprog"><span>배운 주제 <b>${dn}</b> / ${T.length}</span><div class="tutxp"><i style="width:${Math.round(dn/T.length*100)}%"></i><span>${Math.round(dn/T.length*100)}%</span></div></div>
   <div class="gdgrid"><button type="button" class="gdc tour" data-gd="">🧭<b>기본 가이드 (처음부터)</b><small>3분 · 핵심만 한 번에${rec.clr?' · ✓ 완료 '+rec.clr+'회':''}</small></button>${T.map(x=>`<button type="button" class="gdc${rec.done[x.k]?' done':''}" data-gd="${x.k}">${x.ic}<b>${esc(x.t)}${rec.done[x.k]?' ✓':''}</b><small>${esc(x.d)} · ${x.s.length}단계</small></button>`).join('')}</div>`);
-  $('#box').onclick=e=>{const b=e.target.closest('[data-gd]');if(b)return tutStart(b.dataset.gd);const j=e.target.closest('[data-gdj]');if(j){const[k,i]=j.dataset.gdj.split('|');tutStart(k);tutI=+i;tutShow()}};
+  $('#box').onclick=e=>{const b=e.target.closest('[data-gd]');if(b)return tutStart(b.dataset.gd);const j=e.target.closest('[data-gdj]');if(j){const[k,i]=j.dataset.gdj.split('|');tutStart(k,+i)}};
   const go=()=>{const q=$('#gd-q').value.trim(),R=gdAsk(q),a=$('#gd-ans');if(!q){a.innerHTML='';return}
    a.innerHTML=R.length?`<div class="gdres">${R.map(r=>r.gl?`<div class="gdr"><b>📖 ${esc(r.gl[0])}</b> = ${esc(r.gl[1])} (${esc(r.gl[2])})<div class="meta">${esc(r.gl[3]||'')}</div></div>`:`<div class="gdr"><b>${r.tp.ic} ${esc(r.tp.t)} › ${esc(r.st.t)}</b><ul>${r.st.b.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" data-gdj="${r.tp.k}|${r.i}">이 화면에서 보여 주기 →</button></div>`).join('')}<p class="meta">가이드 내용에서 찾은 답이에요. 원하는 답이 없으면 대표님께 물어보세요.</p></div>`:'<div class="gdres"><p class="meta">가이드에서 맞는 답을 못 찾았어요. 다른 말로 물어보거나(예: "예약", "결석", "급여") 대표님께 물어보세요.</p></div>'};
   $('#gd-go').onclick=go;$('#gd-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};let t;$('#gd-q').oninput=()=>{clearTimeout(t);t=setTimeout(go,300)}}
-addEventListener('resize',()=>{if(tutOn)tutShow()});
 (function tutBtn(){const b=document.getElementById('tb-brief');if(b&&!document.getElementById('tb-tut')){b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-tut" title="주제별 가이드와 궁금한 거 물어보기">📚 가이드</button><span class="sep">|</span>');document.getElementById('tb-tut').onclick=gdHub}})();
 /* 직원(대표 미리보기 포함)으로 로그인할 때마다 기본 가이드 자동: 최대 7번, "그만 보기" 누르면 끝 */
 setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||document.querySelector('#modal.on'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
