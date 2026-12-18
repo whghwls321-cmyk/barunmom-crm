@@ -8144,6 +8144,12 @@ SHELL.coach=()=>`<div class="lrempty">상담 질문 가이드를 여는 중…</
 BIND.coach=()=>{};
 RENDER.coach=()=>{if(!document.getElementById('cg'))cgOpen();else if(CG&&!CG.on&&!CG.chat.length&&!CG.rep)cgDraw()};
 addEventListener('hashchange',()=>{if(location.hash!=='#coach'&&document.getElementById('cg'))cgClose()});
+/* 맨 위 새로고침(↻) 옆 바로가기: 대표만 보임, 누르면 바로 상담 질문 가이드 */
+function cgHbtn(){const re=document.getElementById('h-re');if(!re)return;let b=document.getElementById('h-cg');
+  if(!b){b=document.createElement('button');b.type='button';b.id='h-cg';b.className='hbtn';b.title='상담 질문 가이드';b.setAttribute('aria-label','상담 질문 가이드');b.textContent='🎙';
+    b.style.cssText='color:#fff;background:#0a4dff;border-color:#0a4dff;font-size:18px';b.onclick=()=>{if(location.hash==='#coach'){if(!document.getElementById('cg'))cgOpen()}else location.hash='coach'};re.after(b)}
+  const on=(()=>{try{return IS_OWN()}catch(e){return false}})();if(b.style.display!==(on?'':'none'))b.style.display=on?'':'none'}
+cgHbtn();setInterval(cgHbtn,1500);
 GLA.push(['MX2','Multidisciplinary Hypothesis 2','다학제 가설 엔진','대화·기록 속 단어로 37개 질환 가설과 먼저 볼 진료과를 찾는 바른몸 CRM 안의 규칙 엔진이에요. 의료 진단이 아니에요.']);
 const okR=k=>k==='knowhow'?featOn('staff','kh'):(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
