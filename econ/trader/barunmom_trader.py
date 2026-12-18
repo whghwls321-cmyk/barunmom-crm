@@ -393,6 +393,15 @@ def kw_quote(c, code):
             "per": sg(r.get("per")), "pbr": sg(r.get("pbr")), "cap": kw_num(r.get("mac"))}
 
 
+def kw_orderbook(c, code):
+    """호가 10단계: ka10004 /api/dostk/mrkcond"""
+    r = kw_post(c, "ka10004", "/api/dostk/mrkcond", {"stk_cd": code})
+    k = lambda side, i, t: ("%s_fpr_%s" % (side, t)) if i == 1 else ("%s_%dth_pre_%s" % (side, i, t))
+    ask = [[kw_num(r.get(k("sel", i, "bid"))), kw_num(r.get(k("sel", i, "req")))] for i in range(1, 11)]
+    bid = [[kw_num(r.get(k("buy", i, "bid"))), kw_num(r.get(k("buy", i, "req")))] for i in range(1, 11)]
+    return {"ask": ask, "bid": bid, "tsel": kw_num(r.get("tot_sel_req")), "tbuy": kw_num(r.get("tot_buy_req")), "tm": r.get("bid_req_base_tm", "")}
+
+
 def kw_chart(c, code, tf="d"):
     """차트: tf = d(일) w(주) m(월) y(년), 분(1,3,5,10,15,30,45,60), 틱(t1,t3,t5,t10,t30) -> [시간, 시가, 고가, 저가, 종가, 거래량]"""
     tf = str(tf or "d")
@@ -1019,6 +1028,12 @@ def serve(port=8787):
             if self.path.startswith("/stocks"):
                 try:
                     return self._send(200, {"ok": True, "list": kw_stock_list(c)})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/orderbook"):
+                try:
+                    qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                    return self._send(200, dict(kw_orderbook(c, qs["code"][0]), ok=True))
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/chart") or self.path.startswith("/quote") or self.path.startswith("/screen?"):

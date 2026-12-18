@@ -281,3 +281,34 @@ body.vmob .scchh{grid-template-columns:1fr;grid-template-areas:"nm" "fw" "q"}
 .kcsrc{color:#4e5968}.kcsrc.w{color:#e8590c;font-weight:600}
 .kctfw{display:flex;gap:6px;flex-wrap:wrap}.kcu button{font-size:12px;padding:5px 7px}.kcseg button:disabled{opacity:.35;cursor:not-allowed}
 .t2kc{height:auto!important;min-height:0!important}
+/* 디자인 업그레이드 12/18 오후: 버튼·표·카드 통일 */
+.kwpg,.scw2,.t2{font-variant-numeric:tabular-nums}
+.kwbuy,.kwnew2 .kwbuy{border:0!important;outline:0;border-radius:12px;padding:11px 18px;font-weight:800;background:#3182f6;color:#fff;cursor:pointer;font-size:14px;box-shadow:0 2px 8px rgba(49,130,246,.25);transition:transform .08s,background .15s;white-space:nowrap}
+.kwbuy:hover{background:#1b64da}.kwbuy:active{transform:scale(.97)}
+.kwrun{transition:transform .08s,background .15s}.kwrun:active{transform:scale(.97)}.kwrun:not(.on):hover{background:#1b64da}
+.kwdel:hover{background:#fff0f1;border-color:#ffc9cf;color:#f04452}
+.kwtb{border-collapse:separate;border-spacing:0;font-size:13px}.kwtb th{background:#f9fafb;color:#6b7684;font-weight:600;font-size:12px;padding:9px 8px;border-bottom:1px solid #e5e8eb}.kwtb th:first-child{border-radius:10px 0 0 10px}.kwtb th:last-child{border-radius:0 10px 10px 0}
+.kwtb td{padding:10px 8px;border-bottom:1px solid #f2f4f6}.kwtb tr:hover td{background:#f9fbff}.kwtb td.up{color:#e0263a;font-weight:700}.kwtb td.dn{color:#1d5fd8;font-weight:700}
+.kwtb button{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px;color:#333d4b}.kwtb button:hover{border-color:#3182f6;color:#3182f6}
+.t2card,.scsk,.kwbot{transition:box-shadow .2s}.t2card{box-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 16px rgba(0,0,0,.04)}
+.kwbot{border-radius:14px}.kwbot.on{box-shadow:0 0 0 2px #3182f6 inset,0 6px 20px rgba(49,130,246,.12)}
+.rg input[type=range]{accent-color:#3182f6}
+.scl h3{display:flex;align-items:baseline;gap:8px;font-size:17px;margin:0 0 6px}.scl h3 small{font-weight:400}
+.kcwrap{box-shadow:inset 0 0 0 1px #e5e8eb;border:0}
+.pnl{box-shadow:0 8px 30px rgba(25,31,40,.18)}
+.kwnew2{align-items:center}.kwnew2 .kwbuy{align-self:flex-end}
+#glabox{max-width:1100px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+.scob{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.kob{border:1px solid #e5e8eb;border-radius:12px;padding:8px;font-size:12.5px;background:#fff}.kobh{font-weight:800;font-size:14px;margin:2px 4px 6px}.kobh small{font-weight:400;font-size:11px;color:#8b95a1;margin-left:4px}
+.kobl{display:flex;flex-direction:column}.kobr{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;height:22px;cursor:pointer;border-radius:4px}.kobr:hover{background:#f2f4f6}
+.kobr.a{background:#f3f7ff}.kobr.b{background:#fff5f5}.kobr.a:hover{background:#e6efff}.kobr.b:hover{background:#ffe9ea}
+.kobr b{text-align:center;font-weight:700}.kobr.a b{color:#1d5fd8}.kobr.b b{color:#e0263a}.kobr:nth-child(10){border-bottom:2px solid #333d4b}
+.kq{position:relative;padding:0 6px;font-size:11.5px;color:#4e5968;height:100%;display:flex;align-items:center}.kobr.a .kq:first-child{justify-content:flex-end}.kq i{position:absolute;top:3px;bottom:3px;opacity:.22;border-radius:2px}.kobr.a .kq i{right:0;background:#1d5fd8}.kobr.b .kq i{left:0;background:#e0263a}
+.kobt{display:flex;justify-content:space-between;padding:6px 4px 0;font-size:12px;color:#6b7684}.kobt b.up{color:#e0263a}.kobt b.dn{color:#1d5fd8}
+.kwst{display:inline-flex;align-items:center;border:1px solid #d1d6db;border-radius:10px;overflow:hidden}.kwst input{border:0!important;width:56px!important;text-align:center;border-radius:0!important}.kwst button{border:0;background:#f2f4f6;padding:7px 9px;cursor:pointer;font-weight:700;color:#4e5968;border-radius:0}.kwst button:hover{background:#e5e8eb}
+.kwmk{border:1px solid #d1d6db!important;background:#fff!important;color:#4e5968!important;border-radius:10px!important;padding:6px 10px!important;font-weight:600!important}
+#kwp.flash{box-shadow:0 0 0 3px rgba(49,130,246,.4);transition:box-shadow .2s}
+@media(max-width:1200px){.scob{grid-template-columns:1fr}}body.vmob .scob{grid-template-columns:1fr}
+.kwo .kwbuy{background:#e0263a!important;box-shadow:0 2px 8px rgba(224,38,58,.25)}.kwo .kwbuy:hover{background:#c41d30!important}
+.kwo .kwsell{background:#1d5fd8;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(29,95,216,.25)}
+.sckw .kword{overflow-x:auto}.sckw .kwtb{white-space:nowrap;font-size:12px}
