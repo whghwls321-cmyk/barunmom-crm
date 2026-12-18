@@ -345,3 +345,6 @@ body.vmob .kcmain{flex-direction:column}body.vmob .kctools{flex-direction:row;wi
 .kcck-l div{display:grid;grid-template-columns:18px 210px 1fr;gap:6px;font-size:12.5px;padding:3px 0;border-top:1px dashed #eef0f3}.kcck-l i{font-style:normal;font-weight:800}.kcck-l .g i{color:#087f5b}.kcck-l .b i{color:#e0263a}.kcck-l .n i{color:#adb5bd}.kcck-l span{color:#4e5968}
 body.vmob .kcck-l div{grid-template-columns:18px 1fr}body.vmob .kcck-l span{grid-column:2}
 @media(max-width:760px){.kcck-l div{grid-template-columns:18px 1fr}.kcck-l span{grid-column:2}}
+#scqkj{border:1.5px solid #ff0000;background:#fff;color:#e03131;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;margin-left:8px}#scqkj:hover{background:#fff5f5}
+.kcbar{gap:6px}.kcbar .kcseg button{padding:5px 8px;font-size:12px}.kcbar .kcrs{height:27px}
+.kcpnb{background:#f2f4f6!important;border-color:#e5e8eb!important;color:#333d4b!important}
