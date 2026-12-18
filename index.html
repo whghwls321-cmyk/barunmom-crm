@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797591312"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797591362"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7121,25 +7121,36 @@ const MX2=[
  ['sarco','가정의학과','재활의학과','근감소·낙상 위험',[/넘어|낙상/,/근육.{0,4}(빠|줄|감소)|근감소/,/다리.{0,4}힘이? ?(없|약)/],['스쿼트','한 발 균형','카프 레이즈'],['SHE19'],'근감소증','fall prevention exercise older adults',0,'근력·균형 운동은 낙상을 줄인다는 근거가 높아요(코크란).'],
  ['nutri','가정의학과','소화기내과','영양 부족·빈혈',[/(입맛|식욕).{0,4}(없|떨어)/,/빈혈|철분/,/(살이|체중).{0,6}(많이|급하게) ?(빠|쪘|늘)/,/끼니.{0,4}(거르|안 ?먹)/],[],[],'빈혈','anemia fatigue',0,'식사·체중 변화·어지럼은 회복과 안전에 영향을 줘요. 계속되면 기본 피검사를 권해요.']];
 const MX2_EX={'버드독':'버드 독','데드버그':'데드 버그','캣카우':'캣 카우','카프 레이즈':'카프 레이즈','한 발 균형':'한 발 균형'};
-const MX2_HALF=()=>+((((S.settings||{}).mx)||{}).half)||180;const MX2_FLOOR=.2;
+/* 시간 가중치(과학적 근거): 지수 감쇠 + 바닥값.  가중치 = 바닥 + (1−바닥) × 0.5^(지난 날 ÷ 반감기)
+   · 지수 가중 이동평균(EWMA, Hunter 1986; 운동 부하에는 Williams 2017) 방식: 최근 것일수록 크게, 오래된 것도 0은 아님.
+   · 반감기는 정보 종류마다 다름: 통증·느낌(빨리 변함) 60일, 원인·과제 120일, 설문·상담 병력(잘 안 변함) 365일.
+     몸 적응이 운동을 멈추면 수 주~수 개월에 걸쳐 줄어든다는 연구(Mujika · Padilla 2000)를 기준으로 잡았어요.
+   · 바닥값: 보통 15%, 당뇨·갑상선·골다공증·고혈압처럼 오래 가는 병은 50% (오래전 기록도 계속 의미가 있음). */
+const MX2_HL={st:60,cs:120,hx:365},MX2_HLN={st:'통증·느낌',cs:'원인·과제',hx:'설문·상담 병력'};
+const MX2_K=()=>+((((S.settings||{}).mx)||{}).k)||1;
+const MX2_LONG=new Set(['spinered','dm','thyroid','osteo','htn','rheum','as','gout','prost','osa','resp','vein','meno','pelvic','chronic']);
+const MX2_FL=id=>MX2_LONG.has(id)?.5:.15;
+Object.assign(ML_REF,{HUN86:['Hunter, 1986','The exponentially weighted moving average. J Quality Technology 1986.','R','https://www.google.com/search?q=Hunter+1986+The+exponentially+weighted+moving+average+Journal+of+Quality+Technology'],
+ WIL17:['Williams 외, 2017','Better way to determine the acute:chronic workload ratio? Br J Sports Med 2017.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Better+way+to+determine+the+acute%3Achronic+workload+ratio'],
+ MUJ00:['Mujika · Padilla, 2000','Detraining: loss of training-induced physiological and performance adaptations. Part I. Sports Med 2000.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Detraining+loss+of+training-induced+physiological+and+performance+adaptations+Mujika']});
 function mx2Day(d){if(!d)return null;let m=String(d).match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);if(!m)return null;return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')}
 function mx2Today(){return(typeof D!=='undefined'&&D.t)?D.t:new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
-function mx2W(d){const x=mx2Day(d);if(!x)return{w:.5,age:null};const age=Math.max(0,Math.round((Date.parse(mx2Today())-Date.parse(x))/864e5));return{w:MX2_FLOOR+(1-MX2_FLOOR)*Math.pow(.5,age/MX2_HALF()),age}}
+function mx2W(d,kind){const x=mx2Day(d);if(!x)return{dec:.5,age:null,kind};const age=Math.max(0,Math.round((Date.parse(mx2Today())-Date.parse(x))/864e5));return{dec:Math.pow(.5,age/((MX2_HL[kind]||120)*MX2_K())),age,kind}}
 /* 노션 일지는 v5a 가 12개만 넣었어요 → 전부(최대 30개) 넣고, 설문 날짜도 붙여요 */
 function mx2Texts(mid){const m=S.members[mid]||{},T=[];const sv=typeof svOf==='function'?svOf(m):null;
-  if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&!/타임스탬프|timestamp|이름|연락처|전화/i.test(q))T.push({src:'메타인지 테스트',d:mx2Day(sv.ts)||mx2Day(sv.at)||'',t:String(q).replace(/\s+/g,' ').slice(0,60)+' → '+a})});
-  (m.consults||[]).forEach(c=>{if(c.t)c.t.split(/\n+/).forEach(l=>{if(l.trim())T.push({src:c.k||'상담일지',d:c.d||'',t:l.trim()})})});
-  lrOf(mid).forEach(([,r])=>{if(r.note)T.push({src:'레슨 메모',d:r.date,t:r.note})});
-  const l=Object.values(S.leads||{}).find(x=>digits(x.phone||'').slice(-8)===digits(m.phone||'').slice(-8)&&x.memo);if(l)l.memo.split(/\n+/).forEach(x=>x.trim()&&T.push({src:'첫 상담(잠재고객)',d:l.date||'',t:x.trim()}));
-  const n=NJ[mid];if(n&&n.ses)n.ses.forEach(s=>['state','cause','fb','next'].forEach(k=>(s[k]||[]).forEach(t=>T.push({src:'노션 일지',d:s.d||'',t,url:n.url}))));
-  return T.map(x=>({...x,...mx2W(x.d)}))}
+  if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&!/타임스탬프|timestamp|이름|연락처|전화/i.test(q))T.push({k:'hx',src:'메타인지 테스트',d:mx2Day(sv.ts)||mx2Day(sv.at)||'',t:String(q).replace(/\s+/g,' ').slice(0,60)+' → '+a})});
+  (m.consults||[]).forEach(c=>{if(c.t)c.t.split(/\n+/).forEach(l=>{if(l.trim())T.push({k:'hx',src:c.k||'상담일지',d:c.d||'',t:l.trim()})})});
+  lrOf(mid).forEach(([,r])=>{if(r.note)T.push({k:'st',src:'레슨 메모',d:r.date,t:r.note})});
+  const l=Object.values(S.leads||{}).find(x=>digits(x.phone||'').slice(-8)===digits(m.phone||'').slice(-8)&&x.memo);if(l)l.memo.split(/\n+/).forEach(x=>x.trim()&&T.push({k:'hx',src:'첫 상담(잠재고객)',d:l.date||'',t:x.trim()}));
+  const n=NJ[mid];if(n&&n.ses)n.ses.forEach(s=>['state','cause','fb','next'].forEach(k=>(s[k]||[]).forEach(t=>T.push({k:k==='state'||k==='fb'?'st':'cs',src:'노션 일지',d:s.d||'',t,url:n.url}))));
+  return T.map(x=>({...x,...mx2W(x.d,x.k)}))}
 const MX2_NEG=/(없|안 ?아|사라|좋아졌|줄었|호전|괜찮아|나아졌|덜)/;
 mxTexts=mx2Texts;
 mxRun=function(mid){const T=mx2Texts(mid),L=lrOf(mid),out=[];
-  MX2.forEach(([id,dept,dept2,name,res,ex,refs,q,pq,red,why])=>{const hits=[];
-    T.forEach(x=>{for(const re of res){const mm=x.t.match(re);if(mm&&!hits.some(h=>h.t===x.t)){const after=x.t.slice(mm.index+mm[0].length,mm.index+mm[0].length+10);const neg=MX2_NEG.test(after);hits.push({...x,m:mm[0],neg,wf:x.w*(neg?.3:1)});break}}});
-    if(id==='fibro'||id==='chronic'){const regs=new Set();L.slice(0,4).forEach(([,r])=>(r.vas||[]).forEach(v=>+v.s>=3&&regs.add(LR_PREG[v.p])));if(regs.size>=3){const d=(L[0]&&L[0][1].date)||'',w=mx2W(d);hits.push({src:'레슨 기록',d,t:`최근 기록에서 통증 3점 이상 부위 ${regs.size}곳 (${[...regs].join(', ')})`,m:'여러 부위',...w,wf:w.w})}}
-    if(id==='radic'){L.slice(0,3).some(([,r])=>(r.mmt||[]).some(x=>['r','l'].some(s=>{if(x[s]&&+x[s][0]<=2){const w=mx2W(r.date);hits.push({src:'레슨 기록',d:r.date,t:`${x.k.replace('|',' ')} ${s.toUpperCase()} 근력 ${lrMl(x[s])}`,m:'근력 크게 낮음',...w,wf:w.w});return true}})))}
+  MX2.forEach(([id,dept,dept2,name,res,ex,refs,q,pq,red,why])=>{const hits=[],fl=MX2_FL(id),W=(d)=>{const z=mx2W(d,'st');const w=fl+(1-fl)*z.dec;return{...z,w,wf:w}};
+    T.forEach(x=>{for(const re of res){const mm=x.t.match(re);if(mm&&!hits.some(h=>h.t===x.t)){const after=x.t.slice(mm.index+mm[0].length,mm.index+mm[0].length+10);const neg=MX2_NEG.test(after);const w=fl+(1-fl)*x.dec;hits.push({...x,m:mm[0],neg,w,wf:w*(neg?.3:1)});break}}});
+    if(id==='fibro'||id==='chronic'){const regs=new Set();L.slice(0,4).forEach(([,r])=>(r.vas||[]).forEach(v=>+v.s>=3&&regs.add(LR_PREG[v.p])));if(regs.size>=3){const d=(L[0]&&L[0][1].date)||'';hits.push({src:'레슨 기록',d,t:`최근 기록에서 통증 3점 이상 부위 ${regs.size}곳 (${[...regs].join(', ')})`,m:'여러 부위',...W(d)})}}
+    if(id==='radic'){L.slice(0,3).some(([,r])=>(r.mmt||[]).some(x=>['r','l'].some(s=>{if(x[s]&&+x[s][0]<=2){hits.push({src:'레슨 기록',d:r.date,t:`${x.k.replace('|',' ')} ${s.toUpperCase()} 근력 ${lrMl(x[s])}`,m:'근력 크게 낮음',...W(r.date)});return true}})))}
     if(!hits.length)return;
     const H=hits.reduce((s,h)=>s+h.wf,0),srcs=new Set(hits.map(h=>h.src)).size,times=new Set(hits.map(h=>h.d||h.src)).size,recent=hits.filter(h=>h.age!=null&&h.age<=30).length;
     const sc=Math.min(90,Math.max(3,Math.round(90*(1-Math.exp(-(.28*H+.12*(srcs-1)+.05*(times-1)))))));
@@ -7151,7 +7162,11 @@ function mx2Ex(R){const red=R.find(h=>h.red&&h.sc>=40);const sc={},why={};
   let L=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n])=>({n,why:why[n]}));if(red)L=L.filter(x=>x.n==='호흡').slice(0,1);return{red,L}}
 function mx2Fig(n){try{const k=sfKind(MX2_EX[n]||n);if(!k)return '';const ps=Array.isArray(SF[k])?SF[k]:[SF[k],SF[k]];return `<span class="mx2fig">${sfSvg(ps[0],n+' 시작')}<i>→</i>${sfSvg(ps[1],n+' 끝')}</span>`}catch(e){return ''}}
 window.BM_SFIG=mx2Fig;
-function mx2Half(){const h=MX2_HALF(),F=MX2_FLOOR,pc=a=>Math.round(100*(F+(1-F)*Math.pow(.5,a/h)));return `<div class="mx2half"><b>시간 가중치</b> 최근 기록일수록 크게, 오래된 기록도 0이 되지 않고 아주 천천히 ${Math.round(F*100)}%까지만 줄어요. 속도: ${[[90,'빠르게'],[180,'보통'],[365,'천천히'],[730,'아주 천천히']].map(([d,l])=>IS_OWN()?`<button type="button" class="sm" data-mxh="${d}" aria-pressed="${h===d}">${l}</button>`:`<span${h===d?' class="on"':''}>${l}</span>`).join('')} <span class="meta">지금: 1달 전 ${pc(30)}% · 3달 전 ${pc(90)}% · 6달 전 ${pc(180)}% · 1년 전 ${pc(365)}% · 3년 전 ${pc(1095)}%</span></div>`}
+function mx2Half(){const k=MX2_K(),pc=(a,hl,f)=>Math.round(100*(f+(1-f)*Math.pow(.5,a/(hl*k))));return `<details class="mx2half"><summary><b>시간 가중치</b> 최근 기록일수록 크게, 오래된 기록도 0이 되지 않아요. 속도: ${[[.5,'빠르게'],[1,'보통(추천)'],[2,'천천히']].map(([v,l])=>IS_OWN()?`<button type="button" class="sm" data-mxh="${v}" aria-pressed="${k===v}">${l}</button>`:`<span${k===v?' class="on"':''}>${l}</span>`).join('')}</summary>
+  <div class="mx2tw"><div><b>공식</b> 가중치 = 바닥값 + (1 − 바닥값) × 0.5<sup>(지난 날 ÷ 반감기)</sup> · 지수 가중 이동평균 방식</div>
+  <table><tr><th>정보 종류</th><th>반감기</th><th>1달</th><th>3달</th><th>6달</th><th>1년</th><th>3년</th></tr>${Object.keys(MX2_HL).map(t=>`<tr><td>${MX2_HLN[t]}</td><td>${Math.round(MX2_HL[t]*k)}일</td>${[30,90,180,365,1095].map(a=>`<td>${pc(a,MX2_HL[t],.15)}%</td>`).join('')}</tr>`).join('')}</table>
+  <div>바닥값: 보통 15%, 당뇨·갑상선·골다공증·고혈압·류마티스처럼 오래 가는 병은 50%(예전 기록도 계속 중요해서). 위 표는 바닥값 15% 기준이에요.</div>
+  <div class="mldisc">왜 이렇게: ① 최근 것을 크게 보되 과거를 버리지 않는 지수 가중 방식 ${mlCite(['HUN86','WIL17'])} ② 운동 적응은 멈추면 수 주~수 개월에 걸쳐 줄어든다는 연구 ${mlCite(['MUJ00'])}를 기준으로 통증·느낌은 60일, 병력은 1년으로 잡았어요. 센터 데이터가 쌓이면 예측 정확도(맞음·틀림)를 보고 반감기를 다시 맞춰요.</div></div></details>`}
 mxView=function(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.mx||{});
   if(!hc.health&&!ownSkip())return '<div class="mlwarn">건강정보 수집·이용 동의를 먼저 기록해 주세요(다층 해석 화면 위쪽).</div>';
   const T=mx2Texts(mid),nN=T.filter(x=>x.src==='노션 일지').length,nS=T.filter(x=>x.src==='메타인지 테스트').length,EX=mx2Ex(R);
@@ -7174,14 +7189,14 @@ mxView=function(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.
    ${R.length?R.map(card).join(''):''}
    <details class="mx2all"><summary>살펴본 진료과 ${depts.length}곳 · 질환 ${MX2.length}개 전체 보기</summary><div>${depts.map(d=>`<span class="${hitD.has(d)?'on':''}">${esc(d)}: ${MX2.filter(r=>r[1]===d).map(r=>esc(r[3])).join(', ')}</span>`).join('')}</div></details>
    <p class="mldisc"><b>% 읽는 법</b>: 기록 문장이 그 질환 설명과 얼마나 맞는지(일치도)예요. 병일 확률이 아니고 진단도 아니에요. 같은 신호가 여러 출처·최근에 반복될수록 올라가고, 기록이 적으면 범위가 넓어요. "좋아졌다/없다" 같은 말이 붙은 문장은 30%만 반영해요. 놓친 표현이 있을 수 있으니 선생님 판단이 우선이에요. ${ML_DISC}</p>`};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxh]');if(!b)return;if(!IS_OWN())return;put('settings','mx',{...(((S.settings||{}).mx)||{}),half:+b.dataset.mxh});setTimeout(()=>{try{if(typeof AIP!=='undefined'&&AIP.tab==='mx')aipTab('mx');else drawMember()}catch(e){}},120)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxh]');if(!b)return;if(!IS_OWN())return;put('settings','mx',{...(((S.settings||{}).mx)||{}),k:+b.dataset.mxh});setTimeout(()=>{try{if(typeof AIP!=='undefined'&&AIP.tab==='mx')aipTab('mx');else drawMember()}catch(e){}},120)});
 {const st=document.createElement('style');st.textContent=`.mx2sum{border:1px solid #cfd8ea;border-radius:12px;padding:12px;margin:6px 0 10px;background:#f7f9fe}.mx2t{font-weight:800;font-size:14px}.mx2t .meta{font-weight:400;font-size:12px;margin-left:6px}
 .mx2red{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fdecec;color:#b42318}.mx2chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mx2chip{display:flex;flex-direction:column;min-width:120px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #d9e1f0;text-decoration:none;color:inherit}.mx2chip span{font-size:18px;font-weight:800;color:#1f4fd6}.mx2chip.red span{color:#e03131}.mx2chip small{color:#667;font-size:11.5px}
 .mx2ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}.mx2e{background:#fff;border:1px solid #d9e1f0;border-radius:10px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.mx2e:hover{border-color:#1f4fd6}.mx2e small{color:#667;font-size:11px}.mx2e .mx2rf{color:#0b8f5a}
 .mx2fig{display:flex;align-items:center;gap:2px;height:64px}.mx2fig svg{height:62px;width:auto;max-width:46%}.mx2fig i{font-style:normal;color:#99a}
 .mx2half{font-size:12.5px;margin:6px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mx2half button[aria-pressed=true],.mx2half .on{background:#1f4fd6;color:#fff;border-radius:6px;padding:1px 6px}
 .mx2pct{margin-left:auto;font-weight:800;color:#1f4fd6}.mxc.red .mx2pct{color:#e03131}.mx2bar{position:relative;height:8px;background:#eef1f7;border-radius:4px;margin:4px 0 8px}.mx2bar i{position:absolute;top:0;bottom:0;background:#9db7f5;border-radius:4px}.mx2bar b{position:absolute;top:-3px;width:3px;height:14px;background:#1f4fd6;border-radius:2px}.mxc.red .mx2bar i{background:#f3a5a5}.mxc.red .mx2bar b{background:#e03131}
-.mx2w{font-style:normal;color:#889;font-size:11px;margin-left:4px}.mx2all{margin:10px 0;font-size:12.5px}.mx2all div{display:flex;flex-direction:column;gap:3px;margin-top:6px}.mx2all span{color:#889}.mx2all span.on{color:#1d2433;font-weight:700}
+.mx2half summary{display:flex;gap:6px;align-items:center;flex-wrap:wrap;cursor:pointer}.mx2tw{margin:8px 0;font-size:12.5px;display:flex;flex-direction:column;gap:6px}.mx2tw table{border-collapse:collapse}.mx2tw td,.mx2tw th{border:1px solid #dde3ee;padding:3px 8px;text-align:center}.mx2w{font-style:normal;color:#889;font-size:11px;margin-left:4px}.mx2all{margin:10px 0;font-size:12.5px}.mx2all div{display:flex;flex-direction:column;gap:3px;margin-top:6px}.mx2all span{color:#889}.mx2all span.on{color:#1d2433;font-weight:700}
 .pbg input[type=checkbox],.pbg input[type=radio]{width:auto!important;flex:none;min-height:0}`;document.head.append(st)}
 mxSum=function(mid){const hc0=(S.members[mid]||{}).hc||{};if(!hc0.health&&!ownSkip())return '<div class="lrempty">건강정보 동의를 기록하면 보여요.</div>';let R=[];try{R=mxRun(mid).slice(0,3)}catch(e){}if(!R.length)return '<div class="lrempty">특별히 걸리는 신호가 없어요.</div>';const EX=mx2Ex(R);
   return R.map(h=>`<div class="aisum"><span class="aiic">${h.red&&h.sc>=40?'🔴':h.sc>=60?'🟠':'🟢'}</span><b>${esc(h.name)} ${h.lo}~${h.hi}%</b><small>${esc(h.dept)} · 근거 ${h.hits.length}개</small></div>`).join('')+(EX.L.length?`<div class="aisum"><span class="aiic">🏋️</span><b>오늘 해 볼 운동</b><small>${EX.L.map(e=>esc(e.n)).join(' · ')}</small></div>`:'')};
