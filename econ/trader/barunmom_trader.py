@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "us-scalp-1"
+VER = "us-scalp-2"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -537,6 +537,30 @@ def us_open(ext=False):
     return t.weekday() < 5 and ((240 <= m < 1200) if ext else (570 <= m < 960))
 
 
+def next_open(us=False, ext=False):
+    """다음 장 열리는 시각(한국 시간 ISO). 지금 열려 있으면 None. 공휴일은 모름(평일 기준)."""
+    if us:
+        if us_open(ext):
+            return None
+        t = et_now()
+        h, m = (4, 0) if ext else (9, 30)
+        d = t.replace(hour=h, minute=m, second=0, microsecond=0)
+        if d <= t:
+            d += datetime.timedelta(days=1)
+        while d.weekday() >= 5:
+            d += datetime.timedelta(days=1)
+        return d.astimezone(KST).isoformat()
+    if market_open():
+        return None
+    t = now()
+    d = t.replace(hour=9, minute=0, second=0, microsecond=0)
+    if d <= t:
+        d += datetime.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += datetime.timedelta(days=1)
+    return d.isoformat()
+
+
 def us_hours_kst():
     t = et_now().replace(hour=9, minute=30, second=0, microsecond=0)
     a = t.astimezone(KST)
@@ -631,8 +655,13 @@ def kw_us_chart(c, tk, tf="d"):
     L = kw_pages(c, api, "/api/us/chart", dict(base, strt_dt=et_now().strftime("%Y%m%d")), "result_list", {"d": 3, "w": 2}.get(tf, 1))
     seen = set()
     rows = sorted([x for x in L if x.get("dt") and not (x["dt"] in seen or seen.add(x["dt"]))], key=lambda x: x["dt"])
-    return [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")),
-             kw_num(x.get("acc_trde_qty"))] for x in rows]
+    out = [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")),
+            kw_num(x.get("acc_trde_qty"))] for x in rows]
+    if out:  # 장 전(프리장) 오늘 봉은 시가·고가·저가가 어제 종가로만 와서 → 지금가까지 포함해 고침
+        r = out[-1]
+        if r[1] and r[2] == r[1] == r[3]:
+            r[2], r[3] = max(r[1], r[4]), min(r[1], r[4])
+    return out
 
 
 def us_px_str(p):
@@ -1329,8 +1358,13 @@ def scalp_sig(c, code, sc):
     H = [r[2] or r[4] for r in rows]
     C = [r[4] for r in rows]
     V = [r[5] or 0 for r in rows]
-    hi = max(H[-n - 1:-1])
     va = sum(V[-21:-1]) / 20 or 1
+    if int(sc.get("scalp_lv") or 1) >= 2:
+        # 빠르게: 방금 봉이 앞 봉보다 오르고 5봉 평균 위 + 거래량 평소 이상 → 자주 삼
+        ma5 = sum(C[-5:]) / 5
+        ok1, ok2, ok3 = C[-1] > C[-2], V[-1] >= va * min(vk, 1.0), C[-1] >= ma5
+        return ok1 and ok2 and ok3, "%s분봉 빠르게: 앞 봉보다 %s · 거래량 %.1f배 · 5봉선 %s" % (tf, "오름" if ok1 else "안 오름", V[-1] / va, "위" if ok3 else "아래")
+    hi = max(H[-n - 1:-1])
     ma = sum(C[-20:]) / 20
     ok1, ok2, ok3 = C[-1] > hi, V[-1] >= va * vk, C[-1] > ma
     why = "%s분봉 %d봉 고점 %s · 거래량 %.1f배 · 20봉선 %s" % (tf, n, "돌파" if ok1 else "아래", V[-1] / va, "위" if ok3 else "아래")
@@ -1352,10 +1386,11 @@ def sc_tick(c, sc):
     sc.setdefault("cool", {})
     us = sc_us(sc)
     if us and not us_open(bool(sc.get("ext"))):
-        sc["last"] = {"t": t.isoformat(), "why": "미국 장 시간이 아니에요 (한국 시간 %s%s)" % (us_hours_kst(), ", 프리·애프터 포함이면 18:00~10:00" if sc.get("ext") else "")}
+        sc["last"] = {"t": t.isoformat(), "st": "wait", "open_at": next_open(True, bool(sc.get("ext"))),
+                      "why": "미국 장 시간이 아니에요 (한국 시간 %s%s) — 열리면 자동으로 시작" % (us_hours_kst(), ", 프리·애프터 포함이면 18:00~10:00" if sc.get("ext") else "")}
         return
     if not us and not market_open():
-        sc["last"] = {"t": t.isoformat(), "why": "장 시간이 아니에요 (평일 9:00~15:20)"}
+        sc["last"] = {"t": t.isoformat(), "st": "wait", "open_at": next_open(False), "why": "장 시간이 아니에요 (평일 9:00~15:20) — 열리면 자동으로 시작"}
         return
     fx = usd_krw(c) if us else 1.0
     tp, sl, sv = float(sc.get("tp") or 0), float(sc.get("sl") or 0), float(sc.get("save_pct") or 0)
@@ -1460,6 +1495,7 @@ def sc_tick(c, sc):
         found, total = screen(c, sc.get("cond", {}), live=True, limit=30)
         sc["found"] = [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch")} for x in found[:30]]
         tried = 0
+        chk = []
         for x in found:
             if len(sc["held"]) >= maxn:
                 break
@@ -1474,6 +1510,7 @@ def sc_tick(c, sc):
                     ok, swhy = scalp_sig(c, code, sc)
                 except Exception as e:
                     ok, swhy = False, str(e)[:60]
+                chk.append({"code": code, "name": x["name"], "px": x["px"], "ch": x.get("ch"), "ok": ok, "why": swhy})
                 if not ok:
                     continue
             per = float(sc.get("per") or 0) or sc["pool"] / max(1, maxn - len(sc["held"]))
@@ -1506,13 +1543,24 @@ def sc_tick(c, sc):
             sc["pool"] -= cost
             msgs.append("%s %d주 삼 (%s원)" % (x["name"], qty, format(round(cost), ",")))
         msgs.insert(0, "조건 맞는 종목 %d개" % len(found))
-    sc["last"] = {"t": t.isoformat(), "why": " · ".join(msgs) or "변화 없음", "fx": fx if us else None}
+        sc["chk"] = chk if sc.get("scalp") else [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch"), "ok": True, "why": "조건 맞음"} for x in found[:10]]
+        sc["scan_t"] = t.isoformat()
+        sc["scan_n"] = total
+    why = " · ".join(msgs) or "변화 없음"
+    sc["last"] = {"t": t.isoformat(), "st": "stop" if stop_why else "run", "stop_why": stop_why, "why": why, "fx": fx if us else None,
+                  "dpl": round(dpl), "dn": dn, "next_scan": sc.get("_scan", 0) + every if not stop_why else None}
+    ev = sc.setdefault("ev", [])
+    for m in msgs:
+        if m.startswith("조건 맞는 종목") or (ev and ev[0].get("m") == m):
+            continue
+        ev.insert(0, {"t": t.isoformat(), "m": m})
+    del ev[40:]
 
 
 def sc_loop():
     """검색기마다 정한 간격(tick_s 초, 기본 60)으로 돌림. 스캘핑은 3~10초."""
     while True:
-        nap = 60.0
+        nap = 5.0  # 화면에서 막 켠 것도 5초 안에 첫 확인
         try:
             if not os.path.exists(STOP):
                 c = cfg()
@@ -1539,7 +1587,7 @@ def sc_loop():
                             if sc.get("id") in cur:
                                 # 화면에서 그 사이 바꾼 설정(on, 조건)은 살리고, 돈·보유 상태만 엔진 값으로
                                 keep = cur[sc["id"]]
-                                for k in ("pool", "saved", "held", "hist", "cool", "pl", "n", "fee", "last", "found", "_scan", "_tick"):
+                                for k in ("pool", "saved", "held", "hist", "cool", "pl", "n", "fee", "last", "found", "_scan", "_tick", "chk", "ev", "scan_t", "scan_n"):
                                     if k in sc:
                                         keep[k] = sc[k]
                         save(SCREENERS, list(cur.values()))
@@ -1664,7 +1712,8 @@ def serve(port=8787):
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/screeners"):
-                return self._send(200, {"ok": True, "list": sc_load(), "open": market_open()})
+                return self._send(200, {"ok": True, "list": sc_load(), "open": market_open(), "us_open": us_open(), "kr_next": next_open(False),
+                                        "us_next": next_open(True), "now": now().isoformat(), "ver": VER})
             if self.path.startswith("/orders"):
                 try:
                     if not st_kiwoom(c) or not st_has_key(c):
