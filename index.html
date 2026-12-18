@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797593784"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797595077"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -4757,7 +4757,7 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
 /* 끌어서 옮기기 (마우스: 바로, 터치: 꾹 누른 뒤) */
 {let DG=null,justDragged=0;const TOUCHBLOCK=e=>{if(DG&&DG.on)e.preventDefault()};
   const colAt=(x,y)=>document.elementsFromPoint(x,y).find(el=>el.classList&&el.classList.contains('col')&&el.dataset.d);
-  const start=()=>{DG.on=true;const r=DG.ev.getBoundingClientRect();DG.offY=DG.y0-r.top;DG.offX=DG.x0-r.left;const g=DG.ev.cloneNode(true);g.removeAttribute('data-item');g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:300;pointer-events:none;opacity:.9;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.25)`;
+  const start=()=>{DG.on=true;window.BM_DG=1;const r=DG.ev.getBoundingClientRect();DG.offY=DG.y0-r.top;DG.offX=DG.x0-r.left;const g=DG.ev.cloneNode(true);g.removeAttribute('data-item');g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:300;pointer-events:none;opacity:.9;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.25)`;
     g.insertAdjacentHTML('afterbegin','<div class="dglbl" style="position:absolute;left:0;bottom:100%;margin-bottom:2px;width:max-content;display:block;white-space:nowrap;background:#1f5ae0;color:#fff;font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap"></div>');document.body.appendChild(g);DG.g=g;DG.ev.style.opacity='.35';document.documentElement.style.userSelect='none';if(navigator.vibrate&&DG.touch)try{navigator.vibrate(15)}catch(e){}};
   const guide=()=>{if(!DG.gl){DG.gl=document.createElement('div');DG.gl.style.cssText='position:fixed;height:0;border-top:2px dashed #1f5ae0;z-index:299;pointer-events:none';document.body.appendChild(DG.gl)}return DG.gl};
   const move=(x,y)=>{if(!DG.on)return;const lb=DG.g.querySelector('.dglbl'),col=colAt(x,y);if(!col){DG.tgt=null;DG.g.style.left=(x-DG.offX)+'px';DG.g.style.top=(y-DG.offY)+'px';if(DG.gl)DG.gl.style.display='none';lb.textContent='여기에는 못 놓아요';return}
@@ -4765,7 +4765,7 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
     const ty=r.top+(m-c.open*60)/60*52;DG.g.style.left=(r.left+1)+'px';DG.g.style.width=(r.width-2)+'px';DG.g.style.top=ty+'px';const gl=guide();gl.style.display='';gl.style.left=r.left+'px';gl.style.width=r.width+'px';gl.style.top=(ty-1)+'px';
     if(DG.lastM!==m){DG.lastM=m;if(navigator.vibrate&&DG.touch)try{navigator.vibrate(5)}catch(e){}}
     DG.tgt={d:col.dataset.d,t:mt(m)};if(DG.tn===undefined){const w=document.createTreeWalker(DG.g,NodeFilter.SHOW_TEXT);let n;DG.tn=null;while(n=w.nextNode()){if(!lb.contains(n)&&/^\s*\d{1,2}:\d\d/.test(n.nodeValue)){DG.tn=n;break}}}if(DG.tn)DG.tn.nodeValue=DG.tn.nodeValue.replace(/\d{1,2}:\d\d/,DG.tgt.t);lb.innerHTML=`${+DG.tgt.d.slice(5,7)}/${+DG.tgt.d.slice(8)}(${QE_DN[pd(DG.tgt.d).getDay()]}) <b style="font-size:14px;display:inline">${DG.tgt.t}</b>~${mt(m+du)}`};
-  const end=()=>{if(!DG)return;clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});if(DG.on){DG.g.remove();if(DG.gl)DG.gl.remove();DG.ev.style.opacity='';document.documentElement.style.userSelect='';justDragged=Date.now();const{d,it}=findItem(DG.key);
+  const end=()=>{if(window.BM_DG)window.BM_DGT=Date.now();window.BM_DG=0;if(!DG)return;clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});if(DG.on){DG.g.remove();if(DG.gl)DG.gl.remove();DG.ev.style.opacity='';document.documentElement.style.userSelect='';justDragged=Date.now();const{d,it}=findItem(DG.key);
       if(DG.tgt&&it&&(DG.tgt.d!==d||DG.tgt.t!==it.time))qeConfirm(DG.key,DG.tgt.d,{time:DG.tgt.t},'일정 옮기기')}DG=null};
   document.addEventListener('pointerdown',e=>{if(e.button>0)return;const ev=e.target.closest('#cal .ev[data-item]');if(!ev||schF.type!=='pt'||schView==='month')return;const{it}=findItem(ev.dataset.item);if(!it||it.type!=='pt')return;
     DG={ev,key:ev.dataset.item,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
@@ -4773,8 +4773,8 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
   document.addEventListener('pointermove',e=>{if(!DG||e.pointerId!==DG.id)return;const dx=e.clientX-DG.x0,dy=e.clientY-DG.y0,dist=Math.hypot(dx,dy);
     if(!DG.on){if(DG.touch){if(dist>10){clearTimeout(DG.tm);DG=null}return}if(dist>6)start();else return}
     move(e.clientX,e.clientY)});
-  document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)end()});document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id){if(DG.on&&DG.touch)return;end()}});
-  document.addEventListener('touchmove',e=>{if(DG&&DG.on&&DG.touch&&e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});document.addEventListener('touchend',()=>{if(DG&&DG.touch)end()});
+  document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)end()});document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id){if(DG.touch)return;end()}});
+  document.addEventListener('touchmove',e=>{if(!DG||!DG.touch||!e.touches[0])return;const t=e.touches[0];if(!DG.on){if(Math.hypot(t.clientX-DG.x0,t.clientY-DG.y0)>10){clearTimeout(DG.tm);DG=null}return}if(e.cancelable)e.preventDefault();move(t.clientX,t.clientY)},{passive:false});document.addEventListener('touchend',()=>{if(DG&&DG.touch)end()});document.addEventListener('touchcancel',()=>{if(DG&&DG.touch)end()});
   window.addEventListener('click',e=>{if(Date.now()-justDragged<400&&e.target.closest('#cal')){e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener('contextmenu',e=>{if(DG&&DG.touch)e.preventDefault()});
   const st=document.createElement('style');st.textContent='#cal .ev{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#cal .ev[data-item]{cursor:grab}';document.head.appendChild(st)}
@@ -4859,7 +4859,7 @@ const schPhone=()=>matchMedia('(max-width:760px)').matches;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  const setV=v=>{if(v===schView)return;schView=v;document.querySelectorAll('#sc-view [data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));render()};
  document.addEventListener('touchstart',e=>{if(!inCal(e.target)||!schPhone())return;if(e.touches.length===1){const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now()}}else sw=null},{passive:true});
- document.addEventListener('touchend',e=>{if(!sw||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+ document.addEventListener('touchend',e=>{if(window.BM_DG||Date.now()-(window.BM_DGT||0)<500){sw=null;return}if(!sw||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
   if(dt>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2||(window.visualViewport&&visualViewport.scale>1.05))return;
   const sc=document.querySelector('#cal')&&document.querySelector('#cal').parentElement;if(sc&&sc.scrollWidth>sc.clientWidth+4)return;
   const b=document.getElementById(dx<0?'sc-next':'sc-prev');if(b)b.click()},{passive:true});
