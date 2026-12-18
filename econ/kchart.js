@@ -79,13 +79,21 @@ const SUBD={
   roc:{n:'ROC',L:[['roc','#862e9c','ROC(12)'],['rocs','#f59f00','신호(9)']],ref:[0]},
   psy:{n:'투자심리선',L:[['psy','#d6336c','심리도(10)']],rng:[0,100],ref:[25,50,75]},
   vr:{n:'VR',L:[['vr','#495057','VR(20)']],ref:[100,150,70]}};
-const OVD={wb:'더블 볼린저+신호 (김직선)',rt:'되돌림 25·50·75% (김직선)',bb:'볼린저 밴드',env:'엔벨로프(20,6%)',ich:'일목균형표',sar:'파라볼릭 SAR',dc:'가격 채널(20)',vp:'매물대',auto:'자동 추세선',pat:'캔들 패턴'};
+const OVD={wb:'더블 볼린저+신호 (김직선)',bk:'돌파·눌림·매물대 영역 점검 (김직선)',rt:'되돌림 25·50·75% (김직선)',bb:'볼린저 밴드',env:'엔벨로프(20,6%)',ich:'일목균형표',sar:'파라볼릭 SAR',dc:'가격 채널(20)',vp:'매물대',auto:'자동 추세선',pat:'캔들 패턴'};
 const CTD={candle:'캔들',hollow:'빈 캔들',ha:'헤이킨아시',bar:'바(OHLC)',line:'종가 선',area:'종가 면'};
 const TOOLS=[['box','⬚','구간 확대 (오른쪽으로 네모=확대, 왼쪽으로=한 단계 축소)'],['pan','✋','끌어서 옆으로 이동'],['-'],
   ['trend','╱','추세선 (끌어서 그리기)'],['ray','↗','연장 추세선 (오른쪽 끝까지)'],['hline','─','수평선 (한 번 클릭)'],['hray','⇥','우측 수평선 (클릭한 곳부터 오른쪽)'],['vline','│','수직선 (한 번 클릭)'],
   ['chan','⫽','평행 채널 (끌어서 선 → 한 번 더 클릭해 폭)'],['fib','Fi','피보나치 되돌림 (고점↔저점 끌기)'],['fibx','Fx','피보나치 확장(목표가)'],['rect','▭','사각형'],['ell','◯','타원'],['text','T','글자 넣기'],['meas','↕','가격 변화 재기 (원·%·봉 수)'],['-'],
   ['mag','🧲','자석: 시가·고가·저가·종가에 붙이기'],['col','●','선 색 바꾸기'],['undo','↶','되돌리기 (Ctrl+Z)'],['del','⌫','고른 그림 지우기 (Delete)'],['clr','🗑','이 종목 그림 모두 지우기']];
 const COLS=['#e8590c','#1c7ed6','#2b8a3e','#e0263a','#7048e8','#191f28'];
+function bkScan(R,I){const n=R.length,Z=[],B=[];for(let i=4;i<n;i++){const r=R[i],p=R[i-1],rg=r.h-r.l||1e-9,bd=Math.abs(r.c-r.o);
+    if(p.c<R[i-4].c&&r.c>r.o&&r.c>Math.max(p.o,p.c)&&bd>=rg*0.5)Z.push({i,lo:Math.min(r.l,p.l),hi:r.h,up:1,clean:(r.h-r.c)<=rg*0.15});
+    else if(p.c>R[i-4].c&&r.c<r.o&&r.c<Math.min(p.o,p.c)&&bd>=rg*0.5)Z.push({i,lo:r.l,hi:Math.max(r.h,p.h),up:0,clean:(r.c-r.l)<=rg*0.15});
+    if(i>=20){let ph=-1e18;for(let j=i-20;j<i;j++)ph=Math.max(ph,R[j].h);if(r.c>ph&&p.c<=ph){const strong=(r.h-r.c)<=rg*0.12&&bd>=rg*0.6&&r.c>r.o;B.push({i,lv:ph,strong,pb:[]})}}}
+  Z.forEach(z=>{for(let j=z.i+1;j<n;j++){if(z.up?R[j].c<z.lo:R[j].c>z.hi){z.br=j;break}}});
+  // 돌파 뒤 눌림: 돌파 후 다음 돌파 전까지, 2봉 양쪽보다 낮은 저점
+  B.forEach((b,k)=>{const end=k+1<B.length?B[k+1].i:n;let hi=R[b.i].h,arm=true,lo=null;for(let i=b.i+1;i<end;i++){const a=(I.atr&&I.atr[i])||R[i].c*0.02;if(arm){if(R[i].h>hi)hi=R[i].h;else if(hi-R[i].l>=a*1.2){b.pb.push(i);lo=i;arm=false}}else{if(R[i].l<R[lo].l){b.pb[b.pb.length-1]=i;lo=i}if(R[i].c>hi){hi=R[i].h;arm=true}}}});
+  return{Z,B}}
 function mount(el,opt){opt=opt||{};
   const oldSub=LS('sub',null);
   const S={tf:opt.tf||'d',rows:[],I:null,n:LS('n',80),end:0,ma:LS('ma',[5,20,60,120]),hover:-1,mk:[],hx:null,hy:null,follow:true,yr:null,zh:[],rp:0,
@@ -101,13 +109,13 @@ function mount(el,opt){opt=opt||{};
     <div class="kcpg kckeys"><h5>단축키 (차트 위에 마우스가 있을 때)</h5>＋/－ 확대·축소 · ←/→ 1봉 이동 (Shift=10봉) · Home 처음 · End 최근 · * 전체 · Delete 고른 그림 지우기 · Ctrl+Z 되돌리기 · Esc 도구 끄기</div>`;
   el.innerHTML=`<div class="kc"><div class="kcbar"><span class="kctfw">${tfHtml()}</span>
     <div class="kcseg kcma">${[5,10,20,60,120].map(n=>`<button data-ma="${n}" class="${S.ma.includes(n)?'on':''}" style="--c:${MAC[n]}">${n}</button>`).join('')}</div>
-    <div class="kcseg kcq"><button data-ov="wb" title="김직선 트레이더 더블 볼린저: 20·2(종가) + 4·4(시가), 변곡·돌파 신호">더블볼린저</button><button data-ov="rt" title="마지막 큰 움직임의 25·50·75% 되돌림 + 22이평 괴리">되돌림</button><button data-ov="bb">볼린저</button><button data-ov="ich">일목</button><button data-ov="vp">매물대</button></div>
+    <div class="kcseg kcq"><button data-ov="wb" title="김직선 트레이더 더블 볼린저: 20·2(종가) + 4·4(시가), 변곡·돌파 신호">더블볼린저</button><button data-ov="rt" title="마지막 큰 움직임의 25·50·75% 되돌림 + 22이평 괴리">되돌림</button><button data-ov="bk" title="돌파 캔들 꼬리·몇 번째 눌림·방향 바꾼 캔들 매물대 영역 + 5가지 점검표">돌파점검</button><button data-ov="bb">볼린저</button><button data-ov="ich">일목</button><button data-ov="vp">매물대</button></div>
     <div class="kcseg kcq"><button data-sb="macd">MACD</button><button data-sb="rsi">RSI</button><button data-sb="stoch">스토캐스틱</button></div>
     <button class="kcrs kcz kcpnb" data-pn>📊 지표·모양 ▾</button><button class="kcrs" data-rs title="처음 보기 (확대 풀기)">↺</button><button class="kcrs kcz" data-zi title="줌인 (+)">＋</button><button class="kcrs kcz" data-zo title="줌아웃 (−)">－</button>
     <div class="kcpn">${pnHtml()}</div></div>
    <div class="kcmain"><div class="kctools">${TOOLS.map(t=>t[0]==='-'?'<i></i>':`<button data-tool="${t[0]}" title="${t[2]}">${t[1]}</button>`).join('')}</div>
    <div class="kcwrap" tabindex="0"><canvas class="kccv"></canvas><div class="kcbox"></div><div class="kcinfo"></div><div class="kcmsg"></div><div class="kctip"></div></div></div><div class="kcsb"><i></i></div>
-   <div class="kchint"><span class="kcsrc"></span><span class="kchelp">왼쪽 도구로 선 그리기 · 오른쪽 방향 네모 = 확대 · 왼쪽 방향 네모 = 축소 · 휠 = 확대·축소 · 그림 누르면 선택(끌어 옮기기, 오른쪽 클릭 = 지우기) · 그림은 종목마다 저장돼요</span></div></div>`;
+   <div class="kcchk"></div><div class="kchint"><span class="kcsrc"></span><span class="kchelp">왼쪽 도구로 선 그리기 · 오른쪽 방향 네모 = 확대 · 왼쪽 방향 네모 = 축소 · 휠 = 확대·축소 · 그림 누르면 선택(끌어 옮기기, 오른쪽 클릭 = 지우기) · 그림은 종목마다 저장돼요</span></div></div>`;
   const cv=el.querySelector('canvas'),wrap=el.querySelector('.kcwrap'),info=el.querySelector('.kcinfo'),msg=el.querySelector('.kcmsg'),tip=el.querySelector('.kctip'),pn=el.querySelector('.kcpn');let ctx=cv.getContext('2d'),W=0,H=0,L={};
   const RW=72,BH=22,LG=18,F='11px -apple-system,Segoe UI,Malgun Gothic,sans-serif';
   function size(){const w=wrap.clientWidth||800,h=(opt.height||460)+Math.max(0,S.subs.length-1)*90;const d=window.devicePixelRatio||1;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px'}ctx.setTransform(d,0,0,d,0,0);W=w;H=h;
@@ -185,6 +193,10 @@ function mount(el,opt){opt=opt||{};
     // 더블 볼린저 신호
     if(O.wb){const WN={'rv+':['변곡 매수',UP,0],'rv-':['변곡 매도',DN,1],'bo+':['진짜 돌파↑',UP,1],'bo-':['진짜 이탈↓',DN,0],'fk+':['가짜 돌파?','#f08c00',1],'fk-':['가짜 이탈?','#f08c00',0]};ctx.font='bold 10px sans-serif';ctx.textAlign='center';
       for(let i=s;i<e;i++){const k=I.wbs[i];if(!k)continue;const[t,c,top]=WN[k],x=X(i),y=top?Y(R[i].h)-10:Y(R[i].l)+10;ctx.fillStyle=c;ctx.beginPath();if(top){ctx.moveTo(x,y+6);ctx.lineTo(x-4,y);ctx.lineTo(x+4,y)}else{ctx.moveTo(x,y-6);ctx.lineTo(x-4,y);ctx.lineTo(x+4,y)}ctx.fill();if(bw>=7||i===e-1)ctx.fillText(t,x,top?y-7:y+8)}ctx.font=F}
+    // 돌파·눌림·매물대 영역 (김직선)
+    if(O.bk){const K=S.bk||(S.bk=bkScan(R,I));K.Z.filter(z=>z.i<e&&(z.br==null||z.br>=s)).slice(-4).forEach(z=>{const x0=Math.max(0,X(z.i)-bw/2),x9=z.br!=null&&z.br<e?X(z.br):L.pw,y1=Y(z.hi),y2=Y(z.lo);ctx.fillStyle=z.up?'rgba(224,38,58,.08)':'rgba(29,95,216,.08)';ctx.fillRect(x0,y1,x9-x0,y2-y1);ctx.strokeStyle=z.up?'rgba(224,38,58,.35)':'rgba(29,95,216,.35)';ctx.setLineDash([3,3]);ctx.strokeRect(x0,y1,x9-x0,y2-y1);ctx.setLineDash([]);ctx.fillStyle=z.up?UP:DN;ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText((z.up?'매물대 영역(지지)':'매물대 영역(저항)')+(z.clean?'':' · 꼬리 있음'),x0+3,y1+7);ctx.font=F});
+      ctx.font='bold 10px sans-serif';ctx.textAlign='center';K.B.forEach(b=>{if(b.i<s||b.i>=e)return;const x=X(b.i),y=Y(R[b.i].h)-14;ctx.fillStyle=b.strong?UP:'#f08c00';ctx.fillText(b.strong?'돌파 강(꼬리 없음)':'꼬리 돌파 약',x,y);ctx.strokeStyle=ctx.fillStyle;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(x-bw*3,Y(b.lv));ctx.lineTo(x+bw*2,Y(b.lv));ctx.stroke();ctx.setLineDash([]);
+        b.pb.forEach((i,k)=>{if(i<s||i>=e)return;ctx.fillStyle=k===0?'#2b8a3e':k===1?'#e67700':'#c92a2a';ctx.fillText(`${k+1}차 눌림${k>=2?' ⚠ 패스':''}`,X(i),Y(R[i].l)+12)})});ctx.font=F}
     // 되돌림 25·50·75%
     if(O.rt){const a0=Math.max(s,e-Math.min(80,e-s));let hI=a0,lI=a0;for(let i=a0;i<e;i++){if(R[i].h>R[hI].h)hI=i;if(R[i].l<R[lI].l)lI=i}if(hI!==lI){const down=hI<lI,H_=R[hI].h,L_=R[lI].l,x0=X(Math.min(hI,lI));
       [[0,'0%'],[.25,'25% 되돌림 · 단타 목표 (90%)'],[.5,'50% · (60%)'],[.75,'75% · 넘으면 추세 전환 (20%)'],[1,'100%']].forEach(([f,t])=>{const p=down?L_+(H_-L_)*f:H_-(H_-L_)*f,y=Y(p);ctx.strokeStyle=f===.25?'#2b8a3e':f===.75?'#c92a2a':'#7950f2';ctx.globalAlpha=f===0||f===1?.5:.9;ctx.lineWidth=f===.25?1.6:1;ctx.setLineDash(f===0||f===1?[2,3]:[6,3]);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(L.pw,y);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;ctx.fillStyle=ctx.strokeStyle;ctx.textAlign='right';ctx.font='bold 10px sans-serif';ctx.fillText(`${t} ${N(p)}`,L.pw-4,y-7);ctx.font=F;ctx.globalAlpha=1})}}
@@ -229,6 +241,16 @@ function mount(el,opt){opt=opt||{};
       const r=R[S.hover],p=R[S.hover-1],chg=p?(r.c/p.c-1)*100:0,cl=v=>p?(v>=p.c?UP:DN):TXT,pc=v=>p?` <small>${(v/p.c-1)*100>=0?'+':''}${((v/p.c-1)*100).toFixed(2)}%</small>`:'';
       info.innerHTML=`<b>${tl}</b><div><span>시가</span><em style="color:${cl(r.o)}">${N(r.o)}${pc(r.o)}</em></div><div><span>고가</span><em style="color:${cl(r.h)}">${N(r.h)}${pc(r.h)}</em></div><div><span>저가</span><em style="color:${cl(r.l)}">${N(r.l)}${pc(r.l)}</em></div><div><span>종가</span><em style="color:${cl(r.c)}">${N(r.c)}${pc(r.c)}</em></div><div><span>대비</span><em style="color:${chg>=0?UP:DN}">${p?(r.c-p.c>=0?'▲':'▼')+N(Math.abs(r.c-p.c))+' ('+(chg>=0?'+':'')+chg.toFixed(2)+'%)':'-'}</em></div><div><span>거래량</span><em>${N(r.v)}</em></div><div><span>거래대금</span><em>${NV((r.v||0)*r.c)}원</em></div>${S.subs.map(k=>{const d=SUBD[k];return`<div><span>${d.n}</span><em>${d.big?NV(I[d.L[0][0]][S.hover]):fmt(I[d.L[0][0]][S.hover])}</em></div>`}).join('')}`;
       info.style.display='block';info.style.left=(S.hx>L.pw/2?8:L.pw-info.offsetWidth-8)+'px'}else info.style.display='none'}
+  function chk(){const box=el.querySelector('.kcchk');if(!S.ov.bk||!S.rows.length){if(box.innerHTML)box.innerHTML='';return}const R=S.rows,I=S.I,K=S.bk||(S.bk=bkScan(R,I)),n=R.length,c=R[n-1].c,ma=I.ma[20][n-1];
+    const b=K.B.filter(x=>x.i>=n-60).pop(),z=K.Z.filter(x=>x.up&&x.br==null&&x.lo<=c).pop(),zl=K.Z[K.Z.length-1];
+    let inV=0,tv=0;if(ma){const a=Math.min(ma,c),bb=Math.max(ma,c);for(let i=Math.max(0,n-60);i<n;i++){const tp=(R[i].h+R[i].l+R[i].c)/3,v=R[i].v||0;tv+=v;if(tp>=a&&tp<=bb)inV+=v}}const dens=tv?inV/tv*100:0,gap=ma?(c/ma-1)*100:0;
+    const it=[[b?b.strong:null,'① 돌파 캔들이 강한가',b?(b.strong?`${R[b.i].t.slice(0,16)} 돌파 · 몸통 꽉 참, 윗꼬리 없음`:`${R[b.i].t.slice(0,16)} 돌파 · 꼬리 달린 약한 돌파 → 초보는 패스`):'최근 60봉 안에 20봉 고점 돌파 없음'],
+      [ma?dens>=25:null,'② 20이평과 가격 사이 매물대',ma?`이격 ${gap>=0?'+':''}${gap.toFixed(1)}% · 그 사이 거래량 ${dens.toFixed(0)}% ${dens>=25?'(촘촘 = 철근 있음)':'(텅 빔 = 눌림 진입 위험)'}`:'자료 부족'],
+      [z?true:null,'③ 선 말고 영역으로 본 매물대',z?`${N(z.lo)}~${N(z.hi)} (방향 바꾼 캔들 ${R[z.i].t.slice(0,10)})`:'아래쪽 매물대 영역 없음'],
+      [b?b.pb.length<=1:null,'④ 지금 몇 번째 눌림인가',b?(b.pb.length===0?'아직 눌림 없음 (돌파 직후)':`${b.pb.length}차 눌림${b.pb.length===1?' = 승률 높은 자리':b.pb.length===2?' = 조심':' = 패스, 다음 돌파 기다리기'}`):'돌파가 없어 해당 없음'],
+      [zl?zl.clean:null,'⑤ 방향 바꾼 캔들이 깔끔히 마감했나',zl?`${R[zl.i].t.slice(0,10)} ${zl.up?'올림':'내림'} 전환 · ${zl.clean?'반대 꼬리 없음 → 비중 그대로':'반대 꼬리 있음 → 비중 줄이기'}`:'없음']];
+    const ok=it.filter(x=>x[0]===true).length,html=`<div class="kcck-h"><b>김직선 5가지 점검</b> <span class="${ok>=4?'g':ok>=2?'m':'b'}">${ok}/5 통과</span><small>매매 전 체크리스트 · 사라는 추천 아님</small></div><div class="kcck-l">${it.map(([v,t,d])=>`<div class="${v===true?'g':v===false?'b':'n'}"><i>${v===true?'✓':v===false?'✕':'–'}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+    if(box.innerHTML!==html)box.innerHTML=html}
   function fmt(x){if(x==null||!isFinite(x))return'-';const a=Math.abs(x);return a>=1000?N(x):a>=100?x.toFixed(1):x.toFixed(2)}
   function line(a,s,e,X,Y,c,w,dash){ctx.strokeStyle=c;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();let st=false;for(let i=s;i<e;i++){if(a[i]==null){st=false;continue}const x=X(i),y=Y(a[i]);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true}ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
   // ── 사용자 그림 모양 ──
@@ -265,7 +287,7 @@ function mount(el,opt){opt=opt||{};
         case'ell':{const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,rx=Math.abs(b.x-a.x)/2||1,ry=Math.abs(b.y-a.y)/2||1,q=Math.hypot((x-cx)/rx,(y-cy)/ry);dd=q<=1.15?Math.min(Math.abs(q-1)*Math.min(rx,ry),q<1?4:9):1e9}break;
         case'text':{ctx.font='bold 13px sans-serif';const w=ctx.measureText(d.txt||'').width;if(x>=a.x-3&&x<=a.x+w+3&&Math.abs(y-a.y)<11)dd=0;ctx.font=F}break}
       if(dd<6)return{d,h:-1}}return null}
-  let raf=0;const req=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();S.sbPaint&&S.sbPaint()})};
+  let raf=0;const req=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();S.sbPaint&&S.sbPaint();chk()})};
   // ── 도구 막대 ──
   const tools=el.querySelector('.kctools');
   function refresh(){tools.querySelectorAll('[data-tool]').forEach(b=>{const t=b.dataset.tool;b.classList.toggle('on',t===S.tool||(t==='mag'&&S.mag));if(t==='col')b.style.color=COLS[S.col]});
@@ -346,8 +368,8 @@ function mount(el,opt){opt=opt||{};
   if(window.ResizeObserver){new ResizeObserver(()=>req()).observe(wrap)}else window.addEventListener('resize',req);
   function setMarks(list){const R=S.rows;S.mk=[];if(!R.length)return;const ts=S.ts;(list||[]).forEach(m=>{const t=typeof m.t==='number'?m.t:/^\d{4}-\d\d-\d\d( \d\d:\d\d(:\d\d)?)?$/.test(m.t)?tparse(m.t):new Date(m.t).getTime();if(isNaN(t))return;let i=-1;for(let k=ts.length-1;k>=0;k--)if(ts[k]<=t){i=k;break}if(i>=0)S.mk.push({i,side:m.side})})}
   if(S.key)loadDr();
-  const api={set(rows,tf,keepView){S.rows=rows||[];S.err=null;S.ts=S.rows.map(r=>tparse(r.t));if(tf&&tf!==S.tf){S.tf=tf;el.querySelector('.kctfw').innerHTML=tfHtml()}S.I=calc(S.rows);if(!keepView){S.follow=true;S.yr=null;S.zh=[]}req()},
-    tick(px,v){const R=S.rows;if(!R.length||!px)return;const r=R[R.length-1];r.c=px;r.h=Math.max(r.h,px);r.l=Math.min(r.l,px);S.I=calc(R);req()},
+  const api={set(rows,tf,keepView){S.rows=rows||[];S.err=null;S.ts=S.rows.map(r=>tparse(r.t));if(tf&&tf!==S.tf){S.tf=tf;el.querySelector('.kctfw').innerHTML=tfHtml()}S.I=calc(S.rows);S.bk=null;if(!keepView){S.follow=true;S.yr=null;S.zh=[]}req()},
+    tick(px,v){const R=S.rows;if(!R.length||!px)return;const r=R[R.length-1];r.c=px;r.h=Math.max(r.h,px);r.l=Math.min(r.l,px);S.I=calc(R);S.bk=null;req()},
     key(k){k=String(k||'');if(k!==S.key){S.key=k;loadDr();req()}},drawings(){return S.dr},
     marks(list){S._ml=list;setMarks(list);req()},error(t){S.rows=[];S.err=t;req()},loading(t){msg.textContent=t;msg.style.display='flex'},src(t,w){const e=el.querySelector('.kcsrc');e.textContent=t?'자료: '+t+' · ':'';e.className='kcsrc'+(w?' w':'')},get tf(){return S.tf},redraw:req,_S:S};
   const _set=api.set;api.set=(r,t,k)=>{_set(r,t,k);if(S._ml)setMarks(S._ml)};
