@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797582539"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797582657"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7181,7 +7181,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .mx2fig{display:flex;align-items:center;gap:2px;height:64px}.mx2fig svg{height:62px;width:auto;max-width:46%}.mx2fig i{font-style:normal;color:#99a}
 .mx2half{font-size:12.5px;margin:6px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mx2half button[aria-pressed=true],.mx2half .on{background:#1f4fd6;color:#fff;border-radius:6px;padding:1px 6px}
 .mx2pct{margin-left:auto;font-weight:800;color:#1f4fd6}.mxc.red .mx2pct{color:#e03131}.mx2bar{position:relative;height:8px;background:#eef1f7;border-radius:4px;margin:4px 0 8px}.mx2bar i{position:absolute;top:0;bottom:0;background:#9db7f5;border-radius:4px}.mx2bar b{position:absolute;top:-3px;width:3px;height:14px;background:#1f4fd6;border-radius:2px}.mxc.red .mx2bar i{background:#f3a5a5}.mxc.red .mx2bar b{background:#e03131}
-.mx2w{font-style:normal;color:#889;font-size:11px;margin-left:4px}.mx2all{margin:10px 0;font-size:12.5px}.mx2all div{display:flex;flex-direction:column;gap:3px;margin-top:6px}.mx2all span{color:#889}.mx2all span.on{color:#1d2433;font-weight:700}`;document.head.append(st)}
+.mx2w{font-style:normal;color:#889;font-size:11px;margin-left:4px}.mx2all{margin:10px 0;font-size:12.5px}.mx2all div{display:flex;flex-direction:column;gap:3px;margin-top:6px}.mx2all span{color:#889}.mx2all span.on{color:#1d2433;font-weight:700}
+.pbg input[type=checkbox],.pbg input[type=radio]{width:auto!important;flex:none;min-height:0}`;document.head.append(st)}
 mxSum=function(mid){const hc0=(S.members[mid]||{}).hc||{};if(!hc0.health&&!ownSkip())return '<div class="lrempty">건강정보 동의를 기록하면 보여요.</div>';let R=[];try{R=mxRun(mid).slice(0,3)}catch(e){}if(!R.length)return '<div class="lrempty">특별히 걸리는 신호가 없어요.</div>';const EX=mx2Ex(R);
   return R.map(h=>`<div class="aisum"><span class="aiic">${h.red&&h.sc>=40?'🔴':h.sc>=60?'🟠':'🟢'}</span><b>${esc(h.name)} ${h.lo}~${h.hi}%</b><small>${esc(h.dept)} · 근거 ${h.hits.length}개</small></div>`).join('')+(EX.L.length?`<div class="aisum"><span class="aiic">🏋️</span><b>오늘 해 볼 운동</b><small>${EX.L.map(e=>esc(e.n)).join(' · ')}</small></div>`:'')};
 
