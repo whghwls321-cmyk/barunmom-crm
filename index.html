@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797581543"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797581947"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -5931,7 +5931,7 @@ setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){
   const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');const mid=b&&b.m,m=mid&&S.members[mid];
   // 접기
   const qe=box.querySelector('.qe'),fi=box.querySelector('#ii-q')&&box.querySelector('#ii-q').closest('.fi');if(qe||fi){const det=document.createElement('details');det.className='aidet';det.innerHTML='<summary>✎ 일정 수정 · 반복 · 예약 추가</summary>';if(qe)det.appendChild(qe);if(fi)det.appendChild(fi);box.appendChild(det)}
-  if(!m||box.querySelector('.aihub'))return;const own=IS_OWN();const L=lrOf(mid),last=L[0]&&L[0][1],stN=lrCfg().stg;
+  if(!m||box.querySelector('.aihub'))return;const own=true;/* 12/18 대표 지시: 직원도 대표와 똑같이 8칸 */const L=lrOf(mid),last=L[0]&&L[0][1],stN=lrCfg().stg;
   const sum=[last?`지난 레슨 기록 ${esc((last.date||'').slice(5).replace('-','/'))}${last.stg!=null&&last.stg!==''?' · '+esc(stN[+last.stg]||''):''}`:'레슨 기록 없음'];
   top.insertAdjacentHTML('afterend',`<div class="aihub"><div class="aihh"><b>오늘 수업 준비 · ${esc(m.name)}님</b><span id="aihs">${sum.join(' · ')}</span></div>
    <div class="aibtns"><button type="button" class="aib lr" data-ailr data-mid="${esc(mid)}" data-day="${esc(d)}">📝<b>레슨 기록</b><small>${esc(d.slice(5).replace('-','/'))} 기록하기</small></button>
