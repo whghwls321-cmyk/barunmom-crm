@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "math-2"
+VER = "srv-1"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -1840,6 +1840,7 @@ def hf_tick(c, sc):
 BARS_DIR = os.path.join(HOME, "bars")
 MATH_F = os.path.join(HOME, "math.json")
 _MATH = {"st": "idle"}
+_MATHS = {}  # 시장별 마지막 계산 {"us": {...}, "kr": {...}}
 _BARC = {}  # 실시간용 1분봉 잠깐 저장 {code: (time, rows)}
 M_SIGS = ["any", "up", "brk5", "brk10", "brk20", "dip5", "dip10", "dip20", "mr", "vol", "ai"]
 M_SIGN = {"any": "아무 때나(기준선)", "up": "1분봉이 앞 봉보다 오름", "brk5": "5봉 고점 돌파", "brk10": "10봉 고점 돌파", "brk20": "20봉 고점 돌파",
@@ -1959,6 +1960,7 @@ def math_run(c, mk="us"):
     """1분봉 전체로: ①보유시간별 움직임 분포 ②신호×익절×손절×보유 격자 기대값 ③앞 70%로 고르고 뒤 30%로 검증 ④AI(로지스틱 회귀) 학습"""
     global _MATH
     _MATH = dict(_MATH, st="run", t0=now().isoformat())
+    _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="run", t0=now().isoformat())
     codes = [x.strip() for x in (HF_US if mk == "us" else HF_KR).split(",") if x.strip()]
     D = {}
     for code in codes:
@@ -1972,6 +1974,7 @@ def math_run(c, mk="us"):
             D[code] = B
     if not D:
         _MATH = dict(_MATH, st="err", err="1분봉 자료를 못 받았어요")
+        _MATHS[mk] = _MATH
         return _MATH
     bf, sf = fees(codes[0], c)
     rt = bf + sf
@@ -2070,7 +2073,8 @@ def math_run(c, mk="us"):
              "to": max(B[-1][0] for B in D.values()), "hz": hz, "top": top, "by_sig": sorted(best_sig.values(), key=lambda x: -x["tr"]["ev"]), "tested": len(res),
              "ai": ai and {k: v for k, v in ai.items() if k in ("thr", "base", "test_n", "test_hit", "test_base", "names", "w", "goal")}, "alt": alt,
              "sign": M_SIGN, "win": [x for x in top if x["ok"]][:3]}
-    save(MATH_F, _MATH)
+    _MATHS[mk] = _MATH
+    save(MATH_F, _MATHS)
     # 찾은 규칙 저장 + 검증까지 이긴 1등은 연습으로 자동 실행 (실전이면 안 함)
     for x in _MATH["win"]:
         rule_save({"id": "math", "name": "📐 수학 규칙", "hf": 1, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cond": {"mk": mk}})
@@ -2078,8 +2082,9 @@ def math_run(c, mk="us"):
         x = _MATH["win"][0]
         with _BL:
             ss = sc_load()
-            old = next((s for s in ss if s.get("id") == "math-best"), None)
-            new = {"id": "math-best", "name": "📐 수학 1등 · %s %d분" % (M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
+            mid = "math-best" if mk == "us" else "math-best-kr"
+            old = next((s for s in ss if s.get("id") == mid), None)
+            new = {"id": mid, "name": "📐 수학 1등 %s · %s %d분" % ("🇺🇸" if mk == "us" else "🇰🇷", M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
                    "maxn": 0, "practice_only": True, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
                    "budget": 1000000, "cond": {"mk": mk}}
             if old:
@@ -2090,6 +2095,7 @@ def math_run(c, mk="us"):
                 ss.append(new)
             save(SCREENERS, ss)
     _MATH["ai_model"] = ai
+    _MATHS[mk] = _MATH
     return _MATH
 
 
@@ -2110,7 +2116,7 @@ def bar_sig(c, code, s):
     k = (B[i][0], s)
     if _BARC.get("_u" + code) == k:
         return False  # 같은 봉 신호로 두 번 안 삼
-    ok = m_sig(B, i, s, _MATH.get("ai_model"))
+    ok = m_sig(B, i, s, (_MATHS.get("us" if is_us(code) else "kr") or {}).get("ai_model"))
     if ok:
         _BARC["_u" + code] = k
     return ok
@@ -2119,18 +2125,24 @@ def bar_sig(c, code, s):
 def math_loop():
     """30분마다 새 자료로 다시 계산 (계속 찾기) — 연습 모드에서만"""
     global _MATH
-    _MATH = load(MATH_F, {"st": "idle"})
+    m0 = load(MATH_F, {})
+    if isinstance(m0, dict) and ("us" in m0 or "kr" in m0):
+        _MATHS.update({k: v for k, v in m0.items() if k in ("us", "kr")})
     time.sleep(20)
+    last = {"us": 0, "kr": 0}
     while True:
-        try:
-            c = cfg()
-            if not c.get("live") and not os.path.exists(STOP):
-                us = us_open(True)
-                math_run(c, "us" if (us or not market_open()) else "kr")
-        except Exception as e:
-            _MATH = dict(_MATH, st="err", err=str(e)[:200])
-            log("error", where="math", why=str(e)[:300])
-        time.sleep(1800)
+        for mk in ("us", "kr"):  # 국내·미국 둘 다: 장 열려 있으면 30분마다, 닫혀 있으면 6시간마다 (쌓인 자료로)
+            try:
+                c = cfg()
+                opn = us_open(True) if mk == "us" else market_open()
+                gap = 1800 if opn else 6 * 3600
+                if not c.get("live") and not os.path.exists(STOP) and time.time() - last[mk] >= gap:
+                    last[mk] = time.time()
+                    math_run(c, mk)
+            except Exception as e:
+                _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="err", err=str(e)[:200])
+                log("error", where="math", why=str(e)[:300])
+        time.sleep(60)
 
 
 def _ts(s):
@@ -2187,6 +2199,9 @@ def serve(port=8787):
             pass
 
         def _ok_origin(self):
+            tok = os.environ.get("BARUNMOM_TOKEN", "")
+            if tok and self.command != "OPTIONS" and not hmac.compare_digest(self.headers.get("X-BM-Token", ""), tok):
+                return False  # 서버(24시간) 모드: 열쇠 없으면 거절
             return self.headers.get("Origin", "") in ALLOW_ORIGINS
 
         def _send(self, code, obj):
@@ -2206,7 +2221,7 @@ def serve(port=8787):
             if self._ok_origin():
                 self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin"))
                 self.send_header("Access-Control-Allow-Methods", "GET, POST")
-                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, X-BM-Token")
                 self.send_header("Access-Control-Allow-Private-Network", "true")
                 self.send_header("Access-Control-Max-Age", "600")
             self.end_headers()
@@ -2296,16 +2311,20 @@ def serve(port=8787):
                 out.sort(key=lambda e: e.get("t", ""), reverse=True)
                 return self._send(200, {"ok": True, "rows": out[:40], "now": now().isoformat()})
             if self.path.startswith("/math"):
-                if "run=1" in self.path and _MATH.get("st") != "run":
+                mk = "kr" if "mk=kr" in self.path else "us"
+                cur = _MATHS.get(mk) or {"st": "idle"}
+                if "run=1" in self.path and cur.get("st") != "run":
                     def _go():
                         try:
                             c2 = cfg()
                             if not c2.get("live"):
-                                math_run(c2, "kr" if market_open() else "us")
+                                math_run(c2, mk)
                         except Exception as e:
-                            log("error", where="math", why=str(e)[:300])
+                            _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="err", err=str(e)[:200])
+                    _MATHS[mk] = dict(cur, st="run")
                     threading.Thread(target=_go, daemon=True).start()
-                return self._send(200, dict({k: v for k, v in _MATH.items() if k != "ai_model"}, ok=True))
+                    cur = _MATHS[mk]
+                return self._send(200, dict({k: v for k, v in cur.items() if k != "ai_model"}, ok=True, mk=mk))
             if self.path.startswith("/journal"):
                 return self._send(200, {"ok": True, "rows": journal_read(), "rules": load(RULES, []), "now": now().isoformat()})
             if self.path.startswith("/screeners"):
@@ -2458,7 +2477,7 @@ def serve(port=8787):
     threading.Thread(target=sc_loop, daemon=True).start()
     threading.Thread(target=hf_loop, daemon=True).start()
     threading.Thread(target=math_loop, daemon=True).start()
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
+    srv = http.server.ThreadingHTTPServer((os.environ.get("BARUNMOM_BIND", "127.0.0.1"), port), H)
     print("경제 프로그램과 연결 대기 중: http://127.0.0.1:%d  (이 맥북 안에서만 열림, 끄려면 Ctrl+C)" % port)
     ok, why = live_ok(cfg())
     print("지금 모드:", "🔴 실전" if ok else "📝 연습 — " + ", ".join(why))
