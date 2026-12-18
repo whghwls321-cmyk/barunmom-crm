@@ -103,7 +103,7 @@ function sDetail(){const d=$('#t2d');if(!d)return;const s=T.ss,l=slast(s);if(!l)
    <div id="kwbox"></div><div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;
   if(window.KW)KW.into('#kwbox',s,SN(s));
   const box=$('#t2ch');if(window.KC&&window.KW){const code=s.replace(/\.K[SQ]$/,''),tk=(T.kc=(T.kc||0)+1);let kc;
-    const ld=async(tf,keep)=>{LS.set('t2-kctf',tf);if(!keep)kc.loading(SN(s)+' 차트 불러오는 중…');const x=await KW.chart(code,tf);if(tk!==T.kc)return;if(x.err){if(!keep){kc.error(x.err);kc.src('')}return}kc.set(x.rows,tf,keep);kc.src(x.src,x.warn);const p=a.pos[s];if(p&&p.t)kc.marks([{t:p.t,side:'buy'}])};
+    const ld=async(tf,keep)=>{LS.set('t2-kctf',tf);if(!keep)kc.loading(SN(s)+' 차트 불러오는 중…');const x=await KW.chart(code,tf);if(tk!==T.kc)return;if(x.err){if(!keep){kc.error(x.err);kc.src('')}return}kc.key&&kc.key(code);kc.set(x.rows,tf,keep);kc.src(x.src,x.warn);const p=a.pos[s];if(p&&p.t)kc.marks([{t:p.t,side:'buy'}])};
     kc=KC.mount(box,{tf:LS.get('t2-kctf','d'),height:440,onTf:ld});ld(LS.get('t2-kctf','d'));T.tm.push(setInterval(()=>{if(tk!==T.kc||!document.body.contains(box)||document.hidden)return;const tf=kc.tf;if(/^t|^\d/.test(tf))ld(tf,true)},20000))}else{const pts=pr.map(r=>({c:r.c,lab:r.full}));box.innerHTML=line(pts,box.clientWidth,240);bindLine(box,pts)}}
 function sOrder(side){const s=T.ss,a=SA(),l=slast(s);if(!l)return;const px=l.c,p=a.pos[s],nm=SN(s),tax=TAX();
   if(side==='buy'){const mx=Math.floor(a.cash/(px*(1+FEE_S)));sheet({cls:'b',title:`${E(nm)} 몇 주 살까요?`,sub:`1주 ${sfmt(s,px)}원 · 살 수 있는 돈 ${won(a.cash)} (최대 ${N(mx)}주)`,unit:'주',step:1,btn:'구매하기',
@@ -140,7 +140,7 @@ function hPaint(){const b=$('#t2home');if(!b)return;const Tt=ihTot(),tot=Tt.ce+T
    <p class="t2fine">모든 금액은 연습(가짜 돈)이에요. 주식 1,000만 원 + 코인 1,000만 원으로 시작했고 이 브라우저에만 저장돼요. 투자 권유가 아니에요.</p>`}
 
 /* ======================= 자동 투자 ======================= */
-const SK={ma:['오르는 흐름 따라가기','짧은 평균 가격이 긴 평균 가격을 넘으면 사고, 다시 밑으로 가면 팔아요.'],rsi:['많이 떨어지면 사기','짧은 기간에 많이 떨어지면 사고, 많이 오르면 팔아요.'],bb:['평소 범위 밑으로 가면 사기','평소 움직이는 범위보다 싸지면 사고, 평균으로 돌아오면 팔아요.'],vb:['갑자기 오를 때 올라타기','하루 안에 크게 뛰기 시작하면 사고, 다음 날 시작할 때 팔아요.']};
+const SK={ma:['오르는 흐름 따라가기','짧은 평균 가격이 긴 평균 가격을 넘으면 사고, 다시 밑으로 가면 팔아요.'],rsi:['많이 떨어지면 사기','짧은 기간에 많이 떨어지면 사고, 많이 오르면 팔아요.'],bb:['평소 범위 밑으로 가면 사기','평소 움직이는 범위보다 싸지면 사고, 평균으로 돌아오면 팔아요.'],vb:['갑자기 오를 때 올라타기','하루 안에 크게 뛰기 시작하면 사고, 다음 날 시작할 때 팔아요.'],wb:['더블 볼린저 바닥 잡기 (김직선)','볼린저 두 개의 아래 띠를 모두 찍고 꼬리 남기며 올라오면 사고, 위 띠에 닿으면 팔아요.'],rt25:['많이 빠진 뒤 25%만 먹기 (김직선)','22일 평균보다 크게 떨어진 뒤 첫 양봉에 사고, 떨어진 폭의 25%만 오르면 바로 팔아요.']};
 async function bot(){stopT();coinStop();const m=$('#m');m.innerHTML='<div class="t2empty">불러오는 중…</div>';if(!C.mkts.length){try{await coinInit()}catch(e){}}if(!Object.keys(YO()).length)await loadYo();
   const coinK=B.kind==='coin',sym=coinK?B.mk:B.sym,nm=coinK?cName(sym):SN(sym);
   const picks=coinK?C.mkts.slice().sort((x,y)=>(+(C.tk[y]||{}).acc_trade_price_24h||0)-(+(C.tk[x]||{}).acc_trade_price_24h||0)).slice(0,8):['005930.KS','000660.KS','035420.KS','005380.KS','035720.KS','068270.KS','373220.KS','207940.KS'].filter(s=>YO()[s]);

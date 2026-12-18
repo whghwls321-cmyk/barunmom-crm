@@ -186,7 +186,7 @@ function scHeld(S){const o=[];(S||[]).forEach(sc=>Object.entries(sc.held||{}).fo
 function scMarks(S,code){const mk=[];(S||[]).forEach(sc=>{(sc.hist||[]).filter(h=>h.code===code).forEach(h=>{if(h.bt)mk.push({t:h.bt,side:'buy'});mk.push({t:h.t,side:'sell'})});const h=(sc.held||{})[code];if(h)mk.push({t:h.t,side:'buy'})});return mk}
 async function scLoad(force){const s=scSelGet(),tf=localStorage.getItem('kw-sctf')||'d';if(!_scc.kc)return;if(!force&&_scc.code===s.code&&_scc.tf===tf&&Date.now()-_scc.at<(/^t/.test(tf)?15000:/^\d+$/.test(tf)?60000:600000))return;
   const keep=_scc.code===s.code&&_scc.tf===tf;_scc.code=s.code;_scc.tf=tf;_scc.at=Date.now();if(!keep)_scc.kc.loading(`${s.name} ${{d:'일봉',w:'주봉',m:'월봉'}[tf]||tf+'분봉'} 불러오는 중…`);
-  const x=await chart(s.code,tf);if(_scc.code!==s.code||_scc.tf!==tf)return;if(x.err){_scc.kc.error('차트를 못 불러왔어요: '+x.err);return}_scc.kc.set(x.rows,tf,keep);_scc.kc.src(x.src,x.warn)}
+  const x=await chart(s.code,tf);if(_scc.code!==s.code||_scc.tf!==tf)return;if(x.err){_scc.kc.error('차트를 못 불러왔어요: '+x.err);return}_scc.kc.key&&_scc.kc.key(s.code);_scc.kc.set(x.rows,tf,keep);_scc.kc.src(x.src,x.warn)}
 async function scHead(box,S){const s=scSelGet();let q=null;try{q=await j('/quote?code='+s.code)}catch(e){}if(scSelGet().code!==s.code)return;const hd=box.querySelector('#schd');if(!hd)return;
   const ch=q&&q.ch!=null?+q.ch:0,held=scHeld(S);if(q&&q.px&&_scc.kc&&_scc.tf==='d')_scc.kc.tick(q.px);
   hd.querySelector('.scnmw').innerHTML=`<b class="scnm">${E(s.name)}</b> <small>${E(s.code)}</small><div class="scpx ${ch>=0?'up':'dn'}">${q&&q.px?N(q.px):'-'}<small>원</small> <em>${ch>=0?'▲':'▼'} ${(ch>=0?'+':'')+ch.toFixed(2)}%</em></div>`;
