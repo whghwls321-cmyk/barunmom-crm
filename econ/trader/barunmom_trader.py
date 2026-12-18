@@ -393,6 +393,18 @@ def kw_quote(c, code):
             "per": sg(r.get("per")), "pbr": sg(r.get("pbr")), "cap": kw_num(r.get("mac"))}
 
 
+def kw_pages(c, api, path, body, key, pages):
+    """연속 조회(cont-yn/next-key)로 여러 쪽 모으기 — 최근 것부터 옴"""
+    out, cont = [], None
+    for _ in range(max(1, pages)):
+        r = kw_post(c, api, path, body, cont)
+        out += r.get(key, []) or []
+        cont = r.get("_next")
+        if not cont:
+            break
+    return out
+
+
 def kw_orderbook(c, code):
     """호가 10단계: ka10004 /api/dostk/mrkcond"""
     r = kw_post(c, "ka10004", "/api/dostk/mrkcond", {"stk_cd": code})
@@ -408,8 +420,9 @@ def kw_chart(c, code, tf="d"):
     f = lambda x, k: kw_num(x.get(k)) or None
     if tf.isdigit() or (tf.startswith("t") and tf[1:].isdigit()):
         tick = tf.startswith("t")
-        r = kw_post(c, "ka10079" if tick else "ka10080", "/api/dostk/chart", {"stk_cd": code, "tic_scope": tf[1:] if tick else tf, "upd_stkpc_tp": "1"})
-        rows = sorted(reversed(r.get("stk_tic_chart_qry" if tick else "stk_min_pole_chart_qry", [])), key=lambda x: x.get("cntr_tm", ""))
+        L = kw_pages(c, "ka10079" if tick else "ka10080", "/api/dostk/chart", {"stk_cd": code, "tic_scope": tf[1:] if tick else tf, "upd_stkpc_tp": "1"},
+                     "stk_tic_chart_qry" if tick else "stk_min_pole_chart_qry", 1 if tick else 2)
+        rows = sorted(reversed(L), key=lambda x: x.get("cntr_tm", ""))
         out = []
         for x in rows:
             t = str(x.get("cntr_tm", ""))
@@ -418,8 +431,9 @@ def kw_chart(c, code, tf="d"):
             out.append(["%s-%s-%s %s:%s%s" % (t[:4], t[4:6], t[6:8], t[8:10], t[10:12], (":" + t[12:14]) if tick else ""), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")), kw_num(x.get("trde_qty"))])
         return out
     api, key = {"w": ("ka10082", "stk_stk_pole_chart_qry"), "m": ("ka10083", "stk_mth_pole_chart_qry"), "y": ("ka10094", "stk_yr_pole_chart_qry")}.get(tf, ("ka10081", "stk_dt_pole_chart_qry"))
-    r = kw_post(c, api, "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"})
-    rows = sorted(r.get(key, []), key=lambda x: x.get("dt", ""))
+    L = kw_pages(c, api, "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"}, key, {"d": 3, "w": 2}.get(tf, 1))
+    seen = set()
+    rows = sorted([x for x in L if x.get("dt") and not (x["dt"] in seen or seen.add(x["dt"]))], key=lambda x: x.get("dt", ""))
     return [["%s-%s-%s" % (x["dt"][:4], x["dt"][4:6], x["dt"][6:8]), f(x, "open_pric"), f(x, "high_pric"), f(x, "low_pric"), kw_num(x.get("cur_prc")), kw_num(x.get("trde_qty"))] for x in rows if x.get("dt")]
 
 

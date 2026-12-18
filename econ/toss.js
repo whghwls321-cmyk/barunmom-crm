@@ -103,8 +103,8 @@ function sDetail(){const d=$('#t2d');if(!d)return;const s=T.ss,l=slast(s);if(!l)
    <div id="kwbox"></div><div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;
   if(window.KW)KW.into('#kwbox',s,SN(s));
   const box=$('#t2ch');if(window.KC&&window.KW){const code=s.replace(/\.K[SQ]$/,''),tk=(T.kc=(T.kc||0)+1);let kc;
-    const ld=async tf=>{LS.set('t2-kctf',tf);kc.loading(SN(s)+' 차트 불러오는 중…');const x=await KW.chart(code,tf);if(tk!==T.kc)return;if(x.err){kc.error(x.err);kc.src('');return}kc.set(x.rows,tf);kc.src(x.src,x.warn);const p=a.pos[s];if(p&&p.t)kc.marks([{t:p.t,side:'buy'}])};
-    kc=KC.mount(box,{tf:LS.get('t2-kctf','d'),height:440,onTf:ld});ld(LS.get('t2-kctf','d'))}else{const pts=pr.map(r=>({c:r.c,lab:r.full}));box.innerHTML=line(pts,box.clientWidth,240);bindLine(box,pts)}}
+    const ld=async(tf,keep)=>{LS.set('t2-kctf',tf);if(!keep)kc.loading(SN(s)+' 차트 불러오는 중…');const x=await KW.chart(code,tf);if(tk!==T.kc)return;if(x.err){if(!keep){kc.error(x.err);kc.src('')}return}kc.set(x.rows,tf,keep);kc.src(x.src,x.warn);const p=a.pos[s];if(p&&p.t)kc.marks([{t:p.t,side:'buy'}])};
+    kc=KC.mount(box,{tf:LS.get('t2-kctf','d'),height:440,onTf:ld});ld(LS.get('t2-kctf','d'));T.tm.push(setInterval(()=>{if(tk!==T.kc||!document.body.contains(box)||document.hidden)return;const tf=kc.tf;if(/^t|^\d/.test(tf))ld(tf,true)},20000))}else{const pts=pr.map(r=>({c:r.c,lab:r.full}));box.innerHTML=line(pts,box.clientWidth,240);bindLine(box,pts)}}
 function sOrder(side){const s=T.ss,a=SA(),l=slast(s);if(!l)return;const px=l.c,p=a.pos[s],nm=SN(s),tax=TAX();
   if(side==='buy'){const mx=Math.floor(a.cash/(px*(1+FEE_S)));sheet({cls:'b',title:`${E(nm)} 몇 주 살까요?`,sub:`1주 ${sfmt(s,px)}원 · 살 수 있는 돈 ${won(a.cash)} (최대 ${N(mx)}주)`,unit:'주',step:1,btn:'구매하기',
     chips:[['+1주',v=>v+1],['+5주',v=>v+5],['+10주',v=>v+10],['최대',()=>mx]],

@@ -174,7 +174,7 @@ function scBots(L){const el=L.querySelector('#scbots');if(!el)return;const s=scS
 let _scc={};
 function scHeld(S){const o=[];(S||[]).forEach(sc=>Object.entries(sc.held||{}).forEach(([c,h])=>{if(!o.some(x=>x.c===c))o.push({c,n:h.name})}));return o}
 function scMarks(S,code){const mk=[];(S||[]).forEach(sc=>{(sc.hist||[]).filter(h=>h.code===code).forEach(h=>{if(h.bt)mk.push({t:h.bt,side:'buy'});mk.push({t:h.t,side:'sell'})});const h=(sc.held||{})[code];if(h)mk.push({t:h.t,side:'buy'})});return mk}
-async function scLoad(force){const s=scSelGet(),tf=localStorage.getItem('kw-sctf')||'d';if(!_scc.kc)return;if(!force&&_scc.code===s.code&&_scc.tf===tf&&Date.now()-_scc.at<(/^\d+$/.test(tf)?60000:600000))return;
+async function scLoad(force){const s=scSelGet(),tf=localStorage.getItem('kw-sctf')||'d';if(!_scc.kc)return;if(!force&&_scc.code===s.code&&_scc.tf===tf&&Date.now()-_scc.at<(/^t/.test(tf)?15000:/^\d+$/.test(tf)?60000:600000))return;
   const keep=_scc.code===s.code&&_scc.tf===tf;_scc.code=s.code;_scc.tf=tf;_scc.at=Date.now();if(!keep)_scc.kc.loading(`${s.name} ${{d:'일봉',w:'주봉',m:'월봉'}[tf]||tf+'분봉'} 불러오는 중…`);
   const x=await chart(s.code,tf);if(_scc.code!==s.code||_scc.tf!==tf)return;if(x.err){_scc.kc.error('차트를 못 불러왔어요: '+x.err);return}_scc.kc.set(x.rows,tf,keep);_scc.kc.src(x.src,x.warn)}
 async function scHead(box,S){const s=scSelGet();let q=null;try{q=await j('/quote?code='+s.code)}catch(e){}if(scSelGet().code!==s.code)return;const hd=box.querySelector('#schd');if(!hd)return;
