@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797596144"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797596302"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1386,7 +1386,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow','trash'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow','trash','payobj'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -7759,7 +7759,7 @@ function pgGuide(f){const l=(f.h&&f.h.lesson)||{},R=(f.lessonRows||[]),att=R.fil
    ${real}
    <div class="pgm"><b>이번 달 나</b> 출석 ${f.lessonN||0}회 · 결석 ${f.absN||0}회 → 개인레슨 수당 ${PG_W(f.lesson||0)} · 전체 급여(공제 전) ${PG_W(f.gross||0)} − 공제 ${PG_W(f.ded||0)} = <b>${PG_W(f.total||0)}</b></div>
    <p class="pgn">${abs} 신규 결제·재결제 구분은 회원이 처음 산 이용권인지로 정해져요. "개인레슨 수당" 탭 › 스케줄별 내역의 "계산" 칸에 수업마다 계산식이 있어요. 세무 신고용 확정 금액은 아니에요. 비율·조건이 다르면 대표님께 말씀해 주세요.</p></details>`}
-paySlip=(o=>function(sid,ym){o(sid,ym);try{if(!['sum','lesson'].includes(slTab))return;const sv=S.payroll[ym+'_'+sid],f=payFinal(sid,ym);const b=document.querySelector('#box .bcm-b .sltab');if(!b)return;
+paySlip=(o=>function(sid,ym){o(sid,ym);try{if(!['sum','lesson'].includes(slTab))return;const sv=S.payroll[ym+'_'+sid],f=(sv&&sv.done&&sv.snap&&sv.snap.lessonRows)?{...sv.snap,adj:sv.adj||{}}:payFinal(sid,ym);const b=document.querySelector('#box .bcm-b .sltab');if(!b)return;
   b.insertAdjacentHTML('afterend',pgGuide(f));const d=document.querySelector('#box .pgg');d.addEventListener('toggle',()=>localStorage.setItem('bm-pgg',d.open?'1':'0'));
   if(slTab==='lesson'&&slView==='sched'){const t=document.querySelector('#box .bcm-b table.svt2');if(!t)return;const vat=((f.h&&f.h.lesson)||{}).vat==='ex';const R=f.lessonRows||[];
     const hr=t.querySelector('thead tr');if(hr)hr.insertAdjacentHTML('beforeend','<th>계산</th>');
@@ -7777,6 +7777,126 @@ paySlip=(o=>function(sid,ym){o(sid,ym);try{if(!['sum','lesson'].includes(slTab))
  const mo=new MutationObserver(()=>fix());const hook=()=>{const cal=document.getElementById('cal');if(cal&&!cal.dataset.cxo){cal.dataset.cxo=1;mo.observe(cal,{childList:true});fix()}};setInterval(hook,800);
  document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-cxfree]');if(!f)return;e.stopPropagation();const[d,t]=f.dataset.cxfree.split('|');itemForm(null,d,t,null,'pt')},true);
  const st=document.createElement('style');st.textContent=`.cxfree{position:absolute;border:1.5px dashed #9fb6e0;border-radius:8px;background:rgba(31,107,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#1f6bff;font-size:11px;z-index:2;overflow:hidden}.cxfree b{font-size:12px}.cxfree span{color:#5b6b82}.cxfree:hover{background:rgba(31,107,255,.12);border-color:#1f6bff}`;document.head.appendChild(st)})();
+
+/* ===== v6a 급여 일정: 매월 1일 지난달 명세서 가안 공개 → 1~5일 직원 이의 제기 → 대표 확정(이의 없으면 한 번에) → 20일 지급. + 공제율 3.3% 변경(12/18) ===== */
+const PO_DUE=5,PO_PAY=20;
+const poNext=ym=>addM(ym+'-01',1).slice(0,7);
+const poPrev=()=>addM(today().slice(0,7)+'-01',-1).slice(0,7);
+const poDue=ym=>poNext(ym)+'-0'+PO_DUE,poPayD=ym=>poNext(ym)+'-'+PO_PAY;
+const poMD=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`,poM=ym=>`${+ym.slice(5)}월`;
+const poW=n=>Math.round(+n||0).toLocaleString('ko-KR')+'원';
+const poSv=(sid,ym)=>S.payroll[ym+'_'+sid];
+const poStage=sv=>!sv||!sv.done?'none':sv.stage==='draft'?'draft':'final';
+const poObjs=(sid,ym)=>Object.entries(S.payobj||{}).filter(([,o])=>o&&o.staff===sid&&o.ym===ym).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+const poOpen=(sid,ym)=>poObjs(sid,ym).filter(([,o])=>o.st==='open');
+const poStaff=ym=>staffList(true).filter(([k,s])=>s.active!==false&&payAt(k,ym));
+function poSnap(sid,ym){const g=payFinal(sid,ym),h=g.h||{},l=h.lesson||{};
+  const mn=id=>{const m=S.members[id];return m&&m.name||''};
+  const L=(g.lessonRows||[]).map(r=>({d:r.d,i:{time:r.i.time},b:{m:r.b.m,mn:mn(r.b.m)},ps:{name:r.ps.name||'',price:+r.ps.price||0,unpaid:+r.ps.unpaid||0,total:+r.ps.total||0},st:r.st,ot:!!r.ot,unit:r.unit,rate:r.rate,pay:r.pay,isNew:!!r.isNew}));
+  const C=(g.commRows||[]).map(r=>({p:{date:(r.p&&r.p.date)||'',mname:(r.p&&(r.p.mname||(r.p.mid&&mn(r.p.mid))))||'',item:(r.p&&r.p.item)||''},cat:r.cat,isNew:r.isNew,amt:r.amt,rate:r.rate,pay:r.pay}));
+  const G=(g.groupRows||[]).map(r=>({d:r.d,i:{time:r.i.time,name:r.i.name||''},att:r.att,pay:r.pay}));
+  return{g,snap:{base:g.base,comm:g.comm,lesson:g.lesson,group:g.group,gross:g.gross,rate:g.rate,ded:g.ded,total:g.total,sales:g.sales,lessonN:g.lessonN,absN:g.absN,commByCat:g.commByCat,
+    lessonRows:L,commRows:C,groupRows:G,h:{dedT:h.dedT||'all',lesson:{vat:l.vat,mode:l.mode,absent:l.absent||null}}}}}
+function poPublish(ym,ids){let n=0;ids.forEach(sid=>{const sv=poSv(sid,ym);if(sv&&sv.done)return;const{g,snap}=poSnap(sid,ym);if(!g.h)return;
+  put('payroll',ym+'_'+sid,{...(sv||{}),ym,staff:sid,adj:(sv&&sv.adj)||{},done:true,stage:'draft',pubAt:Date.now(),due:poDue(ym),payD:poPayD(ym),by:meId,snap,total:g.total});n++});return n}
+function poFinalize(ym,sid,fresh){const sv=poSv(sid,ym)||{};let o={...sv,ym,staff:sid,adj:sv.adj||{},done:true,stage:'final',doneAt:Date.now(),by:meId,payD:poPayD(ym)};
+  if(fresh||!sv.snap){const{g,snap}=poSnap(sid,ym);o.snap=snap;o.total=g.total}put('payroll',ym+'_'+sid,o)}
+const poOk=(ym,sid)=>poStage(poSv(sid,ym))==='draft'&&!poOpen(sid,ym).length;
+/* 공제율 4.4% → 3.3% (양인환·정복진·정동안, 11월분부터 = 12/20 지급분부터) */
+function poDed33(){if(poDed33.done||!IS_OWN()||!S.paycfg||!Object.keys(S.paycfg).length||!S.staff)return;poDed33.done=1;
+  Object.entries(S.staff).filter(([,s])=>['양인환','정복진','정동안'].includes(s.name)).forEach(([sid])=>{const H=payHist(sid);if(!H.length||H.some(h=>h.from>='2026-11'))return;
+    const last=H[H.length-1];if(Math.abs((+last.ded||0)-4.4)>.001)return;const nh=JSON.parse(JSON.stringify(last));
+    Object.assign(nh,{id:'ded33_2026-11',from:'2026-11',to:'',ded:3.3,src:'대표 지시(12/18): 공제 4.4% → 3.3%',at:Date.now(),by:meId});
+    put('paycfg',sid,{hist:[...H.map(x=>!x.to&&x.from<'2026-11'?{...x,to:'2026-10'}:x),nh]})})}
+/* 자동: 매월 1~5일 대표가 앱을 열면 지난달 가안 공개 */
+function poAuto(){if(poAuto.done||!IS_OWN())return;poAuto.done=1;const day=+today().slice(8,10);if(day<1||day>PO_DUE)return;const ym=poPrev();
+  const ids=poStaff(ym).map(([k])=>k).filter(k=>{const sv=poSv(k,ym);return!(sv&&(sv.done||sv.pubAt))});
+  const n=poPublish(ym,ids);if(n)toast(`${poM(ym)} 급여 명세서 가안을 직원 ${n}명에게 공개했어요. 이의 제기는 ${poMD(poDue(ym))}까지예요.`)}
+/* 명세서 창: 일정 안내·이의 제기·이의 목록·확정 버튼 */
+function poBox(sid,ym){const sv=poSv(sid,ym),stg=poStage(sv),own=IS_OWN(),O=poObjs(sid,ym),due=poDue(ym),pd=poPayD(ym),late=today()>due;
+  const steps=[['📢','가안 공개',poNext(ym)+'-01'],['✋','이의 제기',`~${poMD(due)}`],['✅','대표 확정',''],['💰','지급',poMD(pd)]];
+  const at=stg==='final'?3:stg==='draft'?(late?2:1):0;
+  const flow=`<div class="poflow">${steps.map(([i,t,d],k)=>`<div class="${k<at?'ok':k===at?'cur':''}"><i>${i}</i><b>${t}</b><small>${k===0?poMD(d):d}</small></div>`).join('<span>›</span>')}</div>`;
+  let msg='';
+  if(stg==='draft')msg=own?`가안 공개됨 · 직원 이의 제기 마감 <b>${poMD(due)}</b> · 처리 안 된 이의 <b>${poOpen(sid,ym).length}건</b>`:(late?`이의 제기 기간(${poMD(due)}까지)이 지났어요. 대표님이 확정하면 <b>${poMD(pd)}</b>에 지급돼요.`:`<b>${poM(ym)} 명세서 가안</b>이에요. 수업·금액이 틀린 게 있으면 <b>${poMD(due)}까지</b> 아래 "이의 제기"를 눌러 알려 주세요. 문제가 없으면 대표님이 확정하고 <b>${poMD(pd)}</b>에 지급돼요.`);
+  else if(stg==='final')msg=`✅ 확정됐어요 · <b>${poMD(pd)}</b> 지급`;
+  else msg=own?(ym<today().slice(0,7)?'아직 직원에게 공개하지 않았어요.':`이번 달은 진행 중이에요. ${poMD(poNext(ym)+'-01')}에 가안이 공개돼요.`):'';
+  const ol=O.map(([id,o])=>`<div class="poobj ${o.st}"><div><span class="pochip ${o.st}">${o.st==='open'?'대기':o.st==='fix'?'반영함':'문제 없음'}</span> <b>${esc(o.kind||'이의')}</b> <small>${esc(new Date(o.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${own?' · '+esc(sname(o.staff)||''):''}</small></div>
+    ${(o.rows||[]).length?`<ul>${o.rows.map(r=>`<li>${esc(r.d.slice(5).replace('-','/'))} ${esc(r.t||'')} ${esc(r.mn||'')} · ${esc(r.st||'')} · ${poW(r.pay)}</li>`).join('')}</ul>`:''}
+    ${o.text?`<p>${esc(o.text)}</p>`:''}${o.reply?`<p class="porep">대표 답: ${esc(o.reply)}</p>`:''}
+    ${own&&o.st==='open'?`<div class="poact"><input data-porp="${esc(id)}" placeholder="답 (선택)" maxlength="200"><button class="sm" data-pofix="${esc(id)}">반영함</button><button class="sm" data-pono="${esc(id)}">문제 없음</button></div>`:''}</div>`).join('');
+  const btn=!own&&stg==='draft'&&!late?`<button class="pri" id="po-new">✋ 이의 제기</button>`:'';
+  const ob=own&&stg==='draft'?`<button id="po-un">가안 내리고 수정</button><button class="pri" id="po-fin">✅ 최종 확정</button>`:own&&stg==='none'&&ym<today().slice(0,7)&&payAt(sid,ym)?`<button id="po-pub">📢 이 직원에게 가안 공개</button>`:'';
+  return `<div class="pobox">${flow}${msg?`<p class="pomsg">${msg}</p>`:''}${ol?`<div class="pol"><b>이의 제기 ${O.length}건</b>${ol}</div>`:''}${btn||ob?`<div class="porow">${btn}${ob}</div>`:''}</div>`}
+function poForm(sid,ym){const sv=poSv(sid,ym),R=((sv&&sv.snap&&sv.snap.lessonRows)||[]);const K=['빠진 수업이 있어요','출석·결석이 틀려요','금액·비율이 틀려요','기타'];
+  const w=document.createElement('div');w.className='pp-ov';w.style.zIndex=60;
+  w.innerHTML=`<div class="pp-box poform" style="grid-template-rows:auto auto 1fr auto auto"><h3>✋ ${poM(ym)} 명세서 이의 제기</h3>
+   <div class="pokind">${K.map((k,i)=>`<label><input type="radio" name="pok" value="${esc(k)}" ${i?'':'checked'}> ${esc(k)}</label>`).join('')}</div>
+   <div class="porows"><small>틀린 수업을 골라 주세요 (빠진 수업이면 아래에 날짜·시간·회원을 적어 주세요)</small>${R.map((r,i)=>`<label><input type="checkbox" data-por="${i}"> ${esc(r.d.slice(5).replace('-','/'))} ${esc(r.i.time)} ${esc(r.b.mn||'')} · ${esc(r.st)} · ${poW(r.pay)}</label>`).join('')||'<p class="meta">이 달 수업 내역이 없어요.</p>'}</div>
+   <textarea id="po-tx" rows="3" maxlength="500" placeholder="무엇이 잘못됐는지 적어 주세요 (선택)"></textarea>
+   <div class="fl" style="justify-content:flex-end;gap:8px"><button type="button" id="po-c">취소</button><button type="button" class="pri" id="po-s">대표님께 보내기</button></div></div>`;
+  document.body.appendChild(w);w.querySelector('#po-c').onclick=()=>w.remove();
+  w.querySelector('#po-s').onclick=()=>{const kind=(w.querySelector('[name=pok]:checked')||{}).value||'기타',text=w.querySelector('#po-tx').value.trim();
+    const rows=[...w.querySelectorAll('[data-por]:checked')].map(c=>{const r=R[+c.dataset.por];return{d:r.d,t:r.i.time,mn:r.b.mn||'',st:r.st,pay:Math.round(r.pay)}});
+    if(!rows.length&&!text)return toast('틀린 수업을 고르거나 내용을 적어 주세요.');
+    put('payobj',ym+'_'+sid+'_'+Date.now(),{ym,staff:sid,kind,rows,text,at:Date.now(),st:'open',by:meId});w.remove();toast('대표님께 이의 제기를 보냈어요.');setTimeout(()=>paySlip(sid,ym),300)}}
+paySlip=(o=>function(sid,ym){o(sid,ym);try{const sv=poSv(sid,ym),stg=poStage(sv),own=IS_OWN();const tab=document.querySelector('#box .bcm-b .sltab');if(!tab)return;
+  if(slTab!=='hist')tab.insertAdjacentHTML('afterend',poBox(sid,ym));
+  if(stg==='draft'&&own){const u=$('#sl-undo');if(u){const row=u.parentElement;row.querySelectorAll('.meta').forEach(m=>m.textContent=`${new Date(sv.pubAt||sv.doneAt||Date.now()).toLocaleString('ko-KR')} 가안 공개`);u.remove()}}
+  if(stg==='draft'){const b=document.querySelector('#box .slbig span');if(b)b.innerHTML=`${+ym.slice(5)}월 급여 지급 예정액 <span class="tag o">가안 · 이의 제기 ${poMD(poDue(ym))}까지</span>`}
+  if(!own&&slTab==='lesson'){document.querySelectorAll('#box .bcm-b table.svt2 tbody tr').forEach((tr,i)=>{const r=(sv&&sv.snap&&sv.snap.lessonRows||[])[i],td=tr.children[2];if(r&&td&&/삭제된 회원/.test(td.textContent)&&r.b.mn)td.textContent=r.b.mn})}
+  const ok=$('#sl-ok');if(ok&&own){const o2=ok.onclick;ok.onclick=()=>{const a={};$('#box').querySelectorAll('[data-adj]').forEach(i=>a[i.dataset.adj]=i.dataset.adj==='reason'?i.value.trim():+i.value||0);
+    put('payroll',ym+'_'+sid,{...(sv||{}),ym,staff:sid,adj:a,at:Date.now()});setTimeout(()=>{const g=payFinal(sid,ym);ask(`${sname(sid)}님 ${+ym.slice(5)}월 급여 ${won(g.total)}을 확정할까요?`,()=>{poFinalize(ym,sid,true);toast('급여를 확정했어요.');setTimeout(()=>paySlip(sid,ym),80)},'확정')},50)};
+    if(sv&&sv.pubAt&&ym<today().slice(0,7))ok.insertAdjacentHTML('beforebegin','<button id="po-rep">📢 가안 다시 공개</button>')}
+  const B=$('#box');
+  const on=(s,f)=>{const e=B.querySelector(s);if(e)e.onclick=f};
+  on('#po-new',()=>poForm(sid,ym));
+  on('#po-pub',()=>{poPublish(ym,[sid]);toast('가안을 공개했어요.');setTimeout(()=>paySlip(sid,ym),150)});
+  on('#po-rep',()=>{const s2=poSv(sid,ym);put('payroll',ym+'_'+sid,{...(s2||{}),done:false});setTimeout(()=>{poPublish(ym,[sid]);toast('조정한 금액으로 가안을 다시 공개했어요.');setTimeout(()=>paySlip(sid,ym),150)},80)});
+  on('#po-un',()=>ask('가안을 내리고 수정할까요? 직원 화면에서 잠시 사라지고, 수정 뒤 "가안 다시 공개" 또는 "확정"을 누르면 돼요.',()=>{put('payroll',ym+'_'+sid,{...sv,done:false,stage:''});setTimeout(()=>paySlip(sid,ym),80)},'가안 내리기'));
+  on('#po-fin',()=>{const n=poOpen(sid,ym).length;ask(n?`처리 안 된 이의가 ${n}건 있어요. 그래도 ${sname(sid)}님 ${poM(ym)} 급여 ${won(sv.total)}을 확정할까요?`:`${sname(sid)}님 ${poM(ym)} 급여 ${won(sv.total)}을 확정할까요? ${poMD(poPayD(ym))} 지급이에요.`,()=>{poFinalize(ym,sid,false);toast('확정했어요.');setTimeout(()=>paySlip(sid,ym),80)},'확정')});
+  B.querySelectorAll('[data-pofix],[data-pono]').forEach(b=>b.onclick=()=>{const id=b.dataset.pofix||b.dataset.pono,ob=S.payobj[id];if(!ob)return;const rp=B.querySelector(`[data-porp="${CSS.escape(id)}"]`);
+    put('payobj',id,{...ob,st:b.dataset.pofix?'fix':'no',reply:rp?rp.value.trim():'',doneAt:Date.now(),doneBy:meId});toast(b.dataset.pofix?'반영함으로 표시했어요. 금액을 바꾸려면 "가안 내리고 수정"을 눌러 조정하세요.':'문제 없음으로 표시했어요.');setTimeout(()=>paySlip(sid,ym),150)})}catch(e){console.warn('v6a slip',e)}})(paySlip);
+/* 급여정산 목록: 상태 표시·일정·한 번에 공개/확정 */
+RENDER.payroll=(o=>function(){o();try{if(!$('#py-tb'))return;const ym=pyYm,own=IS_OWN();
+  $('#py-tb').querySelectorAll('tr').forEach(tr=>{const b=tr.querySelector('[data-pyd]');if(!b)return;const sid=b.dataset.pyd,sv=poSv(sid,ym),stg=poStage(sv),c=tr.querySelector('.stch');if(!c)return;
+    if(stg==='draft'){c.textContent='가안 공개';c.classList.add('warn');const n=poOpen(sid,ym).length;if(n)c.insertAdjacentHTML('afterend',` <span class="pochip open">이의 ${n}</span>`)}});
+  if(own){const L=pyRows(),fin=L.filter(([k])=>poStage(poSv(k,ym))==='final'),rest=L.filter(([k])=>poStage(poSv(k,ym))!=='final');const tot=a=>a.reduce((s,[,,f])=>s+(+f.total||0),0);
+    $('#py-cs').textContent=won(tot(fin));$('#py-cn').textContent=fin.length+'명';$('#py-us').textContent=won(tot(rest));$('#py-un').textContent=rest.length+'명'}
+  let p=$('#popanel');if(!p){$('#py-warn').insertAdjacentHTML('beforebegin','<div id="popanel"></div>');p=$('#popanel')}
+  const past=ym<today().slice(0,7),S2=poStaff(ym),un=S2.filter(([k])=>poStage(poSv(k,ym))==='none'),dr=S2.filter(([k])=>poStage(poSv(k,ym))==='draft'),fn=S2.filter(([k])=>poStage(poSv(k,ym))==='final');
+  const ok=dr.filter(([k])=>poOk(ym,k)),oc=dr.reduce((a,[k])=>a+poOpen(k,ym).length,0);
+  const due=poDue(ym),pdd=poPayD(ym);
+  if(!own){const sv=poSv(meId,ym),st=poStage(sv);p.innerHTML=st==='draft'?`<div class="popan"><b>📢 ${poM(ym)} 명세서 가안이 나왔어요</b><span>${today()>due?'이의 제기 기간이 지났어요.':`${poMD(due)}까지 확인하고, 틀린 게 있으면 "상세조회" › "이의 제기"를 눌러 주세요.`} 지급 ${poMD(pdd)}</span></div>`:'';return}
+  p.innerHTML=`<div class="popan"><div class="popl"><b>📅 ${poM(ym)}분 급여 일정</b><span>${poMD(poNext(ym)+'-01')} 가안 공개 → ${poMD(due)}까지 직원 이의 제기 → 대표 확정 → <b>${poMD(pdd)} 지급</b></span>
+    <span class="pocnt"><i class="n">미공개 ${un.length}명</i><i class="d">가안 ${dr.length}명</i><i class="o">이의 대기 ${oc}건</i><i class="f">확정 ${fn.length}명</i></span></div>
+    <div class="popb">${!past?`<span class="meta">이번 달은 진행 중이에요. ${poMD(poNext(ym)+'-01')}에 자동으로 가안이 공개돼요(대표님이 앱을 열면).</span>`:''}
+    ${past&&un.length?`<button id="po-puball">📢 가안 공개 (${un.length}명)</button>`:''}
+    ${ok.length?`<button class="pri" id="po-okall">✅ 이의 없는 ${ok.length}명 바로 확정</button>`:''}</div></div>`;
+  const a=$('#po-puball');if(a)a.onclick=()=>ask(`${poM(ym)} 명세서 가안을 ${un.length}명에게 공개할까요? 직원들이 ${poMD(due)}까지 이의 제기를 할 수 있어요.`,()=>{const n=poPublish(ym,un.map(([k])=>k));toast(`${n}명에게 가안을 공개했어요.`);setTimeout(()=>RENDER.payroll(),300)},'공개');
+  const b=$('#po-okall');if(b)b.onclick=()=>ask(`이의가 없는 ${ok.map(([,s])=>s.name).join(', ')} 님의 ${poM(ym)} 급여를 확정할까요? (합계 ${won(ok.reduce((x,[k])=>x+(+poSv(k,ym).total||0),0))}, ${poMD(pdd)} 지급)`,()=>{ok.forEach(([k])=>poFinalize(ym,k,false));toast(`${ok.length}명 확정했어요.`);setTimeout(()=>RENDER.payroll(),300)},'확정')}catch(e){console.warn('v6a list',e)}})(RENDER.payroll);
+/* 맨 위 알림: 대표 = 처리할 일, 직원 = 가안 나옴 */
+function poBanner(){try{if(!ready||!meId)return;const ym=poPrev(),day=+today().slice(8,10);let h='';
+  if(IS_OWN()){if(day>PO_PAY)return poSet('');const S2=poStaff(ym),dr=S2.filter(([k])=>poStage(poSv(k,ym))==='draft'),un=S2.filter(([k])=>poStage(poSv(k,ym))==='none'),oc=dr.reduce((a,[k])=>a+poOpen(k,ym).length,0);
+    if(dr.length||un.length)h=`💰 ${poM(ym)} 급여: ${un.length?`미공개 ${un.length}명 · `:''}${dr.length?`확정 대기 ${dr.length}명 · `:''}${oc?`<b>이의 ${oc}건</b> · `:''}${poMD(poPayD(ym))} 지급 <button data-pogo="${ym}">급여정산 열기</button>`}
+  else{const sv=poSv(meId,ym);if(poStage(sv)==='draft'&&today()<=poDue(ym))h=`📢 ${poM(ym)} 급여 명세서(가안)가 나왔어요 · ${poMD(poDue(ym))}까지 이의 제기 <button data-pogo="${ym}">내 명세서 보기</button>`;
+    const k='bm-po-'+ym+'-'+today();if(h&&!localStorage.getItem(k)){localStorage.setItem(k,'1');setTimeout(()=>ask(`${poM(ym)} 급여 명세서(가안)가 나왔어요. ${poMD(poDue(ym))}까지 확인하고, 틀린 수업이 있으면 "이의 제기"로 알려 주세요. ${poMD(poPayD(ym))}에 지급돼요.`,()=>poGo(ym),'명세서 보기'),1500)}}
+  poSet(h)}catch(e){console.warn('v6a banner',e)}}
+function poSet(h){let b=document.getElementById('pobn');if(!h){if(b)b.remove();return}if(!b){const t=document.getElementById('tbar');if(!t)return;t.insertAdjacentHTML('afterend','<div id="pobn"></div>');b=document.getElementById('pobn')}if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+function poGo(ym){pyYm=ym;if(location.hash!=='#payroll')location.hash='#payroll';else RENDER.payroll();if(!IS_OWN())setTimeout(()=>{slTab='sum';paySlip(meId,ym)},500)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pogo]');if(b)poGo(b.dataset.pogo)});
+setInterval(()=>{try{if(typeof ready==='undefined'||!ready)return;poDed33();poAuto();poBanner()}catch(e){}},4000);
+(()=>{const st=document.createElement('style');st.textContent=`.pobox{background:#f6f9ff;border:1px solid #dbe4f5;border-radius:14px;padding:10px 14px;margin:10px 0}
+.poflow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.poflow>span{color:#b5c0d3}.poflow div{display:flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:10px;min-width:64px;opacity:.55}.poflow div i{font-style:normal;font-size:18px}.poflow div b{font-size:12px}.poflow div small{font-size:11px;color:#6b7a90}
+.poflow div.ok{opacity:1}.poflow div.cur{opacity:1;background:#fff;box-shadow:0 0 0 2px #12924f}.pomsg{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#1b2a44}
+.porow{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}.pol{margin-top:8px;display:flex;flex-direction:column;gap:6px}.poobj{background:#fff;border:1px solid #e3e8f0;border-radius:10px;padding:8px 10px;font-size:13px}.poobj.open{border-color:#f0b35a;background:#fffaf0}
+.poobj ul{margin:4px 0 0 16px;padding:0}.poobj p{margin:4px 0 0}.porep{color:#0b6b45}.poact{display:flex;gap:6px;margin-top:6px}.poact input{flex:1;min-width:0}
+.pochip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#eef2f8;color:#44536a}.pochip.open{background:#ffe8c7;color:#a25b00}.pochip.fix{background:#dff5e8;color:#0b6b45}
+.popan{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:#f3fbf6;border:1px solid #cfe9dc;border-radius:12px;padding:10px 14px;margin:8px 0}.popl{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.popb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pocnt{display:flex;gap:6px;flex-wrap:wrap}.pocnt i{font-style:normal;font-size:12px;border-radius:999px;padding:2px 9px;background:#fff;border:1px solid #dbe4f0}.pocnt .o{border-color:#f0b35a;color:#a25b00}.pocnt .f{border-color:#9bd3b4;color:#0b6b45}
+#pobn{background:#fff7e0;color:#5a4300;font-size:13px;padding:6px max(1.5vw,10px);display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid #f0dca0}#pobn button{padding:3px 10px;border-radius:8px;border:1px solid #d9b84a;background:#fff;font-weight:700;cursor:pointer}
+.poform .pokind{display:flex;flex-wrap:wrap;gap:6px}.poform .pokind label{border:1px solid #dbe4f0;border-radius:999px;padding:4px 10px;font-size:13px}.poform .porows label{display:flex;gap:8px;align-items:center;padding:3px 0}.poform .porows input{width:auto;margin:0}.poform .porows{overflow:auto;max-height:40vh;display:flex;flex-direction:column;gap:3px;font-size:13px}.poform textarea{width:100%;box-sizing:border-box}`;document.head.appendChild(st)})();
+window.BM_PO={go:poGo,slip:(s,y,t)=>{if(t)slTab=t;paySlip(s,y)},list:y=>{pyYm=y;RENDER.payroll()},pr:()=>S.payroll,ob:()=>S.payobj,cfg:k=>payHist(k)};
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
