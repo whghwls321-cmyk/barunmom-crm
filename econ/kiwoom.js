@@ -47,7 +47,7 @@ async function ords(box,re){if(!box)return;let x;try{x=await j('/orders')}catch(
    ${x.fills.length?`<table class="kwtb"><tr><th>시간</th><th>종목</th><th>구분</th><th>체결가</th><th>수량</th><th>수수료·세금</th></tr>${x.fills.map(o=>`<tr><td>${T(o.tm)}</td><td>${E(o.name)}</td><td>${E(o.side)}</td><td>${N(o.price)}</td><td>${N(o.qty)}</td><td>${N(o.fee+o.tax)}</td></tr>`).join('')}</table>`:''}</details>`;
   box.querySelectorAll('[data-kwcx]').forEach(b=>b.onclick=async()=>{if(!confirm('이 주문을 취소할까요?'))return;const r=await j('/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ord_no:b.dataset.kwcx,sym:b.dataset.c,qty:0})}).catch(()=>({ok:false,err:'연결 끊김'}));alert(r.ok?'취소 접수했어요':'취소 못 했어요: '+r.err);ords(box,re)});
   box.querySelectorAll('[data-kwmod]').forEach(b=>b.onclick=async()=>{const v=prompt('새 가격(원)',b.dataset.p);if(!v)return;const r=await j('/modify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ord_no:b.dataset.kwmod,sym:b.dataset.c,price:+v,qty:0})}).catch(()=>({ok:false,err:'연결 끊김'}));alert(r.ok?'가격 바꾸기 접수했어요':'못 바꿨어요: '+r.err);ords(box,re)})}
-const SKN={ma:'오르는 흐름 따라가기',rsi:'많이 떨어지면 사기',bb:'평소 범위 밑으로 가면 사기',vb:'갑자기 오를 때 올라타기'};
+const SKN={ma:'오르는 흐름 따라가기',rsi:'많이 떨어지면 사기',bb:'평소 범위 밑으로 가면 사기',vb:'갑자기 오를 때 올라타기',wb:'더블 볼린저 바닥 잡기 (김직선)',rt25:'크게 빠진 뒤 25%만 먹기 (김직선)'};
 async function bots(el,cur){el=typeof el==='string'?document.querySelector(el):el;if(!el)return;el.innerHTML='<div class="kwc"><div class="kwh">키움 자동 매매 확인 중…</div></div>';
   const st=await status();if(!st){el.innerHTML=`<div class="kwc off"><div class="kwh">🔌 키움 자동 매매 · 맥북과 연결 안 됨</div><p>맥북에서 <code>python3 ~/barunmom/barunmom_trader.py serve</code> 가 켜져 있으면 여기서 켜고 끌 수 있어요. 맥북이 켜져 있는 동안 1분마다 확인해서 주문해요.</p></div>`;return}
   let B=[],open=false;try{const x=await j('/bots');B=x.bots||[];open=x.open}catch(e){}
@@ -180,7 +180,7 @@ async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(
   clearTimeout(scPage._t);scPage._t=setTimeout(()=>{if(document.body.contains(R)&&location.hash.startsWith('#screen'))scPage(m)},15000)}
 function scSelGet(){try{return JSON.parse(localStorage.getItem('kw-scsel'))||{code:'005930',name:'삼성전자'}}catch(e){return{code:'005930',name:'삼성전자'}}}
 function scSel(code,name){localStorage.setItem('kw-scsel',JSON.stringify({code,name}));const L=document.querySelector('#scl');if(L)scBots(L)}
-function scBots(L){const el=L.querySelector('#scbots');if(!el)return;const s=scSelGet(),sk=localStorage.getItem('kw-sk')||'ma',P={ma:{s:5,l:20},rsi:{n:14,lo:30,hi:70},bb:{n:20,k:2}}[sk];bots(el,{sym:s.code,name:s.name,sk,P,sl:5,tp:0})}
+function scBots(L){const el=L.querySelector('#scbots');if(!el)return;const s=scSelGet(),sk=localStorage.getItem('kw-sk')||'ma',P={ma:{s:5,l:20},rsi:{n:14,lo:30,hi:70},bb:{n:20,k:2},wb:{tp:0},rt25:{gap:8,look:20,ret:25}}[sk]||{};bots(el,{sym:s.code,name:s.name,sk,P,sl:5,tp:0})}
 let _scc={};
 function scHeld(S){const o=[];(S||[]).forEach(sc=>Object.entries(sc.held||{}).forEach(([c,h])=>{if(!o.some(x=>x.c===c))o.push({c,n:h.name})}));return o}
 function scMarks(S,code){const mk=[];(S||[]).forEach(sc=>{(sc.hist||[]).filter(h=>h.code===code).forEach(h=>{if(h.bt)mk.push({t:h.bt,side:'buy'});mk.push({t:h.t,side:'sell'})});const h=(sc.held||{})[code];if(h)mk.push({t:h.t,side:'buy'})});return mk}

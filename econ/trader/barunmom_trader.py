@@ -890,6 +890,40 @@ def bot_want(sk, P, c):
     return (1 if a[-1] > b[-1] else 0), "%d일 평균 %s · %d일 평균 %s" % (s, format(round(a[-1]), ","), l, format(round(b[-1]), ","))
 
 
+def bot_want_ohlc(sk, P, rows):
+    """김직선 트레이더 방식 (화면 trade.js STR wb·rt25와 같은 규칙). rows = [[t,o,h,l,c,v], ...]"""
+    n = len(rows)
+    if n < 25:
+        return 0, "자료 부족"
+    O = [r[1] for r in rows]; Hh = [r[2] for r in rows]; Ll = [r[3] for r in rows]; C = [r[4] for r in rows]
+    h, stop, tg, why = 0, 0, 0, ""
+    if sk == "wb":
+        tp = float(P.get("tp", 0))
+        for i in range(21, n):
+            w = C[i - 19:i + 1]; m1 = sum(w) / 20; sd1 = (sum((x - m1) ** 2 for x in w) / 20) ** 0.5
+            u1, l1 = m1 + 2 * sd1, m1 - 2 * sd1
+            w2 = O[i - 3:i + 1]; m2 = sum(w2) / 4; l2 = m2 - 4 * (sum((x - m2) ** 2 for x in w2) / 4) ** 0.5
+            bd = abs(C[i] - O[i]) or 1e-9
+            if not h:
+                if Ll[i] <= min(l1, l2) and C[i] > l1 and min(O[i], C[i]) - Ll[i] >= bd * 0.5:
+                    h, stop = 1, Ll[i]
+            elif Hh[i] >= u1 * (1 - tp / 100) or C[i] < stop:
+                h = 0
+            why = "20·2 띠 %s~%s · 4·4 아래 띠 %s" % (format(round(l1), ","), format(round(u1), ","), format(round(l2), ","))
+        return h, "더블 볼린저: " + why + (" · 손절 %s" % format(round(stop), ",") if h else "")
+    gap, look, ret = float(P.get("gap", 8)), int(P.get("look", 20)), float(P.get("ret", 25))
+    ma = _ma_list(C, 22)
+    for i in range(look, n):
+        if not h:
+            if ma[i] is not None and C[i] > O[i] and C[i - 1] < ma[i] * (1 - gap / 100):
+                lw, hi = min(Ll[i - look:i + 1]), max(Hh[i - look:i + 1])
+                h, tg, stop = 1, lw + (hi - lw) * ret / 100, lw
+        elif Hh[i] >= tg or C[i] < stop:
+            h = 0
+    g = (C[-1] / ma[-1] - 1) * 100 if ma[-1] else 0
+    return h, "22이평 괴리 %.1f%%" % g + (" · 목표 %s · 손절 %s" % (format(round(tg), ","), format(round(stop), ",")) if h else "")
+
+
 def market_open():
     t = now()
     return t.weekday() < 5 and (9, 0) <= (t.hour, t.minute) <= (15, 19)
@@ -913,7 +947,14 @@ def bot_tick(c, bt):
     px = upbit_price(sym) if coin else st_price(c, sym)
     if closes:
         closes[-1] = px
-    want, why = bot_want(bt.get("sk", "ma"), bt.get("P", {}), closes)
+    sk = bt.get("sk", "ma")
+    if sk in ("wb", "rt25") and not coin:
+        rows = [[r[0], r[1] or r[4], r[2] or r[4], r[3] or r[4], r[4], r[5]] for r in (kw_chart(c, sym, "d") or []) if r[4]]
+        if rows:
+            r = list(rows[-1]); r[4] = px; r[2] = max(r[2], px); r[3] = min(r[3], px); rows[-1] = r
+        want, why = bot_want_ohlc(sk, bt.get("P", {}), rows)
+    else:
+        want, why = bot_want(sk, bt.get("P", {}), closes)
     pos = bt.get("pos")
     if pos and bt.get("sl") and px <= pos["px"] * (1 - float(bt["sl"]) / 100):
         want, why = 0, "손절 −%s%%" % bt["sl"]
