@@ -47,7 +47,7 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
     "live": False,
-    "upbit": {"access_key": "", "secret_key": ""},
+    "upbit": {"access_key": "", "secret_key": "", "live": False, "_주의": "업비트는 모의투자가 없어서 live 가 켜지면 진짜 돈이에요. 키움 모의와 따로 켜도록 나눠 둠."},
     "stock_broker": "kiwoom",
     "kiwoom": {"app_key": "", "secret_key": "", "mock": True},
     "kis": {"app_key": "", "app_secret": "", "account": "", "mock": True},
@@ -106,6 +106,7 @@ def cfg():
         c.setdefault(k, v)
     for k, v in DEFAULT["limits"].items():
         c["limits"].setdefault(k, v)
+    c["upbit"].setdefault("live", False)
     return c
 
 
@@ -113,9 +114,11 @@ def is_coin(sym):
     return sym.upper().startswith("KRW-")
 
 
-def live_ok(c):
-    """진짜 주문이 나갈 수 있는지 + 이유"""
+def live_ok(c, sym=None):
+    """진짜 주문이 나갈 수 있는지 + 이유. 코인은 업비트 live 도 따로 켜야 함(업비트엔 모의투자가 없음)."""
     why = []
+    if sym and is_coin(sym) and not c["upbit"].get("live"):
+        why.append('config.json 의 "upbit": {"live"} 가 false (업비트는 진짜 돈이라 따로 켜야 함)')
     if not c.get("live"):
         why.append('config.json 의 "live" 가 false')
     if os.environ.get("BARUNMOM_LIVE") != "YES":
@@ -367,7 +370,7 @@ def day_state():
 
 def check_limits(c, sym, krw, side):
     L = c["limits"]
-    live = live_ok(c)[0]
+    live = live_ok(c, sym)[0]
     if sym not in L.get("allow", []):
         return "허용 종목 목록에 없는 종목 (%s)" % sym
     if side == "buy":
@@ -390,7 +393,7 @@ def order(c, sym, side, amount, why="수동"):
     if os.path.exists(STOP) and why != "수동":
         return log("blocked", sym=sym, side=side, why="비상 정지 중")
     px = upbit_price(sym) if coin else st_price(c, sym)
-    ok, why_not = live_ok(c)
+    ok, why_not = live_ok(c, sym)
     if coin:
         if side == "buy":
             krw = float(amount)
@@ -463,7 +466,7 @@ def run(c):
     if not b.get("on"):
         sys.exit('자동 매매가 꺼져 있어요. config.json 의 "bot": {"on": true} 로 바꾸세요.')
     sym = b["symbol"].upper()
-    ok, why = live_ok(c)
+    ok, why = live_ok(c, sym)
     print("자동 매매 시작: %s · 전략 %s · %s" % (sym, b["strategy"], "🔴 실전" if ok else "📝 연습 (" + ", ".join(why) + ")"))
     print("멈추려면 다른 터미널에서 `python3 barunmom_trader.py stop` 또는 Ctrl+C")
     pos = load(STATE, {}).get("bot_pos")
@@ -558,8 +561,18 @@ def serve(port=8787):
                 L = c["limits"]
                 return self._send(200, {"ok": True, "live": ok, "why": why, "broker": "kiwoom" if st_kiwoom(c) else "kis",
                                         "mock": (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True), "key": st_has_key(c),
-                                        "upbit_key": bool(c["upbit"]["access_key"]), "limits": L, "spent": s.get("spent", 0),
+                                        "upbit_key": bool(c["upbit"]["access_key"]), "coin_live": live_ok(c, "KRW-BTC")[0], "coin_why": live_ok(c, "KRW-BTC")[1], "limits": L, "spent": s.get("spent", 0),
                                         "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP)})
+            if self.path.startswith("/coinbal"):
+                try:
+                    if not c["upbit"]["access_key"]:
+                        return self._send(200, {"ok": False, "err": "업비트 키 없음"})
+                    acc = upbit_accounts(c)
+                    rows = [{"cur": a.get("currency"), "qty": float(a.get("balance", 0)) + float(a.get("locked", 0) or 0),
+                             "avg": float(a.get("avg_buy_price", 0) or 0)} for a in acc]
+                    return self._send(200, {"ok": True, "rows": rows})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
             if self.path.startswith("/balance"):
                 try:
                     b = kw_balance(c) if st_kiwoom(c) else kis_balance(c)
@@ -645,7 +658,9 @@ def main(a):
         ok, why = live_ok(c)
         s = day_state()
         L = c["limits"]
-        print("모드:", "🔴 실전 (진짜 주문 나감)" if ok else "📝 연습 — " + ", ".join(why))
+        print("주식 모드:", "🔴 실전 (진짜 주문 나감)" if ok else "📝 연습 — " + ", ".join(why))
+        cok, cwhy = live_ok(c, "KRW-BTC")
+        print("코인(업비트) 모드:", "🔴 실전 (진짜 돈)" if cok else "📝 연습 — " + ", ".join(cwhy))
         bk = "키움증권" if st_kiwoom(c) else "한국투자증권"
         mk = (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True)
         print("업비트 키:", "있음" if c["upbit"]["access_key"] else "없음", "· 주식(%s) 키:" % bk, "있음" if st_has_key(c) else "없음",

@@ -62,7 +62,7 @@ async function cChart(force){const k=T.cs+'|'+T.cper;const box=$('#t2ch');if(!bo
   const pts=T.cd.map(r=>({c:r.c,lab:r.full}));const t=C.tk[T.cs];if(t&&t.trade_price&&pts.length)pts[pts.length-1].c=t.trade_price;if(!$('#t2ch'))return;box.innerHTML=line(pts,box.clientWidth,240);bindLine(box,pts);
   const f=pts[0].c,l=pts[pts.length-1].c,pe=$('#t2pchg');if(pe)pe.innerHTML=`${CPER[T.cper][2]} 전보다 <b class="${UP(l-f)}">${pc((l/f-1)*100)}</b>`}
 function cDetail(){const d=$('#t2d');if(!d)return;d.innerHTML=`<div id="t2h">${cHead()}</div><div class="t2per">${Object.entries(CPER).map(([k,v])=>`<button data-cp="${k}" class="${T.cper===k?'on':''}">${v[2]}</button>`).join('')}<span id="t2pchg"></span></div><div id="t2ch" class="t2ch"></div>${cMore()}
-  <div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;cChart()}
+  <div id="ubbox"></div><div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;cChart();if(window.KW)KW.coin('#ubbox',T.cs,cName(T.cs))}
 function cOrder(side){const m=T.cs,a=CA(),t=C.tk[m]||{},px=t.trade_price;if(!px){toast('가격을 불러오는 중이에요');return}const p=a.pos[m],nm=cName(m);
   if(side==='buy')sheet({cls:'b',title:`${E(nm)} 얼마나 살까요?`,sub:`지금 1개 ${PX(px)}원 · 살 수 있는 돈 ${won(a.cash)}`,unit:'원',step:1000,btn:'구매하기',
     chips:[['+1만',v=>v+1e4],['+10만',v=>v+1e5],['+100만',v=>v+1e6],['최대',()=>Math.floor(a.cash/(1+FEE_C))]],

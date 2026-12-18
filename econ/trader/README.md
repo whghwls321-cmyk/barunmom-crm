@@ -12,6 +12,7 @@
 1. `config.json`의 `"live": true`. 기본값은 `false`예요.
 2. 실행할 때 앞에 `BARUNMOM_LIVE=YES`를 붙임. 예: `BARUNMOM_LIVE=YES python3 barunmom_trader.py run`
 3. 비상 정지 파일(`~/.barunmom-trader/STOP`)이 없음.
+4. **코인(업비트)만 추가로** `"upbit": {"live": true}`. 업비트에는 모의투자가 없어서 켜는 순간 진짜 돈이에요. 그래서 키움 모의투자를 켜도 코인은 따로 켜기 전까지 연습으로만 남아요.
 
 하나라도 아니면 주문은 **연습**으로 기록만 하고 보내지 않아요.
 
@@ -53,7 +54,9 @@ python3 barunmom_trader.py stop        # 비상 정지
 | `order_krw` | 한 번 살 때 쓰는 금액이에요. |
 | `stop_loss_pct`, `take_profit_pct` | 손절과 익절 비율(%)이에요. `0`이면 쓰지 않아요. |
 
-## 경제 프로그램 화면에서 바로 주문 (키움)
+## 경제 프로그램 화면에서 바로 주문 (키움 주식 · 업비트 코인)
+
+`serve`를 켜 두면 주식 종목 화면에 "키움" 상자, 코인 화면에 "업비트" 상자가 생겨요. 코인은 원화 금액으로 사고 "전부 팔기"로 팔아요(업비트 최소 5,000원).
 
 ```bash
 python3 barunmom_trader.py serve   # 맥북 안에서만 열리는 연결 창구 (127.0.0.1:8787)
