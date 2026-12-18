@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "us-scalp-7"
+VER = "math-1"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -1766,7 +1766,7 @@ def hf_tick(c, sc):
             continue
         P = _HFP.setdefault((sc.get("id"), code), [])
         P.append(px)
-        del P[:-8]
+        del P[:-60]
         h = sc["held"].get(code)
         bf, sf = fees(code, c)
         if h:
@@ -1792,6 +1792,8 @@ def hf_tick(c, sc):
             up = len(P) >= 3 and P[-1] > P[-2] > P[-3]
         elif mode == "jump":  # 한 번에 확 튀어 오를 때만 (직전 대비 +jump% 이상)
             up = len(P) >= 2 and mv >= float(sc.get("jump") or 0.1)
+        elif mode.startswith("bar:"):  # 📐 수학 규칙: 1분봉 신호
+            up = bar_sig(c, code, mode[4:])
         elif mode == "dip":  # 잠깐 확 빠졌을 때 줍기 (최근 고점 대비 -dip% 이하 + 바로 반등 시작)
             hi = max(P[-6:]) if P else px
             up = len(P) >= 3 and px <= hi * (1 - float(sc.get("dip") or 0.15) / 100) and P[-1] >= P[-2]
@@ -1829,6 +1831,303 @@ def hf_tick(c, sc):
     sc["last"] = {"t": t.isoformat(), "st": "stop" if stop_why else "run", "stop_why": stop_why, "fx": fx if us else None, "dpl": round(dpl), "dn": dn,
                   "tpm": tpm, "why": "최근 1분 사고판 횟수 %d번 · 오늘 끝난 거래 %d번" % (tpm, dn)}
     return float(sc.get("tick_s") or 1)
+
+
+# ---------- 📐 수학 규칙 찾기 (기대값·유의성·AI 학습) ----------
+BARS_DIR = os.path.join(HOME, "bars")
+MATH_F = os.path.join(HOME, "math.json")
+_MATH = {"st": "idle"}
+_BARC = {}  # 실시간용 1분봉 잠깐 저장 {code: (time, rows)}
+M_SIGS = ["any", "up", "brk5", "brk10", "brk20", "dip5", "dip10", "dip20", "mr", "vol", "ai"]
+M_SIGN = {"any": "아무 때나(기준선)", "up": "1분봉이 앞 봉보다 오름", "brk5": "5봉 고점 돌파", "brk10": "10봉 고점 돌파", "brk20": "20봉 고점 돌파",
+          "dip5": "5봉 저점 찍고 양봉", "dip10": "10봉 저점 찍고 양봉", "dip20": "20봉 저점 찍고 양봉", "mr": "20봉 평균보다 0.3%↓ (되돌림)",
+          "vol": "거래량 3배 + 양봉", "ai": "AI 점수 상위 (로지스틱 회귀)"}
+M_TP = [0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0]
+M_SL = [0.2, 0.3, 0.5, 0.8, 1.2, 2.0]
+M_H = [1, 2, 3, 5, 10, 15, 30, 60]
+
+
+def bars_merge(code, rows):
+    """받은 1분봉을 맥에 쌓아 두기 (돌릴수록 자료가 늘어남)"""
+    os.makedirs(BARS_DIR, exist_ok=True)
+    p = os.path.join(BARS_DIR, code.replace("/", "_") + ".json")
+    old = load(p, [])
+    d = {r[0]: r for r in old}
+    for r in rows or []:
+        if r and r[4]:
+            d[r[0]] = r
+    out = sorted(d.values(), key=lambda r: r[0])[-20000:]
+    save(p, out)
+    return out
+
+
+def m_feat(B, i):
+    c = [r[4] for r in B]
+    v = [r[5] or 0 for r in B]
+    ma = sum(c[i - 19:i + 1]) / 20
+    va = sum(v[i - 20:i]) / 20 or 1
+    hi, lo = max(r[2] for r in B[i - 19:i + 1]), min(r[3] for r in B[i - 19:i + 1])
+    o = B[i][1] or c[i]
+    return [(c[i] / c[i - 1] - 1) * 100, (c[i] / c[i - 5] - 1) * 100, (c[i] / ma - 1) * 100, min(5.0, v[i] / va), (c[i] - lo) / (hi - lo) if hi > lo else 0.5,
+            (c[i] / o - 1) * 100, (B[i][2] - B[i][3]) / c[i] * 100]
+
+
+def m_sig(B, i, s, ai=None):
+    c, h, l, o = B[i][4], B[i][2], B[i][3], B[i][1] or B[i][4]
+    if s == "any":
+        return True
+    if s == "up":
+        return c > B[i - 1][4]
+    if s.startswith("brk"):
+        n = int(s[3:])
+        return c > max(r[2] for r in B[i - n:i])
+    if s.startswith("dip"):
+        n = int(s[3:])
+        return l <= min(r[3] for r in B[i - n:i]) and c > o
+    if s == "mr":
+        return c < sum(r[4] for r in B[i - 19:i + 1]) / 20 * 0.997
+    if s == "vol":
+        return (B[i][5] or 0) > 3 * (sum((r[5] or 0) for r in B[i - 20:i]) / 20 or 1e18) and c > o
+    if s == "ai" and ai:
+        return ai_score(ai, m_feat(B, i)) >= ai["thr"]
+    return False
+
+
+def m_trade(B, i, tp, sl, H, bf, sf):
+    """i번 봉 종가에 사서 → 다음 봉부터: 손절가 먼저 확인(보수적), 그다음 익절(손익분기+tp), H봉 지나면 종가에 정리. 수수료 뺀 % 와 끝난 봉 번호"""
+    e = B[i][4]
+    be = e * (1 + bf / 100) / (1 - sf / 100)
+    for j in range(i + 1, min(len(B), i + H + 1)):
+        if B[j][3] <= e * (1 - sl / 100):
+            x = e * (1 - sl / 100)
+            return (x * (1 - sf / 100)) / (e * (1 + bf / 100)) * 100 - 100, j
+        if B[j][2] >= be * (1 + tp / 100):
+            x = be * (1 + tp / 100)
+            return (x * (1 - sf / 100)) / (e * (1 + bf / 100)) * 100 - 100, j
+        if j == i + H:
+            x = B[j][4]
+            return (x * (1 - sf / 100)) / (e * (1 + bf / 100)) * 100 - 100, j
+    return None, None
+
+
+def m_stat(a):
+    n = len(a)
+    if not n:
+        return None
+    w = [x for x in a if x > 0]
+    ls = [x for x in a if x <= 0]
+    ev = sum(a) / n
+    sd = (sum((x - ev) ** 2 for x in a) / (n - 1)) ** 0.5 if n > 1 else 0
+    se = sd / n ** 0.5 if n > 1 else 0
+    aw = sum(w) / len(w) if w else 0
+    al = sum(ls) / len(ls) if ls else 0
+    return {"n": n, "wr": len(w) / n * 100, "aw": aw, "al": al, "ev": ev, "sd": sd, "t": ev / se if se else 0, "lo": ev - 1.96 * se, "hi": ev + 1.96 * se,
+            "need": abs(al) / (aw + abs(al)) * 100 if (aw + abs(al)) else 100}
+
+
+def ai_train(X, Y, it=300, lr=0.05):
+    """로지스틱 회귀(Logistic Regression) — 순수 파이썬, 표준화 후 경사하강"""
+    k = len(X[0])
+    mu = [sum(x[j] for x in X) / len(X) for j in range(k)]
+    sg = [max(1e-9, (sum((x[j] - mu[j]) ** 2 for x in X) / len(X)) ** 0.5) for j in range(k)]
+    Z = [[(x[j] - mu[j]) / sg[j] for j in range(k)] for x in X]
+    w, b = [0.0] * k, 0.0
+    import math as _m
+    for _ in range(it):
+        gw, gb = [0.0] * k, 0.0
+        for z, y in zip(Z, Y):
+            p = 1 / (1 + _m.exp(-max(-30, min(30, b + sum(a * c for a, c in zip(w, z))))))
+            d = p - y
+            gb += d
+            for j in range(k):
+                gw[j] += d * z[j]
+        b -= lr * gb / len(Z)
+        w = [w[j] - lr * (gw[j] / len(Z) + 0.001 * w[j]) for j in range(k)]
+    return {"w": w, "b": b, "mu": mu, "sg": sg}
+
+
+def ai_score(m, x):
+    import math as _m
+    z = sum(m["w"][j] * (x[j] - m["mu"][j]) / m["sg"][j] for j in range(len(x))) + m["b"]
+    return 1 / (1 + _m.exp(-max(-30, min(30, z))))
+
+
+def math_run(c, mk="us"):
+    """1분봉 전체로: ①보유시간별 움직임 분포 ②신호×익절×손절×보유 격자 기대값 ③앞 70%로 고르고 뒤 30%로 검증 ④AI(로지스틱 회귀) 학습"""
+    global _MATH
+    _MATH = dict(_MATH, st="run", t0=now().isoformat())
+    codes = [x.strip() for x in (HF_US if mk == "us" else HF_KR).split(",") if x.strip()]
+    D = {}
+    for code in codes:
+        try:
+            rows = kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
+            time.sleep(0.4)
+        except Exception as e:
+            rows = []
+        B = [r for r in bars_merge(code, rows) if r[1] and r[2] and r[3] and r[4]]
+        if len(B) >= 120:
+            D[code] = B
+    if not D:
+        _MATH = dict(_MATH, st="err", err="1분봉 자료를 못 받았어요")
+        return _MATH
+    bf, sf = fees(codes[0], c)
+    rt = bf + sf
+    # ① 보유시간별 실제 움직임 (수학: 필요한 움직임 = 왕복 수수료)
+    hz = []
+    for H in M_H:
+        mv = []
+        for B in D.values():
+            for i in range(0, len(B) - H, max(1, H // 2)):
+                mv.append((B[i + H][4] / B[i][4] - 1) * 100)
+        if mv:
+            am = sorted(abs(x) for x in mv)
+            hz.append({"H": H, "n": len(mv), "mean": sum(mv) / len(mv), "abs": sum(am) / len(am), "p50": am[len(am) // 2], "p90": am[int(len(am) * 0.9)],
+                       "pfee": sum(1 for x in mv if x > rt) / len(mv) * 100, "pfee_abs": sum(1 for x in am if x > rt) / len(am) * 100})
+    # ④ AI 학습 자료: 특징 7개 → "5봉 안에 손익분기+0.2% 닿나"
+    for a_tp, a_h in ((0.2, 5), (0.1, 10), (0.0, 30)):  # 맞힐 목표: 이긴 비율이 5% 넘는 것부터
+        X, Y, idx = [], [], []
+        for code, B in D.items():
+            cut = int(len(B) * 0.7)
+            for i in range(25, len(B) - a_h - 1):
+                r, _ = m_trade(B, i, a_tp, 2.0, a_h, bf, sf)
+                if r is None:
+                    continue
+                X.append(m_feat(B, i))
+                Y.append(1 if r > 0 else 0)
+                idx.append((code, i, i < cut))
+        if Y and sum(Y) / len(Y) >= 0.05:
+            break
+    ai = None
+    tr = [k for k, z in enumerate(idx) if z[2]]
+    if len(tr) >= 200 and 0 < sum(Y[k] for k in tr) < len(tr):
+        ai = ai_train([X[k] for k in tr], [Y[k] for k in tr])
+        sc = sorted(ai_score(ai, X[k]) for k in tr)
+        ai["thr"] = sc[int(len(sc) * 0.9)]  # 학습 구간 상위 10%만
+        ai["base"] = sum(Y[k] for k in tr) / len(tr) * 100
+        te = [k for k, z in enumerate(idx) if not z[2]]
+        hit = [Y[k] for k in te if ai_score(ai, X[k]) >= ai["thr"]]
+        ai["test_n"], ai["test_hit"] = len(hit), (sum(hit) / len(hit) * 100 if hit else 0)
+        ai["test_base"] = sum(Y[k] for k in te) / len(te) * 100 if te else 0
+        ai["goal"] = "%d분 안에 손익분기+%.1f%% 닿기" % (a_h, a_tp)
+        ai["names"] = ["1봉 수익률", "5봉 수익률", "20봉 평균과 차이", "거래량 배수", "20봉 범위 위치", "봉 몸통", "봉 길이"]
+    # ②③ 격자 탐색
+    sigix = {}
+    for s in M_SIGS:
+        if s == "ai" and not ai:
+            continue
+        for code, B in D.items():
+            sigix[(s, code)] = [i for i in range(25, len(B) - 1) if m_sig(B, i, s, ai)]
+    res = []
+    for s in M_SIGS:
+        if s == "ai" and not ai:
+            continue
+        for H in M_H:
+            for tp in M_TP:
+                for sl in M_SL:
+                    trn, tst = [], []
+                    for code, B in D.items():
+                        cut = int(len(B) * 0.7)
+                        nxt = 0
+                        for i in sigix[(s, code)]:
+                            if i < nxt:
+                                continue
+                            r, j = m_trade(B, i, tp, sl, H, bf, sf)
+                            if r is None:
+                                continue
+                            nxt = j + 1
+                            (trn if i < cut else tst).append(r)
+                    a, b = m_stat(trn), m_stat(tst)
+                    if a and a["n"] >= 20:
+                        res.append({"sig": s, "H": H, "tp": tp, "sl": sl, "tr": a, "te": b})
+    res.sort(key=lambda x: -x["tr"]["lo"])
+    top = res[:15]
+    for x in top:
+        x["ok"] = bool(x["tr"]["lo"] > 0 and x["te"] and x["te"]["n"] >= 10 and x["te"]["ev"] > 0)
+    best_sig = {}
+    for x in res:
+        if x["sig"] not in best_sig or x["tr"]["ev"] > best_sig[x["sig"]]["tr"]["ev"]:
+            best_sig[x["sig"]] = x
+    # 수수료 낮으면? (키움 이벤트 0.07%) — 1등 규칙만 다시 계산
+    alt = None
+    if top:
+        x = top[0]
+        a = []
+        for code, B in D.items():
+            nxt = 0
+            for i in sigix[(x["sig"], code)]:
+                if i < nxt:
+                    continue
+                r, j = m_trade(B, i, x["tp"], x["sl"], x["H"], 0.07, 0.07 if mk == "us" else sf)
+                if r is not None:
+                    a.append(r)
+                    nxt = j + 1
+        alt = m_stat(a)
+    nb = sum(len(B) for B in D.values())
+    _MATH = {"st": "ok", "t": now().isoformat(), "mk": mk, "fee_rt": rt, "codes": list(D.keys()), "bars": nb, "from": min(B[0][0] for B in D.values()),
+             "to": max(B[-1][0] for B in D.values()), "hz": hz, "top": top, "by_sig": sorted(best_sig.values(), key=lambda x: -x["tr"]["ev"]), "tested": len(res),
+             "ai": ai and {k: v for k, v in ai.items() if k in ("thr", "base", "test_n", "test_hit", "test_base", "names", "w", "goal")}, "alt": alt,
+             "sign": M_SIGN, "win": [x for x in top if x["ok"]][:3]}
+    save(MATH_F, _MATH)
+    # 찾은 규칙 저장 + 검증까지 이긴 1등은 연습으로 자동 실행 (실전이면 안 함)
+    for x in _MATH["win"]:
+        rule_save({"id": "math", "name": "📐 수학 규칙", "hf": 1, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cond": {"mk": mk}})
+    if _MATH["win"] and not c.get("live"):
+        x = _MATH["win"][0]
+        with _BL:
+            ss = sc_load()
+            old = next((s for s in ss if s.get("id") == "math-best"), None)
+            new = {"id": "math-best", "name": "📐 수학 1등 · %s %d분" % (M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
+                   "maxn": 0, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
+                   "budget": 1000000, "cond": {"mk": mk}}
+            if old:
+                if not old.get("held"):
+                    old.update(new)
+            else:
+                new["pool"] = 1000000.0
+                ss.append(new)
+            save(SCREENERS, ss)
+    _MATH["ai_model"] = ai
+    return _MATH
+
+
+def bar_sig(c, code, s):
+    """실시간: 맥에 1분봉을 60초마다 새로 받아 마지막 '끝난' 봉에 같은 신호 계산"""
+    x = _BARC.get(code)
+    if not x or time.time() - x[0] > 60:
+        try:
+            rows = kw_chart(c, code, "1")
+            rows = bars_merge(code, rows)
+        except Exception:
+            rows = x[1] if x else []
+        _BARC[code] = x = (time.time(), [r for r in rows if r[1] and r[2] and r[3] and r[4]])
+    B = x[1]
+    if len(B) < 30:
+        return False
+    i = len(B) - 2  # 지금 만들어지는 봉 말고 바로 앞 끝난 봉
+    k = (B[i][0], s)
+    if _BARC.get("_u" + code) == k:
+        return False  # 같은 봉 신호로 두 번 안 삼
+    ok = m_sig(B, i, s, _MATH.get("ai_model"))
+    if ok:
+        _BARC["_u" + code] = k
+    return ok
+
+
+def math_loop():
+    """30분마다 새 자료로 다시 계산 (계속 찾기) — 연습 모드에서만"""
+    global _MATH
+    _MATH = load(MATH_F, {"st": "idle"})
+    time.sleep(20)
+    while True:
+        try:
+            c = cfg()
+            if not c.get("live") and not os.path.exists(STOP):
+                us = us_open(True)
+                math_run(c, "us" if (us or not market_open()) else "kr")
+        except Exception as e:
+            _MATH = dict(_MATH, st="err", err=str(e)[:200])
+            log("error", where="math", why=str(e)[:300])
+        time.sleep(1800)
 
 
 def _ts(s):
@@ -1993,6 +2292,17 @@ def serve(port=8787):
                         out.append(dict(e, src=sc.get("name")))
                 out.sort(key=lambda e: e.get("t", ""), reverse=True)
                 return self._send(200, {"ok": True, "rows": out[:40], "now": now().isoformat()})
+            if self.path.startswith("/math"):
+                if "run=1" in self.path and _MATH.get("st") != "run":
+                    def _go():
+                        try:
+                            c2 = cfg()
+                            if not c2.get("live"):
+                                math_run(c2, "kr" if market_open() else "us")
+                        except Exception as e:
+                            log("error", where="math", why=str(e)[:300])
+                    threading.Thread(target=_go, daemon=True).start()
+                return self._send(200, dict({k: v for k, v in _MATH.items() if k != "ai_model"}, ok=True))
             if self.path.startswith("/journal"):
                 return self._send(200, {"ok": True, "rows": journal_read(), "rules": load(RULES, []), "now": now().isoformat()})
             if self.path.startswith("/screeners"):
@@ -2144,6 +2454,7 @@ def serve(port=8787):
     threading.Thread(target=bots_loop, daemon=True).start()
     threading.Thread(target=sc_loop, daemon=True).start()
     threading.Thread(target=hf_loop, daemon=True).start()
+    threading.Thread(target=math_loop, daemon=True).start()
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
     print("경제 프로그램과 연결 대기 중: http://127.0.0.1:%d  (이 맥북 안에서만 열림, 끄려면 Ctrl+C)" % port)
     ok, why = live_ok(cfg())
