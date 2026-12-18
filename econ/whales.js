@@ -19,7 +19,7 @@ function boot(){const m=$('#m');if(!window.WHD){m.innerHTML='<div class="t2empty
   {const q=sessionStorage.getItem('wh-stock');if(q){sessionStorage.removeItem('wh-stock');S.stock=q;S.f=null}const fq=sessionStorage.getItem('wh-fund');if(fq){sessionStorage.removeItem('wh-fund');S.f=fq;S.stock=null}}m.innerHTML='<div class="wh" id="wh"></div>';draw();
   m.onclick=e=>{const a=e.target.closest('[data-wmap],[data-wnews],[data-wfmap],[data-wfnews]');if(a){e.stopPropagation();
       if(a.dataset.wmap){const cu=a.dataset.wmap;if(!(window.CB&&CB.go({cu,name:a.dataset.wnm,d:DS(cu),q:qName(a.dataset.wnm)})))alert('위치 정보가 아직 없어요.');return}
-      if(a.dataset.wfmap){const f=WHD.f[a.dataset.wfmap];window.CB&&CB.go({fk:a.dataset.wfmap,name:f.ko,d:f.d,q:f.ko});return}
+      if(a.dataset.wfmap){const f=WHD.f[a.dataset.wfmap];window.CB&&CB.go({fk:a.dataset.wfmap,name:f.ko,d:f.d,q:f.ko,en:FEN[a.dataset.wfmap]||''});return}
       if(a.dataset.wnews){S.stock=a.dataset.wnews;S.f=null;S.nw=1}else{S.f=a.dataset.wfnews;S.stock=null;S.nw=1}draw();setTimeout(()=>{const n=$('#whnw');n&&n.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
     const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx]');if(!t)return;
     if(t.dataset.wt){S.ty=t.dataset.wt;draw();return}

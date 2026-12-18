@@ -18,7 +18,7 @@ function fundsOf(cu){const r=[];if(!window.WHD||!cu)return r;for(const[k,f]of Ob
 function go(o){let v=null;if(o.cu){const i=coIdx(o.cu);if(i>=0)v='co'+i}
   if(!v&&o.code&&window.GKR){const j=GKR.findIndex(x=>x[1]===o.code);if(j>=0)v='kr'+j}
   if(!v){const L=o.cu?(window.WHLOC||{})[o.cu.split('_')[0]]:o.fk?(window.WHFLOC||{})[o.fk]:null;if(!L)return false;
-    v='pt:'+JSON.stringify({lat:L[0],lng:L[1],place:L[2],nm:o.name,d:o.d||'',cu:o.cu||'',fk:o.fk||'',q:o.q||o.name})}
+    v='pt:'+JSON.stringify({lat:L[0],lng:L[1],place:L[2],nm:o.name,d:o.d||'',cu:o.cu||'',fk:o.fk||'',q:o.q||o.name,en:o.en||(o.cu&&whNames()[o.cu.split('_')[0]]||[])[1]||''})}
   sessionStorage.setItem('gl-fly',v);if(location.hash.startsWith('#globe'))window.dispatchEvent(new HashChangeEvent('hashchange'));else location.hash='#globe';return true}
 /* 뉴스 */
 const POS=['상승','급등','최고','신고가','호실적','어닝 서프라이즈','흑자','수주','계약','성장','증가','확대','돌파','인수','협력','승인','강세','반등','기대','호조','상향','배당'];
