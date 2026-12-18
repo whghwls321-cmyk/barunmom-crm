@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797595428"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797595635"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -7688,6 +7688,35 @@ setInterval(()=>{const v=document.getElementById('sc-view');if(!v)return;let b=d
   const i=b.querySelector('i');const tx=n?' '+n:'';if(i.textContent!==tx)i.textContent=tx},1000);
 setTimeout(trPurge,9000);setInterval(trPurge,36e5);
 (()=>{const st=document.createElement('style');st.textContent=`.trl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.trr{display:flex;align-items:center;gap:8px;border:1px solid #e1e8f3;border-radius:12px;padding:9px 11px;flex-wrap:wrap}.trm{flex:1;min-width:180px;display:flex;flex-direction:column}.trm b{font-size:14px;color:#1b2a44}.trm span{font-size:12px;color:#6b7a90}.trr em{font-style:normal;font-size:12px;color:#6b7a90}.trr em.red{color:#e0322b;font-weight:700}#trbtn i{font-style:normal;font-weight:700;color:#e0322b}`;document.head.appendChild(st)})();
+/* ===== v5y 급여 명세서: 직원이 자기 개인레슨 수당을 단계별로 이해하도록 설명 + 수업마다 계산식 ===== */
+const PG_W=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+function pgGuide(f){const l=(f.h&&f.h.lesson)||{},R=(f.lessonRows||[]),att=R.filter(r=>r.st==='출석');const vat=l.vat==='ex';const dr=(+f.rate||0)>1?(+f.rate)/100:(+f.rate||0);
+  const rates=[...new Set(R.map(r=>r.rate).filter(v=>v!=null))];const rN=R.find(r=>r.rate!=null&&r.isNew),rR=R.find(r=>r.rate!=null&&!r.isNew);
+  const rTxt=rates.length?(rN&&rR&&rN.rate!==rR.rate?`신규 결제 ${rN.rate}% · 재결제 ${rR.rate}%`:`${rates[0]}%`):'급여설정에 정한 비율';const r0=rates.length?(rN?rN.rate:rates[0]):40;
+  const ex=100000,s1=vat?ex/1.1:ex,s2=Math.round(s1*r0/100),s3=Math.round(s2*dr);
+  const e=att.find(r=>r.ps&&r.ps.total&&r.ps.price);let real='';
+  if(e){const g=+e.ps.price,u=g/e.ps.total;real=`<div class="pgex"><b>내 실제 수업 예시</b> ${esc(e.d.slice(5).replace('-','/'))} ${esc(typeof mname==='function'?mname(e.b.m):'')} · ${esc(e.ps.name||'')}<br>
+    ${PG_W(g)} ÷ ${e.ps.total}회 = 1회 ${PG_W(u)}${vat?` → 부가세 빼기 ÷1.1 = ${PG_W(u/1.1)}`:''} → × ${e.rate}% = <b>${PG_W(e.pay)}</b> (이 수업 수당)</div>`}
+  const abs=l.absent&&l.absent.on?`결석도 수당의 ${+l.absent.pct||0}%를 받아요.`:'결석한 수업은 수당이 없어요.';
+  return `<details class="pgg" ${localStorage.getItem('bm-pgg')==='0'?'':'open'}><summary>💡 내 개인레슨 수당, 이렇게 계산돼요 <span>(눌러서 접기·펴기)</span></summary>
+   <div class="pgset"><span>내 비율 <b>${esc(rTxt)}</b></span><span>부가세 <b>${vat?'빼고 계산 (÷1.1)':'포함 금액으로 계산'}</b></span><span>공제 <b>${dr?(dr*100).toFixed(1).replace(/\.0$/,'')+(Math.abs(dr-.033)<.0005?'% (프리랜서 원천징수)':'%'):'없음'}</b></span></div>
+   <ol class="pgst"><li><em>①</em><div><b>1회 수업 금액</b>회원이 낸 이용권 금액 ÷ 총 횟수</div><code>${PG_W(ex)} (예: 1회 금액)</code></li>
+    ${vat?`<li><em>②</em><div><b>부가세 빼기</b>결제 금액에는 부가세 10%가 들어 있어서 1.1로 나눠요</div><code>${PG_W(ex)} ÷ 1.1 = ${PG_W(s1)}</code></li>`:''}
+    <li><em>${vat?'③':'②'}</em><div><b>내 비율 곱하기</b>수업마다 원 단위로 반올림해요</div><code>${PG_W(s1)} × ${r0}% = ${PG_W(s2)}</code></li>
+    ${dr?`<li><em>${vat?'④':'③'}</em><div><b>공제 ${(dr*100).toFixed(1).replace(/\.0$/,'')}% 떼기</b>${Math.abs(dr-.033)<.0005?'한 달 합계에서 원천징수(소득세 3% + 지방소득세 0.3%)':'한 달 합계에서 떼요 (급여설정에 정한 공제율)'}</div><code>${PG_W(s2)} × ${(dr*100).toFixed(1)}% = ${PG_W(s3)}</code></li>`:''}
+    <li class="fin"><em>✓</em><div><b>실제로 받는 돈</b>1회 ${PG_W(ex)} 수업이면</div><code>${PG_W(s2-s3)}</code></li></ol>
+   ${real}
+   <div class="pgm"><b>이번 달 나</b> 출석 ${f.lessonN||0}회 · 결석 ${f.absN||0}회 → 개인레슨 수당 ${PG_W(f.lesson||0)} · 전체 급여(공제 전) ${PG_W(f.gross||0)} − 공제 ${PG_W(f.ded||0)} = <b>${PG_W(f.total||0)}</b></div>
+   <p class="pgn">${abs} 신규 결제·재결제 구분은 회원이 처음 산 이용권인지로 정해져요. "개인레슨 수당" 탭 › 스케줄별 내역의 "계산" 칸에 수업마다 계산식이 있어요. 세무 신고용 확정 금액은 아니에요. 비율·조건이 다르면 대표님께 말씀해 주세요.</p></details>`}
+paySlip=(o=>function(sid,ym){o(sid,ym);try{if(!['sum','lesson'].includes(slTab))return;const sv=S.payroll[ym+'_'+sid],f=payFinal(sid,ym);const b=document.querySelector('#box .bcm-b .sltab');if(!b)return;
+  b.insertAdjacentHTML('afterend',pgGuide(f));const d=document.querySelector('#box .pgg');d.addEventListener('toggle',()=>localStorage.setItem('bm-pgg',d.open?'1':'0'));
+  if(slTab==='lesson'&&slView==='sched'){const t=document.querySelector('#box .bcm-b table.svt2');if(!t)return;const vat=((f.h&&f.h.lesson)||{}).vat==='ex';const R=f.lessonRows||[];
+    const hr=t.querySelector('thead tr');if(hr)hr.insertAdjacentHTML('beforeend','<th>계산</th>');
+    t.querySelectorAll('tbody tr').forEach((tr,i)=>{const r=R[i];if(!r)return;const tt=r.ps&&r.ps.total&&((f.h&&f.h.lesson)||{}).mode==='rate'?`${Math.round(+r.ps.price||0).toLocaleString()}÷${r.ps.total}${vat?'÷1.1':''}×${r.rate??0}%${r.st!=='출석'?' (결석)':''}${r.ot?' (시간외)':''} = ${Math.round(r.pay).toLocaleString()}원`:'';tr.insertAdjacentHTML('beforeend',`<td class="pgc">${esc(tt)}</td>`)})}}catch(e){console.error('pg',e)}})(paySlip);
+(()=>{const st=document.createElement('style');st.textContent=`.pgg{background:#f3fbf6;border:1px solid #cfe9dc;border-radius:14px;padding:10px 14px;margin:10px 0}.pgg summary{cursor:pointer;font-weight:700;color:#0b6b45;font-size:15px}.pgg summary span{font-weight:400;font-size:11px;color:#6b7a90}
+.pgset{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pgset span{background:#fff;border:1px solid #dbe7e0;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#44536a}.pgset b{color:#1b2a44}
+.pgst{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.pgst li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:8px 10px;border:1px solid #e3ece7}.pgst em{font-style:normal;font-weight:800;color:#12924f;font-size:18px;width:22px;text-align:center}.pgst div{flex:1;display:flex;flex-direction:column;font-size:12px;color:#6b7a90}.pgst div b{font-size:14px;color:#1b2a44}.pgst code{font-family:inherit;font-weight:700;font-size:14px;color:#1b2a44;white-space:nowrap}.pgst li.fin{background:#12924f}.pgst li.fin *{color:#fff!important}.pgst li.fin code{font-size:18px}
+.pgex,.pgm{margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;color:#1b2a44;border:1px dashed #cfe9dc;line-height:1.6}.pgm b{color:#12924f;font-size:15px}.pgn{font-size:11.5px;color:#6b7a90;margin:8px 0 0}.pgc{font-size:11.5px;color:#44536a;white-space:nowrap}`;document.head.appendChild(st)})();
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
