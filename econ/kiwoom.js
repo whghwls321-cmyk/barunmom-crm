@@ -300,7 +300,16 @@ function scChart(box,S,force){if(!box)return;const s=scSelGet();
     box.addEventListener('click',e=>{const b=e.target.closest('[data-scs]');if(!b)return;scSel(b.dataset.scs,b.dataset.nm);scChart(box,_scc.S,'sel')});
     const f=box.querySelector('#scfind'),dl=box.querySelector('#scdl');f.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=f.value.trim().toUpperCase();if(USX(v)){f.value='';dl.innerHTML='';scSel(v,v);scChart(box,_scc.S,'sel')}});Promise.all([stocks(),usStocks()]).then(([L0,U0])=>{const L=[...(L0||[]),...(U0||[]).map(x=>({code:x.code,name:x.name}))];if(!L.length)return;f.oninput=()=>{const v=f.value.trim();if(!v){dl.innerHTML='';return}const vu=v.toUpperCase();if(/^[A-Za-z][A-Za-z.\-]{0,9}$/.test(v)&&!L.some(x=>x.code===vu)&&v.endsWith(' ')){f.value='';scSel(vu,vu);scChart(box,_scc.S,'sel');return}const hit=L.filter(x=>x.name.includes(v)||x.code.startsWith(vu)).slice(0,20);dl.innerHTML=hit.map(x=>`<option value="${E(x.name)} ${x.code}">`).join('');const ex=L.find(x=>v===x.name+' '+x.code||v===x.code||v===x.name);if(ex){f.value='';dl.innerHTML='';f.blur();scSel(ex.code,ex.name);scChart(box,_scc.S,'sel')}}})}
   _scc.S=S;if(force==='sel'||force===true||!_scc.ord||_scc.ord!==s.code){_scc.ord=s.code;into(box.querySelector('#sckw'),s.code,s.name);book(box.querySelector('#scbook'),s.code,box)}
-  scLoad(force==='sel');scHead(box,S)}
+  scLoad(force==='sel');scHead(box,S);scLive(box)}
+/* 차트 실시간: 2초마다 지금 가격으로 마지막 봉 움직이기 + 분·틱봉은 10초마다 새 봉 받아 붙이기 */
+function scLive(box){if(scLive._t)return;let n=0;const lb=document.createElement('div');lb.className='sclive';lb.innerHTML='<i></i> 실시간 · 2초마다';
+  const run=async()=>{scLive._t=setTimeout(run,2000);const b=document.getElementById('scch');if(!b||!_scc.kc||!document.body.contains(b)){clearTimeout(scLive._t);scLive._t=0;return}if(document.hidden)return;
+    if(!b.querySelector('.sclive')){const h=b.querySelector('#schd');if(h)h.appendChild(lb)}
+    const s=scSelGet();let q=null;try{q=await j('/quote?code='+s.code)}catch(e){lb.classList.add('off');lb.lastChild.textContent=' 맥북 연결 끊김';return}
+    if(!q||!q.px||scSelGet().code!==s.code)return;lb.classList.remove('off');lb.lastChild.textContent=' 실시간 · '+new Date().toLocaleTimeString('ko-KR',{hour12:false});_scc.kc.tick(+q.px);
+    const p=b.querySelector('.scpx');if(p){const us=USX(s.code),ch=q.ch!=null?+q.ch:0;p.className='scpx '+(ch>=0?'up':'dn');p.firstChild&&(p.firstChild.textContent=us?'':'');p.innerHTML=`${us?PX(q.px,s.code):N(q.px)+'<small>원</small>'}${us&&q.fx?`<small> ≈ ${N(q.px*q.fx)}원</small>`:''} <em>${ch>=0?'▲':'▼'} ${(ch>=0?'+':'')+ch.toFixed(2)}%</em>`}
+    if(++n%5===0&&/^t|^\d+$/.test(_scc.tf||''))scLoad(true)};
+  scLive._t=setTimeout(run,1500)}
 async function scSum(el,S,st){if(!el)return;let a=_scc.acc,pp=_scc.pap;if(!a||Date.now()-a.at>14000){try{a=await j('/account');a.at=Date.now();_scc.acc=a}catch(e){a=null}try{pp=await j('/paper');_scc.pap=pp}catch(e){pp=null}}
   const pool=S.reduce((x,sc)=>x+(sc.on?(+sc.pool||0):0),0),saved=S.reduce((x,sc)=>x+(+sc.saved||0),0),live=!!st.cfg_live,sg=v=>(v>=0?'+':'')+N(v),C=v=>v>=0?'up':'dn';
   const ban=ipBan(st),c=(a&&a.cash)||{},ord=c.ord!=null?c.ord:(c.d2||0),realTot=a&&a.ok?(a.asset||(a.eval+(c.d2||c.entr||0))):null;
