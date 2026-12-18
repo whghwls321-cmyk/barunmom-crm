@@ -381,3 +381,27 @@ body.vmob .sclim{font-size:12px}body.vmob #uschips{max-height:120px}
 .kwbuy.fast{background:linear-gradient(90deg,#f03e3e,#f76707);font-weight:800;font-size:15px;padding:11px 18px;box-shadow:0 4px 14px rgba(240,62,62,.3)}
 body.vmob .srk{grid-template-columns:1fr 1fr}body.vmob .srcols{grid-template-columns:1fr}body.vmob .srcd{font-size:22px}
 @media(max-width:760px){.srk{grid-template-columns:1fr 1fr}.srcols{grid-template-columns:1fr}}
+/* 종합 위험도 + 현황 보고 */
+.rgs.q.riskrow{display:block;background:linear-gradient(90deg,#ebfbee,#fff9db 50%,#ffe3e3);border-radius:12px;padding:10px 14px;margin:8px 0}
+.riskrow .rg{max-width:none}.riskrow .rgh span{font-weight:700;color:#191f28}.riskrow #riskinfo{margin-top:4px;color:#495057}
+.screp{padding:16px 18px}.rph{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}.rph h3{margin:0}.rph small{font-weight:400;color:#8b95a1;font-size:12px;margin-left:6px}
+.rpf{display:flex;gap:4px;flex-wrap:wrap}.rpf button{border:1px solid #e5e8eb;background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}.rpf button.on{background:#191f28;color:#fff;border-color:#191f28}
+.rpk{grid-template-columns:repeat(6,1fr);margin-top:10px}
+.rpt tr[data-rr]{cursor:pointer}.rpt tr[data-rr]:hover{background:#f8f9fa}.rpt td small{display:block;color:#868e96;font-size:11px;max-width:340px}
+.rpbar{display:block;height:4px;background:#f1f3f5;border-radius:2px;margin-top:3px;width:70px}.rpbar i{display:block;height:4px;background:#f04452;border-radius:2px}
+.rpg{border-collapse:collapse;font-size:11px;width:100%}.rpg th{color:#868e96;font-weight:500;padding:2px;text-align:center}.rpg td{border:1px solid #f1f3f5;text-align:center;padding:2px;min-width:26px;height:30px}.rpg td b{display:block;font-size:12px}.rpg td small{color:#495057;font-size:9.5px}
+.rpl{max-height:360px;overflow:auto}
+body.vmob .rpk{grid-template-columns:1fr 1fr}@media(max-width:760px){.rpk{grid-template-columns:1fr 1fr}}
+.kwbuy.fast.hf{background:linear-gradient(90deg,#7048e8,#e64980)}
+/* 실시간 매매 기록 + 다듬기 */
+.scfeed{padding:12px 16px;background:#191f28;color:#e9ecef;border:none}
+.fdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.fdh b{font-size:15px;color:#fff}.fdh .kwf{color:#adb5bd}.fdf{margin-left:auto;font-size:12.5px;color:#ced4da;cursor:pointer}
+.fdl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;max-height:232px;overflow:hidden}
+.fd{display:grid;grid-template-columns:62px 62px 1fr;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:#232a34;font-size:12.5px;cursor:pointer}
+.fd span{color:#868e96;font-variant-numeric:tabular-nums}.fd em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fd small{display:none}
+.fd.b b{color:#ff6b6b}.fd.s b{color:#4dabf7}.fd.s.up em{color:#ffa8a8}.fd.s.dn em{color:#74c0fc}
+.fd.new{animation:fdn 1.2s ease-out}@keyframes fdn{0%{background:#ffd43b;color:#191f28;transform:translateX(-6px)}100%{}}
+.scfeed .srempty{background:#232a34;color:#adb5bd}
+.scw2 .t2card{border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,27,55,.05)}
+.scch{padding-top:10px}
+body.vmob .fdl{grid-template-columns:1fr}@media(max-width:760px){.fdl{grid-template-columns:1fr}}

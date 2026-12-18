@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "us-scalp-3"
+VER = "us-scalp-6"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -755,6 +755,15 @@ def fees(sym, c=None):
     return f["kr_fee"], f["kr_fee"] + f["kr_tax"]
 
 
+def be_price(px, bf, sf):
+    """손익분기점: 이 값보다 비싸게 팔아야 수수료·세금 내고도 남음"""
+    return px * (1 + bf / 100) / (1 - sf / 100)
+
+
+def fmt_px(sym, p):
+    return ("$%.2f" % p) if is_us(sym) else ("%s원" % format(round(p), ","))
+
+
 def krw_mult(c, sym):
     return usd_krw(c) if is_us(sym) else 1.0
 
@@ -986,23 +995,26 @@ def paper_view(c):
         except Exception:
             cur = x["avg"]
         m = usd_krw(c) if is_us(code) else 1.0
+        bf, sf = fees(code, c)
         cost = x.get("cost", x["avg"] * x["qty"] * x.get("fx", 1))
         e = cur * x["qty"] * m
+        net = e * (1 - sf / 100)  # 지금 팔면 손에 남는 돈
         ev += e
-        rows.append({"code": code, "name": x.get("name", ""), "qty": x["qty"], "avg": x["avg"], "cur": cur, "eval": e, "pl": e - cost,
-                     "rt": (e / cost - 1) * 100 if cost else 0, "us": is_us(code), "fx": m if is_us(code) else None})
+        rows.append({"code": code, "name": x.get("name", ""), "qty": x["qty"], "avg": x["avg"], "cur": cur, "eval": e, "pl": net - cost,
+                     "rt": (net / cost - 1) * 100 if cost else 0, "be": be_price(x["avg"], bf, sf), "rt_raw": (cur / x["avg"] - 1) * 100 if x["avg"] else 0,
+                     "us": is_us(code), "fx": m if is_us(code) else None})
     tot = p["cash"] + ev
     return {"start": p["start"], "cash": p["cash"], "eval": ev, "total": tot, "pl": tot - p["start"], "rt": (tot / p["start"] - 1) * 100 if p["start"] else 0, "rows": rows, "hist": p["hist"][:50], "t": p["t"]}
 
 
 # ---------- 주문 ----------
-def order(c, sym, side, amount, why="수동", price=None):
+def order(c, sym, side, amount, why="수동", price=None, hint=None):
     """amount: 코인 buy=원, 코인 sell=수량 또는 'all', 주식=주 수 또는 'all'"""
     sym = sym.upper()
     coin = is_coin(sym)
     if os.path.exists(STOP) and why != "수동":
         return log("blocked", sym=sym, side=side, why="비상 정지 중")
-    px = upbit_price(sym) if coin else st_price(c, sym)
+    px = hint or (upbit_price(sym) if coin else st_price(c, sym))  # hint: 방금 받은 시세(호출 아끼기)
     ok, why_not = live_ok(c, sym)
     if coin:
         if side == "buy":
@@ -1424,7 +1436,9 @@ def sc_tick(c, sc):
         sc["fee"] = sc.get("fee", 0) + q * px * fx * (bf + sf) / 100
         sc["hist"].insert(0, {"t": t.isoformat(), "code": code, "name": h.get("name"), "qty": q, "buy": h["px"], "sell": px, "bt": h.get("t"),
                               "pl": round(pl), "saved": round(keep), "why": why, "live": r.get("kind") == "LIVE", "us": us,
-                              "sec": int(time.time() - h.get("ts", time.time()))})
+                              "sec": int(time.time() - h.get("ts", time.time())), "raw": round((px / h["px"] - 1) * 100, 3),
+                              "net": round((px / be_price(h["px"], bf, sf) - 1) * 100, 3), "hr": t.hour, "sig": "scalp" if sc.get("scalp") else "screen"})
+        journal_add(sc, dict(sc["hist"][0], fee=round(q * px * fx * (bf + sf) / 100), cost=round(part)))
         sc["hist"] = sc["hist"][:300]
         h["qty"] -= q
         h["cost"] -= part
@@ -1438,29 +1452,32 @@ def sc_tick(c, sc):
             continue
         h["now"] = px
         bf, sf = fees(code, c)
-        cost_pct = (bf + sf) if sc.get("net") else 0  # 순이익 기준이면 왕복 비용만큼 목표를 올림
+        # 수익률은 손익분기점(산 값 + 살 때 수수료 + 팔 때 수수료·세금) 넘은 뒤부터 계산 (대표 12/18)
+        bep = be_price(h["px"], bf, sf)
+        h["be"] = bep
+        nr = lambda p: (p / bep - 1) * 100
         why = None
         be = float(sc.get("be_pct") or 0)
         if be:
             h["peak"] = max(h.get("peak", h["px"]), px)
-            if h["peak"] >= h["px"] * (1 + (be + cost_pct) / 100):
-                st = max(h["px"] * (1 + cost_pct / 100 + 0.0005), h["peak"] * (1 - (sl or be) / 100))
+            if h["peak"] >= bep * (1 + be / 100):
+                st = max(bep * 1.0005, h["peak"] * (1 - (sl or be) / 100))
                 h["stop"] = max(h.get("stop", 0), st)
-        if float(sc.get("split") or 0) and not h.get("half") and sl and px >= h["px"] * (1 + (sl + cost_pct) / 100) and int(h["qty"]) >= 2:
+        if float(sc.get("split") or 0) and not h.get("half") and sl and px >= bep * (1 + sl / 100) and int(h["qty"]) >= 2:
             res = close_part(code, h, int(h["qty"]) // 2, px, "1R 절반 익절")
             if res:
                 h["half"] = True
-                h["stop"] = max(h.get("stop", 0), h["px"] * (1 + cost_pct / 100 + 0.0005))
-                msgs.append("%s 절반 익절 · 나머지 손절을 본전으로" % h.get("name", code))
+                h["stop"] = max(h.get("stop", 0), bep * 1.0005)
+                msgs.append("%s 절반 익절 · 나머지 손절을 손익분기로" % h.get("name", code))
         hold_max = float(sc.get("hold_max") or 0)
         if h.get("stop") and px <= h["stop"]:
-            why = "이익 잠금 %.2f%%" % ((px / h["px"] - 1) * 100)
-        elif tp and px >= h["px"] * (1 + (tp + cost_pct) / 100):
-            why = "익절 +%.2f%%" % ((px / h["px"] - 1) * 100)
+            why = "이익 잠금 %+.2f%% (손익분기 %s)" % (nr(px), fmt_px(code, bep))
+        elif tp and px >= bep * (1 + tp / 100):
+            why = "익절 %+.2f%% (손익분기 %s)" % (nr(px), fmt_px(code, bep))
         elif sl and px <= h["px"] * (1 - sl / 100):
-            why = "손절 %.2f%%" % ((px / h["px"] - 1) * 100)
+            why = "손절 %+.2f%% (손익분기 %s)" % (nr(px), fmt_px(code, bep))
         elif hold_max and time.time() - h.get("ts", time.time()) >= hold_max * 60:
-            why = "시간 끝 %d분 (%.2f%%)" % (hold_max, (px / h["px"] - 1) * 100)
+            why = "시간 끝 %d분 %+.2f%% (손익분기 %s)" % (hold_max, nr(px), fmt_px(code, bep))
         if not why:
             continue
         res = close_part(code, h, int(h["qty"]), px, why)
@@ -1469,8 +1486,8 @@ def sc_tick(c, sc):
         sc["n"] = sc.get("n", 0) + 1
         sc["cool"][code] = time.time() + float(sc.get("cool_min", 30)) * 60
         del sc["held"][code]
-        msgs.append("%s %s · %s원 · 떼어 둠 %s원" % (h.get("name", code), why, format(round(res[0]), "+,"), format(round(res[1]), ",")))
-    maxn = int(sc.get("maxn") or 5)
+        sc.setdefault("ev", []).insert(0, {"t": now().isoformat(), "m": "%s 팖 %s · %s원" % (h.get("name", code), why, format(round(res[0]), "+,")), "code": code, "side": "sell", "pl": round(res[0]), "px": px})
+    maxn = int(sc.get("maxn") or 0) or 10 ** 6  # 0 = 무제한 (대표 12/18)
     every = float(sc.get("scan_min", 3)) * 60
     today = t.strftime("%Y-%m-%d")
     dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
@@ -1522,7 +1539,7 @@ def sc_tick(c, sc):
                 chk.append({"code": code, "name": x["name"], "px": x["px"], "ch": x.get("ch"), "ok": ok, "why": swhy})
                 if not ok:
                     continue
-            per = float(sc.get("per") or 0) or sc["pool"] / max(1, maxn - len(sc["held"]))
+            per = float(sc.get("per") or 0) or (sc["pool"] / max(1, maxn - len(sc["held"])) if maxn < 10 ** 6 else float(sc.get("budget") or sc["pool"]) / 10)
             rk = float(sc.get("risk_pct") or 0)
             if rk and sl:
                 per = min(per, (sc["pool"] + sc.get("saved", 0) + sum(h["cost"] for h in sc["held"].values())) * rk / sl)
@@ -1555,6 +1572,7 @@ def sc_tick(c, sc):
             sc["held"][code] = {"name": x["name"], "px": bpx, "qty": qty, "cost": cost, "t": t.isoformat(), "ts": time.time(), "live": r.get("kind") == "LIVE", "us": us, "fx": fx}
             sc["pool"] -= cost
             msgs.append("%s %d주 삼 (%s원)" % (x["name"], qty, format(round(cost), ",")))
+            sc.setdefault("ev", []).insert(0, {"t": now().isoformat(), "m": "%s %d주 삼 %s" % (x["name"], qty, fmt_px(code, bpx)), "code": code, "side": "buy", "px": bpx})
         msgs.insert(0, "조건 맞는 종목 %d개" % len(found))
         sc["chk"] = chk if sc.get("scalp") else [{"code": x["code"], "name": x["name"], "px": x["px"], "ch": x.get("ch"), "ok": True, "why": "조건 맞음"} for x in found[:10]]
         sc["scan_t"] = t.isoformat()
@@ -1564,7 +1582,7 @@ def sc_tick(c, sc):
                   "dpl": round(dpl), "dn": dn, "next_scan": sc.get("_scan", 0) + every if not stop_why else None}
     ev = sc.setdefault("ev", [])
     for m in msgs:
-        if m.startswith("조건 맞는 종목") or (ev and ev[0].get("m") == m):
+        if m.startswith("조건 맞는 종목") or "주 삼 (" in m or "못 삼" in m or (ev and ev[0].get("m") == m):
             continue
         ev.insert(0, {"t": t.isoformat(), "m": m})
     del ev[40:]
@@ -1581,7 +1599,7 @@ def sc_loop():
                     ss = sc_load()
                 ran = False
                 for sc in ss:
-                    if sc.get("on"):
+                    if sc.get("on") and not sc.get("hf"):
                         every = max(3.0, float(sc.get("tick_s") or 60))
                         nap = min(nap, every)
                         if time.time() - float(sc.get("_tick", 0)) < every - 0.5:
@@ -1607,6 +1625,222 @@ def sc_loop():
         except Exception as e:
             log("error", why="sc_loop " + str(e)[:300])
         time.sleep(nap)
+
+
+# ---------- 매매 일지 (모든 끝난 거래 + 규칙 저장) ----------
+JOURNAL = os.path.join(HOME, "journal.jsonl")
+RULES = os.path.join(HOME, "rules.json")
+_JL = threading.Lock()
+RULE_KEYS = ("hf", "scalp", "scalp_lv", "tp", "sl", "hold_s", "hold_max", "maxn", "tick_s", "be_pct", "split", "day_loss", "day_max", "cool_min", "sig_mode")
+
+
+def rule_desc(sc):
+    if sc.get("hf"):
+        return "초고속: 오르는 틱에 사고 손익분기+%s%% 익절·−%s%% 손절·%s초 정리·동시 %s종목" % (sc.get("tp"), sc.get("sl"), sc.get("hold_s"), sc.get("maxn"))
+    if sc.get("scalp"):
+        return "%s: 손익분기+%s%% 익절·−%s%% 손절·%s분 정리·동시 %s종목" % ("빠른 스캘핑(1분봉 오름)" if int(sc.get("scalp_lv") or 1) >= 2 else "스캘핑(1분봉 돌파+거래량)", sc.get("tp"), sc.get("sl"), sc.get("hold_max") or "-", sc.get("maxn"))
+    return "조건 검색: 손익분기+%s%% 익절·−%s%% 손절·동시 %s종목" % (sc.get("tp"), sc.get("sl"), sc.get("maxn"))
+
+
+def rule_save(sc):
+    """켜질 때마다 규칙을 저장 (같은 설정이면 한 번만)"""
+    key = json.dumps({k: sc.get(k) for k in RULE_KEYS}, sort_keys=True) + "|" + json.dumps(sc.get("cond") or {}, sort_keys=True)
+    rid = hashlib.sha1(key.encode()).hexdigest()[:10]
+    with _JL:
+        R = load(RULES, [])
+        if not any(r.get("rid") == rid for r in R):
+            R.append({"rid": rid, "t": now().isoformat(), "sid": sc.get("id"), "name": sc.get("name"), "desc": rule_desc(sc),
+                      "params": {k: sc.get(k) for k in RULE_KEYS if sc.get(k) not in (None, "")}, "cond": sc.get("cond")})
+            save(RULES, R[-500:])
+    return rid
+
+
+def journal_add(sc, rec):
+    rec = dict(rec, sid=sc.get("id"), rule=sc.get("name"), rid=rule_save(sc), desc=rule_desc(sc))
+    with _JL:
+        os.makedirs(HOME, exist_ok=True)
+        with open(JOURNAL, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+def journal_read(n=5000):
+    try:
+        lines = open(JOURNAL, encoding="utf-8").read().splitlines()[-n:]
+    except FileNotFoundError:
+        lines = []
+    out = []
+    for x in lines:
+        try:
+            out.append(json.loads(x))
+        except Exception:
+            pass
+    return out
+
+
+# ---------- 초고속 스캘핑 (hf): 1~2초마다 가격 보고 오르는 틱에 사고 몇십 초 안에 정리 ----------
+HF_US = "NVDA,TQQQ,SOXL,PLTR,INTC,SOFI,F,RIVN,MARA,IONQ"
+HF_KR = "005930,000660,005380,035420,035720,068270,105560,055550,012330,028260"
+_HFP = {}
+
+
+def hf_close(c, sc, code, h, px, why, fx):
+    bf, sf = fees(code, c)
+    q = int(h["qty"])
+    r = order(c, code, "sell", q, "초고속 %s: %s" % (sc.get("name", ""), why), hint=px)
+    if r.get("kind") not in ("paper", "LIVE"):
+        return None
+    got = q * px * fx * (1 - sf / 100)
+    pl = got - h["cost"]
+    sc["pool"] += got
+    sc["pl"] = sc.get("pl", 0) + pl
+    sc["fee"] = sc.get("fee", 0) + q * px * fx * (bf + sf) / 100
+    sc["n"] = sc.get("n", 0) + 1
+    bep = be_price(h["px"], bf, sf)
+    sc["hist"].insert(0, {"t": now().isoformat(), "code": code, "name": h.get("name"), "qty": q, "buy": h["px"], "sell": px, "bt": h.get("t"),
+                          "pl": round(pl), "saved": 0, "why": why, "live": r.get("kind") == "LIVE", "us": is_us(code),
+                          "sec": round(time.time() - h.get("ts", time.time()), 1), "sig": h.get("sig"), "raw": round((px / h["px"] - 1) * 100, 3),
+                          "net": round((px / bep - 1) * 100, 3), "hr": now().hour, "mv": h.get("mv")})
+    journal_add(sc, dict(sc["hist"][0], fee=round(q * px * fx * (bf + sf) / 100), cost=round(h["cost"])))
+    del sc["hist"][500:]
+    sc["ev"].insert(0, {"t": now().isoformat(), "m": "%s 팖 %s · %s원" % (h.get("name", code), why, format(round(pl), "+,")), "code": code, "side": "sell", "pl": round(pl), "px": px})
+    sc["cool"][code] = time.time() + float(sc.get("cool_s") or 0)
+    del sc["held"][code]
+    return pl
+
+
+def hf_tick(c, sc):
+    t = now()
+    for k, v in (("held", {}), ("hist", []), ("cool", {}), ("ev", [])):
+        sc.setdefault(k, v)
+    sc.setdefault("pool", float(sc.get("budget", 0)))
+    us = sc_us(sc)
+    if (us and not us_open(bool(sc.get("ext", 1)))) or (not us and not market_open()):
+        sc["last"] = {"t": t.isoformat(), "st": "wait", "open_at": next_open(us, bool(sc.get("ext", 1))) if us else next_open(False),
+                      "why": ("미국" if us else "국내") + " 장 시간이 아니에요 — 열리면 알아서 시작"}
+        return 5.0
+    fx = usd_krw(c) if us else 1.0
+    tp, sl = float(sc.get("tp") or 0.05), float(sc.get("sl") or 0.3)
+    hold_s = float(sc.get("hold_s") or 15)
+    maxn = int(sc.get("maxn") or 0) or 10 ** 6  # 0 = 무제한
+    watch = [x.strip().upper() for x in str((sc.get("cond") or {}).get("us_list" if us else "kr_list") or (HF_US if us else HF_KR)).split(",") if x.strip()]
+    today = t.strftime("%Y-%m-%d")
+    dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
+    base = float(sc.get("budget") or 0) or 1
+    stop_why = None
+    if float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
+        stop_why = "하루 손실 한도 %s%% 닿음 → 새로 안 삼" % sc["day_loss"]
+    # 이번에 볼 종목: 들고 있는 것 전부 + 감시 종목 2개씩 돌아가며
+    rr = int(sc.get("_rr", 0))
+    picks = list(sc["held"].keys())
+    for i in range(len(watch)):
+        if len(picks) >= len(sc["held"]) + int(sc.get("scan_k") or 2):
+            break
+        tk = watch[(rr + i) % len(watch)]
+        if tk not in picks:
+            picks.append(tk)
+    sc["_rr"] = (rr + int(sc.get("scan_k") or 2)) % max(1, len(watch))
+    chk = {x["code"]: x for x in sc.get("chk") or []}
+    for code in picks:
+        try:
+            q = kw_quote(c, code)
+        except Exception as e:
+            continue
+        px = q["px"]
+        if not px:
+            continue
+        P = _HFP.setdefault(code, [])
+        P.append(px)
+        del P[:-8]
+        h = sc["held"].get(code)
+        bf, sf = fees(code, c)
+        if h:
+            h["now"] = px
+            bep = be_price(h["px"], bf, sf)
+            h["be"] = bep
+            age = time.time() - h.get("ts", time.time())
+            why = None
+            if px >= bep * (1 + tp / 100):
+                why = "익절 %+.2f%% (손익분기 %s)" % ((px / bep - 1) * 100, fmt_px(code, bep))
+            elif px <= h["px"] * (1 - sl / 100):
+                why = "손절 %+.2f%% (손익분기 %s)" % ((px / bep - 1) * 100, fmt_px(code, bep))
+            elif age >= hold_s:
+                why = "%d초 정리 %+.2f%% (손익분기 %s)" % (age, (px / bep - 1) * 100, fmt_px(code, bep))
+            if why:
+                hf_close(c, sc, code, h, px, why, fx)
+            continue
+        # 진입 신호: 최근 가격이 안 내려가고(직전 ≥) 3번 전보다 높거나 같음 = 짧은 오름 흐름
+        mv = (P[-1] / P[-2] - 1) * 100 if len(P) >= 2 and P[-2] else 0
+        up = len(P) >= 2 and P[-1] >= P[-2] and (len(P) < 3 or P[-1] >= P[-3])
+        mode = sc.get("sig_mode") or "up"
+        if mode == "strict":
+            up = len(P) >= 3 and P[-1] > P[-2] > P[-3]
+        why_c = "가격 흐름 %s (직전 대비 %+.3f%%)" % ("↑ 살 신호" if up else "↓ 안 삼", mv)
+        chk[code] = {"code": code, "name": q.get("name", code), "px": px, "ch": q.get("ch"), "ok": up, "why": why_c}
+        if stop_why or not up or len(sc["held"]) >= maxn or sc["cool"].get(code, 0) > time.time():
+            continue
+        one = px * fx * (1 + bf / 100)
+        per = float(sc.get("per") or 0) or (sc["pool"] / max(1, maxn - len(sc["held"])) if maxn < 10 ** 6 else float(sc.get("budget") or sc["pool"]) / 10)
+        qty = int(per // one) if one else 0
+        if qty < 1 and sc["pool"] >= one:
+            qty = 1
+        if qty < 1:
+            continue
+        r = order(c, code, "buy", qty, "초고속 %s: %s" % (sc.get("name", ""), why_c), hint=px)
+        if r.get("kind") not in ("paper", "LIVE"):
+            continue
+        qty = int(r.get("qty") or qty)
+        cost = qty * px * fx * (1 + bf / 100)
+        sc["held"][code] = {"name": q.get("name", code), "px": px, "qty": qty, "cost": cost, "t": t.isoformat(), "ts": time.time(), "live": r.get("kind") == "LIVE",
+                            "us": us, "fx": fx, "sig": mode, "mv": round(mv, 4), "be": be_price(px, bf, sf)}
+        sc["pool"] -= cost
+        sc["ev"].insert(0, {"t": now().isoformat(), "m": "%s %d주 삼 %s" % (q.get("name", code), qty, fmt_px(code, px)), "code": code, "side": "buy", "px": px})
+    del sc["ev"][60:]
+    sc["chk"] = sorted(chk.values(), key=lambda x: x["code"] not in sc["held"])[:12]
+    sc["scan_t"], sc["scan_n"] = t.isoformat(), len(watch)
+    m1 = time.time() - 60
+    tpm = sum(1 for x in sc["hist"] if _ts(x.get("t")) >= m1) + sum(1 for x in sc["hist"] if _ts(x.get("bt")) >= m1) + sum(1 for h in sc["held"].values() if h.get("ts", 0) >= m1)
+    dn = sum(1 for x in sc["hist"] if str(x.get("t", "")).startswith(today))
+    sc["last"] = {"t": t.isoformat(), "st": "stop" if stop_why else "run", "stop_why": stop_why, "fx": fx if us else None, "dpl": round(dpl), "dn": dn,
+                  "tpm": tpm, "why": "최근 1분 사고판 횟수 %d번 · 오늘 끝난 거래 %d번" % (tpm, dn)}
+    return float(sc.get("tick_s") or 1)
+
+
+def _ts(s):
+    try:
+        return datetime.datetime.fromisoformat(str(s)).timestamp()
+    except Exception:
+        return 0
+
+
+def hf_loop():
+    """초고속 스캘핑 전용 줄 (sc_loop와 따로, 1초 안팎 간격)"""
+    while True:
+        nap = 2.0
+        try:
+            if not os.path.exists(STOP):
+                with _BL:
+                    ss = sc_load()
+                act = [x for x in ss if x.get("on") and x.get("hf")]
+                if act:
+                    c = cfg()
+                    for sc in act:
+                        try:
+                            nap = min(nap, hf_tick(c, sc))
+                        except Exception as e:
+                            sc["last"] = {"t": now().isoformat(), "why": "오류: " + str(e)[:200]}
+                            log("error", screener=sc.get("id"), why=str(e)[:300])
+                    with _BL:
+                        cur = {x.get("id"): x for x in sc_load()}
+                        for sc in act:
+                            if sc.get("id") in cur:
+                                keep = cur[sc["id"]]
+                                for k in ("pool", "held", "hist", "cool", "pl", "n", "fee", "last", "chk", "ev", "scan_t", "scan_n", "_rr"):
+                                    if k in sc:
+                                        keep[k] = sc[k]
+                        save(SCREENERS, list(cur.values()))
+        except Exception as e:
+            log("error", why="hf_loop " + str(e)[:300])
+        time.sleep(max(0.3, nap))
 
 
 
@@ -1724,6 +1958,17 @@ def serve(port=8787):
                     return self._send(200, {"ok": True, "rows": found, "total": total})
                 except Exception as e:
                     return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/feed"):
+                out = []
+                for sc in sc_load():
+                    if not sc.get("on") and not sc.get("ev"):
+                        continue
+                    for e in (sc.get("ev") or [])[:30]:
+                        out.append(dict(e, src=sc.get("name")))
+                out.sort(key=lambda e: e.get("t", ""), reverse=True)
+                return self._send(200, {"ok": True, "rows": out[:40], "now": now().isoformat()})
+            if self.path.startswith("/journal"):
+                return self._send(200, {"ok": True, "rows": journal_read(), "rules": load(RULES, []), "now": now().isoformat()})
             if self.path.startswith("/screeners"):
                 return self._send(200, {"ok": True, "list": sc_load(), "open": market_open(), "us_open": us_open(), "kr_next": next_open(False),
                                         "us_next": next_open(True), "now": now().isoformat(), "ver": VER})
@@ -1788,6 +2033,9 @@ def serve(port=8787):
                                 q["pool"] = float(q.get("budget", 0))
                                 ss.append(q)
                             log("screener", id=q["id"], on=q.get("on"))
+                            cur_sc = next((x for x in ss if x.get("id") == q["id"]), None)
+                            if cur_sc and cur_sc.get("on"):
+                                cur_sc["_rid"] = rule_save(cur_sc)
                         save(SCREENERS, ss)
                     return self._send(200, {"ok": True, "list": ss})
                 except Exception as e:
@@ -1869,6 +2117,7 @@ def serve(port=8787):
 
     threading.Thread(target=bots_loop, daemon=True).start()
     threading.Thread(target=sc_loop, daemon=True).start()
+    threading.Thread(target=hf_loop, daemon=True).start()
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
     print("경제 프로그램과 연결 대기 중: http://127.0.0.1:%d  (이 맥북 안에서만 열림, 끄려면 Ctrl+C)" % port)
     ok, why = live_ok(cfg())
