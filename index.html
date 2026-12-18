@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797503447"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797592188"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -189,7 +189,7 @@ tr.sel td{background:var(--skyl)}
 @media(max-width:900px){.elwrap{flex-direction:column}.elside{position:static;max-height:none;width:100%}}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
 .ptbl{table-layout:fixed}.ptbl th:nth-child(2){width:30%}.ptbl th:last-child{width:130px}
-#tbar{background:#004fec;color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 max(1.5vw,10px);min-height:36px;flex-wrap:wrap}
+#tbar{background:#e03131;color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 max(1.5vw,10px);min-height:36px;flex-wrap:wrap}
 #tbar a{color:#fff;text-decoration:none}#tbar b{font-weight:700;margin-left:3px}#tbar .sep{opacity:.45;margin:0 8px}#tbar .dim{opacity:.8;margin-right:6px}
 #tb-l,#tb-r{display:flex;align-items:center;flex-wrap:wrap}
 .tb-pro{background:#1f69fc;border-radius:10px;padding:1px 9px;font-size:11px;font-weight:700}
@@ -478,6 +478,32 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .lrscale{display:flex;gap:3px;flex-wrap:wrap}.lrscale button,.lrrpe button{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:1px solid #dfe5ee;background:#fff;font-weight:700;color:#4a5568}
 .lrscale button[aria-pressed=true],.lrrpe button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 3px 8px rgb(0 0 0/.15)}
 .lrx{margin-left:auto;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:0;background:#f1f4fa;color:#8a94a6;font-size:18px}
+.khtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:12px}@media(max-width:760px){.khtop{grid-template-columns:1fr}}.khme,.khhow{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg2);display:flex;flex-direction:column;gap:8px}.khhow{display:block}.khhow summary{font-weight:800;cursor:pointer}.khhow ol{margin:8px 0 0 18px;padding:0;line-height:1.6;font-size:13.5px}.khmeh{display:flex;gap:8px;align-items:center;font-size:17px}.khbar{display:flex;gap:4px}.khbar i{flex:1;height:10px;border-radius:5px}.khb{display:inline-block;color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}.khb.sm{font-size:11px;padding:1px 7px;min-width:18px;text-align:center}.khlead{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.khst{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.khst small{color:var(--mut)}.khfil{flex-wrap:wrap;margin-bottom:10px}.khlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}@media(max-width:760px){.khlist{grid-template-columns:1fr}}.khc{border:1px solid var(--line);border-left:5px solid;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}.khc.lock{background:var(--bg2)}.khc.lock .khch b{color:var(--mut)}.khch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.khbd{font-size:14px;line-height:1.6}.khres{font-size:13px;background:var(--skyl);border-radius:8px;padding:8px}.khlk{font-size:13px;color:var(--mut);padding:10px;border:1px dashed var(--line);border-radius:8px}.khstar{color:#b26a00;font-weight:700;font-size:12px}
+#tutov{position:fixed;inset:0;z-index:9000;pointer-events:auto}.tutdim{position:absolute;inset:0;background:rgba(15,25,45,.55)}
+.tutring{position:fixed;border:3px solid #0a4dff;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,25,45,.55);pointer-events:none;transition:all .25s}
+.tutbox{position:fixed;width:min(440px,calc(100vw - 20px));background:#fff;color:#1b2333;border-radius:16px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.3)}.tutbox.mid{left:50%;top:50%;transform:translate(-50%,-50%)}
+.tutbox h3{margin:6px 0 8px;font-size:17px}.tutbox ul{margin:0 0 12px 18px;padding:0;line-height:1.6;font-size:14px;max-height:50vh;overflow:auto}.tutbox li{margin-bottom:4px}
+.tutn{font-size:12px;color:#6b7486;display:flex;gap:10px;align-items:center}.tutdots{display:flex;gap:4px}.tutdots i{width:7px;height:7px;border-radius:50%;background:#dde3ee}.tutdots i.on{background:#0a4dff}
+.tutbt{display:flex;gap:8px;align-items:center}.tutbt span{flex:1}.tutbt button{padding:7px 12px;border-radius:9px;border:1px solid #d6deeb;background:#fff;cursor:pointer;font-weight:700}.tutbt .pri{background:#0a4dff;color:#fff;border-color:#0a4dff}
+
+.tutx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#6b7486}
+.tutdots i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;font-size:9px;color:#fff;font-style:normal}.tutdots i.on{background:#f5b301}.tutdots i.cur{background:#0a4dff;box-shadow:0 0 0 3px #cfdcff}
+.tutxp{position:relative;height:16px;border-radius:8px;background:#eef2f8;margin:8px 0 4px;overflow:hidden}.tutxp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8e44ad,#3949ab,#1e88e5,#2e9d4f,#e6b800,#f57c00,#e53935);transition:width .4s}.tutxp span{position:relative;font-size:11px;font-weight:800;padding-left:8px;line-height:16px;color:#1b2333}
+.tutpop{position:absolute;right:24px;bottom:56px;font-weight:900;color:#f5a000;font-size:18px;animation:tutup .6s ease-out forwards;pointer-events:none}@keyframes tutup{from{opacity:0;transform:translateY(10px) scale(.8)}40%{opacity:1}to{opacity:0;transform:translateY(-30px) scale(1.2)}}
+.tutwin{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#fff7d6,#ffe9f0);margin:6px 0;font-size:34px;animation:tutwin .6s}.tutwin b{font-size:17px}.tutwin span{font-size:12px;color:#6b7486}@keyframes tutwin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.tutcnt{font-size:11px;color:#6b7486;text-align:center}.tutbt small{font-size:10px;opacity:.8}
+.khme{background:linear-gradient(135deg,color-mix(in srgb,var(--lc) 14%,#fff),#fff 70%);border-color:color-mix(in srgb,var(--lc) 35%,#e3e8f0)}
+.khlvbig{width:58px;height:58px;border-radius:50%;background:var(--lc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;font-weight:900;line-height:1;box-shadow:0 6px 16px color-mix(in srgb,var(--lc) 45%,transparent)}.khlvbig small{font-size:10px;font-weight:700}.khlvn{font-size:13px;color:var(--mut)}
+.khxp{position:relative;height:20px;border-radius:10px;background:#eef2f8;overflow:hidden}.khxp i{position:absolute;inset:0 auto 0 0;background:var(--lc);transition:width .5s}.khxp span{position:relative;font-size:12px;font-weight:800;padding-left:10px;line-height:20px;color:#1b2333;text-shadow:0 0 3px #fff}
+.khlad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.khlad div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;padding:5px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 10%,#fff)}.khlad i{font-style:normal;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font-size:11px}.khlad .lk{opacity:.45}.khlad .lk i{background:#cfd6e2}.khlad .cur{outline:2px solid var(--c);font-weight:800}.khlad small{color:var(--mut);font-size:10px}
+.khsc{display:flex;flex-wrap:wrap;gap:6px}.khsc span{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 9px}.khopen{font-size:13px}
+.khlt{margin-right:4px;align-self:center}.khst.me{border-color:#0a4dff;background:#eef3ff}
+.khblur{display:flex;flex-direction:column;gap:6px;filter:blur(1px);opacity:.6}.khblur i{display:block;height:9px;border-radius:5px;background:#d9dfe9}
+.khc{transition:transform .15s,box-shadow .15s}.khc:not(.lock):hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,40,90,.08)}
+.khfil select{width:auto;min-width:150px}
+.gdask{display:flex;gap:8px;margin:8px 0}.gdask input{flex:1;font-size:15px}.gdres{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.gdr{border:1px solid var(--line);border-left:4px solid #0a4dff;border-radius:10px;padding:10px;background:var(--bg2)}.gdr ul{margin:6px 0 6px 18px;padding:0;font-size:13.5px;line-height:1.55}.gdr button{font-size:13px}
+.gdprog{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-size:13px}.gdprog .tutxp{flex:1;margin:0}
+.gdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.gdc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-size:22px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}.gdc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,40,90,.08);border-color:#0a4dff}.gdc b{font-size:14px}.gdc small{font-size:12px;color:var(--mut);white-space:normal;line-height:1.35}.gdc b{white-space:normal}.gdc.done{background:#f0faf4;border-color:#9fd8b6}.gdc.tour{background:#eef3ff;border-color:#b9ccff}
 .lrempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:2px dashed #dde5f2;border-radius:16px;color:#6b7587}.lrempty b{color:#1d2433;font-size:16px}.lrempty.sm{padding:14px}
 .lrtblw{overflow-x:auto}
 .lrtbl{width:100%;border-collapse:separate;border-spacing:0}.lrtbl th{font-size:12px;color:#6b7587;text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf3;background:#fafbfe;position:sticky;top:0}
@@ -933,6 +959,67 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 <div id="toast" aria-live="polite"></div>
 <div id="gate" hidden></div>
 
+<script>/* ===== 따라하기 가이드 엔진(BMG): 누를 곳을 파란 네모로, 누르면 다음 단계 + 로그인 화면 직원 회원가입 따라하기 ===== */
+window.BMG=(function(){let C=null,poll=null,wt=0,last='';
+const q=s=>{if(!s)return null;try{const e=document.querySelector(s);return e&&e.getClientRects().length?e:null}catch(x){return null}};
+function ov(){let o=document.getElementById('bmg');if(!o){o=document.createElement('div');o.id='bmg';o.innerHTML='<div class="bmgflow"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgb"></div><div class="bmgr"></div><div class="bmgbox" role="dialog" aria-label="가이드"></div>';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-bmg]');if(!b||!C)return;const a=b.dataset.bmg;if(a==='next')return next();if(a==='prev'){if(C.i>0){C.i--;C.onStep&&C.onStep(C.i);draw()}return}if(a==='x'){const c=C;stop();c.onEnd&&c.onEnd('x');return}C.on&&C.on(a)})}
+  o.style.zIndex=C.z||9000;return o}
+function stop(){C=null;clearInterval(poll);const o=document.getElementById('bmg');if(o)o.remove()}
+function next(){if(!C)return;if(C.i>=C.L.length-1){const c=C;stop();c.onEnd&&c.onEnd('clear');return}C.i++;C.onStep&&C.onStep(C.i);draw()}
+function place(){if(!C)return;const s=C.L[C.i],o=ov(),t=q(s.sel),B=o.querySelectorAll('.bmgb'),R=o.querySelector('.bmgr'),bx=o.querySelector('.bmgbox');
+  if(!t&&s.sel&&Date.now()-wt<(s.wait||3500))return;if(!t&&s.back&&C.i>0){C.i--;C.L[C.i]._warn=s.back;C.onStep&&C.onStep(C.i);return draw()}
+  const W=innerWidth,H=innerHeight;let r=null;if(t){r=t.getBoundingClientRect();if(r.bottom<0||r.top>H){t.scrollIntoView({block:'center'});r=t.getBoundingClientRect()}}
+  const key=(r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'none')+'|'+C.i+'|'+W+'x'+H;if(key===last)return;last=key;
+  if(!t&&s.sel&&!s._miss){s._miss=1;if(s.go&&s.ck){s._ck0=1}}
+  const p=6,x1=r?Math.max(0,r.left-p):0,y1=r?Math.max(0,r.top-p):0,x2=r?Math.min(W,r.right+p):0,y2=r?Math.min(H,r.bottom+p):0;
+  if(r){const S=(e,l,tp,w,h)=>Object.assign(e.style,{left:l+'px',top:tp+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px',display:'block'});S(B[0],0,0,W,y1);S(B[1],0,y2,W,H-y2);S(B[2],0,y1,x1,y2-y1);S(B[3],x2,y1,W-x2,y2-y1);Object.assign(R.style,{display:'block',left:x1+'px',top:y1+'px',width:(x2-x1)+'px',height:(y2-y1)+'px'});R.classList.toggle('ck',!!(s.ck&&!s._ck0))}
+  else{Object.assign(B[0].style,{left:0,top:0,width:W+'px',height:H+'px',display:'block'});[1,2,3].forEach(i=>B[i].style.display='none');R.style.display='none'}
+  {const fl=o.querySelector('.bmgflow');if(fl)fl.classList.toggle('rt',!!(r&&r.left<175));}bx.classList.toggle('mid',!r);bx.style.left=bx.style.top='';if(r){const bh=bx.offsetHeight,bw=bx.offsetWidth;const below=y2+12+bh<H;bx.style.top=(below?y2+12:Math.max(8,y1-12-bh))+'px';bx.style.left=Math.max(8,Math.min(W-bw-8,x1))+'px'}}
+function draw(){if(!C)return;const s=C.L[C.i];if(s.skip&&s.skip()){return next()}const o=ov(),N=C.L.length,lastS=C.i===N-1,ck=s.ck;
+  if(s.pre&&!q(s.sel))location.hash=s.pre;if(s.go&&!ck&&typeof s.go==='string'&&location.hash.slice(1)!==s.go)location.hash=s.go;if(typeof s.go==='function')s.go();
+  const fl=o.querySelector('.bmgflow');if(C.flow){let ph=null;for(let k=C.i;k>=0;k--)if(C.L[k].ph){ph=C.L[k].ph;break}const ci=C.flow.findIndex(f=>f[0]===ph),done=C.i>=C.L.length-1&&ci<0?C.flow.length:ci;fl.style.display='flex';fl.innerHTML='<b class="bmgft">고객 여정</b>'+C.flow.map((f,k)=>`${k?'<i class="bmgar">↓</i>':''}<div class="bmgfs ${k<done||(ci<0&&C.i>1)?'on':''} ${k===ci?'cur':''}"><span>${k<ci||(ci<0&&C.i>1)?'✓':f[1]}</span>${f[2]}</div>`).join('')}else fl.style.display='none';
+  delete s._miss;delete s._ck0;wt=Date.now();last='';setTimeout(()=>{if(C&&C.L[C.i]===s)delete s._warn},100);
+  const bx=o.querySelector('.bmgbox');bx.innerHTML=`<button type="button" class="bmgx" data-bmg="x" title="닫기" aria-label="닫기">✕</button>
+   <div class="bmgn">${C.head?C.head(C):''} · <b>${C.i+1}</b> / ${N}<span class="bmgd">${C.L.map((_,i)=>`<i class="${i<C.i?'on':i===C.i?'cur':''}">${i<C.i?'✓':''}</i>`).join('')}</span></div>
+   <div class="bmgp"><i style="width:${Math.round((C.i+1)/N*100)}%"></i></div>
+   ${s._warn?`<div class="bmgwarn">⚠️ ${s._warn}</div>`:''}<h3>${s.t}</h3>${s.b&&s.b.length?`<ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+   ${ck?`<div class="bmgtap">👆 <b>파란 네모</b>를 눌러 보세요. 누르면 다음으로 넘어가요.</div>`:''}
+   <div class="bmgbt">${C.foot?C.foot(C):''}<span></span>${C.i?'<button type="button" data-bmg="prev">← 이전</button>':''}<button type="button" class="${ck?'sk':'pri'}" data-bmg="next">${ck?'건너뛰기 →':lastS?(C.endL||'✓ 끝'):(C.i?'다음 →':(C.startL||'시작 ▶'))}</button></div>`;
+  clearInterval(poll);place();poll=setInterval(place,250)}
+document.addEventListener('click',e=>{if(!C)return;const s=C.L[C.i];if(!s||!s.ck)return;const t=q(s.sel);if(t&&t.contains(e.target)&&!e.target.closest('#bmg')){const i=C.i;setTimeout(()=>{if(C&&C.i===i)next()},s.after||450)}},true);
+addEventListener('resize',()=>{last='';place()});addEventListener('scroll',()=>{last='';place()},true);
+return {run(cfg){stop();C=cfg;C.i=C.i||0;draw()},stop,next,get on(){return !!C},get cfg(){return C}}})();
+/* ---- 로그인 화면: 직원 회원가입 따라하기 ---- */
+(function(){const LG=[
+ {t:'① 직원·매니저 탭 누르기',b:['로그인 화면 위에 <b>대표 · 직원·매니저 · 회원</b> 탭이 있어요.','선생님은 <b>직원·매니저</b>를 눌러요. 이 CRM에서 <b>직원과 매니저는 같은 말</b>이에요.'],sel:'#sbg [data-role=staff]',ck:1,skip:()=>{try{return localStorage.getItem('bm-role')==='staff'&&!!document.querySelector('#sl-r')}catch(e){return false}}},
+ {t:'② 회원가입 누르기',b:['처음이면 아래쪽 <b>회원가입 (처음이에요 · 직원 등록)</b>을 눌러요.','이미 가입했으면 ✕로 닫고 휴대폰 번호·비밀번호로 로그인하면 돼요.'],sel:'#sl-r',ck:1},
+ {t:'③ 센터 비밀번호',b:['대표님께 받은 <b>센터 비밀번호</b>가 있으면 넣어요. 넣으면 바로 쓸 수 있어요.','모르면 <b>비워 두세요</b>. 대표님이 가입 신청을 <b>수락</b>하면 쓸 수 있어요.','다 했으면 <b>다음 →</b>'],sel:'#sr-c'},
+ {t:'④ 이름',b:['선생님 <b>이름</b>을 적어요. 회원과 스케줄에 이 이름이 보여요.'],sel:'#sr-n'},
+ {t:'⑤ 휴대폰 번호 = 로그인 아이디',b:['<b>휴대폰 번호</b>를 적어요(예: 010-1234-5678).','이 번호가 앞으로 <b>로그인 아이디</b>가 돼요.'],sel:'#sr-p'},
+ {t:'⑥ 내 비밀번호',b:['로그인할 때 쓸 <b>비밀번호를 6자 이상</b>으로 정해요.','다른 사람에게 알려 주지 마세요. 잊으면 대표님이 새로 정해 줄 수 있어요.'],sel:'#sr-w'},
+ {t:'⑦ 비밀번호 한 번 더',b:['같은 비밀번호를 <b>한 번 더</b> 적어요.'],sel:'#sr-w2'},
+ {t:'⑧ 가입 신청 누르기',b:['<b>가입 신청</b>을 눌러요.','빨간 글씨가 뜨면 그 칸을 고치고 다시 눌러요.'],sel:'#sr button.p',ck:1,after:1500},
+ {t:'⑨ 대표님 수락 기다리기',b:['신청 완료! 대표님 화면에 <b>가입 신청 팝업</b>이 떠요.','대표님이 수락하면 <b>수락됐는지 확인</b>을 눌러요. 센터 비밀번호를 넣었다면 바로 들어가져요.','들어가면 <b>CRM 사용 가이드</b>가 이어서 자동으로 떠요. 거기서도 파란 네모만 따라 누르면 돼요.'],sel:'#sw-r',wait:6000,back:'가입 신청이 아직 안 됐어요. 빨간 글씨를 확인하고 그 칸을 고친 뒤 다시 눌러 주세요.'}];
+ function start(){try{localStorage.setItem('bm-sgd','1')}catch(e){}window.BMG.run({L:LG,z:10050,head:()=>'🧭 직원·매니저 회원가입 따라하기',startL:'따라하기 ▶',endL:'✓ 알겠어요'})}
+ setInterval(()=>{const g=document.getElementById('sbg');let p=document.getElementById('bmg-sg');
+  const show=g&&!window.BMG.on&&(document.querySelector('#sl-r')||document.querySelector('#sr-n'))&&!/대표 등록/.test((g.querySelector('h2')||{}).textContent||'');
+  if(!show){if(p)p.remove();return}
+  if(!p){p=document.createElement('button');p.id='bmg-sg';p.type='button';p.textContent='👆 처음이세요? 직원·매니저 회원가입 따라하기';p.onclick=start;document.body.appendChild(p)}
+  let seen=false;try{seen=!!(localStorage.getItem('bm-sgd')||localStorage.getItem('bm-phone'))}catch(e){}
+  if(!seen&&document.querySelector('#sl-r'))start()},700)})();
+</script>
+<style>#bmg{position:fixed;inset:0;pointer-events:none}#bmg .bmgb{position:fixed;background:rgba(15,25,45,.58);pointer-events:auto;display:none}
+#bmg .bmgr{position:fixed;border:3px solid #0a4dff;border-radius:10px;pointer-events:none;display:none;box-shadow:0 0 0 3px rgba(10,77,255,.25)}#bmg .bmgr.ck{animation:bmgpulse 1.2s infinite}@keyframes bmgpulse{0%,100%{box-shadow:0 0 0 3px rgba(10,77,255,.35)}50%{box-shadow:0 0 0 10px rgba(10,77,255,.12)}}
+#bmg .bmgbox{position:fixed;z-index:4;pointer-events:auto;width:min(430px,calc(100vw - 16px));background:#fff;color:#1b2333;border-radius:16px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-family:inherit}#bmg .bmgbox.mid{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+#bmg h3{margin:6px 0 8px;font-size:17px}#bmg ul{margin:0 0 10px 18px;padding:0;line-height:1.6;font-size:14px;max-height:45vh;overflow:auto}#bmg li{margin-bottom:3px}
+#bmg .bmgx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#6b7486}
+#bmg .bmgn{font-size:12px;color:#6b7486;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-right:24px}.bmgd{display:flex;gap:3px}.bmgd i{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#dde3ee;font-size:8px;color:#fff;font-style:normal}.bmgd i.on{background:#2e9d4f}.bmgd i.cur{background:#0a4dff;box-shadow:0 0 0 2px #cfdcff}
+#bmg .bmgp{height:6px;border-radius:3px;background:#eef2f8;margin:8px 0 2px;overflow:hidden}#bmg .bmgp i{display:block;height:100%;background:#0a4dff;transition:width .3s}
+#bmg .bmgwarn{background:#fff4e0;color:#8a5200;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:6px 0}#bmg .bmgtap{background:#eef3ff;color:#0a3fd1;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-bottom:10px}
+#bmg .bmgbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bmg .bmgbt>span{flex:1}#bmg .bmgbt button{font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;border:1px solid #d6deeb;background:#fff;cursor:pointer;font-weight:700;color:#1b2333}#bmg .bmgbt .pri{background:#0a4dff;color:#fff;border-color:#0a4dff}#bmg .bmgbt .sk{font-size:12px;color:#6b7486;font-weight:600}#bmg .bmgcnt{font-size:11px;color:#6b7486}
+#bmg .bmgflow{position:fixed;z-index:3;left:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:stretch;gap:0;width:168px;background:rgba(255,255,255,.96);border-radius:14px;padding:10px 8px;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;font-size:12px}#bmg .bmgflow.rt{left:auto;right:8px}#bmg .bmgft{font-size:12px;color:#0a4dff;text-align:center;margin-bottom:4px}#bmg .bmgar{font-style:normal;text-align:center;color:#c2cbda;font-size:11px;line-height:12px}#bmg .bmgfs{display:flex;gap:6px;align-items:center;padding:5px 7px;font-size:13px;border-radius:8px;color:#8a93a6;font-weight:600;transition:all .3s}#bmg .bmgfs span{width:20px;text-align:center}#bmg .bmgfs.on{color:#2e9d4f}#bmg .bmgfs.cur{background:#0a4dff;color:#fff;box-shadow:0 0 0 3px rgba(10,77,255,.25),0 0 18px rgba(10,77,255,.6);transform:scale(1.04);font-weight:800}@media(max-width:700px){#bmg .bmgflow{top:auto;bottom:6px;left:6px;right:6px;transform:none;width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:6px}#bmg .bmgft,#bmg .bmgar{display:none}#bmg .bmgfs{padding:2px 4px;font-size:10px}}
+#bmg-sg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10040;font:inherit;font-size:14px;font-weight:800;padding:10px 16px;border-radius:999px;border:2px solid #0a4dff;background:#fff;color:#0a4dff;box-shadow:0 6px 18px rgba(10,77,255,.2);cursor:pointer}</style>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script>/* ===== 바른몸 CRM 웹 서버 연결 (Supabase): 로그인·임직원 등록·데이터 ===== */
@@ -959,7 +1046,7 @@ async function loadAcct(){const {data}=await sb.from('accounts').select('*').eq(
 function showLogin(role,cr){let ls={};try{ls=localStorage}catch(e){}
   role=role||(/[?&]m(=|&|$)/.test(location.search)?'member':ls['bm-role'])||'owner';
   const tab=(k,l)=>`<button type="button" data-role="${k}" style="flex:1;font-size:15px;padding:10px;${role===k?'background:#004FEC;color:#fff;border-color:#004FEC':''}">${l}</button>`;
-  gate(`<h2>로그인</h2><div style="display:flex;gap:6px">${tab('owner','대표')}${tab('staff','직원')}${tab('member','회원')}</div>`+(role==='member'?memberForm(cr):`<form id="sl"><label>휴대폰 번호<input id="sl-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000" value="${esc(ls['bm-phone']||'')}"></label><label>비밀번호<input id="sl-w" type="password" autocomplete="current-password" required></label><label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="sl-k" ${ls['bm-keep']==='0'?'':'checked'} style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 자동 로그인)</label><div class="er"></div><button class="p">로그인</button></form>${role==='staff'?'<button class="ln" id="sl-r">처음이에요 · 임직원 등록</button>':''}<p>${role==='owner'?'대표 비밀번호를 잊었으면 Claude에게 말해 주세요.':'비밀번호를 잊었으면 대표님께 말씀해 주세요.'}</p>`));
+  gate(`<h2>로그인</h2><div style="display:flex;gap:6px">${tab('owner','대표')}${tab('staff','직원·매니저')}${tab('member','회원')}</div>`+(role==='member'?memberForm(cr):`<form id="sl"><label>휴대폰 번호<input id="sl-p" inputmode="tel" autocomplete="username" required placeholder="010-0000-0000" value="${esc(ls['bm-phone']||'')}"></label><label>비밀번호<input id="sl-w" type="password" autocomplete="current-password" required></label><label class="ck" style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="sl-k" ${ls['bm-keep']==='0'?'':'checked'} style="width:18px;height:18px"> 로그인 정보 저장 (다음부터 자동 로그인)</label><div class="er"></div><button class="p">로그인</button></form><button type="button" id="sl-r" style="width:100%;margin-top:8px;font-size:15px;font-weight:700;padding:11px;border:2px solid #004FEC;color:#004FEC;background:#fff;border-radius:8px;cursor:pointer">회원가입 (처음이에요 · 직원 등록)</button><p>${role==='owner'?'대표 비밀번호를 잊었으면 Claude에게 말해 주세요.':'비밀번호를 잊었으면 대표님께 말씀해 주세요.'}</p>`));
   document.querySelectorAll('#sbg [data-role]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('bm-role',b.dataset.role)}catch(e){}if(sess&&b.dataset.role!=='member'){history.replaceState(null,'',location.pathname+location.hash);return after()}showLogin(b.dataset.role)});
   if(role==='member')return bindMember();
   if($g('#sl-r'))$g('#sl-r').onclick=()=>showRegister();
@@ -969,19 +1056,20 @@ function showLogin(role,cr){let ls={};try{ls=localStorage}catch(e){}
     sess=data.session;after()}}
 async function showRegister(){let st={};try{const r=await sb.rpc('center_status');st=r.data||{}}catch(e){}
   const first=!st.owner;
-  gate(`<h2>${first?'대표 등록 (처음 한 번)':'임직원 등록'}</h2><p>${first?'처음 등록하는 분이 대표가 돼요. 직원들이 가입할 때 쓸 센터 비밀번호도 정해 주세요.':'대표님께 받은 센터 비밀번호를 넣고, 내 정보와 비밀번호를 만들어 주세요.'}</p>
-  <form id="sr"><label>${first?'센터 비밀번호 새로 정하기 (4자 이상)':'센터 비밀번호'}<input id="sr-c" type="password" required minlength="4" autocomplete="off"></label><label>이름<input id="sr-n" required maxlength="20"></label><label>휴대폰 번호 (로그인 아이디)<input id="sr-p" inputmode="tel" required placeholder="010-0000-0000"></label><label>내 비밀번호 (6자 이상)<input id="sr-w" type="password" required minlength="6" autocomplete="new-password"></label><label>비밀번호 확인<input id="sr-w2" type="password" required minlength="6" autocomplete="new-password"></label><div class="er"></div><button class="p">등록하고 시작</button></form>${sess?'':'<button class="ln" id="sr-l">이미 등록했어요 · 로그인</button>'}`);
+  gate(`<h2>${first?'대표 등록 (처음 한 번)':'회원가입 (직원)'}</h2><p>${first?'처음 등록하는 분이 대표가 돼요. 직원들이 가입할 때 쓸 센터 비밀번호도 정해 주세요.':'이름·휴대폰 번호·비밀번호를 넣고 가입 신청하면, 대표님이 수락하는 대로 바로 쓸 수 있어요.'}</p>
+  <form id="sr"><label>${first?'센터 비밀번호 새로 정하기 (4자 이상)':'센터 비밀번호 (모르면 비워 두세요)'}<input id="sr-c" type="password" ${first?'required minlength="4"':''} autocomplete="off"></label><label>이름<input id="sr-n" required maxlength="20"></label><label>휴대폰 번호 (로그인 아이디)<input id="sr-p" inputmode="tel" required placeholder="010-0000-0000"></label><label>내 비밀번호 (6자 이상)<input id="sr-w" type="password" required minlength="6" autocomplete="new-password"></label><label>비밀번호 확인<input id="sr-w2" type="password" required minlength="6" autocomplete="new-password"></label><div class="er"></div><button class="p">${first?'등록하고 시작':'가입 신청'}</button></form>${sess?'':'<button class="ln" id="sr-l">이미 등록했어요 · 로그인</button>'}`);
   if($g('#sr-l'))$g('#sr-l').onclick=showLogin;
   $g('#sr').onsubmit=async e=>{e.preventDefault();err('');const ph=digits($g('#sr-p').value);if(ph.length<10)return err('휴대폰 번호를 확인해 주세요.');if($g('#sr-w').value!==$g('#sr-w2').value)return err('비밀번호가 서로 달라요.');
     const btn=$g('#sr button.p');btn.disabled=true;btn.textContent='등록 중…';
     try{if(!sess){const {data,error}=await sb.auth.signUp({email:mail(ph),password:$g('#sr-w').value});
         if(error){if(/registered|exists/i.test(error.message)){err('이미 등록된 번호예요. 로그인해 주세요.')}else err('등록하지 못했어요: '+error.message);btn.disabled=false;btn.textContent='등록하고 시작';return}
         sess=data.session;if(!sess){err('서버 설정에서 이메일 확인 끄기가 필요해요. 대표님께 알려 주세요.');btn.disabled=false;btn.textContent='등록하고 시작';return}}
-      const {error}=await sb.rpc('register_staff',{p_hash:await sha('center:'+$g('#sr-c').value.trim()),p_name:$g('#sr-n').value.trim(),p_phone:ph});
+      const cc=$g('#sr-c').value.trim();const {error}=(first||cc)?await sb.rpc('register_staff',{p_hash:await sha('center:'+cc),p_name:$g('#sr-n').value.trim(),p_phone:ph}):await sb.rpc('request_staff',{p_name:$g('#sr-n').value.trim(),p_phone:ph});
       if(error){err(error.message.replace(/^.*?: /,''));btn.disabled=false;btn.textContent='등록하고 시작';return}
       after(true)}catch(x){err('네트워크 오류예요. 다시 시도해 주세요.');btn.disabled=false;btn.textContent='등록하고 시작'}}}
+function showWait(){gate(`<h2>가입 신청 완료</h2><p>대표님이 <b>수락</b>하면 바로 쓸 수 있어요. 수락 후 아래 버튼을 눌러 주세요.</p><button class="p" id="sw-r">수락됐는지 확인</button><button id="so">로그아웃</button>`);$g('#sw-r').onclick=()=>location.reload();$g('#so').onclick=()=>sb.auth.signOut().then(()=>location.reload())}
 function showOff(){gate(`<h2>사용이 중지된 계정이에요</h2><p>대표님께 문의해 주세요.</p><button id="so">다른 계정으로 로그인</button>`);$g('#so').onclick=()=>sb.auth.signOut().then(()=>location.reload())}
-async function after(justReg){await loadAcct();if(!acct)return showRegister();if(!acct.active)return showOff();
+async function after(justReg){await loadAcct();if(!acct)return showRegister();if(!acct.active)return /^rq_/.test(acct.staff_id||'')?showWait():showOff();
   try{sessionStorage.setItem('bm-auth',sess.user.id)}catch(e){}
   if(justReg&&acct.role==='대표'){return showImport(true)}
   if(/[?&]import\b/.test(location.search)&&acct.role==='대표')return showImport(false);
@@ -1088,11 +1176,15 @@ function mbBody(L,d){const vas=L.map(r=>[r.date.slice(5).replace('-','/'),mbVasM
   <h3>움직임 범위 (평균 %, 높을수록 좋아요)</h3>${mbSpark(rom.slice(-12),false,'%')}
   <h3 style="margin-top:14px">근력 (평균 0~5, 높을수록 좋아요)</h3>${mbSpark(mmt.slice(-12),false,'')}
   <p class="mt" style="margin-top:12px">레슨 때 선생님이 잰 값이에요. 의학적 진단이 아니에요. 궁금한 건 다음 수업 때 물어봐 주세요.</p>`}
+function mbExCards(last){if(!last)return '';const done=(last.ex||[]).filter(e=>e.n);if(!done.length)return '';const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),isT=last.date===td;
+  const fig=n=>{try{return typeof window.BM_SFIG==='function'?window.BM_SFIG(n):''}catch(e){return ''}};
+  return `<h3>${isT?'오늘 한 운동':'지난 수업('+esc(String(last.date||'').slice(5).replace('-','/'))+')에서 한 운동'} ${done.length}개 <span style="font-weight:400;font-size:12px;color:#667">집에서도 해 보세요</span></h3><div class="mbexg">${done.map((e,i)=>`<div class="mbexc"><div class="mbexf">${fig(e.n)||'<span class="mbexno">'+(i+1)+'</span>'}</div><b>${i+1}. ${esc(e.n)}</b><span>${[e.s&&e.s+'세트',e.c&&e.c+'회',e.kg&&e.kg+'kg',e.rpe!==''&&e.rpe!=null&&'힘든 정도 '+e.rpe+'/10'].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span></div>`).join('')}</div><p class="mt" style="margin:4px 0 12px">그림은 대략적인 동작이에요. 실제 자세는 선생님 지도에 따라 주세요.</p>`}
+const mbExCss='.mbexg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0}.mbexc{background:#fff;border:1px solid #dbe3f1;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.mbexc b{font-size:13.5px}.mbexc span{font-size:12px;color:#5b6577}.mbexf{height:70px;display:flex;align-items:center;justify-content:center;background:#f5f8fe;border-radius:8px;margin-bottom:4px}.mbexf .mx2fig{display:flex;align-items:center;gap:2px;height:66px}.mbexf svg{height:64px;width:auto;max-width:46%}.mbexf i{font-style:normal;color:#99a}.mbexno{font-size:22px;font-weight:800;color:#9db7f5}';
 function mbLr(L,d){const R=L.slice().reverse(),lim=MB.lim.lr||10,S0=(d.stg&&d.stg.length?d.stg:MB_STG0);const last=R[0],done=(last.ex||[]).filter(e=>e.n);
-  return `${done.length?`<h3>지난 수업에서 한 운동 (집에서도 해 보세요)</h3><div class="mbex">${done.map(e=>`<div><b>${esc(e.n)}</b><span>${[e.s&&e.s+'세트',e.c&&e.c+'회',e.kg&&e.kg+'kg',e.rpe&&'강도 '+e.rpe].filter(Boolean).map(esc).join(' · ')}</span></div>`).join('')}</div>`:''}
+  return `${mbExCards(last)}
   <h3 style="margin-top:14px">레슨 기록 ${L.length}회</h3>${R.slice(0,lim).map(r=>{const md=(r.media||[]).filter(m=>/^https?:/.test(m.url||m.u||''));return `<div class="ps"><div class="n">${esc(r.date||'')}${r.stg!==''&&r.stg!=null?` <span class="chip">${esc(S0[+r.stg]||'')}</span>`:''}</div>
    <div class="mt">${(r.ex||[]).filter(e=>e.n).map(e=>esc(e.n)).join(', ')||'운동 기록 없음'}</div>${mbVasMax(r)!=null?`<div class="mt">통증 최고 ${mbVasMax(r)} · 움직임 ${mbRomAvg(r)??'-'}%</div>`:''}${r.note&&mbShow('lrnote')?`<div class="nt" style="margin-top:6px">${esc(r.note)}</div>`:''}${md.length?`<div class="mt">${md.map((m,i)=>`<a href="${esc(m.url||m.u)}" target="_blank" rel="noopener">사진·영상 ${i+1}</a>`).join(' · ')}</div>`:''}</div>`}).join('')}${L.length>lim?`<button class="more" data-more="lr">더 보기</button>`:''}`}
-function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
+function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss+mbExCss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
   hide();const c=mbCalc(d),m=d.member||{},cen=d.center||{},live=c.ps.filter(p=>['이용중','임박','정지중'].includes(p.st));
   const pays=Object.values(d.pays||{}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),paid=pays.filter(p=>(+p.amount||0)>0),tot=pays.reduce((a,p)=>a+(+p.amount||0),0);
   const att=c.rows.filter(r=>r.st==='출석'),up=c.rows.filter(r=>r.st==='예약'&&r.day>=c.t);
@@ -1132,6 +1224,7 @@ ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i-
   <div class="mbgi"><span>이번 달 출석</span><b>${mon}회</b><em>${last?'마지막 '+esc(last.slice(5).replace('-','/')):''}</em></div></div>
   <div class="mbch"><span>최근 12주 출석</span><div class="mbbars">${wk.map(w=>`<i title="${w.l} 주 ${w.n}회"><u style="height:${Math.round(w.n/mx*100)}%"></u></i>`).join('')}</div><div class="mbax"><em>${wk[0].l}</em><em>이번 주</em></div></div></div>`})()}
   ${mbTop(LRs,d)}
+  ${mbShow('lrec')&&LRs.length&&LRs[LRs.length-1].date===new Date(Date.now()+9*3600e3).toISOString().slice(0,10)?`<div class="card">${mbExCards(LRs[LRs.length-1])}</div>`:''}
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tb="${k}" class="${MB.tab===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
   g.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{MB.tab=b.dataset.tb;mbRender()});
@@ -1180,6 +1273,79 @@ async function start(){if(!window.supabase||!CFG.url){gate('<h2>서버 설정이
   let mm=null;try{mm=JSON.parse(ls['bm-member']||'null')}catch(e){}
   if(mm&&mm.nm&&mm.ph){gate('<h2>불러오는 중…</h2><div class="er"></div>');return mbLogin(mm,true)}
   showLogin(isM?'member':null)}
+
+/* ---- 대표: 직원 계정 만들기 (대표가 임시 비밀번호를 직접 입력, 대표 로그인은 그대로 유지) ---- */
+async function mkStaff(nm,ph,pw,code){
+  const t=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'bm-tmp-mk'}});
+  const {data,error}=await t.auth.signUp({email:mail(ph),password:pw});
+  if(error)throw new Error(/registered|exists/i.test(error.message)?'이미 등록된 번호예요. 직원 본인이 그 비밀번호로 로그인하면 돼요.':error.message);
+  if(!data.session)throw new Error('서버에서 이메일 확인이 켜져 있어요.');
+  const r=await t.rpc('register_staff',{p_hash:await sha('center:'+code.trim()),p_name:nm,p_phone:ph});
+  if(r.error)throw new Error(r.error.message.replace(/^.*?: /,''));
+  const uid=data.user.id,su='su_'+uid.replace(/-/g,'');
+  /* 같은 번호의 기존 직원(바디코디에서 옮긴 직원)이 있으면 그 직원에 연결: 예약·회원이 그대로 보이게 */
+  const {data:rows}=await sb.from('docs').select('id,data').eq('col','staff');
+  const old=(rows||[]).find(x=>x.id!==su&&digits(x.data.phone)===ph);
+  if(old){await sb.from('docs').update({data:{...old.data,uid,active:true}}).eq('col','staff').eq('id',old.id);await sb.from('docs').delete().eq('col','staff').eq('id',su)}
+  try{await t.auth.signOut()}catch(e){}
+  return old?old.data.name||old.id:nm}
+function mkStaffUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv'))return;if(location.hash!=='#staff')return;const m=document.querySelector('#main');if(!m||m.querySelector('#mkst'))return;const h=m.querySelector('h1,h2');
+  const w=document.createElement('div');w.id='mkst';w.style.cssText='margin:8px 0 12px';
+  w.innerHTML=`<button type="button" id="mkst-o" style="font:inherit;font-weight:700;border:1px solid #004FEC;color:#004FEC;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer">＋ 직원 로그인 계정 만들기</button>
+  <form id="mkst-f" style="display:none;margin-top:8px;padding:12px;border:1px solid #d7deea;border-radius:10px;background:#f7f9fd;max-width:420px">
+  <div style="font-size:13px;color:#555;margin-bottom:8px">직원이 이 번호와 비밀번호로 바로 로그인해요. 같은 번호의 기존 직원이 있으면 그 직원(예약·회원)에 연결돼요.</div>
+  <label style="display:block;margin:6px 0">이름<input id="mkst-n" required maxlength="20" style="width:100%"></label>
+  <label style="display:block;margin:6px 0">휴대폰 번호 (로그인 아이디)<input id="mkst-p" required inputmode="tel" placeholder="010-0000-0000" style="width:100%"></label>
+  <label style="display:block;margin:6px 0">임시 비밀번호 (6자 이상)<input id="mkst-w" type="password" required minlength="6" autocomplete="new-password" style="width:100%"></label>
+  <label style="display:block;margin:6px 0">센터 비밀번호<input id="mkst-c" type="password" required autocomplete="off" style="width:100%"></label>
+  <div id="mkst-e" style="color:#d33;font-size:13px;min-height:18px"></div>
+  <button style="font:inherit;font-weight:700;background:#004FEC;color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer">계정 만들기</button></form>`;
+  if(h)h.insertAdjacentElement('afterend',w);else m.prepend(w);
+  w.querySelector('#mkst-o').onclick=()=>{const f=w.querySelector('#mkst-f');f.style.display=f.style.display==='none'?'':'none'};
+  const nIn=w.querySelector('#mkst-n'),pIn=w.querySelector('#mkst-p');
+  pIn.oninput=()=>{if(nIn.value)return;const d=digits(pIn.value);const st=Object.values(cache.staff||{}).find(x=>d.length>=10&&digits(x.phone)===d);if(st)nIn.value=st.name||''};
+  w.querySelector('#mkst-f').onsubmit=async e=>{e.preventDefault();const E=w.querySelector('#mkst-e');E.style.color='#d33';E.textContent='';
+    const ph=digits(pIn.value),pw=w.querySelector('#mkst-w').value;if(ph.length<10)return E.textContent='휴대폰 번호를 확인해 주세요.';if(pw.length<6)return E.textContent='비밀번호는 6자 이상이어야 해요.';
+    const b=e.target.querySelector('button');b.disabled=true;b.textContent='만드는 중…';
+    try{const who=await mkStaff(nIn.value.trim(),ph,pw,w.querySelector('#mkst-c').value);E.style.color='#0a7a3a';E.textContent=`완료: ${who} 선생님이 ${ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')} + 입력한 비밀번호로 로그인할 수 있어요. 권한은 아래 목록에서 정하세요.`;w.querySelector('#mkst-w').value='';w.querySelector('#mkst-c').value=''}
+    catch(x){E.textContent=x.message||'만들지 못했어요.'}b.disabled=false;b.textContent='계정 만들기'}}
+let rqAt=0,rqList=[];
+async function rqLoad(){rqAt=Date.now();const {data}=await sb.from('accounts').select('uid,name,phone,staff_id,created_at').eq('active',false);rqList=(data||[]).filter(a=>/^rq_/.test(a.staff_id||''))}
+function rqUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv'))return;if(Date.now()-rqAt>30000)rqLoad().catch(()=>{});
+  /* 신청이 있으면 어느 화면에서든 큰 팝업: 바로 수락 */
+  let pp=document.querySelector('#rqpop');const snz=+(sessionStorage.getItem('rq-snz')||0);const pkey=rqList.map(a=>a.uid).join(',');
+  if(rqList.length&&Date.now()>snz){if(!pp||pp.dataset.k!==pkey){if(pp)pp.remove();pp=document.createElement('div');pp.id='rqpop';pp.dataset.k=pkey;pp.style.cssText='position:fixed;inset:0;z-index:9500;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:16px';
+      pp.innerHTML=`<div style="background:#fff;border-radius:16px;padding:22px;width:min(440px,100%);box-shadow:0 12px 40px rgb(0 0 0/.3);font-size:16px"><div style="font-size:20px;font-weight:800;margin-bottom:4px">직원 가입 신청 ${rqList.length}건</div><div style="color:#666;font-size:14px;margin-bottom:12px">수락하면 바로 직원으로 로그인할 수 있어요.</div>${rqList.map(a=>`<div style="border:1px solid #e3e8f0;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:18px;font-weight:700">${esc(a.name||'')}</div><div style="color:#555;margin:2px 0 10px">${String(a.phone||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')}</div><div style="display:flex;gap:8px"><button type="button" data-ok="${a.uid}" style="flex:2;font:inherit;font-size:18px;font-weight:800;background:#004FEC;color:#fff;border:0;border-radius:10px;padding:14px;cursor:pointer">수락</button><button type="button" data-no="${a.uid}" style="flex:1;font:inherit;border:1px solid #ccc;background:#fff;border-radius:10px;padding:14px;cursor:pointer">거절</button></div></div>`).join('')}<div id="rqp-m" style="font-size:14px;min-height:18px;color:#0a7a3a"></div><button type="button" data-later="1" style="width:100%;font:inherit;border:0;background:none;color:#888;padding:8px;cursor:pointer">나중에</button></div>`;
+      document.body.append(pp);
+      pp.onclick=async e=>{if(e.target.dataset.later){sessionStorage.setItem('rq-snz',Date.now()+600000);pp.remove();return}const ok=e.target.dataset.ok,no=e.target.dataset.no;if(!ok&&!no)return;if(no&&!confirm('이 신청을 거절할까요?'))return;e.target.disabled=true;const M=pp.querySelector('#rqp-m');
+        const r=ok?await sb.rpc('approve_staff',{p_uid:ok}):await sb.rpc('reject_staff',{p_uid:no});if(r.error){M.style.color='#d33';M.textContent=r.error.message.replace(/^.*?: /,'');e.target.disabled=false;return}
+        M.textContent=ok?'수락했어요. 이제 로그인할 수 있어요.':'거절했어요.';await rqLoad();setTimeout(()=>{const q=document.querySelector('#rqpop');if(q&&!rqList.length)q.remove();else if(q)q.dataset.k='x'},900)}}}
+  else if(pp&&!rqList.length)pp.remove();
+  let bn=document.querySelector('#rqbn');if(rqList.length&&location.hash!=='#staff'&&!document.querySelector('#rqpop')){if(!bn){bn=document.createElement('a');bn.id='rqbn';bn.href='#staff';bn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:8000;background:#e5484d;color:#fff;font-weight:700;padding:10px 16px;border-radius:22px;box-shadow:0 4px 14px rgb(0 0 0/.2);text-decoration:none';document.body.append(bn)}bn.textContent=`직원 가입 신청 ${rqList.length}건 · 수락하기`}else if(bn)bn.remove();
+  if(location.hash!=='#staff')return;const w=document.querySelector('#mkst');if(!w)return;let box=w.querySelector('#rqbox');const key=rqList.map(a=>a.uid).join(',');if(box&&box.dataset.k===key)return;if(!box){box=document.createElement('div');box.id='rqbox';w.prepend(box)}box.dataset.k=key;
+  box.innerHTML=rqList.length?`<div style="border:2px solid #e5484d;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff5f5"><b>직원 가입 신청 ${rqList.length}건</b>${rqList.map(a=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span style="min-width:160px">${esc(a.name||'')} · ${String(a.phone||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')} <small style="color:#888">${String(a.created_at||'').slice(5,16).replace('T',' ')}</small></span><button type="button" data-ok="${a.uid}" style="font:inherit;font-weight:700;background:#004FEC;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer">수락</button><button type="button" data-no="${a.uid}" style="font:inherit;border:1px solid #ccc;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer">거절</button></div>`).join('')}<div id="rq-m" style="font-size:13px;margin-top:6px;color:#0a7a3a"></div></div>`:'';
+  box.onclick=async e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no;if(!ok&&!no)return;e.target.disabled=true;const M=box.querySelector('#rq-m');
+    const r=ok?await sb.rpc('approve_staff',{p_uid:ok}):await sb.rpc('reject_staff',{p_uid:no});if(r.error){M.style.color='#d33';M.textContent=r.error.message.replace(/^.*?: /,'');e.target.disabled=false;return}
+    M.textContent=ok?(r.data&&r.data.linked?'수락했어요. 기존 직원 정보(예약·회원)에 연결됐어요.':'수락했어요. 새 직원으로 등록됐어요.'):'거절했어요.';await rqLoad();box.dataset.k='x'}}
+setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
+
+/* ---- 화면 전환: 📱 휴대폰 화면 / 💻 노트북 화면 (모든 화면 맨 위, 로그인 화면 포함) ---- */
+(function(){if(window.top!==window)return;
+  const css=document.createElement('style');css.textContent='html.vwon body{padding-top:32px}html.vwon header{top:32px!important}html.vwon #sbg,html.vwon #mbp,html.vwon #modal,html.vwon #aip{top:32px!important}#vwbar{position:fixed;top:0;left:0;right:0;height:32px;z-index:10050;display:flex;gap:4px;align-items:center;justify-content:center;background:#f3f5f9;border-bottom:1px solid #dde3ee;padding:0 6px;overflow-x:auto}#vwbar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid transparent;border-radius:14px;padding:3px 11px;background:transparent;color:#445;cursor:pointer;white-space:nowrap;line-height:1.3}#vwbar button:hover{background:#e6ebf5}#vwbar button[aria-pressed=true]{background:#fff;border-color:#c9d3e6;color:#e03131;box-shadow:0 1px 3px rgb(0 0 0/.08)}#vwfr{position:fixed;left:0;right:0;bottom:0;top:32px;z-index:10040;background:#eef2f8;display:flex;align-items:flex-start;justify-content:center;padding:10px}#vwfr iframe{width:390px;height:100%;border:1px solid #c9d3e6;border-radius:18px;background:#fff;box-shadow:0 6px 24px rgb(0 0 0/.15)}html.vwm body{overflow:hidden}#vw-tog{display:none!important}@media print{#vwbar{display:none}html.vwon body{padding-top:0}}';document.head.append(css);
+  const wide=()=>window.innerWidth>700;
+  const cur=()=>document.getElementById('vwfr')?'m':(wide()?(localStorage.getItem('bm-view')==='m'&&!wide()?'m':'pc'):(localStorage.getItem('bm-view')==='pc'?'pc':'m'));
+  function paint(){const b=document.getElementById('vwbar');if(!b)return;const v=cur();b.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+  function setV(v){try{localStorage.setItem('bm-view',v)}catch(e){}
+    if(wide()){let f=document.getElementById('vwfr');if(v==='m'){if(!f){f=document.createElement('div');f.id='vwfr';f.innerHTML='<iframe title="휴대폰 화면" src="'+location.href.replace(/#.*$/,'')+location.hash+'"></iframe>';document.body.append(f)}}else if(f)f.remove();document.documentElement.classList.toggle('vwm',v==='m')}
+    else{const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content',v==='pc'?'width=1280':'width=device-width,initial-scale=1');setTimeout(()=>window.scrollTo(0,0),50)}
+    paint()}
+  const own=()=>!!(acct&&acct.role==='대표'&&sess&&!sessionStorage.getItem('bm-pv')&&!document.querySelector('.mbw,#mbtop'));
+  function bar(){let b=document.getElementById('vwbar');if(b){const o=own();b.querySelectorAll('[data-x]').forEach(x=>x.style.display=o?'':'none');return paint()}b=document.createElement('div');b.id='vwbar';b.innerHTML='<button type="button" data-v="m">📱 휴대폰 화면</button><button type="button" data-v="pc">💻 노트북 화면</button><button type="button" data-x="st" style="display:none">👤 직원 화면</button><button type="button" data-x="mb" style="display:none">🙋 고객 화면</button>';
+    b.onclick=e=>{const x=e.target.closest('[data-v],[data-x]');if(!x)return;if(x.dataset.v)return setV(x.dataset.v);if(!own())return;
+      if(x.dataset.x==='st')pickStaff().then(()=>{const o=$g('#pv-own');if(o)o.textContent='← 대표 화면으로'});
+      else pickMember(acct.phone).then(()=>{const k=$g('#pm-b');if(k){k.textContent='← 대표 화면으로';k.onclick=()=>hide()}})};
+    document.body.prepend(b);document.documentElement.classList.add('vwon');bar()}
+  const go=()=>{bar();setInterval(bar,2000)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -1215,7 +1381,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -1348,7 +1514,7 @@ const MENU=[
  ['cmapm','센터 지도',[['cmap','센터 지도']]],
  ['cust','고객관리',[['members','회원 검색'],['mcare','회원 관리'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
- ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산']]],
+ ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산'],['knowhow','운동 노하우']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
  ['lab','연구·현황',[['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','나라 살림']]],
@@ -5504,9 +5670,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   put('members',mid,{...m,mx});setTimeout(drawMember,60)});
 /* ===== 대표 전용: 요청 현황 · 센터 지도 · 새 기능 공개 범위 ===== */
 const FEAT=()=>({staff:{},member:{},...((S.settings||{}).feat||{})});
-const ownSkip=()=>{try{const f=FEAT();return IS_OWN()&&f.skipC!==false&&!f.staff.ml&&!f.staff.mx}catch(e){return false}};
-const featOn=(who,k)=>IS_OWN()||!!FEAT()[who==='staff'?'staff':'member'][k];
-const FEAT_L=[['ml','다층 해석 · 다음 수업 범위'],['mx','다학제 가설 · 진료과 권고'],['cmap','센터 지도']];
+const ownSkip=()=>{try{const f=FEAT();return IS_OWN()&&f.skipC!==false}catch(e){return false}};
+const featOn=(who,k)=>IS_OWN()||(who==='staff'&&k==='kh'?FEAT().staff.kh!==false:!!FEAT()[who==='staff'?'staff':'member'][k]);
+const FEAT_L=[['ml','다층 해석 · 다음 수업 범위'],['mx','다학제 가설 · 진료과 권고'],['cmap','센터 지도'],['kh','운동 노하우 · 선생님 레벨']];
 const ownOnly=()=>`<div class="lrempty"><b>대표 계정에서만 볼 수 있어요.</b><span>대표님이 공개를 켜면 직원도 볼 수 있어요.</span></div>`;
 /* ---- 요청 현황 ---- */
 const RQ_ST={done:['완료','#0b8f5a','#e6f6ee'],doing:['진행','#1f6bff','#eaf1ff'],hold:['보류·허락 필요','#b26a00','#fff4e0'],todo:['예정','#6b7a90','#eef2f8']};
@@ -5772,7 +5938,7 @@ setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){
   const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');const mid=b&&b.m,m=mid&&S.members[mid];
   // 접기
   const qe=box.querySelector('.qe'),fi=box.querySelector('#ii-q')&&box.querySelector('#ii-q').closest('.fi');if(qe||fi){const det=document.createElement('details');det.className='aidet';det.innerHTML='<summary>✎ 일정 수정 · 반복 · 예약 추가</summary>';if(qe)det.appendChild(qe);if(fi)det.appendChild(fi);box.appendChild(det)}
-  if(!m||box.querySelector('.aihub'))return;const own=IS_OWN();const L=lrOf(mid),last=L[0]&&L[0][1],stN=lrCfg().stg;
+  if(!m||box.querySelector('.aihub'))return;const own=true;/* 12/18 대표 지시: 직원도 대표와 똑같이 8칸 */const L=lrOf(mid),last=L[0]&&L[0][1],stN=lrCfg().stg;
   const sum=[last?`지난 레슨 기록 ${esc((last.date||'').slice(5).replace('-','/'))}${last.stg!=null&&last.stg!==''?' · '+esc(stN[+last.stg]||''):''}`:'레슨 기록 없음'];
   top.insertAdjacentHTML('afterend',`<div class="aihub"><div class="aihh"><b>오늘 수업 준비 · ${esc(m.name)}님</b><span id="aihs">${sum.join(' · ')}</span></div>
    <div class="aibtns"><button type="button" class="aib lr" data-ailr data-mid="${esc(mid)}" data-day="${esc(d)}">📝<b>레슨 기록</b><small>${esc(d.slice(5).replace('-','/'))} 기록하기</small></button>
@@ -6897,7 +7063,392 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 GLA.push(['STT','Speech To Text','음성을 글자로 바꾸기','말소리를 듣고 글자로 받아 적는 기술. 바른몸 CRM은 크롬에 들어 있는 무료 음성 인식을 써요.']);
 
-const okR=k=>(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
+
+/* ===== v5r 다학제 가설 2판 (12/18): 진료과 전체 · 질환별 일치도 % 범위 · 시간 가중치 · 근거 운동 제안 =====
+   기준 데이터: 노션 레슨일지(전부, 최근일수록 크게) + 메타인지 테스트 + 상담일지 + 레슨 기록.
+   % 는 "기록이 그 질환 설명과 얼마나 맞는가(일치도)"예요. 병일 확률이 아니고, 진단은 의사만 해요. */
+Object.assign(ML_REF,{
+ HAY21:['Hayden 외, 2021 (코크란)','Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+therapy+for+chronic+low+back+pain+Hayden+2021'],
+ MAH17:['Maher 외, 2017','Non-specific low back pain. Lancet 2017.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Non-specific+low+back+pain+Maher+Lancet+2017'],
+ GRO15:['Gross 외, 2015 (코크란)','Exercises for mechanical neck disorders. Cochrane Database Syst Rev 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercises+for+mechanical+neck+disorders+Gross+2015'],
+ FRA15:['Fransen 외, 2015 (코크란)','Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+for+osteoarthritis+of+the+knee+Fransen+2015'],
+ HOW11:['Howe 외, 2011 (코크란)','Exercise for preventing and treating osteoporosis in postmenopausal women. Cochrane Database Syst Rev 2011.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+for+preventing+and+treating+osteoporosis+in+postmenopausal+women+Howe'],
+ BID17:['Bidonde 외, 2017 (코크란)','Aerobic exercise training for adults with fibromyalgia. Cochrane Database Syst Rev 2017.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Aerobic+exercise+training+for+adults+with+fibromyalgia+Bidonde'],
+ WHO20:['Bull 외, 2020 (WHO 지침)','World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020.','R','https://pubmed.ncbi.nlm.nih.gov/?term=World+Health+Organization+2020+guidelines+on+physical+activity+and+sedentary+behaviour'],
+ RIE15:['Riebe 외, 2015 (ACSM)','Updating ACSM\'s Recommendations for Exercise Preparticipation Health Screening. Med Sci Sports Exerc 2015.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Updating+ACSM%27s+Recommendations+for+Exercise+Preparticipation+Health+Screening'],
+ DUM18:['Dumoulin 외, 2018 (코크란)','Pelvic floor muscle training versus no treatment, or inactive control treatments, for urinary incontinence in women. Cochrane 2018.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Pelvic+floor+muscle+training+versus+no+treatment+urinary+incontinence+in+women+Dumoulin'],
+ COL16:['Colberg 외, 2016 (미국당뇨병학회)','Physical Activity/Exercise and Diabetes: A Position Statement of the American Diabetes Association. Diabetes Care 2016.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Physical+Activity%2FExercise+and+Diabetes+position+statement+Colberg+2016'],
+ NOE24:['Noetel 외, 2024','Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Effect+of+exercise+for+depression+systematic+review+network+meta-analysis+Noetel'],
+ SHE19:['Sherrington 외, 2019 (코크란)','Exercise for preventing falls in older people living in the community. Cochrane 2019.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Exercise+for+preventing+falls+in+older+people+living+in+the+community+Sherrington+2019'],
+ MCD15:['McDonnell · Hillier, 2015 (코크란)','Vestibular rehabilitation for unilateral peripheral vestibular dysfunction. Cochrane 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Vestibular+rehabilitation+for+unilateral+peripheral+vestibular+dysfunction+McDonnell'],
+ MCC15:['McCarthy 외, 2015 (코크란)','Pulmonary rehabilitation for chronic obstructive pulmonary disease. Cochrane 2015.','A','https://pubmed.ncbi.nlm.nih.gov/?term=Pulmonary+rehabilitation+for+chronic+obstructive+pulmonary+disease+McCarthy+2015']});
+const MX2_PM=q=>['PubMed 최신 논문 검색','https://pubmed.ncbi.nlm.nih.gov/?sort=date&term='+encodeURIComponent(q)];
+/* [id, 진료과(먼저 갈 곳), 함께 볼 진료과, 질환·가설, 정규식, 추천 운동, 근거, MSD 검색어, PubMed 검색어, 위험, 설명] */
+const MX2=[
+ ['spinered','응급의학과·정형외과','신경외과','척추의 심각한 병 경고 신호',[/체중이? ?(갑자기|이유 없이)? ?(빠|줄)/,/암(\s|을|이|투병|수술|치료|병력)/,/열이? ?(나|있)/,/(밤|누워).{0,8}(더|계속).{0,4}아[프파]/],[],['FN2020'],'허리 통증','spinal red flags',1,'체중 감소·암 병력·발열·밤에 더 아픈 통증은 국제 기준에서 먼저 의료진 확인이 필요한 신호예요.'],
+ ['cauda','응급의학과','신경외과','마미증후군 의심 신호(급함)',[/(소변|대변).{0,6}(못|안 ?나|어렵|실수)/,/(회음|사타구니|엉덩이 안쪽).{0,6}(감각|저림|무감)/,/(양쪽|두) ?다리.{0,8}(힘이? ?빠|마비)/],[],['FN2020'],'마미 증후군','cauda equina syndrome red flags',1,'대소변 장애·회음부 감각 저하·양다리 힘 빠짐이 같이 있으면 당일 응급 진료가 필요해요.'],
+ ['cardiac','순환기내과','응급의학과','운동 중 심장 이상 신호',[/가슴.{0,6}(통증|아프|답답|조이)/,/(심장|가슴).{0,4}두근/,/실신|기절/],['호흡'],['RIE15'],'흉통','exercise preparticipation cardiovascular screening',1,'운동 중 가슴 통증·두근거림·실신은 운동을 멈추고 심장 확인이 먼저예요(ACSM 기준).'],
+ ['myelo','신경외과','신경과','척수 압박 의심 신호',[/(단추|젓가락|글씨).{0,8}(어렵|힘들|안 ?돼)/,/(걸음|걷기).{0,6}(휘청|불안|비틀)/],[],[],'척수병증','cervical myelopathy signs',1,'손 섬세한 동작이 어렵고 걸음이 불안하면 목 척수 압박 가능성을 진료로 확인해야 해요.'],
+ ['lbp','정형외과','재활의학과','비특이적 허리 통증',[/허리.{0,6}(아[프파]|통증|뻐근|뻣뻣|불편|결리|안 ?좋)/,/요통/],['버드독','데드버그','브릿지','맥길 컬업','캣카우'],['HAY21','MAH17'],'허리 통증','chronic low back pain exercise therapy',0,'허리 통증의 대부분은 특정 구조 손상 없이 생기고, 운동치료가 통증·기능을 줄인다는 근거가 가장 많아요.'],
+ ['disc','정형외과','신경외과·재활의학과','허리 디스크·좌골신경통',[/디스크|추간판/,/(엉덩이|다리|종아리).{0,8}(저|뻗|당기|찌릿)/,/좌골/],['호흡','버드독','브릿지'],['MAH17'],'좌골신경통','sciatica exercise',0,'다리로 뻗치는 통증·저림은 허리 신경뿌리 자극과 관련될 수 있어요. 대부분 보존적 치료로 좋아지지만 힘 빠짐이 생기면 진료가 먼저예요.'],
+ ['neck','정형외과','재활의학과','목 통증·거북목',[/(^|[^손발])목.{0,6}(아[프파]|통증|뻐근|결리|뻣뻣)/,/거북목|일자목|경추/],['턱 당기기','Y-T-W','로우'],['GRO15'],'목 통증','neck pain exercise',0,'기계적 목 통증에는 목·어깨 주변 근력·조절 운동이 도움이 된다는 코크란 근거가 있어요.'],
+ ['shoulder','정형외과','재활의학과','어깨 회전근개 통증·오십견',[/어깨.{0,8}(아[프파]|통증|안 ?올라|결리|뻐근|굳)/,/회전근|오십견|유착성|충돌 ?증후군/],['외회전','월 슬라이드','로우'],[],'어깨 통증','rotator cuff related shoulder pain exercise',0,'어깨를 올릴 때 아프거나 굳는 패턴은 회전근개·관절낭 문제와 관련될 수 있어요. 점진적 근력 운동이 1차 치료로 쓰여요.'],
+ ['knee','정형외과','재활의학과','무릎 통증·퇴행성 관절염',[/무릎.{0,8}(아[프파]|통증|시큰|붓|불편|소리)/,/퇴행성|관절염|연골/],['스쿼트','스텝 다운','브릿지','월 싯'],['FRA15'],'무릎 골관절염','knee osteoarthritis exercise',0,'무릎 관절염은 운동이 통증과 기능을 개선한다는 근거 수준이 높아요(코크란).'],
+ ['hip','정형외과','재활의학과','고관절·골반 주변 통증',[/고관절/,/골반.{0,6}(아[프파]|통증|틀어|불편)/,/엉덩이.{0,6}(아[프파]|통증)/],['클램','브릿지','힙 힌지'],[],'고관절 통증','hip pain exercise therapy',0,'엉덩이 옆·앞 통증은 둔근 약화나 고관절 문제와 관련될 수 있어요.'],
+ ['ankle','정형외과','재활의학과','발목 불안정·족저근막 통증',[/발목.{0,6}(삐|접질|불안|아[프파])/,/족저|발바닥.{0,6}(아[프파]|통증)|아침 ?첫 ?발/],['카프 레이즈','한 발 균형'],[],'족저근막염','ankle instability plantar fasciitis exercise',0,'발목을 자주 접질리거나 아침 첫발이 아프면 발목 안정성·종아리 근력 운동이 쓰여요.'],
+ ['tendon','정형외과','재활의학과','힘줄병(테니스엘보·아킬레스 등)',[/엘보|팔꿈치.{0,6}(아[프파]|통증)/,/건염|힘줄|아킬레스/],[],['R2015','M2019'],'건병증','tendinopathy loading exercise',0,'힘줄 통증은 쉬기만 하기보다 점진적 부하(버티기 운동부터)가 회복을 돕는다는 근거가 있어요.'],
+ ['radic','신경과','재활의학과·정형외과','신경 눌림·예민해진 신경',[/저리|저림|찌릿|전기 ?오/,/(다리|팔|손|발)(로|까지|끝까지).{0,6}(뻗|내려|퍼지|당기)/,/감각이? ?(둔|없|이상)/,/(손|발)에? ?힘이? ?(빠|없)/],['호흡','턱 당기기'],[],'신경병증','radiculopathy',0,'저림·뻗치는 통증·감각 변화는 근육보다 신경 쪽 문제를 시사해요. 힘 빠짐이 있으면 진료가 먼저예요.'],
+ ['periph','신경과','내분비내과','말초신경병·손목터널증후군',[/(손|발)(끝|가락)?.{0,4}(저리|시리|감각)/,/손목 ?터널|수근관/],[],[],'손목터널 증후군','peripheral neuropathy carpal tunnel',0,'손끝·발끝이 저리거나 시리면 말초신경 문제(당뇨 포함)일 수 있어요.'],
+ ['headache','신경과','재활의학과','긴장형 두통·편두통',[/두통|편두통/,/머리.{0,4}(아[프파]|지끈|무거)/],['턱 당기기','호흡'],[],'두통','tension-type headache exercise',0,'목·어깨 긴장과 함께 오는 두통은 자세·호흡·목 운동과 관련될 수 있어요. 갑자기 생긴 극심한 두통은 응급이에요.'],
+ ['dizzy','이비인후과','신경과','어지럼(전정기관)',[/어지러|빙빙|현기증/],['한 발 균형'],['MCD15'],'어지럼증','vestibular rehabilitation',0,'빙빙 도는 어지럼은 귀 안 전정기관 문제일 수 있고, 전정 재활 운동이 효과가 있다는 근거가 있어요.'],
+ ['rheum','류마티스내과','','류마티스 관절염 등 염증성 관절 문제',[/아침에? ?.{0,10}(뻣뻣|굳)/,/(여러|양쪽) ?관절.{0,6}(붓|부어|아[프파])/,/손가락 ?관절.{0,6}(붓|아[프파])/,/(관절|무릎|손).{0,4}(붓|부어|열감)/],[],[],'류마티스 관절염','rheumatoid arthritis exercise',0,'아침에 오래 뻣뻣하고 여러 관절이 붓는 건 기계적 통증과 다른 패턴이라 피검사로 구분해요.'],
+ ['as','류마티스내과','','강직성 척추염 가능성',[/아침.{0,10}허리.{0,6}(뻣뻣|굳)/,/움직이면.{0,6}(나아|풀|괜찮)/,/쉬면.{0,6}(더|오히려).{0,4}(아[프파]|뻣뻣)/],['캣카우','버드독'],[],'강직성 척추염','axial spondyloarthritis exercise',0,'쉬면 더 뻣뻣하고 움직이면 풀리는 허리 통증은 염증성 허리 통증의 특징이에요.'],
+ ['fibro','류마티스내과','재활의학과·마취통증의학과','섬유근육통·전신 통증',[/(온몸|여기저기|전신|다) ?(아[프파]|쑤시)/,/만성 ?피로/,/조금만 ?(만져|눌러)도/],['호흡','스트레칭'],['BID17','W2011'],'섬유근육통','fibromyalgia exercise',0,'여러 곳이 넓게 오래 아프면 신경계가 예민해진 상태가 관여할 수 있고, 유산소 운동이 도움이 된다는 근거가 있어요.'],
+ ['chronic','마취통증의학과','재활의학과','만성 통증(3개월 이상)',[/(오래|몇 ?년|만성|수년|몇 ?달).{0,6}(통증|아[프파])/],['호흡'],['W2011'],'만성 통증','chronic pain exercise',0,'통증이 3개월 넘게 이어지면 조직보다 통증 처리 방식이 더 큰 역할을 할 수 있어요.'],
+ ['gout','류마티스내과','','통풍',[/통풍|요산/,/엄지 ?발가락.{0,6}(붓|아[프파])/],[],[],'통풍','gout',0,'엄지발가락이 갑자기 붓고 아프면 통풍일 수 있어요.'],
+ ['thyroid','내분비내과','','갑상선 기능 문제',[/갑상선/,/쉽게 ?(붓|부어)/,/추위를? ?많이/],[],[],'갑상선','thyroid exercise',0,'피로·부종·추위 민감은 갑상선과 관련될 수 있어요.'],
+ ['dm','내분비내과','가정의학과','당뇨·혈당 문제',[/당뇨|혈당|인슐린/],['스쿼트','로우'],['COL16'],'당뇨병','diabetes resistance exercise',0,'당뇨가 있으면 근력+유산소 운동이 혈당 조절에 도움이 돼요. 저혈당 대비가 필요해요.'],
+ ['osteo','내분비내과','정형외과·가정의학과','골다공증·골감소',[/골다공|골밀도|골감소/,/(폐경|갱년기).{0,20}(골절|뼈)/,/살짝 ?(넘어|부딪)?.{0,6}(골절|부러)/],['스쿼트','카프 레이즈','한 발 균형'],['HOW11'],'골다공증','osteoporosis exercise',0,'골밀도가 낮으면 비틀기·충격 동작은 조절하고 근력·균형 운동을 해요.'],
+ ['htn','순환기내과','가정의학과','고혈압',[/고혈압|혈압.{0,6}(높|약)/],['호흡','스쿼트'],['WHO20'],'고혈압','hypertension exercise',0,'혈압이 높으면 숨 참기를 피하고 규칙적 유산소·근력 운동을 권해요.'],
+ ['vein','순환기내과','흉부외과','하지정맥류·다리 부종',[/하지 ?정맥류/,/다리.{0,6}(붓|부어|부종)/],['카프 레이즈'],[],'하지 정맥류','venous insufficiency exercise',0,'다리가 자주 붓거나 혈관이 튀어나오면 정맥 순환 문제일 수 있어요.'],
+ ['resp','호흡기내과','','숨참·만성 폐질환',[/숨이? ?(차|가쁘|막)/,/천식|COPD|폐질환/,/기침.{0,6}(오래|계속)/],['호흡'],['MCC15'],'만성 폐쇄성 폐질환','pulmonary rehabilitation',0,'조금만 움직여도 숨이 차면 폐 기능 확인이 필요하고, 호흡 재활이 도움이 돼요.'],
+ ['gi','소화기내과','','역류·과민성 장',[/역류|속쓰림/,/소화.{0,6}(안 ?돼|불량)/,/변비|설사|과민성/],['호흡'],[],'과민성 대장 증후군','irritable bowel syndrome exercise',0,'소화 증상이 이어지면 복압이 큰 동작 조절과 함께 진료로 원인을 확인해요.'],
+ ['pelvic','산부인과','비뇨의학과','골반저 약화·요실금',[/출산|산후|임신/,/요실금|소변.{0,6}(샌|새)/],['호흡','브릿지'],['DUM18'],'요실금','pelvic floor muscle training',0,'출산 뒤나 기침할 때 소변이 새면 골반저근 운동이 1차 치료예요(코크란).'],
+ ['meno','산부인과','내분비내과','갱년기·생리 관련 변화',[/폐경|갱년기/,/생리.{0,6}(불순|불규칙|통)/,/호르몬/],['스쿼트','한 발 균형'],[],'갱년기','menopause exercise',0,'갱년기에는 근육·뼈가 빨리 줄어 근력 운동이 더 중요해요.'],
+ ['prost','비뇨의학과','','전립선·배뇨 문제',[/전립선/,/소변.{0,6}(자주|힘들|약|찔끔)/,/밤에? ?소변/],[],[],'전립선 비대증','benign prostatic hyperplasia',0,'소변이 자주 마렵거나 줄기가 약하면 비뇨의학과 확인이 필요해요.'],
+ ['mood','정신건강의학과','','우울·불안·스트레스',[/우울|무기력|공황/,/불안/,/스트레스.{0,6}(많|심)/],['호흡','스쿼트'],['NOE24'],'우울증','exercise depression',0,'운동은 우울 증상을 줄인다는 근거가 많아요. 힘들다는 말이 반복되면 전문가 상담을 권해요.'],
+ ['fear','정신건강의학과','재활의학과','통증이 무서워 움직임을 피하는 패턴',[/(무서|겁|두려)/,/(움직이|운동하)기? ?(가|를)? ?(무서|겁|꺼려|싫)/,/또 ?(다칠|아플)까/],['브릿지','버드독'],['VL2000'],'통증 공포','fear avoidance chronic pain graded exposure',0,'아플까 봐 피하면 회복이 늦어진다는 모델이 있어요. 작은 성공을 쌓는 단계적 노출이 도움이 돼요.'],
+ ['sleep','수면클리닉(신경과·정신건강의학과)','','수면 부족이 통증을 키우는 패턴',[/잠(을|이)? ?(못|안 ?와|잘 ?못)/,/불면/,/자주 ?깨/,/수면.{0,6}(부족|문제|질)/,/(피곤|피로).{0,6}(심|계속|항상)/],['호흡','스트레칭'],['FI2013'],'불면증','sleep pain exercise',0,'잠과 통증은 서로를 악화시켜요. 잠이 좋아지면 통증 반응도 달라져요.'],
+ ['osa','이비인후과','수면클리닉','수면무호흡',[/코골|무호흡/],[],[],'수면 무호흡','obstructive sleep apnea',0,'코골이와 숨 멈춤·낮 졸림이 있으면 수면 검사가 필요해요.'],
+ ['sarco','가정의학과','재활의학과','근감소·낙상 위험',[/넘어|낙상/,/근육.{0,4}(빠|줄|감소)|근감소/,/다리.{0,4}힘이? ?(없|약)/],['스쿼트','한 발 균형','카프 레이즈'],['SHE19'],'근감소증','fall prevention exercise older adults',0,'근력·균형 운동은 낙상을 줄인다는 근거가 높아요(코크란).'],
+ ['nutri','가정의학과','소화기내과','영양 부족·빈혈',[/(입맛|식욕).{0,4}(없|떨어)/,/빈혈|철분/,/(살이|체중).{0,6}(많이|급하게) ?(빠|쪘|늘)/,/끼니.{0,4}(거르|안 ?먹)/],[],[],'빈혈','anemia fatigue',0,'식사·체중 변화·어지럼은 회복과 안전에 영향을 줘요. 계속되면 기본 피검사를 권해요.']];
+const MX2_EX={'버드독':'버드 독','데드버그':'데드 버그','캣카우':'캣 카우','카프 레이즈':'카프 레이즈','한 발 균형':'한 발 균형'};
+/* 시간 가중치(과학적 근거): 지수 감쇠 + 바닥값.  가중치 = 바닥 + (1−바닥) × 0.5^(지난 날 ÷ 반감기)
+   · 지수 가중 이동평균(EWMA, Hunter 1986; 운동 부하에는 Williams 2017) 방식: 최근 것일수록 크게, 오래된 것도 0은 아님.
+   · 반감기는 정보 종류마다 다름: 통증·느낌(빨리 변함) 60일, 원인·과제 120일, 설문·상담 병력(잘 안 변함) 365일.
+     몸 적응이 운동을 멈추면 수 주~수 개월에 걸쳐 줄어든다는 연구(Mujika · Padilla 2000)를 기준으로 잡았어요.
+   · 바닥값: 보통 15%, 당뇨·갑상선·골다공증·고혈압처럼 오래 가는 병은 50% (오래전 기록도 계속 의미가 있음). */
+const MX2_HL={st:60,cs:120,hx:365},MX2_HLN={st:'통증·느낌',cs:'원인·과제',hx:'설문·상담 병력'};
+const MX2_K=()=>+((((S.settings||{}).mx)||{}).k)||1;
+const MX2_LONG=new Set(['spinered','dm','thyroid','osteo','htn','rheum','as','gout','prost','osa','resp','vein','meno','pelvic','chronic']);
+const MX2_FL=id=>MX2_LONG.has(id)?.5:.15;
+Object.assign(ML_REF,{HUN86:['Hunter, 1986','The exponentially weighted moving average. J Quality Technology 1986.','R','https://www.google.com/search?q=Hunter+1986+The+exponentially+weighted+moving+average+Journal+of+Quality+Technology'],
+ WIL17:['Williams 외, 2017','Better way to determine the acute:chronic workload ratio? Br J Sports Med 2017.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Better+way+to+determine+the+acute%3Achronic+workload+ratio'],
+ MUJ00:['Mujika · Padilla, 2000','Detraining: loss of training-induced physiological and performance adaptations. Part I. Sports Med 2000.','R','https://pubmed.ncbi.nlm.nih.gov/?term=Detraining+loss+of+training-induced+physiological+and+performance+adaptations+Mujika']});
+function mx2Day(d){if(!d)return null;let m=String(d).match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);if(!m)return null;return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')}
+function mx2Today(){return(typeof D!=='undefined'&&D.t)?D.t:new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function mx2W(d,kind){const x=mx2Day(d);if(!x)return{dec:.5,age:null,kind};const age=Math.max(0,Math.round((Date.parse(mx2Today())-Date.parse(x))/864e5));return{dec:Math.pow(.5,age/((MX2_HL[kind]||120)*MX2_K())),age,kind}}
+/* 노션 일지는 v5a 가 12개만 넣었어요 → 전부(최대 30개) 넣고, 설문 날짜도 붙여요 */
+function mx2Texts(mid){const m=S.members[mid]||{},T=[];const sv=typeof svOf==='function'?svOf(m):null;
+  if(sv&&sv.q)sv.q.forEach((q,i)=>{const a=String((sv.a||[])[i]||'').trim();if(a&&!/타임스탬프|timestamp|이름|연락처|전화/i.test(q))T.push({k:'hx',src:'메타인지 테스트',d:mx2Day(sv.ts)||mx2Day(sv.at)||'',t:String(q).replace(/\s+/g,' ').slice(0,60)+' → '+a})});
+  (m.consults||[]).forEach(c=>{if(c.t)c.t.split(/\n+/).forEach(l=>{if(l.trim())T.push({k:'hx',src:c.k||'상담일지',d:c.d||'',t:l.trim()})})});
+  lrOf(mid).forEach(([,r])=>{if(r.note)T.push({k:'st',src:'레슨 메모',d:r.date,t:r.note})});
+  const l=Object.values(S.leads||{}).find(x=>digits(x.phone||'').slice(-8)===digits(m.phone||'').slice(-8)&&x.memo);if(l)l.memo.split(/\n+/).forEach(x=>x.trim()&&T.push({k:'hx',src:'첫 상담(잠재고객)',d:l.date||'',t:x.trim()}));
+  const n=NJ[mid];if(n&&n.ses)n.ses.forEach(s=>['state','cause','fb','next'].forEach(k=>(s[k]||[]).forEach(t=>T.push({k:k==='state'||k==='fb'?'st':'cs',src:'노션 일지',d:s.d||'',t,url:n.url}))));
+  return T.map(x=>({...x,...mx2W(x.d,x.k)}))}
+const MX2_NEG=/(없|안 ?아|사라|좋아졌|줄었|호전|괜찮아|나아졌|덜)/;
+mxTexts=mx2Texts;
+mxRun=function(mid){const T=mx2Texts(mid),L=lrOf(mid),out=[];
+  MX2.forEach(([id,dept,dept2,name,res,ex,refs,q,pq,red,why])=>{const hits=[],fl=MX2_FL(id),W=(d)=>{const z=mx2W(d,'st');const w=fl+(1-fl)*z.dec;return{...z,w,wf:w}};
+    T.forEach(x=>{for(const re of res){const mm=x.t.match(re);if(mm&&!hits.some(h=>h.t===x.t)){const after=x.t.slice(mm.index+mm[0].length,mm.index+mm[0].length+10);const neg=MX2_NEG.test(after);const w=fl+(1-fl)*x.dec;hits.push({...x,m:mm[0],neg,w,wf:w*(neg?.3:1)});break}}});
+    if(id==='fibro'||id==='chronic'){const regs=new Set();L.slice(0,4).forEach(([,r])=>(r.vas||[]).forEach(v=>+v.s>=3&&regs.add(LR_PREG[v.p])));if(regs.size>=3){const d=(L[0]&&L[0][1].date)||'';hits.push({src:'레슨 기록',d,t:`최근 기록에서 통증 3점 이상 부위 ${regs.size}곳 (${[...regs].join(', ')})`,m:'여러 부위',...W(d)})}}
+    if(id==='radic'){L.slice(0,3).some(([,r])=>(r.mmt||[]).some(x=>['r','l'].some(s=>{if(x[s]&&+x[s][0]<=2){hits.push({src:'레슨 기록',d:r.date,t:`${x.k.replace('|',' ')} ${s.toUpperCase()} 근력 ${lrMl(x[s])}`,m:'근력 크게 낮음',...W(r.date)});return true}})))}
+    if(!hits.length)return;
+    const H=hits.reduce((s,h)=>s+h.wf,0),srcs=new Set(hits.map(h=>h.src)).size,times=new Set(hits.map(h=>h.d||h.src)).size,recent=hits.filter(h=>h.age!=null&&h.age<=30).length;
+    const sc=Math.min(90,Math.max(3,Math.round(90*(1-Math.exp(-(.28*H+.12*(srcs-1)+.05*(times-1)))))));
+    const hw=Math.round(30/Math.sqrt(1+hits.length)+(recent?0:6)+4),lo=Math.max(1,sc-hw),hi=Math.min(99,sc+hw);
+    out.push({id,area:dept,name,dept:dept+(dept2?' · '+dept2:''),refs,q,pq,ex,red,why,hits:hits.sort((a,b)=>b.wf-a.wf),sc,lo,hi,srcs,times,recent,H:+H.toFixed(2)})});
+  return out.sort((a,b)=>(b.red&&b.sc>=30)-(a.red&&a.sc>=30)||(b.sc-a.sc))};
+function mx2Ex(R){const red=R.find(h=>h.red&&h.sc>=40);const sc={},why={};
+  R.filter(h=>!h.red&&h.sc>=15).forEach(h=>h.ex.forEach((e,i)=>{const v=h.sc*(1-i*.12);sc[e]=(sc[e]||0)+v;(why[e]=why[e]||[]).push(h)}));
+  let L=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n])=>({n,why:why[n]}));if(red)L=L.filter(x=>x.n==='호흡').slice(0,1);return{red,L}}
+function mx2Fig(n){try{const k=sfKind(MX2_EX[n]||n);if(!k)return '';const ps=Array.isArray(SF[k])?SF[k]:[SF[k],SF[k]];return `<span class="mx2fig">${sfSvg(ps[0],n+' 시작')}<i>→</i>${sfSvg(ps[1],n+' 끝')}</span>`}catch(e){return ''}}
+window.BM_SFIG=mx2Fig;
+function mx2Half(){const k=MX2_K(),pc=(a,hl,f)=>Math.round(100*(f+(1-f)*Math.pow(.5,a/(hl*k))));return `<details class="mx2half"><summary><b>시간 가중치</b> 최근 기록일수록 크게, 오래된 기록도 0이 되지 않아요. 속도: ${[[.5,'빠르게'],[1,'보통(추천)'],[2,'천천히']].map(([v,l])=>IS_OWN()?`<button type="button" class="sm" data-mxh="${v}" aria-pressed="${k===v}">${l}</button>`:`<span${k===v?' class="on"':''}>${l}</span>`).join('')}</summary>
+  <div class="mx2tw"><div><b>공식</b> 가중치 = 바닥값 + (1 − 바닥값) × 0.5<sup>(지난 날 ÷ 반감기)</sup> · 지수 가중 이동평균 방식</div>
+  <table><tr><th>정보 종류</th><th>반감기</th><th>1달</th><th>3달</th><th>6달</th><th>1년</th><th>3년</th></tr>${Object.keys(MX2_HL).map(t=>`<tr><td>${MX2_HLN[t]}</td><td>${Math.round(MX2_HL[t]*k)}일</td>${[30,90,180,365,1095].map(a=>`<td>${pc(a,MX2_HL[t],.15)}%</td>`).join('')}</tr>`).join('')}</table>
+  <div>바닥값: 보통 15%, 당뇨·갑상선·골다공증·고혈압·류마티스처럼 오래 가는 병은 50%(예전 기록도 계속 중요해서). 위 표는 바닥값 15% 기준이에요.</div>
+  <div class="mldisc">왜 이렇게: ① 최근 것을 크게 보되 과거를 버리지 않는 지수 가중 방식 ${mlCite(['HUN86','WIL17'])} ② 운동 적응은 멈추면 수 주~수 개월에 걸쳐 줄어든다는 연구 ${mlCite(['MUJ00'])}를 기준으로 통증·느낌은 60일, 병력은 1년으로 잡았어요. 센터 데이터가 쌓이면 예측 정확도(맞음·틀림)를 보고 반감기를 다시 맞춰요.</div></div></details>`}
+mxView=function(mid){const m=S.members[mid]||{},hc=m.hc||{},R=mxRun(mid),dec=(m.mx||{});
+  if(!hc.health&&!ownSkip())return '<div class="mlwarn">건강정보 수집·이용 동의를 먼저 기록해 주세요(다층 해석 화면 위쪽).</div>';
+  const T=mx2Texts(mid),nN=T.filter(x=>x.src==='노션 일지').length,nS=T.filter(x=>x.src==='메타인지 테스트').length,EX=mx2Ex(R);
+  const bar=h=>`<div class="mx2bar" title="기록이 이 설명과 맞는 정도(일치도). 병일 확률이 아니에요"><i style="left:${h.lo}%;width:${h.hi-h.lo}%"></i><b style="left:${h.sc}%"></b></div>`;
+  const top=R.slice(0,3);
+  const sum=`<div class="mx2sum"><div class="mx2t">3초 요약 <span class="meta">노션 일지 ${nN}줄 · 메타인지 ${nS}문항 · 상담·레슨 ${T.length-nN-nS}줄을 봤어요</span></div>
+   ${EX.red?`<div class="mx2red">🔴 <b>${esc(EX.red.name)}</b> 신호 ${EX.red.lo}~${EX.red.hi}% → 운동 강도 올리기 전에 <b>${esc(EX.red.area)}</b> 확인 먼저</div>`:''}
+   ${top.length?`<div class="mx2chips">${top.map(h=>`<a href="#mx2-${h.id}" class="mx2chip${h.red?' red':''}"><b>${esc(h.name)}</b><span>${h.lo}~${h.hi}%</span><small>${esc(h.area)}</small></a>`).join('')}</div>`:'<div class="lrempty sm">걸리는 신호가 없어요.</div>'}
+   ${EX.L.length?`<div class="mx2t" style="margin-top:10px">오늘 해 볼 운동 <span class="meta">위 결과 + 논문 근거로 골랐어요. 그림을 누르면 크게 보여요</span></div><div class="mx2ex">${EX.L.map(e=>{const rf=[...new Set(e.why.flatMap(h=>h.refs))].slice(0,2);return `<div class="mx2e" data-sfn="${esc(MX2_EX[e.n]||e.n)}" role="button" tabindex="0">${mx2Fig(e.n)}<b>${esc(e.n)}</b><small>${e.why.slice(0,2).map(h=>esc(h.name)+' '+h.lo+'~'+h.hi+'%').join(' · ')}</small>${rf.length?`<small class="mx2rf">${rf.map(k=>esc((ML_REF[k]||[k])[0])).join(' · ')}</small>`:''}</div>`}).join('')}</div>`:''}</div>`;
+  const card=h=>{const d=dec[h.id]||{},sr=[...(h.refs||[])];const src=[MX_SRC.msd(h.q),MX2_PM(h.pq),MX_SRC.kdca];
+    return `<div class="mxc ${h.red?'red':''} ${d.st?'d-'+d.st:''}" id="mx2-${h.id}"><div class="mxh"><span class="mxa">${esc(h.area)}</span><b>${esc(h.name)}</b><span class="mx2pct">${h.lo}~${h.hi}%</span></div>${bar(h)}
+    <div class="mxwhy"><b>왜 이렇게 봤나</b> ${esc(h.why)}</div>
+    <div class="mxhits"><b>찾은 근거 ${h.hits.length}개 · 출처 ${h.srcs}곳 · 최근 30일 ${h.recent}개</b><ul>${h.hits.slice(0,6).map(x=>`<li><span>${esc(x.src)}${x.d?' '+esc(String(mx2Day(x.d)||x.d).slice(2)):''} <em class="mx2w">가중치 ${Math.round(x.wf*100)}%${x.neg?' · 좋아짐 표현':''}</em></span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">`:''}${esc(x.t.slice(0,140)).replace(esc(x.m),'<mark>'+esc(x.m)+'</mark>')}${x.url?'</a>':''}</li>`).join('')}</ul></div>
+    ${h.ex.length?`<div class="mxref"><b>도움 되는 운동</b> ${h.ex.map(e=>`<button type="button" class="sm" data-sfn="${esc(MX2_EX[e]||e)}">${esc(e)}</button>`).join(' ')}</div>`:''}
+    <div class="mxref"><b>근거·출처</b> ${sr.length?mlCite(sr):''} ${src.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</div>
+    <div class="mxdept"><b>상담을 권할 진료과</b> ${esc(h.dept)} · <a href="${MX_SRC.hira[1]}" target="_blank" rel="noopener">${MX_SRC.hira[0]}</a></div>
+    <div class="mxact">${[['확인','선생님 확인함'],['권함','회원에게 진료 권함'],['선택','회원이 진료 받기로 함'],['아님','해당 없음']].map(([k,l])=>`<button type="button" class="sm" data-mxd="${h.id}|${k}" aria-pressed="${d.st===k}">${l}</button>`).join('')}${d.st?`<span class="meta">${esc(sname(d.by)||'')} ${esc((d.at||'').slice(5,10))}${d.note?' · '+esc(d.note):''}</span>`:''}</div></div>`};
+  const depts=[...new Set(MX2.map(r=>r[1]))];const hitD=new Set(R.map(h=>h.area));
+  return `${sum}${mx2Half()}
+   ${R.length?R.map(card).join(''):''}
+   <details class="mx2all"><summary>살펴본 진료과 ${depts.length}곳 · 질환 ${MX2.length}개 전체 보기</summary><div>${depts.map(d=>`<span class="${hitD.has(d)?'on':''}">${esc(d)}: ${MX2.filter(r=>r[1]===d).map(r=>esc(r[3])).join(', ')}</span>`).join('')}</div></details>
+   <p class="mldisc"><b>% 읽는 법</b>: 기록 문장이 그 질환 설명과 얼마나 맞는지(일치도)예요. 병일 확률이 아니고 진단도 아니에요. 같은 신호가 여러 출처·최근에 반복될수록 올라가고, 기록이 적으면 범위가 넓어요. "좋아졌다/없다" 같은 말이 붙은 문장은 30%만 반영해요. 놓친 표현이 있을 수 있으니 선생님 판단이 우선이에요. ${ML_DISC}</p>`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mxh]');if(!b)return;if(!IS_OWN())return;put('settings','mx',{...(((S.settings||{}).mx)||{}),k:+b.dataset.mxh});setTimeout(()=>{try{if(typeof AIP!=='undefined'&&AIP.tab==='mx')aipTab('mx');else drawMember()}catch(e){}},120)});
+{const st=document.createElement('style');st.textContent=`.mx2sum{border:1px solid #cfd8ea;border-radius:12px;padding:12px;margin:6px 0 10px;background:#f7f9fe}.mx2t{font-weight:800;font-size:14px}.mx2t .meta{font-weight:400;font-size:12px;margin-left:6px}
+.mx2red{margin:8px 0;padding:8px 10px;border-radius:8px;background:#fdecec;color:#b42318}.mx2chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mx2chip{display:flex;flex-direction:column;min-width:120px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #d9e1f0;text-decoration:none;color:inherit}.mx2chip span{font-size:18px;font-weight:800;color:#1f4fd6}.mx2chip.red span{color:#e03131}.mx2chip small{color:#667;font-size:11.5px}
+.mx2ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}.mx2e{background:#fff;border:1px solid #d9e1f0;border-radius:10px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.mx2e:hover{border-color:#1f4fd6}.mx2e small{color:#667;font-size:11px}.mx2e .mx2rf{color:#0b8f5a}
+.mx2fig{display:flex;align-items:center;gap:2px;height:64px}.mx2fig svg{height:62px;width:auto;max-width:46%}.mx2fig i{font-style:normal;color:#99a}
+.mx2half{font-size:12.5px;margin:6px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mx2half button[aria-pressed=true],.mx2half .on{background:#1f4fd6;color:#fff;border-radius:6px;padding:1px 6px}
+.mx2pct{margin-left:auto;font-weight:800;color:#1f4fd6}.mxc.red .mx2pct{color:#e03131}.mx2bar{position:relative;height:8px;background:#eef1f7;border-radius:4px;margin:4px 0 8px}.mx2bar i{position:absolute;top:0;bottom:0;background:#9db7f5;border-radius:4px}.mx2bar b{position:absolute;top:-3px;width:3px;height:14px;background:#1f4fd6;border-radius:2px}.mxc.red .mx2bar i{background:#f3a5a5}.mxc.red .mx2bar b{background:#e03131}
+.mx2half summary{display:flex;gap:6px;align-items:center;flex-wrap:wrap;cursor:pointer}.mx2tw{margin:8px 0;font-size:12.5px;display:flex;flex-direction:column;gap:6px}.mx2tw table{border-collapse:collapse}.mx2tw td,.mx2tw th{border:1px solid #dde3ee;padding:3px 8px;text-align:center}.mx2w{font-style:normal;color:#889;font-size:11px;margin-left:4px}.mx2all{margin:10px 0;font-size:12.5px}.mx2all div{display:flex;flex-direction:column;gap:3px;margin-top:6px}.mx2all span{color:#889}.mx2all span.on{color:#1d2433;font-weight:700}
+.pbg input[type=checkbox],.pbg input[type=radio]{width:auto!important;flex:none;min-height:0}`;document.head.append(st)}
+mxSum=function(mid){const hc0=(S.members[mid]||{}).hc||{};if(!hc0.health&&!ownSkip())return '<div class="lrempty">건강정보 동의를 기록하면 보여요.</div>';let R=[];try{R=mxRun(mid).slice(0,3)}catch(e){}if(!R.length)return '<div class="lrempty">특별히 걸리는 신호가 없어요.</div>';const EX=mx2Ex(R);
+  return R.map(h=>`<div class="aisum"><span class="aiic">${h.red&&h.sc>=40?'🔴':h.sc>=60?'🟠':'🟢'}</span><b>${esc(h.name)} ${h.lo}~${h.hi}%</b><small>${esc(h.dept)} · 근거 ${h.hits.length}개</small></div>`).join('')+(EX.L.length?`<div class="aisum"><span class="aiic">🏋️</span><b>오늘 해 볼 운동</b><small>${EX.L.map(e=>esc(e.n)).join(' · ')}</small></div>`:'')};
+/* ===== v5s 직원 업무위탁계약서 필수 서명 (12/18 대표 지시) =====
+   양식: settings/staffct {on, title, body(본문, {{칸}} 자리표시), imgs, ver, per:{직원id:{v:{칸:값}, ok, rev, at}}}
+   계약서 글은 저장소(공개)에 넣지 않고 서버(settings)에만 둬요.
+   서명본: 컬렉션 staffct, id = <직원id>_v<ver>r<rev> {sid,name,ver,rev,title,text(채워진 전문),fill(을 정보),at,sig}
+   대표가 "조건 확정"한 직원은 서명 전까지 다른 화면을 못 써요. */
+const SC_F=[['계약일','계약일',()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10)],['시작일','계약 시작일',()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10)],['종료일','계약 종료일','계약 해지일'],['사용료','비품·도구 사용료(월, 만원)','30'],['정률','정률제(%)','40'],['갑비율','갑 비율(할)','6'],['을비율','을 비율(할)','4'],['인센티브','인센티브(레슨당 %)','40'],['최소레슨','사용료 면제 최소 레슨(회)','1'],['최소금액','사용료 면제 최소 금액(원)','100,000'],['보증금','보증금(원)','3,000,000']];
+const SC_U=[['을_주소','주소'],['을_성명','성명'],['을_연락처','연락처']];
+const SC=()=>(((S.settings||{}).staffct)||{});
+const scSid=()=>{try{return BM_PV()?meId:((myStaff()||[])[0]||'')}catch(e){return ''}};
+const scPer=sid=>((SC().per||{})[sid])||null;
+const scKey=(sid,c)=>{const p=scPer(sid)||{};return sid+'_v'+(c.ver||0)+'r'+(p.rev||0)};
+const scSigned=sid=>{const c=SC();return (S.staffct||{})[scKey(sid,c)]};
+const scVals=sid=>{const p=scPer(sid)||{},v={};SC_F.forEach(([k,,d])=>{v[k]=(p.v&&p.v[k]!=null&&p.v[k]!=='')?p.v[k]:(typeof d==='function'?d():d)});return v};
+function scFill(body,v,blank){return esc(body||'').replace(/\{\{([^}]+)\}\}/g,(m,k)=>{const x=v&&v[k];return x!=null&&x!==''?`<b class="scv">${esc(x)}</b>`:(blank?`<span class="scblank" data-scu="${esc(k)}">${esc(k.replace('을_',''))} 입력</span>`:'<span class="scblank">______</span>')})}
+const scPlain=(body,v)=>String(body||'').replace(/\{\{([^}]+)\}\}/g,(m,k)=>v[k]!=null&&v[k]!==''?v[k]:'______');
+let scSigOn=false;
+function scImgs(box){box.querySelectorAll('[data-scimg]').forEach(async el=>{try{const u=await window.BM_PHOTO_URL(el.dataset.scimg);el.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="계약서 ${esc(el.dataset.n||'')}쪽"></a>`}catch(e){el.textContent='그림을 열 수 없어요'}})}
+const SC_IMP=()=>SC().imp||['0','4','7','8','11','16','17'];
+/* 본문을 조항으로 나눔: 0 = 맨 앞(근로자 아님·3.3% 확인), 그다음 "제 N 조" 마다 */
+function scSecs(body){const L=String(body||'').split('\n'),out=[{n:'0',h:'계약의 성격 (근로자가 아닌 위탁사업자 · 3.3% 사업소득세)',t:[]}];L.forEach(l=>{const m=l.match(/^\s*제\s*(\d+)\s*조\s*(.*)$/);if(m&&!out.some(x=>x.n===m[1]&&x.t.length>1))out.push({n:m[1],h:l.trim(),t:[l]});else out[out.length-1].t.push(l)});return out.filter(x=>x.t.join('').trim())}
+function scNeed(sid){const c=SC();if(!c.on||!c.ver||!(c.body||'').trim())return false;let own=false;try{own=IS_OWN()}catch(e){}if(own)return false;if(!sid||!S.staff||!S.staff[sid])return false;
+  const p=scPer(sid);if(p&&p.ok===false)return false;if(!p&&(c.old||[]).includes(sid))return false;return !scSigned(sid)}
+window.BM_STAFF_CT_PENDING=()=>{try{return !!document.getElementById('scgate')||(typeof mode!=='undefined'&&mode==='db'&&scNeed(scSid()))}catch(e){return false}};
+function scPad(cv){const cx=cv.getContext('2d');cx.lineWidth=2.6;cx.lineCap='round';cx.strokeStyle='#111';let dn=false;cv._ink=0;const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);const[x,y]=P(e);cx.beginPath();cx.moveTo(x,y)});cv.addEventListener('pointermove',e=>{if(!dn)return;const[x,y]=P(e);cx.lineTo(x,y);cx.stroke();cv._ink++;cv.dispatchEvent(new Event('ink'))});cv.addEventListener('pointerup',()=>{dn=false});
+  cv._clr=()=>{cx.clearRect(0,0,cv.width,cv.height);cv._ink=0;cv.dispatchEvent(new Event('ink'))}}
+function scGate(){const rm=()=>{const g=document.getElementById('scgate');if(g)g.remove()};if(typeof mode==='undefined'||mode!=='db')return;const sid=scSid();
+  if(!scNeed(sid))return rm();if(document.getElementById('scgate'))return;const c=SC(),p=scPer(sid)||{};
+  const pv=(()=>{try{return BM_PV()}catch(e){return false}})(),me=S.staff[sid]||{},v=scVals(sid),imp=SC_IMP(),secs=scSecs(c.body);
+  const d=document.createElement('div');d.id='scgate';d.setAttribute('data-staffct','');
+  d.innerHTML=`<div class="scwrap" id="staffct"><div class="schead">📄 일을 시작하기 전에 <b>${esc(me.name||'')}</b> 선생님의 계약서 확인이 필요해요${pv?' <span class="scpv">대표 미리보기 · 저장 안 됨</span>':''}<div class="scprog" id="sc-prog"></div></div>
+   <div class="scfill"><b>① "을" 정보 (본인이 입력)</b>${SC_U.map(([k,l])=>`<label>${l}<input data-scin="${k}" value="${esc(k==='을_성명'?me.name||'':k==='을_연락처'?me.phone||'':'')}"></label>`).join('')}<p class="scnote">주민등록번호는 여기에 적지 않아요. 세금 신고에 필요하면 대표님께 따로 내 주세요.</p></div>
+   <h2 class="sctit">${esc(c.title||'업무위탁계약서')}</h2>
+   ${secs.map((x,i)=>{const im=imp.includes(x.n);return `<div class="scsec${im?' imp':''}" data-sci="${i}"><div class="scbody" data-scb="${i}"></div><div class="scsecf"><label class="scagree"><input type="checkbox" data-scag="${i}"> ${im?'<b>중요</b> ':''}이 조항을 읽고 동의해요</label>${im?`<div class="scmini"><span>✍ 이름을 손으로 써 주세요</span><canvas width="360" height="90" data-scs="${i}"></canvas><button type="button" class="sm" data-scclr="${i}">지우기</button></div>`:''}</div></div>`}).join('')}
+   ${(c.imgs||[]).map((q,i)=>`<div class="scimg" data-scimg="${esc(q)}" data-n="${i+1}">${i+1}쪽 불러오는 중…</div>`).join('')}
+   <div class="scsigw"><div class="scsigh"><b>최종 서명</b> 이름을 손으로 써 주세요 <button type="button" class="sm" id="sc-clr">지우기</button></div><canvas id="sc-sig" width="560" height="170"></canvas></div>
+   <div class="scbtn">${pv?'<button type="button" id="sc-pvx">미리보기 닫기</button>':''}<button type="button" class="pri" id="sc-ok" disabled>동의하고 서명 완료</button></div>
+   <p class="scnote">모든 조항에 체크하고, 중요 조항과 마지막에 손으로 이름을 쓰면 완료돼요. 날짜·시각과 함께 저장되고 대표님과 본인이 언제든 볼 수 있어요. 서명 전에는 다른 화면을 쓸 수 없어요.</p></div>`;
+  document.body.append(d);scImgs(d);
+  const U=()=>{const o={};d.querySelectorAll('[data-scin]').forEach(i=>o[i.dataset.scin]=i.value.trim());return o};
+  const draw=()=>{const all={...v,...U()};secs.forEach((x,i)=>{d.querySelector(`[data-scb="${i}"]`).innerHTML=scFill(x.t.join('\n').trim(),all,true)})};draw();
+  const cvs=[...d.querySelectorAll('canvas')];cvs.forEach(scPad);const fin=d.querySelector('#sc-sig');
+  const upd=()=>{const u=U(),ags=[...d.querySelectorAll('[data-scag]')],mins=[...d.querySelectorAll('[data-scs]')];const a=ags.filter(x=>x.checked).length,m=mins.filter(x=>x._ink>8).length,f=SC_U.filter(([k])=>u[k]).length;
+    d.querySelector('#sc-prog').textContent=`진행: 정보 ${f}/${SC_U.length} · 조항 동의 ${a}/${ags.length} · 중요 조항 서명 ${m}/${mins.length} · 최종 서명 ${fin._ink>15?'✔':'✖'}`;
+    d.querySelectorAll('[data-sci]').forEach(sec=>{const i=sec.dataset.sci,ag=sec.querySelector('[data-scag]'),mc=sec.querySelector('[data-scs]');sec.classList.toggle('done',ag.checked&&(!mc||mc._ink>8))});
+    d.querySelector('#sc-ok').disabled=!(a===ags.length&&m===mins.length&&f===SC_U.length&&fin._ink>15)};
+  cvs.forEach(cv=>cv.addEventListener('ink',upd));d.querySelectorAll('[data-scag]').forEach(x=>x.onchange=upd);d.querySelectorAll('[data-scin]').forEach(i=>i.addEventListener('input',()=>{draw();upd()}));
+  d.querySelectorAll('[data-scclr]').forEach(bn=>bn.onclick=()=>d.querySelector(`[data-scs="${bn.dataset.scclr}"]`)._clr());d.querySelector('#sc-clr').onclick=()=>fin._clr();upd();
+  const px=d.querySelector('#sc-pvx');if(px)px.onclick=()=>{scSigOn=true;d.remove()};
+  d.querySelector('#sc-ok').onclick=()=>{if(pv){toast('대표 미리보기라 저장하지 않았어요.');scSigOn=true;d.remove();return}
+    const u=U(),all={...v,...u},sigs={};d.querySelectorAll('[data-scs]').forEach(cv=>{sigs[secs[+cv.dataset.scs].n]=cv.toDataURL('image/png')});
+    const doc={sid,name:me.name||'',ver:c.ver,rev:p.rev||0,title:c.title||'업무위탁계약서',text:scPlain(c.body,all),fill:u,vals:v,secs:secs.map(x=>({n:x.n,h:x.h,imp:imp.includes(x.n),ok:true})),sigs,imgs:c.imgs||[],at:new Date().toISOString(),sig:fin.toDataURL('image/png'),agree:true};
+    put('staffct',scKey(sid,c),doc);d.remove();toast('서명했어요. 이제 일을 시작할 수 있어요.')}}
+setInterval(()=>{if(scSigOn&&(()=>{try{return BM_PV()}catch(e){return false}})())return;try{scGate()}catch(e){}},1500);
+/* ---- 대표: 임직원 관리 위 계약서 칸 ---- */
+let scOpen=false;
+function scAdm(force){let own=false;try{own=IS_OWN()}catch(e){}const main=document.getElementById('main');const old=document.getElementById('scadm');if(!own||!main||location.hash!=='#staff'){return}
+  if(old&&!force)return;const c=SC(),st=Object.entries(S.staff||{}).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표'&&!/^st?zz/.test(''));
+  const okN=st.filter(([id])=>(scPer(id)||{}).ok).length,sgN=st.filter(([id])=>(scPer(id)||{}).ok&&scSigned(id)).length;
+  const b=document.createElement('details');b.id='scadm';b.className='scadm';b.open=scOpen;b.ontoggle=()=>{scOpen=b.open};
+  b.innerHTML=`<summary><b>📄 직원 업무위탁계약서</b> ${c.on?`<span class="scon">서명해야 일할 수 있음 켜짐</span>`:'<span class="scoff">꺼짐</span>'} · 조건 확정 ${okN}/${st.length}명 · 서명 완료 ${sgN}명</summary>
+   <div class="scadmb"><div class="scrow"><label><input type="checkbox" id="sca-on" ${c.on?'checked':''}> 켜기: 새로 수락한 직원은 첫 로그인 때 바로 계약서가 떠요(기본 조건). 기존 직원은 "조건 확정"을 누른 사람부터 떠요</label></div>
+   <p class="meta">직원마다 계약일·기간·정률·사용료·보증금을 정하고 <b>조건 확정</b>을 누르면 그 직원에게 서명 화면이 떠요. 확정한 뒤 조건을 바꾸면 다시 서명해야 해요.</p>
+   <table class="sctab"><tr><th>직원</th><th>조건</th><th>서명</th><th></th></tr>${st.map(([id,s])=>{const p=scPer(id)||{},g=p.ok&&scSigned(id),v=scVals(id);return `<tr><td>${esc(s.name||id)}</td><td>${!p.ok&&!(c.old||[]).includes(id)&&c.on?'<span class="meta">새 직원 · 기본 조건</span>':''}${p.ok?`✔ 확정 · 정률 ${esc(v.정률)}% · ${esc(v.갑비율)}:${esc(v.을비율)} · 보증금 ${esc(v.보증금)}원`:'<span class="meta">아직</span>'}</td><td>${g?'✔ '+esc(g.at.slice(0,10)):p.ok?'✖ 대기':'-'}</td><td><button type="button" class="sm" data-sced="${esc(id)}">조건 정하기</button>${g?` <button type="button" class="sm" data-scv="${esc(id)}">서명본 보기</button>`:''}</td></tr><tr class="scedr" data-scfor="${esc(id)}" hidden><td colspan="4"><div class="scedg">${SC_F.map(([k,l])=>`<label>${l}<input data-sck="${k}" value="${esc(v[k])}"></label>`).join('')}</div><div class="scrow"><button type="button" class="pri" data-scok="${esc(id)}">조건 확정(서명 받기)</button>${p.ok?`<button type="button" class="sm" data-scoff="${esc(id)}">확정 취소</button>`:''}</div></td></tr>`}).join('')}</table>
+   <details><summary>계약서 본문 편집 (지금 버전 ${c.ver||0})</summary><input id="sca-t" placeholder="제목" value="${esc(c.title||'')}"><textarea id="sca-b" rows="14">${esc(c.body||'')}</textarea>
+   <p class="meta">{{계약일}} {{시작일}} {{종료일}} {{사용료}} {{정률}} {{갑비율}} {{을비율}} {{인센티브}} {{최소레슨}} {{최소금액}} {{보증금}} 은 직원별 숫자로, {{을_주소}} {{을_성명}} {{을_연락처}} 는 직원이 직접 채워요.</p>
+   <div class="scrow"><label class="sm scup">📷 사진 붙이기<input type="file" accept="image/*" multiple id="sca-f" hidden></label><span class="meta" id="sca-n">${(c.imgs||[]).length}장</span><label><input type="checkbox" id="sca-nv"> 새 버전(모든 직원 다시 서명)</label><button type="button" class="pri" id="sca-s">본문 저장</button></div></details></div>`;
+  if(old)old.replaceWith(b);else main.prepend(b);let imgs=[...(c.imgs||[])];
+  const save=o=>put('settings','staffct',{...SC(),...o});
+  b.querySelector('#sca-on').onchange=e=>{if(e.target.checked&&!(c.body||'').trim()){e.target.checked=false;return toast('계약서 본문이 먼저 있어야 해요.')}save({on:e.target.checked,ver:c.ver||1,old:e.target.checked?(c.old&&c.old.length?c.old:st.map(([id])=>id)):c.old});toast(e.target.checked?'켰어요. 조건 확정한 직원부터 서명 화면이 떠요.':'껐어요.');setTimeout(()=>scAdm(true),200)};
+  b.querySelector('#sca-f').onchange=async e=>{for(const f of [...e.target.files]){try{toast('올리는 중…');const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const path=`staffct/${Date.now()}_${imgs.length}.jpg`;const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;imgs.push(path)}catch(er){toast('올리지 못했어요: '+((er&&er.message)||''))}}b.querySelector('#sca-n').textContent=imgs.length+'장 (저장을 눌러야 반영)'};
+  b.querySelector('#sca-s').onclick=()=>{const nv=b.querySelector('#sca-nv').checked||!c.ver;save({title:b.querySelector('#sca-t').value.trim()||'업무위탁계약서',body:b.querySelector('#sca-b').value,imgs,ver:nv?(c.ver||0)+1:c.ver,at:new Date().toISOString()});toast(nv?'새 버전으로 저장했어요. 확정된 직원은 다시 서명해야 해요.':'저장했어요.');setTimeout(()=>scAdm(true),200)};
+  b.addEventListener('click',e=>{const t=e.target;
+    const ed=t.closest('[data-sced]');if(ed){const r=b.querySelector(`[data-scfor="${CSS.escape(ed.dataset.sced)}"]`);if(r)r.hidden=!r.hidden;return}
+    const ok=t.closest('[data-scok]');if(ok){const id=ok.dataset.scok,r=b.querySelector(`[data-scfor="${CSS.escape(id)}"]`),v={};r.querySelectorAll('[data-sck]').forEach(i=>v[i.dataset.sck]=i.value.trim());const per={...(SC().per||{})},p0=per[id]||{};const ch=JSON.stringify(p0.v||{})!==JSON.stringify(v);per[id]={v,ok:true,rev:(p0.rev||0)+(p0.ok&&ch?1:0),at:new Date().toISOString()};save({per,ver:SC().ver||1});toast((S.staff[id]||{}).name+' 선생님 조건을 확정했어요.'+(SC().on?' 다음 접속 때 서명 화면이 떠요.':' 위에서 "켜기"를 체크하면 서명 화면이 떠요.'));setTimeout(()=>scAdm(true),200);return}
+    const off=t.closest('[data-scoff]');if(off){const per={...(SC().per||{})};per[off.dataset.scoff]={...(per[off.dataset.scoff]||{}),ok:false};save({per});setTimeout(()=>scAdm(true),200);return}
+    const vv=t.closest('[data-scv]');if(vv){const g=scSigned(vv.dataset.scv);if(!g)return;const m=document.createElement('div');m.className='scview';m.innerHTML=`<div class="scwrap"><div class="schead"><b>${esc(g.name)}</b> 서명본 · ${esc(g.at.replace('T',' ').slice(0,16))}</div><div class="scdoc"><h2 class="sctit">${esc(g.title)}</h2><div class="scbody">${esc(g.text)}</div></div>${Object.entries(g.sigs||{}).map(([n,u])=>`<div class="scsigw"><b>${n==='0'?'계약의 성격':'제'+esc(n)+'조'} 손 서명</b><img src="${esc(u)}" alt="조항 서명" style="height:70px"></div>`).join('')}<div class="scsigw"><b>최종 서명</b><img src="${esc(g.sig)}" alt="서명"></div><div class="scbtn"><button type="button" data-scpr>인쇄·PDF</button><button type="button" class="pri" data-scx>닫기</button></div></div>`;document.body.append(m);m.querySelector('[data-scx]').onclick=()=>m.remove();m.querySelector('[data-scpr]').onclick=()=>window.print()}})}
+setInterval(()=>{try{scAdm()}catch(e){}},1500);
+{const st=document.createElement('style');st.textContent=`#scgate,.scview{position:fixed;inset:0;z-index:2147483000;background:rgb(20 30 60/.55);overflow:auto;padding:44px 10px 20px}.scwrap{max-width:780px;margin:0 auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+.schead{font-size:15px;margin-bottom:10px}.scpv{background:#fff4e0;color:#b26a00;border-radius:6px;padding:1px 6px;font-size:12px}.scdoc{border:1px solid #dde3ee;border-radius:10px;padding:16px;max-height:50vh;overflow:auto;background:#fbfcff}.sctit{margin:0 0 10px;font-size:19px;text-align:center}.scbody{white-space:pre-wrap;font-size:14px;line-height:1.75}.scv{color:#1f4fd6;text-decoration:underline;font-size:inherit!important;font-weight:700}.scagree b{font-size:inherit!important;color:#e03131}.scblank{background:#fff4e0;color:#b26a00;border-radius:4px;padding:0 4px}.scimg img{width:100%;border:1px solid #e3e8f2;border-radius:6px;margin-top:8px}
+.scfill{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:12px 0;padding:10px;border:1px solid #e3e8f2;border-radius:10px}.scfill>b,.scfill>p{grid-column:1/-1;margin:0}.scfill label{display:flex;flex-direction:column;font-size:12.5px;gap:3px}
+.scagree{display:flex;gap:8px;align-items:center;margin:12px 0;font-weight:700}.scagree input{width:auto}.scsigw{border:1px dashed #9fb0cc;border-radius:10px;padding:8px}.scsigh{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}#sc-sig{width:100%;height:170px;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;border:1px solid #e3e8f2}.scsigw img{max-width:100%;height:120px;display:block}
+.scbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.scbtn button{font-size:15px;padding:9px 18px}.scnote{font-size:12px;color:#667;margin:8px 0 0}
+.scadm{border:1px solid #cfd8ea;border-radius:12px;padding:10px 14px;margin:0 0 12px;background:#fff}.scadm summary{cursor:pointer}.scon{background:#e6f6ee;color:#0b8f5a;border-radius:6px;padding:1px 6px;font-size:12px}.scoff{background:#eef2f8;color:#6b7a90;border-radius:6px;padding:1px 6px;font-size:12px}
+.scadmb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.scadmb textarea,.scadmb #sca-t{width:100%}.scrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scrow input[type=checkbox],.scfill input[type=checkbox]{width:auto}.scup{cursor:pointer;border:1px solid #cfd8ea;border-radius:8px;padding:4px 10px}.sctab{border-collapse:collapse;font-size:13px;width:100%}.sctab td,.sctab th{border-bottom:1px solid #eef1f6;padding:5px 8px;text-align:left}.scedg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:6px 0}.scedg label{display:flex;flex-direction:column;font-size:12px;gap:2px}
+@media print{body>*:not(.scview){display:none!important}.scview{position:static;background:#fff;padding:0}.scview .scbtn{display:none}.scview .scdoc{max-height:none;border:0}}`;document.head.append(st)}
+{const st=document.createElement('style');st.textContent=`.scsec{border:1px solid #e3e8f2;border-radius:10px;padding:12px;margin:8px 0;background:#fbfcff}.scsec.imp{border-color:#f0b4b4;background:#fffafa}.scsec.done{border-color:#9fd9bb;background:#f4fbf7}.scsecf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;border-top:1px dashed #dde3ee;padding-top:8px}.scsecf .scagree{margin:0}.scmini{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}.scmini canvas{width:240px;height:60px;border:1px solid #cfd8ea;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}.scprog{font-size:12.5px;color:#1f4fd6;margin-top:4px}#scgate .scfill{margin-top:0}`;document.head.append(st)}
+
+/* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
+const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
+const KH_CAT=['재활·통증','자세·정렬','근력','유연성·가동범위','호흡·코어','동작 교정','수업 진행','기타'];
+const khCfg=()=>({share:1,peer:2,boss:5,th:[0,5,12,22,35,52,75],...((S.settings||{}).khcfg||{})});
+const khAll=()=>Object.entries(S.knowhow||{}).filter(([,k])=>k&&k.by);
+function khPts(sid){const c=khCfg();let p=0,sh=0,pr=0,bs=0;khAll().forEach(([,k])=>{if(k.by!==sid)return;sh++;pr+=Object.keys(k.likes||{}).filter(x=>x!==sid).length;if(k.boss)bs++});p=sh*c.share+pr*c.peer+bs*c.boss;return{p,sh,pr,bs}}
+function khLv(sid){const th=khCfg().th,p=khPts(sid).p;let l=1;th.forEach((t,i)=>{if(p>=t)l=i+1});return Math.min(l,7)}
+const khBadge=(l,sm)=>{const[n,c]=KH_LV[l-1];return `<span class="khb${sm?' sm':''}" style="background:${c}">${sm?'':'레벨 '}${l}${sm?'':' · '+n}</span>`};
+const khMe=()=>meId||(IS_OWN()&&((Object.entries(S.staff||{}).find(([,x])=>x&&x.role==='대표')||[])[0]))||'';
+const khCan=k=>IS_OWN()||k.by===khMe()||k.pub||khLv(k.by)<=khLv(khMe());
+let khF='open',khCatF='';
+SHELL.knowhow=()=>`<div class="head"><div><h1>운동 노하우</h1><div class="sub">내가 공유한 만큼 볼 수 있어요. 노하우를 올리고 동료와 대표에게 인정받으면 레벨이 올라 더 많은 선생님의 노하우가 열려요.</div></div><div class="seg"><button class="pri" id="kh-new">＋ 내 노하우 공유하기</button>${IS_OWN()?'<button id="kh-cfg">점수·레벨 기준</button>':''}</div></div><div id="kh-body"></div>`;
+BIND.knowhow=()=>{$('#kh-new').onclick=()=>khForm();const c=$('#kh-cfg');if(c)c.onclick=khCfgForm};
+RENDER.knowhow=()=>{const b=document.getElementById('kh-body');if(!b)return;
+  if(!featOn('staff','kh'))return b.innerHTML=`<div class="lrempty"><b>아직 열리지 않았어요.</b><span>대표님이 공개를 켜면 볼 수 있어요.</span></div>`;
+  const me=khMe(),c=khCfg(),my=khPts(me),ml=khLv(me),nx=c.th[ml]??null,base=c.th[ml-1]||0;
+  const L=khAll().map(([id,k])=>({id,k,can:khCan(k),al:khLv(k.by)})).sort((x,y)=>(y.k.at||'').localeCompare(x.k.at||''));
+  const open=L.filter(x=>x.can).length,lock=L.length-open;
+  const F=L.filter(x=>(khF==='all'||(khF==='open'?x.can:khF==='lock'?!x.can:khF==='mine'?x.k.by===me:true))&&(!khCatF||x.k.cat===khCatF));
+  const staff=Object.entries(S.staff||{}).filter(([,s])=>s&&s.active!==false).map(([id,s])=>({id,s,lv:khLv(id),...khPts(id)})).filter(x=>x.sh||x.id===me).sort((a,b)=>b.p-a.p);
+  b.innerHTML=`<div class="khtop">
+   <div class="khme" style="--lc:${KH_LV[ml-1][1]}"><div class="khmeh"><div class="khlvbig">${ml}<small>레벨</small></div><div><b>${esc(sname(me)||'선생님을 골라 주세요')}</b><div class="khlvn">${KH_LV[ml-1][0]} 단계 · ${my.p}점</div></div></div>
+    <div class="khxp"><i style="width:${nx!=null?Math.round((my.p-base)/Math.max(1,nx-base)*100):100}%"></i><span>${nx!=null?`다음 레벨까지 ${nx-my.p}점 (${Math.round((my.p-base)/Math.max(1,nx-base)*100)}%)`:'🏆 최고 레벨'}</span></div>
+    <div class="khlad">${KH_LV.map(([n,col],i)=>`<div class="${i+1<ml?'done':i+1===ml?'cur':'lk'}" style="--c:${col}" title="${c.th[i]}점부터"><i>${i+1<ml?'✓':i+1===ml?'★':'🔒'}</i><span>${n}</span><small>${c.th[i]}점</small></div>`).join('')}</div>
+    <div class="khsc"><span>📝 공유 <b>${my.sh}</b>×${c.share}</span><span>👍 동료 인정 <b>${my.pr}</b>×${c.peer}</span><span>⭐ 대표 인정 <b>${my.bs}</b>×${c.boss}</span></div>
+    <div class="khopen">🔓 열린 노하우 <b>${open}</b> / ${L.length}개 (${L.length?Math.round(open/L.length*100):100}%)${lock?` · 🔒 ${lock}개는 레벨이 오르면 열려요`:''}</div></div>
+   <details class="khhow" open><summary>🎯 내가 공유한 만큼 볼 수 있어요</summary><ol>
+    <li><b>내가 공유한 만큼 볼 수 있어요.</b> 내 운동 노하우(프로그램·방법·결과)를 올리면 ${c.share}점.</li>
+    <li>동료 선생님이 써 보고 <b>👍 인정</b>하면 1명당 ${c.peer}점, 대표님이 <b>⭐ 인정</b>하면 ${c.boss}점.</li>
+    <li>점수가 쌓이면 레벨이 <b>보라 → 남색 → 파랑 → 초록 → 노랑 → 주황 → 빨강</b> 순서로 올라가요 (${c.th.map((t,i)=>`${i+1}단계 ${t}점`).join(', ')}).</li>
+    <li><b>내 레벨과 같거나 낮은 선생님</b>의 노하우는 전부 열려요. 나보다 높은 레벨 선생님의 노하우는 제목만 보이고, 내가 그 레벨이 되면 열려요.</li>
+    <li>대표님이 "모두에게 공개"로 정한 노하우는 레벨과 상관없이 열려요.</li></ol></details></div>
+  <div class="khlead"><b class="khlt">🏅 선생님 순위</b>${staff.map((x,i)=>`<span class="khst${x.id===me?' me':''}" title="${x.p}점">${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${khBadge(x.lv,1)} ${esc(x.s.name)} <small>${x.p}점</small></span>`).join('')||'<span class="meta">아직 공유한 선생님이 없어요. 첫 노하우를 올려 보세요.</span>'}</div>
+  <div class="seg khfil">${[['open','열린 것 '+open],['lock','잠긴 것 '+lock],['mine','내 노하우 '+L.filter(x=>x.k.by===me).length],['all','전체 '+L.length]].map(([k,l])=>`<button data-khf="${k}" class="${khF===k?'on':''}">${l}</button>`).join('')}
+   <select id="kh-cat"><option value="">모든 분류</option>${KH_CAT.map(x=>`<option ${khCatF===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="khlist">${F.map(({id,k,can,al})=>{const lk=Object.keys(k.likes||{}).filter(x=>x!==k.by),mine=k.by===me,liked=!!(k.likes||{})[me];
+   return `<div class="khc${can?'':' lock'}" style="border-left-color:${KH_LV[al-1][1]}"><div class="khch">${khBadge(al,1)} <b>${esc(k.t||'(제목 없음)')}</b> <span class="chip">${esc(k.cat||'기타')}</span>${k.pub?' <span class="chip">모두 공개</span>':''}${k.boss?' <span class="khstar">⭐ 대표 인정</span>':''}</div>
+    <div class="meta">${esc(sname(k.by)||'선생님')} · ${esc((k.at||'').slice(0,10))} · 👍 ${lk.length}${k.who?' · 대상: '+esc(k.who):''}</div>
+    ${can?`<div class="khbd">${esc(k.body||'').replace(/\n/g,'<br>')}</div>${k.res?`<div class="khres"><b>결과·근거</b> ${esc(k.res).replace(/\n/g,'<br>')}</div>`:''}${k.link&&/^https?:\/\//.test(k.link)?`<a href="${esc(k.link)}" target="_blank" rel="noopener">🔗 영상·자료 보기</a>`:''}
+     <div class="seg">${!mine&&me?`<button data-khl="${id}" class="${liked?'on':''}">👍 ${liked?'인정함':'인정하기'}</button>`:''}${IS_OWN()?`<button data-khb="${id}" class="${k.boss?'on':''}">⭐ ${k.boss?'대표 인정함':'대표 인정'}</button><button data-khp="${id}" class="${k.pub?'on':''}">${k.pub?'공개 해제':'모두에게 공개'}</button>`:''}${mine||IS_OWN()?`<button data-khe="${id}">수정</button><button data-khd="${id}">삭제</button>`:''}</div>`
+     :`<div class="khblur" aria-hidden="true"><i></i><i></i><i style="width:60%"></i></div><div class="khlk">🔒 <b>레벨 ${al} · ${KH_LV[al-1][0]}</b>이 되면 열려요. 지금 내 레벨은 ${ml}이에요.${nx!=null?` 다음 레벨까지 ${nx-my.p}점.`:''}</div>`}</div>`}).join('')||'<div class="lrempty sm">여기에 보일 노하우가 없어요.</div>'}</div>`;
+  b.querySelectorAll('[data-khf]').forEach(x=>x.onclick=()=>{khF=x.dataset.khf;RENDER.knowhow()});
+  $('#kh-cat').onchange=e=>{khCatF=e.target.value;RENDER.knowhow()};
+  b.querySelectorAll('[data-khl]').forEach(x=>x.onclick=()=>{const id=x.dataset.khl,k=S.knowhow[id],l={...(k.likes||{})};if(l[me])delete l[me];else l[me]=today();put('knowhow',id,{...k,likes:l});toast(l[me]?'인정했어요. 그 선생님 점수가 올라가요.':'인정을 취소했어요.')});
+  b.querySelectorAll('[data-khb]').forEach(x=>x.onclick=()=>{const id=x.dataset.khb,k=S.knowhow[id];put('knowhow',id,{...k,boss:!k.boss});toast(!k.boss?'대표 인정을 줬어요.':'대표 인정을 뺐어요.')});
+  b.querySelectorAll('[data-khp]').forEach(x=>x.onclick=()=>{const id=x.dataset.khp,k=S.knowhow[id];put('knowhow',id,{...k,pub:!k.pub})});
+  b.querySelectorAll('[data-khe]').forEach(x=>x.onclick=()=>khForm(x.dataset.khe));
+  b.querySelectorAll('[data-khd]').forEach(x=>x.onclick=()=>{if(confirm('이 노하우를 지울까요? 받은 인정 점수도 함께 사라져요.')){del('knowhow',x.dataset.khd);toast('지웠어요.')}});
+};
+function khForm(id){const me=khMe();if(!me&&!IS_OWN())return toast('선생님을 먼저 골라 주세요.');
+  const k=id?{...S.knowhow[id]}:{t:'',cat:KH_CAT[0],who:'',body:'',res:'',link:'',by:me};
+  modal(`<h2>${id?'노하우 수정':'내 운동 노하우 공유하기'}</h2><form id="khf" class="evform">
+  <label>제목<input id="kf-t" value="${esc(k.t)}" placeholder="예: 앉아서 일하는 허리 통증 회원 4주 프로그램" required></label>
+  <div class="evgrid"><label>분류<select id="kf-c">${KH_CAT.map(x=>`<option ${k.cat===x?'selected':''}>${x}</option>`).join('')}</select></label><label style="grid-column:span 2">누구에게 좋나요<input id="kf-w" value="${esc(k.who||'')}" placeholder="예: 허리 디스크 초기, 50대 여성"></label></div>
+  <label>방법 (운동·순서·세트·주의할 점)<textarea id="kf-b" rows="6" required placeholder="다른 선생님이 그대로 따라 할 수 있게 적어 주세요.">${esc(k.body||'')}</textarea></label>
+  <label>결과·근거 (어떤 회원이 어떻게 좋아졌나요)<textarea id="kf-r" rows="3" placeholder="예: 3명, 4주 뒤 통증 VAS(Visual Analog Scale, 통증 점수 0~10) 6→2">${esc(k.res||'')}</textarea></label>
+  <label>영상·자료 링크<input id="kf-l" value="${esc(k.link||'')}" placeholder="https://"></label>
+  <div class="seg" style="justify-content:flex-end"><button type="button" id="kf-x">취소</button><button class="pri">${id?'저장':'공유하기'}</button></div></form>`);
+  $('#kf-x').onclick=close;
+  $('#khf').onsubmit=e=>{e.preventDefault();const o={...k,t:val('kf-t').trim(),cat:val('kf-c'),who:val('kf-w').trim(),body:val('kf-b').trim(),res:val('kf-r').trim(),link:val('kf-l').trim(),by:k.by||me,at:k.at||(today()+' '+hm()),ed:id?today():undefined};if(!o.ed)delete o.ed;
+    put('knowhow',id||('kh'+Date.now().toString(36)),o);close();toast(id?'저장했어요.':`공유했어요. +${khCfg().share}점`)}}
+function khCfgForm(){const c=khCfg();modal(`<h2>점수·레벨 기준</h2><form id="khcf" class="evform">
+  <div class="evgrid"><label>노하우 공유 1개<input type="number" id="kc-s" value="${c.share}"></label><label>동료 인정 1명<input type="number" id="kc-p" value="${c.peer}"></label><label>대표 인정<input type="number" id="kc-b" value="${c.boss}"></label></div>
+  <h3>레벨이 되는 점수</h3><div class="evgrid">${KH_LV.map(([n,col],i)=>`<label><span style="color:${col};font-weight:800">레벨 ${i+1} · ${n}</span><input type="number" id="kc-t${i}" value="${c.th[i]}" ${i?'':'disabled'}></label>`).join('')}</div>
+  <div class="seg" style="justify-content:flex-end"><button type="button" id="kc-x">취소</button><button class="pri">저장</button></div></form>`);
+  $('#kc-x').onclick=close;
+  $('#khcf').onsubmit=e=>{e.preventDefault();const th=KH_LV.map((_,i)=>i?Math.max(0,+val('kc-t'+i)||0):0);for(let i=1;i<7;i++)if(th[i]<th[i-1])return toast('위 레벨보다 점수가 커야 해요.');put('settings','khcfg',{share:+val('kc-s')||0,peer:+val('kc-p')||0,boss:+val('kc-b')||0,th});close();toast('기준을 바꿨어요.')}}
+
+/* ===== 직원 가이드: 첫 안내(로그인마다 7번까지) + 주제별 가이드 + 궁금한 거 물어보기(무료, 가이드 내용 검색) ===== */
+const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
+ {k:'tour',ic:'🧭',t:'고객이 와서 나갈 때까지',d:'문의부터 재등록까지 전 과정',kw:'전체 흐름 과정 고객 문의 상담 등록 재등록 순서',s:GD_TOUR().slice(1)},
+ {k:'resv',ic:'📅',t:'예약 잡기',d:'빈 시간 클릭 → 회원 → 이용권 → 예약',kw:'예약 잡기 레슨 시간 회원 이용권 메모 미등록',s:[
+  {t:'개인레슨 스케줄 열기',go:'sched',ck:1,sel:'#menu a[href="#sched"]',b:['상단 메뉴 <b>스케줄러</b>를 눌러요. 개인레슨 스케줄이 열려요.','직원 계정에서는 <b>내 담당 수업만</b> 보여요. 위쪽 <b>일·3일·주·월</b> 버튼으로 보기 범위를 바꿔요.']},
+  {t:'빈 시간 누르기',go:'sched',sel:'#cal',b:['예약하고 싶은 날짜·시간의 <b>빈 칸을 누르면</b> 예약 창이 열려요.','창 위 탭 <b>기타 스케줄 등록하기</b>는 회원 없는 일정(회의·휴식)용이에요.']},
+  {t:'회원·이용권 고르기',go:'sched',b:['이름 일부나 번호 뒤 4자리로 <b>회원을 검색</b>해 고르세요.','그 회원의 이용권이 <b>담당·만료일·이용·잔여·예약 수</b>와 함께 떠요. 이번 수업에 쓸 이용권을 눌러요.','남은 횟수가 0이거나 만료됐으면 고를 수 없어요. 회원에게 재등록 안내를 해 주세요.']},
+  {t:'시간·메모 → 예약하기',go:'sched',b:['시작 시간을 확인하고 필요하면 <b>메모</b>(예: 허리 통증 있음)를 적어요.','<b>예약하기</b>를 누르면 스케줄에 바로 보여요. 같은 시간에 다른 예약이 있으면 경고가 떠요.','등록 전 체험 손님은 <b>미등록 회원 예약</b>으로 잡을 수 있어요.']}]},
+ {k:'repeat',ic:'🔁',t:'반복 예약·일정 옮기기',d:'매주 같은 시간 한 번에, 끌어서 옮기기',kw:'반복 예약 매주 정기 겹침 드래그 옮기기 시간 변경 일괄',s:[
+  {t:'반복 예약 만들기',go:'sched',b:['예약 창에서 <b>반복</b>을 켜고 요일·시간을 골라요.','끝나는 기준을 <b>이용권 끝까지 / 날짜까지 / 몇 회</b> 중에서 골라요. 남은 횟수·만료일·홀딩 기간을 넘으면 자동으로 멈춰요.','저장 전에 <b>날짜별 겹침 확인 창</b>이 떠요. 겹치는 날은 기본으로 빠져요.']},
+  {t:'일정 옮기기·고치기',go:'sched',b:['스케줄의 일정을 <b>끌어서</b> 다른 시간·날짜에 놓으면 옮겨져요.','일정을 눌러 창 맨 아래 <b>수정·반복·예약 추가</b>를 펼치면 시간·메모를 고칠 수 있어요.','휴대폰에서는 화면을 <b>좌우로 밀면</b> 날짜가 바뀌어요.']}]},
+ {k:'attend',ic:'✅',t:'출석·결석·취소',d:'수업 시간이 지나면 자동 출석',kw:'출석 결석 취소 노쇼 자동 출석 차감 잔여',s:[
+  {t:'자동 출석',go:'sched',b:['우리 센터는 <b>수업 시간이 지나면 자동으로 출석</b> 처리돼요. 따로 누를 필요 없어요.','출석이 되면 이용권 <b>남은 횟수가 1회 줄어요</b>.']},
+  {t:'안 온 회원은 결석으로',go:'sched',b:['회원이 안 왔으면 그 일정을 눌러 <b>결석</b>으로 바꿔 주세요.','결석 차감 여부는 센터 설정을 따라요. 정확한 남은 횟수를 위해 꼭 바꿔 주세요.','미리 연락 온 경우는 <b>예약 취소</b>를 눌러요. 24시간 전 취소·변경 규칙은 회원 화면에도 안내돼요.']}]},
+ {k:'lrec',ic:'📝',t:'레슨 기록 쓰기',d:'통증·가동범위·근력·운동, 마우스만으로',kw:'레슨 기록 통증 VAS ROM 가동범위 MMT 근력 운동 RPE 사진 영상 일지 저장 직전',s:[
+  {t:'일정을 눌러 레슨 기록 열기',go:'sched',b:['스케줄에서 수업 일정을 누르면 창 <b>맨 위에 레슨 기록</b>이 있어요. 그 날짜 기록으로 저장돼요.','<b>직전 수업 값이 미리 채워져</b> 있어서 바뀐 것만 고치면 돼요.']},
+  {t:'통증 VAS',go:'sched',b:['VAS(Visual Analog Scale, 통증 점수 0~10): 3D 몸 그림에서 <b>아픈 곳을 누르고</b> 점수를 골라요.','몸을 돌려 <b>뒤쪽</b>도 찍을 수 있어요. 낮을수록 좋아진 거예요.']},
+  {t:'가동범위 ROM·근력 MMT',go:'sched',b:['ROM(Range of Motion, 관절 가동범위): 막대·반원을 <b>눌러 %</b>를 정해요. 1%씩 조절, 기본 100%.','<b>한꺼번에 조정</b>으로 전체·상체·하체·척추, 양쪽·오른쪽(R)·왼쪽(L)을 한 번에 바꿔요.','MMT(Manual Muscle Testing, 도수 근력 검사): <b>N·G·F·P·T·Z</b> 버튼(+/−)으로 골라요. 기본은 Normal.']},
+  {t:'운동·RPE·사진',go:'sched',b:['회원별 운동 세트가 떠요. 운동을 <b>누르면 "했음"</b>, 옆에서 RPE(Rating of Perceived Exertion, 느낀 힘든 정도)를 골라요.','▲▼로 순서를 바꾸고, 이상 부위에 맞는 <b>추천 운동</b>도 보여요.','사진·영상·링크를 붙일 수 있어요. 저장하면 회원 변화 그래프에 <b>▲좋아짐/▼낮아짐</b>이 표시돼요.']}]},
+ {k:'stage',ic:'🪜',t:'학습 단계 기록',d:'인식→이해→…→협응 8단계',kw:'학습 단계 인식 이해 액션 피드백 반복 체화 자연스러움 협응',s:[
+  {t:'오늘의 학습 단계 누르기',go:'sched',b:['레슨 기록에서 오늘 회원이 있는 단계를 눌러요: <b>인식 → 이해 → 액션 → 피드백 → 반복 → 체화 → 자연스러움 → 협응</b>.','회원 화면에도 "지금 나는 어디쯤"으로 진행 바가 보여요. 회원 동기부여에 써 주세요.']}]},
+ {k:'member',ic:'👤',t:'회원 찾기·회원 상세',d:'이용권·출석·상담·레슨 기록 탭',kw:'회원 검색 찾기 상세 이용권 남은 횟수 만료 출석 상담 일지 메타인지 설문 가족',s:[
+  {t:'회원 빨리 찾기',sel:'.hsearch',b:['화면 위 검색칸에 <b>이름 일부나 번호 일부</b>를 치면 최대 8명이 떠요. <b>Enter</b>는 첫 번째 사람 열기.']},
+  {t:'회원 검색 메뉴',go:'members',ck:1,sel:'#menu a[href="#members"]',b:['<b>고객관리 › 회원 검색</b>에서 이용권 상태(이용중·임박·만료), 담당자, 유입 경로 등으로 걸러요.']},
+  {t:'회원 상세 탭',go:'members',b:['회원을 누르면 탭: <b>홈 · 이용권 · 판매내역 · 출석·레슨 · 상담·레슨 일지 · 레슨 기록 · 메타인지 테스트</b>.','이용권 탭에서 남은 횟수·만료일·홀딩, <b>가족 회원권</b>(가족이 횟수를 같이 씀)을 확인해요.']}]},
+ {k:'hold',ic:'⏸',t:'홀딩(일시정지) 신청',d:'회원이 쉴 때 기간 멈추기',kw:'홀딩 일시정지 정지 쉬기 연장 여행 부상',s:[
+  {t:'홀딩 신청 올리기',go:'members',b:['회원 상세 › 이용권에서 <b>홀딩 신청</b>을 누르고 시작·끝 날짜와 이유를 적어요.','대표님이 <b>홀딩 신청 승인함</b>에서 승인하면 만료일이 그만큼 늘어나요. 위 줄 "홀딩 신청 n건"에 숫자로 보여요.']}]},
+ {k:'lead',ic:'💬',t:'잠재고객·상담·연락',d:'문의 손님 관리, 상담 녹음, 문자·카톡 문구',kw:'잠재고객 상담 문의 녹음 첫 방문 문자 카톡 연락 구글폼 설문',s:[
+  {t:'잠재고객 관리',go:'leads',pre:'members',ck:1,sel:'#subs a[href="#leads"]',b:['상담 문의 손님은 <b>고객관리 › 잠재고객 관리</b>에 쌓여요. 구글폼 사전 설문을 낸 사람은 자동으로 들어와요.','위 줄 <b>잠재고객 ⊕</b>로 직접 추가할 수도 있어요.']},
+  {t:'💬 연락·🎙 상담',go:'leads',b:['줄마다 <b>💬 연락</b>: 문자·카톡 문구가 준비돼 있어서 복사해 보내면 돼요.','<b>🎙 상담</b>: 첫 방문 상담을 녹음하면 말이 글자로 바뀌고 <b>7칸으로 자동 정리</b>돼 상담 일지가 돼요(크롬 무료 음성 인식).']}]},
+ {k:'contract',ic:'✍️',t:'전자계약서',d:'가입 때 한 번, 마우스·손가락 서명',kw:'전자계약서 계약 서명 가입 동의 개인정보 미작성',s:[
+  {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.','<b>회계관리 › 전자계약서 조회</b>에서 회원별로 다시 볼 수 있어요(권한이 있을 때).']}]},
+ {k:'pay',ic:'💰',t:'내 정보·급여 명세서',d:'내 수업 시간, 확정된 내 명세서',kw:'급여 월급 명세서 정산 수당 내 정보 휴일 수업 시간 비밀번호',s:[
+  {t:'임직원 관리(내 줄)',go:'staff',ck:1,sel:'#menu a[href="#staff"]',b:['<b>인사관리 › 임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일·예약 설정을 확인하세요.']},
+  {t:'급여정산',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>인사관리 › 급여정산</b>에는 대표님이 <b>확정한 내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.','레슨 수당은 이용권별 단가 × 출석한 수업 수로 계산돼요. 궁금한 점은 대표님께 물어보세요.']}]},
+ ...(kh?[{k:'kh',ic:'🌈',t:'운동 노하우·레벨',d:'공유한 만큼 열려요',kw:'노하우 레벨 공유 인정 점수 잠김 열림 프로그램 무지개',s:[
+  {t:'내가 공유한 만큼 볼 수 있어요',go:'knowhow',pre:'staff',ck:1,sel:'#subs a[href="#knowhow"]',b:['<b>인사관리 › 운동 노하우</b>에서 <b>＋ 내 노하우 공유하기</b>를 누르고 제목·분류·대상·방법·결과를 적어요. 공유 1개 = '+c.share+'점.','동료가 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님 <b>⭐ 인정</b>은 '+c.boss+'점.','점수가 쌓이면 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 레벨이 올라요.','<b>내 레벨과 같거나 낮은</b> 선생님 노하우는 전부 열리고, 높은 레벨 것은 제목만 보이다가 그 레벨이 되면 열려요.']}]}]:[]),
+ {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
+  {t:'휴대폰·PC 화면',sel:'#vw-tog',b:['<b>🖥 / 📱</b> 버튼으로 PC 화면·휴대폰 화면을 바꿔요. 이 기기에 기억돼요.','전문 용어·영어 약자에 <b>마우스를 올리거나 길게 누르면</b> 풀이 말풍선이 떠요.']}]}]};
+const GD_FLOW=[['lead','📞','문의·잠재고객'],['sv','🧠','메타인지 설문'],['cs','🎙','첫 상담·녹음'],['sell','✍️','계약서·이용권'],['resv','📅','예약'],['prep','📋','수업 준비'],['lrec','📝','레슨 기록'],['att','✅','출석'],['next','🔔','다음 예약·알림'],['re','🔁','재등록']];
+const GD_TOUR=()=>{const kh=featOn('staff','kh');return [
+ {t:'고객이 와서 나갈 때까지 👋',b:['이 가이드는 <b>고객 한 명이 처음 문의해서 재등록할 때까지</b> 전 과정을 따라가요. 왼쪽 흐름표에서 지금 단계에 <b>불이 켜져요</b>.','<b>파란 네모</b>가 보이면 직접 눌러 보세요. 누르면 다음 단계로 넘어가요.','이 CRM에서 <b>직원과 매니저는 같은 말</b>이에요.','✕는 이번만 닫기(로그인할 때마다 처음 7번까지 다시 떠요), <b>그만 보기</b>는 자동으로 안 뜨게 해요.']},
+ {ph:'lead',t:'① 문의가 오면: 잠재고객 등록',sel:'#tb-lead',ck:1,b:['전화·카톡·네이버로 문의가 오면 맨 위 <b>잠재고객 ⊕</b>를 눌러 보세요.','이름·연락처·<b>유입 경로</b>(어디서 알고 왔는지)를 적어 두면 놓치지 않아요.']},
+ {ph:'lead',t:'잠재고객 입력 창',sel:'#box',go:()=>{},b:['이 창에 이름·연락처·유입 경로·메모를 적고 저장해요.','지금은 연습이니 저장하지 않아도 돼요. <b>다음 →</b>을 누르면 창이 닫혀요.']},
+ {ph:'lead',t:'잠재고객 관리 보기',sel:'#subs a[href="#leads"]',pre:'members',go:()=>close(),ck:1,b:['<b>잠재고객 관리</b>를 눌러 보세요. 문의 손님이 모두 여기 쌓여요.','줄마다 <b>💬 연락</b>을 누르면 문자·카톡 문구가 준비돼 있어 복사해서 보내면 돼요.']},
+ {ph:'sv',t:'② 메타인지 설문(사전 설문)',go:'leads',b:['방문 전에 <b>구글폼 사전 설문(메타인지 테스트)</b> 링크를 보내요. 응답하면 <b>자동으로 CRM에 들어와</b> 잠재고객이 돼요.','설문이 어려운 분(어르신 등)은 수업 준비 창 <b>🧠 메타인지 › 상담사가 대신 작성하기</b>로 같이 물어보며 클릭으로 적어요.','응답은 회원 상세 <b>메타인지 테스트</b> 탭에서 볼 수 있어요.']},
+ {ph:'cs',t:'③ 첫 방문 상담·녹음',sel:'#main [data-crl]',go:'leads',b:['상담 때 줄의 <b>🎙 상담</b>을 누르면 녹음이 시작돼요. 말이 글자로 바뀌고 <b>7칸으로 자동 정리</b>돼 첫 방문 상담일지가 돼요.','회원이 된 뒤에는 회원 상세 <b>상담·레슨 일지</b> 탭에서 다시 볼 수 있어요.','(목록이 비어 있으면 파란 네모가 안 보일 수 있어요. 그대로 <b>다음 →</b>)']},
+ {ph:'sell',t:'④ 회원 등록·이용권 판매',sel:'.hsearch',b:['등록하기로 하면 맨 위 <b>회원등록 ⊕</b>로 회원을 만들고, 회원 상세에서 <b>이용권 판매</b>를 눌러요.','종류 → 상품 → 결제 순서로 고르면 끝. 진행 중인 <b>이벤트 할인</b>이 있으면 자동으로 알려 줘요.','이미 있는 회원은 이 검색칸에서 이름·번호로 찾아요.']},
+ {ph:'sell',t:'전자계약서 서명',b:['이용권을 팔면 <b>전자계약서 작성</b>을 제안해요. 가입 때 <b>한 번만</b> 받으면 돼요.','회원이 내용을 읽고 <b>마우스·손가락으로 서명</b>하면 저장돼요. 계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 떠요.']},
+ {ph:'resv',t:'⑤ 예약 잡기',sel:'#menu a[href="#sched"]',go:'sched',ck:1,b:['<b>스케줄러</b>를 눌러 보세요. 직원·매니저 계정에서는 <b>내 담당 수업만</b> 보여요.']},
+ {ph:'resv',t:'빈 시간 눌러 예약',sel:'#cal',go:'sched',b:['<b>빈 칸을 누르면</b> 예약 창: 회원 검색 → 이용권(남은 횟수·만료일) → 시간·메모 → <b>예약하기</b>.','<b>반복 예약</b>으로 매주 같은 시간을 한 번에 잡아요. 겹치는 날은 미리 알려 줘요. 일정은 끌어서 옮겨요.']},
+ {ph:'prep',t:'⑥ 수업 전: 수업 준비 창',sel:'#cal',go:'sched',b:['수업 전에 그 <b>일정을 누르면 "수업 준비" 창</b>이 떠요.','<b>🤖 AI 제안</b>(오늘 할 운동·근거), <b>🧬 다학제 가설</b>(위험 신호·진료과 권고), <b>📊 다층 해석·다음 범위</b>(RPE·부하 범위), <b>🧠 메타인지</b>(설문 답), <b>📓 노션 일지</b>(지난 레슨 일지)를 탭으로 봐요.','모든 제안에는 <b>근거·이유</b>가 같이 있어요. 판단은 선생님이 해요.']},
+ {ph:'lrec',t:'⑦ 수업 중·후: 레슨 기록',sel:'#cal',go:'sched',b:['수업 준비 창의 <b>📝 오늘 레슨 기록</b>을 눌러요. <b>직전 수업 값이 미리 채워져</b> 있어 바뀐 것만 고쳐요.','<b>통증 VAS</b>(몸 그림 클릭), <b>가동범위 ROM</b>(막대 클릭), <b>근력 MMT</b>(N·G·F·P·T·Z), <b>운동·RPE</b>, <b>학습 단계</b> 8단계.','<b>🎙 녹음</b> 탭: 수업을 녹음하면 글로 바뀌고 요약돼 레슨 기록에 붙어요. 저장하면 회원 변화 그래프에 ▲▼로 보여요.']},
+ {ph:'att',t:'⑧ 출석·결석',sel:'#cal',go:'sched',b:['<b>수업 시간이 지나면 자동으로 출석</b>되고 남은 횟수가 1회 줄어요.','안 온 회원만 일정을 눌러 <b>결석</b>으로 바꿔요. 미리 연락 온 경우는 <b>예약 취소</b>.']},
+ {ph:'next',t:'⑨ 다음 예약·알림',sel:'#cal',go:'sched',b:['수업이 끝나면 바로 <b>다음 예약</b>을 잡아요(반복 예약이면 이미 잡혀 있어요).','예약 전날에는 <b>예약 안내 알림</b>이 알림 대기함에 준비돼요. 💬 카톡·문자 버튼으로 보내요(무료 방식).','회원은 회원용 화면에서 남은 횟수·다음 수업·내 몸 변화를 직접 볼 수 있어요.']},
+ {ph:'re',t:'⑩ 재등록: 회원 관리',sel:'#subs a[href="#mcare"]',pre:'members',go:'mcare',ck:1,b:['<b>회원 관리</b>를 눌러 보세요. <b>만료 임박·남은 횟수가 적은 회원</b>을 모아 보여 줘요.','이 회원들에게 연락해 변화 그래프를 보여 주고 <b>재등록</b>(이용권 판매 → 만료 전 재등록)을 안내해요. 그러면 다시 ⑤ 예약부터 반복돼요.']},
+ ...(kh?[{t:'보너스: 운동 노하우',sel:'#subs a[href="#knowhow"]',pre:'staff',go:'knowhow',ck:1,b:['<b>운동 노하우</b>를 눌러 보세요. <b>내가 공유한 만큼 볼 수 있어요.</b> 공유하고 인정받으면 레벨이 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join('→')+'으로 올라요.']}]:[]),
+ {t:'끝! 📚 가이드 누르기',sel:'#tb-tut',ck:1,b:['마지막으로 화면 위 <b>📚 가이드</b>를 눌러 보세요. 단계별로 <b>궁금한 주제를 골라</b> 더 자세히 배우고, <b>궁금한 거 물어보기</b>로 답을 찾을 수 있어요.']}]};
+let tutI=0,tutOn=false,tutL=[],tutTopic='';
+const TUT_MAX=7,tutKey=()=>'tut_'+(meId||'x');
+function tutRec(){let l={};try{l=JSON.parse(localStorage.getItem('bm-'+tutKey())||'{}')}catch(e){}const sv=(S.settings||{})[tutKey()]||{};return{n:Math.max(+l.n||0,+sv.n||0),stop:!!(l.stop||sv.stop),clr:Math.max(+l.clr||0,+sv.clr||0),done:{...(sv.done||{}),...(l.done||{})}}}
+function tutSave(o){const r={...tutRec(),...o};try{localStorage.setItem('bm-'+tutKey(),JSON.stringify(r))}catch(e){}if(meId)put('settings',tutKey(),{...r,at:today()+' '+hm(),by:meId})}
+function tutEnd(how){tutOn=false;if(window.BMG&&BMG.on)BMG.stop();if(how==='stop'){tutSave({stop:true});toast('자동 가이드를 그만 볼게요. 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.')}else if(how==='clear'){const r=tutRec();tutSave(tutTopic?{done:{...r.done,[tutTopic]:today()}}:{clr:r.clr+1});if(tutTopic){toast('✓ 「'+(GD_TOPICS().find(x=>x.k===tutTopic)||{}).t+'」 가이드를 마쳤어요.');setTimeout(gdHub,350)}}}
+function tutStart(topic,at){close();tutTopic=topic||'';tutL=(topic?((GD_TOPICS().find(x=>x.k===topic)||{}).s||[]):GD_TOUR()).map(x=>({...x}));tutI=at||0;tutOn=true;const tp=tutTopic&&GD_TOPICS().find(x=>x.k===tutTopic);
+  BMG.run({L:tutL,i:tutI,z:9000,flow:(!tutTopic||tutTopic==='tour')?GD_FLOW:null,head:()=>'📘 '+(tp?esc(tp.ic+' '+tp.t):'고객 여정 가이드'),startL:'가이드 ▶',endL:tp?'✓ 다 배웠어요':'🚀 시작하기',
+   foot:()=>tp?'<button type="button" data-bmg="hub">📚 주제 목록</button>':(()=>{const r=tutRec();return `<button type="button" data-bmg="stop" title="다음 로그인부터 자동으로 뜨지 않아요">그만 보기</button><span class="bmgcnt">로그인 ${Math.max(1,Math.min(r.n,TUT_MAX))} / ${TUT_MAX}번째</span>`})(),
+   onStep:i=>{tutI=i},on:a=>{if(a==='stop'){if(confirm('자동 가이드를 그만 볼까요? 화면 위 📚 가이드로 언제든 다시 볼 수 있어요.'))tutEnd('stop')}else if(a==='hub'){tutEnd('x');gdHub()}},
+   onEnd:h=>{tutOn=false;tutEnd(h==='clear'?'clear':'x')}})}
+function tutShow(){tutStart(tutTopic,tutI)}
+/* 궁금한 거 물어보기: 무료(외부 AI 없이) 가이드 내용 + 용어 사전에서 가장 비슷한 답 찾기 */
+function gdAsk(q){const T=GD_TOPICS(),w=String(q||'').toLowerCase().replace(/[?？.!,]/g,' ').replace(/매니저|강사|트레이너|선생님/g,' 직원 ').split(/\s+/).filter(x=>x.length>1);if(!w.length)return [];
+  const strip=h=>String(h).replace(/<[^>]+>/g,'');const sc=t=>{t=t.toLowerCase();let n=0;w.forEach(x=>{const y=x.length>2?x.replace(/(은|는|이|가|을|를|에|에서|으로|로|하려면|하나요|해요|하는|방법|어떻게|뭐|어디)$/,''):x;if(y&&t.includes(y))n+=y.length>1?2:1});return n};
+  const R=[];T.forEach(tp=>tp.s.forEach((st,i)=>{const v=sc(st.t+' '+st.b.map(strip).join(' '))*2+sc(tp.t+' '+tp.kw);if(v>0)R.push({v,tp,i,st})}));
+  (typeof GLA!=='undefined'?GLA:[]).forEach(g=>{const v=sc(g[0]+' '+g[2]);if(v>=2)R.push({v:v*3,gl:g})});
+  R.sort((a,b)=>b.v-a.v);return R.filter(r=>r.v>=R[0].v*.5).slice(0,4)}
+function gdHub(){const T=GD_TOPICS(),rec=tutRec(),dn=T.filter(x=>rec.done[x.k]).length;
+  modal(`<h2>📚 가이드</h2><p class="note">궁금한 기능을 골라 자세히 배워요. 누르면 그 화면으로 가서 하나씩 보여 줘요.</p>
+  <div class="gdask"><input id="gd-q" placeholder="궁금한 거 물어보기 (예: 결석은 어떻게 바꿔요? / 반복 예약 / ROM이 뭐예요?)" autocomplete="off"><button type="button" class="pri" id="gd-go">물어보기</button></div><div id="gd-ans"></div>
+  <div class="gdprog"><span>배운 주제 <b>${dn}</b> / ${T.length}</span><div class="tutxp"><i style="width:${Math.round(dn/T.length*100)}%"></i><span>${Math.round(dn/T.length*100)}%</span></div></div>
+  <div class="gdgrid"><button type="button" class="gdc tour" data-gd="">🧭<b>기본 가이드 (처음부터)</b><small>3분 · 핵심만 한 번에${rec.clr?' · ✓ 완료 '+rec.clr+'회':''}</small></button>${T.map(x=>`<button type="button" class="gdc${rec.done[x.k]?' done':''}" data-gd="${x.k}">${x.ic}<b>${esc(x.t)}${rec.done[x.k]?' ✓':''}</b><small>${esc(x.d)} · ${x.s.length}단계</small></button>`).join('')}</div>`);
+  $('#box').onclick=e=>{const b=e.target.closest('[data-gd]');if(b)return tutStart(b.dataset.gd);const j=e.target.closest('[data-gdj]');if(j){const[k,i]=j.dataset.gdj.split('|');tutStart(k,+i)}};
+  const go=()=>{const q=$('#gd-q').value.trim(),R=gdAsk(q),a=$('#gd-ans');if(!q){a.innerHTML='';return}
+   a.innerHTML=R.length?`<div class="gdres">${R.map(r=>r.gl?`<div class="gdr"><b>📖 ${esc(r.gl[0])}</b> = ${esc(r.gl[1])} (${esc(r.gl[2])})<div class="meta">${esc(r.gl[3]||'')}</div></div>`:`<div class="gdr"><b>${r.tp.ic} ${esc(r.tp.t)} › ${esc(r.st.t)}</b><ul>${r.st.b.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" data-gdj="${r.tp.k}|${r.i}">이 화면에서 보여 주기 →</button></div>`).join('')}<p class="meta">가이드 내용에서 찾은 답이에요. 원하는 답이 없으면 대표님께 물어보세요.</p></div>`:'<div class="gdres"><p class="meta">가이드에서 맞는 답을 못 찾았어요. 다른 말로 물어보거나(예: "예약", "결석", "급여") 대표님께 물어보세요.</p></div>'};
+  $('#gd-go').onclick=go;$('#gd-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};let t;$('#gd-q').oninput=()=>{clearTimeout(t);t=setTimeout(go,300)}}
+(function tutBtn(){const b=document.getElementById('tb-brief');if(b&&!document.getElementById('tb-tut')){b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-tut" title="주제별 가이드와 궁금한 거 물어보기">📚 가이드</button><span class="sep">|</span>');document.getElementById('tb-tut').onclick=gdHub}})();
+/* 직원(대표 미리보기 포함)으로 로그인할 때마다 기본 가이드 자동: 최대 7번, "그만 보기" 누르면 끝 */
+let tutT0=0;/* 순서: 가입 → 대표 수락 → 직원 계약서 서명 → 가이드. 계약서 서명 전이면 window.BM_STAFF_CT_PENDING()이 true를 돌려주면 기다림 */
+setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||document.querySelector('#modal.on'))return;if(!tutT0){tutT0=Date.now();return}if(Date.now()-tutT0<6000)return;try{if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return}catch(e){}if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
+  const sk='bm-tutss-'+meId;try{if(sessionStorage.getItem(sk))return}catch(e){}
+  const r=tutRec();try{sessionStorage.setItem(sk,'1')}catch(e){}if(r.stop||r.n>=TUT_MAX)return;tutSave({n:r.n+1});tutStart()},2000);
+const okR=k=>k==='knowhow'?featOn('staff','kh'):(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();
 }
