@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797592317"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797592554"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -189,7 +189,7 @@ tr.sel td{background:var(--skyl)}
 @media(max-width:900px){.elwrap{flex-direction:column}.elside{position:static;max-height:none;width:100%}}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
 .ptbl{table-layout:fixed}.ptbl th:nth-child(2){width:30%}.ptbl th:last-child{width:130px}
-#tbar{background:#e03131;color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 max(1.5vw,10px);min-height:36px;flex-wrap:wrap}
+#tbar{background:#12924f;color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 max(1.5vw,10px);min-height:36px;flex-wrap:wrap}
 #tbar a{color:#fff;text-decoration:none}#tbar b{font-weight:700;margin-left:3px}#tbar .sep{opacity:.45;margin:0 8px}#tbar .dim{opacity:.8;margin-right:6px}
 #tb-l,#tb-r{display:flex;align-items:center;flex-wrap:wrap}
 .tb-pro{background:#1f69fc;border-radius:10px;padding:1px 9px;font-size:11px;font-weight:700}
@@ -504,6 +504,11 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .gdask{display:flex;gap:8px;margin:8px 0}.gdask input{flex:1;font-size:15px}.gdres{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.gdr{border:1px solid var(--line);border-left:4px solid #0a4dff;border-radius:10px;padding:10px;background:var(--bg2)}.gdr ul{margin:6px 0 6px 18px;padding:0;font-size:13.5px;line-height:1.55}.gdr button{font-size:13px}
 .gdprog{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-size:13px}.gdprog .tutxp{flex:1;margin:0}
 .gdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.gdc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-size:22px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:transform .12s,box-shadow .12s}.gdc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,40,90,.08);border-color:#0a4dff}.gdc b{font-size:14px}.gdc small{font-size:12px;color:var(--mut);white-space:normal;line-height:1.35}.gdc b{white-space:normal}.gdc.done{background:#f0faf4;border-color:#9fd8b6}.gdc.tour{background:#eef3ff;border-color:#b9ccff}
+#gm-tog{position:fixed;right:14px;bottom:14px;z-index:8000;font:inherit;font-size:13px;padding:9px 14px;border-radius:999px;border:2px solid #c9d3e3;background:#fff;color:#4d5262;box-shadow:0 6px 18px rgba(20,40,90,.15);cursor:pointer}#gm-tog.on{border-color:#0a4dff;color:#0a4dff}#gm-tog b{margin-left:2px}
+#gm-pan{position:fixed;right:14px;bottom:62px;z-index:8000;width:min(330px,calc(100vw - 28px));background:#fff;border:1px solid #d6deeb;border-radius:14px;box-shadow:0 14px 40px rgba(20,40,90,.2);padding:12px 14px;font-size:13.5px;animation:gmin .25s}@keyframes gmin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#gm-pan .gmx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:16px;color:#6b7486;cursor:pointer}#gm-pan .gmh{padding-right:20px;color:#4d5262}
+#gm-pan .gmflow{display:flex;align-items:center;gap:2px;margin:8px 0 2px;flex-wrap:wrap}#gm-pan .gmflow i{font-style:normal;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#eef2f8;opacity:.55;font-size:12px}#gm-pan .gmflow i.on{opacity:1;background:#e6f6ee}#gm-pan .gmflow i.cur{opacity:1;background:#0a4dff;box-shadow:0 0 0 3px #cfdcff,0 0 12px rgba(10,77,255,.5)}#gm-pan .gmflow u{text-decoration:none;color:#c2cbda;font-size:10px}
+#gm-pan .gmph{font-size:12px;color:#0a3fd1}#gm-pan .gmq{font-weight:800;margin:8px 0 6px}#gm-pan .gmo{display:flex;flex-direction:column;gap:6px}#gm-pan .gmo button{font:inherit;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid #b9ccff;background:#f3f6ff;color:#0a3fd1;font-weight:700;cursor:pointer}#gm-pan .gmo button:hover{background:#e3ebff}#gm-pan .gmo button.sub{background:#fff;border-color:#e3e8f0;color:#4d5262;font-weight:600}
 .lrempty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:2px dashed #dde5f2;border-radius:16px;color:#6b7587}.lrempty b{color:#1d2433;font-size:16px}.lrempty.sm{padding:14px}
 .lrtblw{overflow-x:auto}
 .lrtbl{width:100%;border-collapse:separate;border-spacing:0}.lrtbl th{font-size:12px;color:#6b7587;text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf3;background:#fafbfe;position:sticky;top:0}
@@ -1226,7 +1231,7 @@ ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i-
   ${mbTop(LRs,d)}
   ${mbShow('lrec')&&LRs.length&&LRs[LRs.length-1].date===new Date(Date.now()+9*3600e3).toISOString().slice(0,10)?`<div class="card">${mbExCards(LRs[LRs.length-1])}</div>`:''}
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tb="${k}" class="${MB.tab===k?'on':''}">${l}</button>`).join('')}</div>
-  <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
+  <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p><p class="mbpay" style="text-align:center;font-size:10.5px;color:#8a93a3;margin:2px 8px 10px;line-height:1.5">바른몸연구소는 현금 결제를 받지 않습니다. 결제는 바른몸연구소 대표 계좌로 계좌이체하거나 카드로만 가능합니다. 직원 개인 이름·연락처·계좌로 이체하지 마세요. 이 경우 환불 등이 제한될 수 있으며 센터는 책임지지 않습니다. 이미 직원 개인에게 이체하셨다면 바로 바른몸연구소 대표 연락처${cen.tel?'('+esc(cen.tel)+')':''}로 연락 주세요.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
   g.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{MB.tab=b.dataset.tb;mbRender()});
   g.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{MB.lim[b.dataset.more]=(MB.lim[b.dataset.more]||30)+50;mbRender()});
   g.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>mbCt(b.dataset.ct));
@@ -1331,7 +1336,7 @@ setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
 
 /* ---- 화면 전환: 📱 휴대폰 화면 / 💻 노트북 화면 (모든 화면 맨 위, 로그인 화면 포함) ---- */
 (function(){if(window.top!==window)return;
-  const css=document.createElement('style');css.textContent='html.vwon body{padding-top:32px}html.vwon header{top:32px!important}html.vwon #sbg,html.vwon #mbp,html.vwon #modal,html.vwon #aip{top:32px!important}#vwbar{position:fixed;top:0;left:0;right:0;height:32px;z-index:10050;display:flex;gap:4px;align-items:center;justify-content:center;background:#f3f5f9;border-bottom:1px solid #dde3ee;padding:0 6px;overflow-x:auto}#vwbar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid transparent;border-radius:14px;padding:3px 11px;background:transparent;color:#445;cursor:pointer;white-space:nowrap;line-height:1.3}#vwbar button:hover{background:#e6ebf5}#vwbar button[aria-pressed=true]{background:#fff;border-color:#c9d3e6;color:#e03131;box-shadow:0 1px 3px rgb(0 0 0/.08)}#vwfr{position:fixed;left:0;right:0;bottom:0;top:32px;z-index:10040;background:#eef2f8;display:flex;align-items:flex-start;justify-content:center;padding:10px}#vwfr iframe{width:390px;height:100%;border:1px solid #c9d3e6;border-radius:18px;background:#fff;box-shadow:0 6px 24px rgb(0 0 0/.15)}html.vwm body{overflow:hidden}#vw-tog{display:none!important}@media print{#vwbar{display:none}html.vwon body{padding-top:0}}';document.head.append(css);
+  const css=document.createElement('style');css.textContent='html.vwon body{padding-top:32px}html.vwon header{top:32px!important}html.vwon #sbg,html.vwon #mbp,html.vwon #modal,html.vwon #aip{top:32px!important}#vwbar{position:fixed;top:0;left:0;right:0;height:32px;z-index:10050;display:flex;gap:4px;align-items:center;justify-content:center;background:#f3f5f9;border-bottom:1px solid #dde3ee;padding:0 6px;overflow-x:auto}#vwbar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid transparent;border-radius:14px;padding:3px 11px;background:transparent;color:#445;cursor:pointer;white-space:nowrap;line-height:1.3}#vwbar button:hover{background:#e6ebf5}#vwbar button[aria-pressed=true]{background:#fff;border-color:#c9d3e6;color:#12924f;box-shadow:0 1px 3px rgb(0 0 0/.08)}#vwfr{position:fixed;left:0;right:0;bottom:0;top:32px;z-index:10040;background:#eef2f8;display:flex;align-items:flex-start;justify-content:center;padding:10px}#vwfr iframe{width:390px;height:100%;border:1px solid #c9d3e6;border-radius:18px;background:#fff;box-shadow:0 6px 24px rgb(0 0 0/.15)}html.vwm body{overflow:hidden}#vw-tog{display:none!important}@media print{#vwbar{display:none}html.vwon body{padding-top:0}}';document.head.append(css);
   const wide=()=>window.innerWidth>700;
   const cur=()=>document.getElementById('vwfr')?'m':(wide()?(localStorage.getItem('bm-view')==='m'&&!wide()?'m':'pc'):(localStorage.getItem('bm-view')==='pc'?'pc':'m'));
   function paint(){const b=document.getElementById('vwbar');if(!b)return;const v=cur();b.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
@@ -7289,6 +7294,50 @@ setInterval(()=>{try{scAdm()}catch(e){}},1500);
 .scadmb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.scadmb textarea,.scadmb #sca-t{width:100%}.scrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scrow input[type=checkbox],.scfill input[type=checkbox]{width:auto}.scup{cursor:pointer;border:1px solid #cfd8ea;border-radius:8px;padding:4px 10px}.sctab{border-collapse:collapse;font-size:13px;width:100%}.sctab td,.sctab th{border-bottom:1px solid #eef1f6;padding:5px 8px;text-align:left}.scedg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:6px 0}.scedg label{display:flex;flex-direction:column;font-size:12px;gap:2px}
 @media print{body>*:not(.scview){display:none!important}.scview{position:static;background:#fff;padding:0}.scview .scbtn{display:none}.scview .scdoc{max-height:none;border:0}}`;document.head.append(st)}
 {const st=document.createElement('style');st.textContent=`.scsec{border:1px solid #e3e8f2;border-radius:10px;padding:12px;margin:8px 0;background:#fbfcff}.scsec.imp{border-color:#f0b4b4;background:#fffafa}.scsec.done{border-color:#9fd9bb;background:#f4fbf7}.scsecf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;border-top:1px dashed #dde3ee;padding-top:8px}.scsecf .scagree{margin:0}.scmini{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}.scmini canvas{width:240px;height:60px;border:1px solid #cfd8ea;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}.scprog{font-size:12.5px;color:#1f4fd6;margin-top:4px}#scgate .scfill{margin-top:0}`;document.head.append(st)}
+/* ===== v5t 결제 영수증 사진 필수 (12/18 대표 지시) =====
+   결제 창(이용권 판매 #pform, 일반 상품 판매 #gs, 미수금 수납 #cl)에서
+   ① 판매 담당자 선택 필수 ② 카드 결제면 영수증 사진(폰 카메라) 필수. 사진은 storage photos/rcpt/, 결제 기록 pays.rcpt=[경로]. */
+const RC_FORMS={pform:{st:'pf-staff',m:f=>[...f.querySelectorAll('[data-lm]')].map((s,i)=>({m:s.value,a:+((f.querySelector(`[data-la="${i}"]`)||{}).value||0)})).filter(x=>x.a>0)},
+  gs:{st:'gs-s',m:f=>[{m:(f.querySelector('#gs-m')||{}).value,a:1}]},cl:{st:null,m:f=>[{m:(f.querySelector('#cl-m')||{}).value,a:+((f.querySelector('#cl-a')||{}).value||0)}]}};
+const RC={paths:[],busy:0,form:null,pend:null};
+const rcCard=f=>RC_FORMS[f.id].m(f).some(x=>/카드/.test(x.m||''));
+async function rcUp(files,box){for(const f of files){RC.busy++;rcDraw(box);try{const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const ym=new Date(Date.now()+9*3600e3).toISOString().slice(0,7);const path=`rcpt/${ym}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.jpg`;
+  const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;RC.paths.push({p:path,u:URL.createObjectURL(f)})}catch(e){toast('사진을 올리지 못했어요: '+((e&&e.message)||''))}RC.busy--;rcDraw(box)}}
+function rcDraw(box){if(!box)return;const f=box.closest('form'),need=f&&rcCard(f);
+  box.querySelector('.rcth').innerHTML=RC.paths.map((x,i)=>`<span class="rct"><img src="${esc(x.u)}" alt="영수증 ${i+1}"><button type="button" data-rcx="${i}" aria-label="빼기">×</button></span>`).join('')+(RC.busy?'<span class="meta">올리는 중…</span>':'');
+  box.querySelector('.rcst').innerHTML=RC.paths.length?`<span class="rcok">✔ 영수증 ${RC.paths.length}장</span>`:need?'<span class="rcno">카드 결제는 영수증 사진이 꼭 필요해요</span>':'<span class="meta">현금영수증·이체 화면도 찍어 두면 좋아요(선택)</span>'}
+function rcInject(){Object.keys(RC_FORMS).forEach(id=>{const f=document.getElementById(id);if(!f){if(RC.form===id){RC.form=null}return}if(f.querySelector('.rcbox'))return;
+  if(RC.form!==id){RC.paths=[];RC.form=id}
+  const rows=f.querySelectorAll(':scope > .row'),btnRow=rows[rows.length-1];const box=document.createElement('div');box.className='rcbox';
+  box.innerHTML=`<div class="rch"><b>🧾 영수증 사진</b><span class="rcst"></span></div><div class="rcb"><label class="rcbtn">📷 사진 찍기<input type="file" accept="image/*" capture="environment" hidden data-rcin></label><label class="rcbtn">🖼 앨범에서<input type="file" accept="image/*" multiple hidden data-rcin></label></div><div class="rcth"></div>`;
+  if(btnRow)btnRow.before(box);else f.append(box);
+  box.querySelectorAll('[data-rcin]').forEach(i=>i.onchange=e=>{rcUp([...e.target.files],box);e.target.value=''});
+  box.addEventListener('click',e=>{const x=e.target.closest('[data-rcx]');if(x){RC.paths.splice(+x.dataset.rcx,1);rcDraw(box)}});
+  f.addEventListener('change',()=>rcDraw(box));rcDraw(box);
+  const st=RC_FORMS[id].st&&f.querySelector('#'+RC_FORMS[id].st);if(st&&st.parentElement&&!st.parentElement.querySelector('.rcreq'))st.insertAdjacentHTML('beforebegin','<span class="rcreq">필수</span>')})}
+setInterval(()=>{try{rcInject()}catch(e){}},700);
+document.addEventListener('submit',e=>{const f=e.target;if(!f||!RC_FORMS[f.id])return;const c=RC_FORMS[f.id];
+  const stop=m=>{e.preventDefault();e.stopImmediatePropagation();toast(m)};
+  if(c.st){const s=f.querySelector('#'+c.st);if(s&&!s.value){s.focus();return stop('결제한 담당자를 꼭 골라 주세요.')}}
+  if(RC.busy)return stop('영수증 사진을 올리는 중이에요. 잠깐만 기다려 주세요.');
+  if(rcCard(f)&&!RC.paths.length){const b=f.querySelector('.rcbox');if(b)b.scrollIntoView({block:'center',behavior:'smooth'});return stop('카드 결제는 카드 영수증 사진을 꼭 찍어 주세요.')}
+  RC.pend={paths:RC.paths.map(x=>x.p),t0:Date.now()-50,by:meId};RC.paths=[];
+  setTimeout(()=>{const P=RC.pend;RC.pend=null;if(!P||!P.paths.length)return;Object.entries(S.pays||{}).filter(([,p])=>(p.at||0)>=P.t0&&!p.rcpt).forEach(([k,p])=>put('pays',k,{...p,rcpt:P.paths,rcby:P.by}))},1200)},true);
+/* 결제 내역: 수정 버튼 옆에 영수증 표시·추가 */
+function rcMark(){document.querySelectorAll('[data-payedit]').forEach(b=>{const k=b.dataset.payedit,p=(S.pays||{})[k];if(!p)return;const n=(p.rcpt||[]).length,sig=k+':'+n;
+  const old=b.parentElement.querySelector(`[data-rcv="${CSS.escape(k)}"]`);if(old&&old.dataset.sig===sig)return;if(old)old.remove();
+  const card=/카드/.test(p.method||'')&&+p.amount>0;if(!n&&!card)return;
+  b.insertAdjacentHTML('beforebegin',`<button type="button" class="sm rcv${n?'':' no'}" data-rcv="${esc(k)}" data-sig="${esc(sig)}" title="${n?'영수증 보기':'영수증 사진이 없어요 · 눌러서 추가'}">🧾 ${n||'없음'}</button>`)})}
+setInterval(()=>{try{rcMark()}catch(e){}},1500);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rcv]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.rcv,p=S.pays[k];if(!p)return;
+  const m=document.createElement('div');m.className='rcview';m.innerHTML=`<div class="rcw"><div class="rch"><b>🧾 ${esc(p.mname||'')} · ${esc(p.item||'')}</b><span class="meta">${esc(p.date||'')} · ${esc(p.method||'')} · ${won(p.amount)} · 담당 ${esc(sname(p.staff)||'없음')}</span></div><div class="rcimgs">${(p.rcpt||[]).map(x=>`<div data-rcp="${esc(x)}">불러오는 중…</div>`).join('')||'<p class="rcno">아직 영수증 사진이 없어요.</p>'}</div><div class="rcb"><label class="rcbtn">📷 사진 추가<input type="file" accept="image/*" capture="environment" hidden data-rcadd></label><label class="rcbtn">🖼 앨범에서<input type="file" accept="image/*" multiple hidden data-rcadd></label><button type="button" class="pri" data-rcclose>닫기</button></div></div>`;
+  document.body.append(m);m.querySelector('[data-rcclose]').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()};
+  m.querySelectorAll('[data-rcp]').forEach(async el=>{try{const u=await window.BM_PHOTO_URL(el.dataset.rcp);el.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="영수증"></a>`}catch(er){el.textContent='사진을 열 수 없어요'}});
+  m.querySelectorAll('[data-rcadd]').forEach(i=>i.onchange=async ev=>{const fs=[...ev.target.files];const add=[];for(const f of fs){try{toast('올리는 중…');const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const ym=new Date(Date.now()+9*3600e3).toISOString().slice(0,7);const path=`rcpt/${ym}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.jpg`;const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;add.push(path)}catch(er){toast('올리지 못했어요: '+((er&&er.message)||''))}}
+    if(add.length){const q=S.pays[k];put('pays',k,{...q,rcpt:[...(q.rcpt||[]),...add],rcby:q.rcby||meId});toast('영수증을 저장했어요.');m.remove()}})},true);
+{const st=document.createElement('style');st.textContent=`.rcbox{border:1px dashed #9fb0cc;border-radius:10px;padding:10px;margin:10px 0;background:#f8faff}.rch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rcb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.rcbtn{cursor:pointer;border:1px solid #1f4fd6;color:#1f4fd6;background:#fff;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px}.rcth{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rct{position:relative}.rct img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #dde3ee}.rct button{position:absolute;top:-6px;right:-6px;min-height:0;padding:0 6px;border-radius:10px;background:#e03131;color:#fff;border:0}
+.rcok{color:#0b8f5a;font-weight:700;font-size:13px}.rcno{color:#e03131;font-weight:700;font-size:13px}.rcreq{color:#e03131;font-size:11px;font-weight:700;margin-right:4px}.rcv{margin-right:4px}.rcv.no{color:#e03131;border-color:#f3a5a5}
+.rcview{position:fixed;inset:0;z-index:10046;background:rgb(20 30 60/.55);overflow:auto;padding:44px 10px}.rcw{max-width:640px;margin:0 auto;background:#fff;border-radius:14px;padding:16px}.rcimgs img{width:100%;border-radius:8px;border:1px solid #e3e8f2;margin-top:8px}`;document.head.append(st)}
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
@@ -7446,8 +7495,39 @@ function gdHub(){const T=GD_TOPICS(),rec=tutRec(),dn=T.filter(x=>rec.done[x.k]).
   $('#gd-go').onclick=go;$('#gd-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};let t;$('#gd-q').oninput=()=>{clearTimeout(t);t=setTimeout(go,300)}}
 (function tutBtn(){const b=document.getElementById('tb-brief');if(b&&!document.getElementById('tb-tut')){b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-tut" title="주제별 가이드와 궁금한 거 물어보기">📚 가이드</button><span class="sep">|</span>');document.getElementById('tb-tut').onclick=gdHub}})();
 /* 직원(대표 미리보기 포함)으로 로그인할 때마다 기본 가이드 자동: 최대 7번, "그만 보기" 누르면 끝 */
+/* ===== 가이드 켜기/끄기(모든 화면) + 켜져 있으면 화면을 옮길 때마다 "다음에 뭐 하고 싶으세요?" ===== */
+const GM_K=()=>'bm-gmode-'+(meId||'x');
+const gmOn=()=>{let v=null;try{v=localStorage.getItem(GM_K())}catch(e){}return v===null?!IS_OWN():v==='1'};
+const GM_R={home:{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전체 흐름'],['resv','📅 예약 잡기'],['lrec','📝 레슨 기록 쓰기']]},
+ leads:{ph:'lead',o:[['lead','💬 잠재고객 연락·상담 녹음'],['tour','🧭 다음 단계(설문→상담→결제) 이어 보기']]},
+ consults:{ph:'cs',o:[['lead','🎙 첫 방문 상담 녹음하기']]},
+ members:{ph:'sell',o:[['member','👤 회원 찾기·회원 상세'],['receipt','🧾 결제·영수증 사진'],['hold','⏸ 홀딩 신청']]},
+ mcare:{ph:'re',o:[['member','🔁 만료 임박 회원 연락·재등록'],['receipt','🧾 재등록 결제·영수증']]},
+ holdbox:{ph:'',o:[['hold','⏸ 홀딩 신청·승인']]},
+ sched:{ph:'resv',o:[['resv','📅 예약 잡기'],['repeat','🔁 반복 예약·일정 옮기기'],['attend','✅ 출석·결석 바꾸기'],['lrec','📝 레슨 기록 쓰기']]},
+ bookings:{ph:'resv',o:[['resv','📅 예약 잡기'],['attend','✅ 출석·결석']]},
+ contracts:{ph:'sell',o:[['contract','✍️ 전자계약서 받기']]},
+ passes:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},sales:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},
+ staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 내 급여 명세서 보기']]},
+ knowhow:{ph:'',o:[['kh','🌈 노하우 공유하고 레벨 올리기']]}};
+function gmDraw(){let t=document.getElementById('gm-tog');const app=typeof ready!=='undefined'&&ready&&!document.getElementById('sbg')&&!document.getElementById('scgate');
+  if(!app){if(t)t.remove();const p=document.getElementById('gm-pan');if(p)p.remove();return}
+  if(!t){t=document.createElement('button');t.type='button';t.id='gm-tog';document.body.appendChild(t);t.onclick=()=>{const on=!gmOn();try{localStorage.setItem(GM_K(),on?'1':'0')}catch(e){}gmDraw();if(on)gmPanel(true);else{const p=document.getElementById('gm-pan');if(p)p.remove();if(window.BMG&&BMG.on)BMG.stop()}toast(on?'가이드를 켰어요. 화면을 옮길 때마다 다음 할 일을 골라 드려요.':'가이드를 껐어요. 언제든 다시 켤 수 있어요.')}}
+  const on=gmOn();t.className=on?'on':'';t.innerHTML=`🧭 가이드 <b>${on?'켜짐':'꺼짐'}</b>`;t.title=on?'누르면 가이드를 꺼요':'누르면 가이드를 켜요'}
+function gmPanel(force){const old=document.getElementById('gm-pan');if(old)old.remove();if(!gmOn()||(window.BMG&&BMG.on))return;
+  const r=location.hash.slice(1)||'home',d=GM_R[r]||{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전체 흐름']]};const T=GD_TOPICS();
+  const opts=d.o.filter(([k])=>k==='tour'||T.some(x=>x.k===k));const ci=GD_FLOW.findIndex(f=>f[0]===d.ph);
+  const nm=(()=>{for(const m of MENU)for(const[k,l]of m[2])if(k===r)return l;return '홈'})();
+  const p=document.createElement('div');p.id='gm-pan';
+  p.innerHTML=`<button type="button" class="gmx" data-gm="x" aria-label="닫기">✕</button><div class="gmh">📍 지금 화면: <b>${esc(nm)}</b></div>
+   ${ci>=0?`<div class="gmflow">${GD_FLOW.map((f,k)=>`<i class="${k<ci?'on':k===ci?'cur':''}" title="${f[2]}">${f[1]}</i>`).join('<u>›</u>')}</div><div class="gmph">고객 여정 <b>${ci+1}단계 · ${GD_FLOW[ci][2]}</b></div>`:''}
+   <div class="gmq">다음에 뭐 하고 싶으세요?</div><div class="gmo">${opts.map(([k,l])=>`<button type="button" data-gm="${k}">${l}</button>`).join('')}<button type="button" data-gm="hub" class="sub">📚 다른 주제 고르기 · 물어보기</button></div>`;
+  document.body.appendChild(p);
+  p.onclick=e=>{const b=e.target.closest('[data-gm]');if(!b)return;const a=b.dataset.gm;p.remove();if(a==='x')return;if(a==='hub')return gdHub();if(a==='tour'){let i=0;if(d.ph){const L=GD_TOUR();i=Math.max(0,L.findIndex(x=>x.ph===d.ph))}return tutStart('',i)}tutStart(a)}}
+addEventListener('hashchange',()=>setTimeout(()=>{gmDraw();if(!document.querySelector('#modal.on'))gmPanel()},400));
+setInterval(gmDraw,1500);
 let tutT0=0;/* 순서: 가입 → 대표 수락 → 직원 계약서 서명 → 가이드. 계약서 서명 전이면 window.BM_STAFF_CT_PENDING()이 true를 돌려주면 기다림 */
-setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||document.querySelector('#modal.on'))return;if(!tutT0){tutT0=Date.now();return}if(Date.now()-tutT0<6000)return;try{if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return}catch(e){}if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
+setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||!gmOn()||document.querySelector('#modal.on'))return;if(!tutT0){tutT0=Date.now();return}if(Date.now()-tutT0<6000)return;try{if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return}catch(e){}if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
   const sk='bm-tutss-'+meId;try{if(sessionStorage.getItem(sk))return}catch(e){}
   const r=tutRec();try{sessionStorage.setItem(sk,'1')}catch(e){}if(r.stop||r.n>=TUT_MAX)return;tutSave({n:r.n+1});tutStart()},2000);
 const okR=k=>k==='knowhow'?featOn('staff','kh'):(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
