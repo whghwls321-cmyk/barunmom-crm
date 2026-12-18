@@ -96,8 +96,9 @@ function sDetail(){const d=$('#t2d');if(!d)return;const s=T.ss,l=slast(s);if(!l)
    ${p?`<div class="t2mine"><div><span>내 주식</span><b>${won(ev)}</b></div><div><span>수익</span><b class="${UP(pl)}">${sg(pl)}${won(pl)} (${pc(pl/(p.q*p.avg)*100)})</b></div><div><span>갖고 있는 주식</span><b>${N(p.q)}주</b></div><div><span>평균 산 값</span><b>${sfmt(s,p.avg)}원</b></div></div>`:''}
    <div class="t2per">${Object.entries(SPER).map(([k,v])=>`<button data-sp="${k}" class="${T.sper===k?'on':''}">${v[1]}</button>`).join('')}<span>${SPER[T.sper][1]} 전보다 <b class="${UP(l.c-f)}">${pc((l.c/f-1)*100)}</b></span></div><div id="t2ch" class="t2ch"></div>
    <details class="t2more"><summary>더 알아보기</summary><div class="t2kv"><div><span>오늘 시작 값</span><b>${sfmt(s,l.o)}원</b></div><div><span>오늘 가장 높았던 값</span><b>${sfmt(s,l.h)}원</b></div><div><span>오늘 가장 낮았던 값</span><b>${sfmt(s,l.l)}원</b></div><div><span>거래된 주식 수</span><b>${N(l.v)}주</b></div><div><span>1년 중 가장 높았던 값</span><b>${sfmt(s,h52)}원</b></div><div><span>1년 중 가장 낮았던 값</span><b>${sfmt(s,l52)}원</b></div></div>
-    <p class="t2fine">주식 가격은 하루 1번(장 마감 뒤) 받아 와요(Yahoo Finance, 원자료 한국거래소). 실시간 시세는 한국투자증권 연결 뒤에 가능해요. 봉 차트·지표는 <a href="#stockpro">주식 차트(전문가 화면)</a>에 있어요.</p></details>
-   <div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;
+    <p class="t2fine">주식 가격은 하루 1번(장 마감 뒤) 받아 와요(Yahoo Finance, 원자료 한국거래소). 실시간 시세·진짜 주문은 아래 키움증권 연결로 해요. 봉 차트·지표는 <a href="#stockpro">주식 차트(전문가 화면)</a>에 있어요.</p></details>
+   <div id="kwbox"></div><div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;
+  if(window.KW)KW.into('#kwbox',s,SN(s));
   const box=$('#t2ch'),pts=pr.map(r=>({c:r.c,lab:r.full}));box.innerHTML=line(pts,box.clientWidth,240);bindLine(box,pts)}
 function sOrder(side){const s=T.ss,a=SA(),l=slast(s);if(!l)return;const px=l.c,p=a.pos[s],nm=SN(s),tax=TAX();
   if(side==='buy'){const mx=Math.floor(a.cash/(px*(1+FEE_S)));sheet({cls:'b',title:`${E(nm)} 몇 주 살까요?`,sub:`1주 ${sfmt(s,px)}원 · 살 수 있는 돈 ${won(a.cash)} (최대 ${N(mx)}주)`,unit:'주',step:1,btn:'구매하기',

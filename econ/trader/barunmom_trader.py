@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 바른몸 실제 주문 연결 프로그램 (맥북에서 실행)
-- 코인: 업비트 Open API / 주식: 한국투자증권 Open API (KIS)
+- 코인: 업비트 Open API / 주식: 키움증권 REST API (기본) 또는 한국투자증권 Open API (KIS)
 - 파이썬 기본 모듈만 사용 (설치할 것 없음)
 - 키는 이 맥북의 ~/.barunmom-trader/config.json 에만 저장 (웹페이지·저장소에 절대 안 올라감)
 
@@ -18,7 +18,7 @@
   python3 barunmom_trader.py status               지금 상태(연습/실전, 한도, 오늘 쓴 돈)
   python3 barunmom_trader.py check                키가 맞는지 확인 (잔고 조회만, 주문 안 함)
   python3 barunmom_trader.py price KRW-BTC        현재가 (코인)
-  python3 barunmom_trader.py price 005930         현재가 (주식, KIS 키 필요)
+  python3 barunmom_trader.py price 005930         현재가 (주식, 키움 키 필요)
   python3 barunmom_trader.py buy KRW-BTC 10000    1만 원어치 사기 (코인은 원 단위 금액)
   python3 barunmom_trader.py buy 005930 1         1주 사기 (주식은 주 수, 시장가)
   python3 barunmom_trader.py sell KRW-BTC all     전부 팔기
@@ -26,6 +26,7 @@
   python3 barunmom_trader.py stop                 비상 정지 (STOP 파일 생성, 자동 매매 즉시 멈춤)
   python3 barunmom_trader.py resume               비상 정지 풀기
   python3 barunmom_trader.py log                  최근 기록 20개
+  python3 barunmom_trader.py serve                경제 프로그램 화면과 연결 (127.0.0.1:8787, 이 맥북 안에서만)
 """
 import base64, datetime, hashlib, hmac, json, os, sys, time, urllib.parse, urllib.request, uuid
 
@@ -38,12 +39,17 @@ TOKEN = os.path.join(HOME, "kis_token.json")
 UPBIT = os.environ.get("BARUNMOM_UPBIT_URL", "https://api.upbit.com")
 KIS_REAL = os.environ.get("BARUNMOM_KIS_URL", "https://openapi.koreainvestment.com:9443")
 KIS_MOCK = os.environ.get("BARUNMOM_KIS_MOCK_URL", "https://openapivts.koreainvestment.com:29443")
+KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
+KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
+KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
     "live": False,
     "upbit": {"access_key": "", "secret_key": ""},
+    "stock_broker": "kiwoom",
+    "kiwoom": {"app_key": "", "secret_key": "", "mock": True},
     "kis": {"app_key": "", "app_secret": "", "account": "", "mock": True},
     "limits": {
         "max_order_krw": 100000,
@@ -256,6 +262,101 @@ def kis_order(c, code, side, qty):
     return http("POST", kis_base(c) + "/uapi/domestic-stock/v1/trading/order-cash", kis_h(c, tr), body)
 
 
+
+# ---------- 키움증권 REST API (맥에서 됨, openapi.kiwoom.com) ----------
+# 토큰 au10001 POST /oauth2/token · 현재가 ka10001 /api/dostk/stkinfo · 일봉 ka10081 /api/dostk/chart
+# 잔고 kt00018 /api/dostk/acnt · 매수 kt10000 / 매도 kt10001 /api/dostk/ordr (계좌는 토큰이 정함)
+def kw_base(c):
+    return KW_MOCK if c["kiwoom"].get("mock", True) else KW_REAL
+
+
+def kw_num(v):
+    try:
+        return abs(float(str(v).replace(",", "").replace("+", "").strip() or 0))
+    except ValueError:
+        return 0.0
+
+
+def kw_token(c):
+    k = c["kiwoom"]
+    if not k.get("app_key") or not k.get("secret_key"):
+        raise RuntimeError("키움증권 키가 비어 있어요 (config.json kiwoom)")
+    t = load(KW_TOKEN, {})
+    key = kw_base(c) + "|" + k["app_key"][:6]
+    if t.get("key") == key and t.get("exp", 0) > time.time() + 600:
+        return t["token"]
+    r = http("POST", kw_base(c) + "/oauth2/token", body={"grant_type": "client_credentials", "appkey": k["app_key"], "secretkey": k["secret_key"]})
+    if str(r.get("return_code", "0")) not in ("0", "None") or not r.get("token"):
+        raise RuntimeError("키움 토큰 발급 실패: %s" % r.get("return_msg", r))
+    exp = time.time() + 20 * 3600
+    try:
+        exp = datetime.datetime.strptime(r["expires_dt"], "%Y%m%d%H%M%S").replace(tzinfo=KST).timestamp()
+    except Exception:
+        pass
+    save(KW_TOKEN, {"key": key, "token": r["token"], "exp": exp})
+    return r["token"]
+
+
+def kw_post(c, api_id, path, body):
+    h = {"authorization": "Bearer " + kw_token(c), "api-id": api_id, "cont-yn": "N", "next-key": "",
+         "Content-Type": "application/json;charset=UTF-8"}
+    r = http("POST", kw_base(c) + path, h, body)
+    if isinstance(r, dict) and str(r.get("return_code", "0")) not in ("0",):
+        raise RuntimeError("키움 %s 실패: %s" % (api_id, r.get("return_msg", r)))
+    return r
+
+
+def kw_price(c, code):
+    return kw_num(kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code}).get("cur_prc"))
+
+
+def kw_daily(c, code):
+    r = kw_post(c, "ka10081", "/api/dostk/chart", {"stk_cd": code, "base_dt": now().strftime("%Y%m%d"), "upd_stkpc_tp": "1"})
+    rows = sorted(r.get("stk_dt_pole_chart_qry", []), key=lambda x: x.get("dt", ""))
+    return [kw_num(x["cur_prc"]) for x in rows]
+
+
+def kw_balance(c):
+    return kw_post(c, "kt00018", "/api/dostk/acnt", {"qry_tp": "1", "dmst_stex_tp": "KRX"})
+
+
+def kw_holding(c, code):
+    for x in kw_balance(c).get("acnt_evlt_remn_indv_tot", []):
+        if str(x.get("stk_cd", ""))[-6:] == code:
+            return int(kw_num(x.get("trde_able_qty", x.get("rmnd_qty", 0)))), kw_num(x.get("pur_pric", 0))
+    return 0, 0.0
+
+
+def kw_order(c, code, side, qty):
+    api = {"buy": "kt10000", "sell": "kt10001"}[side]
+    body = {"dmst_stex_tp": "KRX", "stk_cd": code, "ord_qty": str(int(qty)), "ord_uv": "", "trde_tp": "3", "cond_uv": ""}
+    return kw_post(c, api, "/api/dostk/ordr", body)
+
+
+# 주식 증권사 고르기: config.json "stock_broker" 가 "kiwoom"(기본) 또는 "kis"
+def st_kiwoom(c):
+    return c.get("stock_broker", "kiwoom") == "kiwoom"
+
+
+def st_price(c, code):
+    return kw_price(c, code) if st_kiwoom(c) else kis_price(c, code)
+
+
+def st_daily(c, code):
+    return kw_daily(c, code) if st_kiwoom(c) else kis_daily(c, code)
+
+
+def st_holding(c, code):
+    return kw_holding(c, code) if st_kiwoom(c) else kis_holding(c, code)
+
+
+def st_order(c, code, side, qty):
+    return kw_order(c, code, side, qty) if st_kiwoom(c) else kis_order(c, code, side, qty)
+
+
+def st_has_key(c):
+    return bool(c["kiwoom"]["app_key"]) if st_kiwoom(c) else bool(c["kis"]["app_key"])
+
 # ---------- 한도 ----------
 def day_state():
     s = load(STATE, {})
@@ -288,7 +389,7 @@ def order(c, sym, side, amount, why="수동"):
     coin = is_coin(sym)
     if os.path.exists(STOP) and why != "수동":
         return log("blocked", sym=sym, side=side, why="비상 정지 중")
-    px = upbit_price(sym) if coin else kis_price(c, sym)
+    px = upbit_price(sym) if coin else st_price(c, sym)
     ok, why_not = live_ok(c)
     if coin:
         if side == "buy":
@@ -300,7 +401,7 @@ def order(c, sym, side, amount, why="수동"):
             krw = qty * px
     else:
         if amount == "all":
-            qty = kis_holding(c, sym)[0] if ok or c["kis"]["app_key"] else 0
+            qty = st_holding(c, sym)[0] if ok or st_has_key(c) else 0
         else:
             qty = int(amount)
         krw = qty * px
@@ -314,7 +415,7 @@ def order(c, sym, side, amount, why="수동"):
         rec = log("paper", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, not_live=why_not)
         print("📝 연습 주문(진짜로 안 보냄): %s %s %s원 — 이유: %s" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ","), ", ".join(why_not)))
     else:
-        res = upbit_order(c, sym, side, krw=krw, volume=qty) if coin else kis_order(c, sym, side, qty)
+        res = upbit_order(c, sym, side, krw=krw, volume=qty) if coin else st_order(c, sym, side, qty)
         rec = log("LIVE", sym=sym, side=side, price=px, qty=qty, krw=round(krw), reason=why, result=res)
         print("✅ 진짜 주문 보냄: %s %s %s원" % (sym, "사기" if side == "buy" else "팔기", format(round(krw), ",")))
     s = day_state()
@@ -374,7 +475,7 @@ def run(c):
             return
         try:
             c = cfg()
-            closes = upbit_candles(sym, b["interval_min"]) if is_coin(sym) else kis_daily(c, sym)
+            closes = upbit_candles(sym, b["interval_min"]) if is_coin(sym) else st_daily(c, sym)
             px = closes[-1]
             sig, why_s = signal(b, closes)
             if pos and b.get("stop_loss_pct") and px <= pos["px"] * (1 - b["stop_loss_pct"] / 100):
@@ -407,6 +508,103 @@ def run(c):
                 break
             time.sleep(1)
 
+
+
+# ---------- 경제 프로그램 화면과 잇기 (맥북 안에서만) ----------
+# python3 barunmom_trader.py serve  → http://127.0.0.1:8787 (이 맥북 안에서만 열림)
+# 경제 프로그램 페이지(github.io)만 부를 수 있고, 주문은 위와 똑같이 연습/실전 조건·한도를 그대로 거침.
+ALLOW_ORIGINS = ("https://whghwls321-cmyk.github.io", "http://localhost:8765", "http://127.0.0.1:8765")
+
+
+def serve(port=8787):
+    import http.server
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _ok_origin(self):
+            return self.headers.get("Origin", "") in ALLOW_ORIGINS
+
+        def _send(self, code, obj):
+            b = json.dumps(obj, ensure_ascii=False).encode()
+            self.send_response(code)
+            o = self.headers.get("Origin", "")
+            if o in ALLOW_ORIGINS:
+                self.send_header("Access-Control-Allow-Origin", o)
+                self.send_header("Vary", "Origin")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+
+        def do_OPTIONS(self):
+            self.send_response(204 if self._ok_origin() else 403)
+            if self._ok_origin():
+                self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin"))
+                self.send_header("Access-Control-Allow-Methods", "GET, POST")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+                self.send_header("Access-Control-Max-Age", "600")
+            self.end_headers()
+
+        def do_GET(self):
+            if not self._ok_origin():
+                return self._send(403, {"err": "허용되지 않은 곳에서 부름"})
+            c = cfg()
+            ok, why = live_ok(c)
+            if self.path.startswith("/status"):
+                s = day_state()
+                L = c["limits"]
+                return self._send(200, {"ok": True, "live": ok, "why": why, "broker": "kiwoom" if st_kiwoom(c) else "kis",
+                                        "mock": (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True), "key": st_has_key(c),
+                                        "upbit_key": bool(c["upbit"]["access_key"]), "limits": L, "spent": s.get("spent", 0),
+                                        "paper_spent": s.get("paper_spent", 0), "stop": os.path.exists(STOP)})
+            if self.path.startswith("/balance"):
+                try:
+                    b = kw_balance(c) if st_kiwoom(c) else kis_balance(c)
+                    if st_kiwoom(c):
+                        rows = [{"code": str(x.get("stk_cd", ""))[-6:], "name": x.get("stk_nm", ""), "qty": int(kw_num(x.get("rmnd_qty"))),
+                                 "avg": kw_num(x.get("pur_pric")), "cur": kw_num(x.get("cur_prc")), "pl": float(str(x.get("evltv_prft", "0")).replace(",", "") or 0),
+                                 "rt": float(str(x.get("prft_rt", "0")) or 0)} for x in b.get("acnt_evlt_remn_indv_tot", [])]
+                        return self._send(200, {"ok": True, "asset": kw_num(b.get("prsm_dpst_aset_amt")), "eval": kw_num(b.get("tot_evlt_amt")), "rows": rows})
+                    return self._send(200, {"ok": True, "raw": b})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/log"):
+                try:
+                    lines = open(LOG, encoding="utf-8").read().splitlines()[-30:]
+                except FileNotFoundError:
+                    lines = []
+                return self._send(200, {"ok": True, "rows": [json.loads(x) for x in lines if x.strip()]})
+            return self._send(404, {"err": "없는 주소"})
+
+        def do_POST(self):
+            if not self._ok_origin():
+                return self._send(403, {"err": "허용되지 않은 곳에서 부름"})
+            if self.path.startswith("/order"):
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    q = json.loads(self.rfile.read(n) or b"{}")
+                    sym, side, amt = str(q.get("sym", "")).upper(), q.get("side"), q.get("amount")
+                    if side not in ("buy", "sell") or not sym or amt in (None, ""):
+                        return self._send(400, {"ok": False, "err": "sym·side·amount 필요"})
+                    r = order(cfg(), sym, side, amt if amt == "all" else str(amt), why="화면")
+                    return self._send(200, {"ok": True, "rec": r})
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:200]})
+            if self.path.startswith("/stop"):
+                os.makedirs(HOME, exist_ok=True)
+                open(STOP, "w").write(now().isoformat())
+                log("stop", by="화면")
+                return self._send(200, {"ok": True})
+            return self._send(404, {"err": "없는 주소"})
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
+    print("경제 프로그램과 연결 대기 중: http://127.0.0.1:%d  (이 맥북 안에서만 열림, 끄려면 Ctrl+C)" % port)
+    ok, why = live_ok(cfg())
+    print("지금 모드:", "🔴 실전" if ok else "📝 연습 — " + ", ".join(why))
+    srv.serve_forever()
 
 # ---------- 명령 ----------
 def main(a):
@@ -448,8 +646,10 @@ def main(a):
         s = day_state()
         L = c["limits"]
         print("모드:", "🔴 실전 (진짜 주문 나감)" if ok else "📝 연습 — " + ", ".join(why))
-        print("업비트 키:", "있음" if c["upbit"]["access_key"] else "없음", "· 한국투자증권 키:", "있음" if c["kis"]["app_key"] else "없음",
-              "(%s)" % ("모의투자 서버" if c["kis"].get("mock", True) else "실전 서버"))
+        bk = "키움증권" if st_kiwoom(c) else "한국투자증권"
+        mk = (c["kiwoom"] if st_kiwoom(c) else c["kis"]).get("mock", True)
+        print("업비트 키:", "있음" if c["upbit"]["access_key"] else "없음", "· 주식(%s) 키:" % bk, "있음" if st_has_key(c) else "없음",
+              "(%s)" % ("모의투자 서버" if mk else "실전 서버"))
         print("한도: 1회 %s원 · 하루 %s원 · 하루 손실 %.1f%% · 종목 %s" % (format(L["max_order_krw"], ","), format(L["max_daily_krw"], ","), L["max_daily_loss_pct"], ", ".join(L["allow"])))
         print("오늘 산 금액: %s원 · 오늘 손익: %s원" % (format(int(s["spent"]), ","), format(int(s.get("pnl", 0)), ",")))
         print("자동 매매:", "켜짐" if c["bot"].get("on") else "꺼짐", c["bot"]["symbol"], c["bot"]["strategy"])
@@ -461,6 +661,13 @@ def main(a):
                 print("업비트 OK — 자산 %d종" % len(acc))
             except Exception as e:
                 print("업비트 실패:", e)
+        if c["kiwoom"]["app_key"]:
+            try:
+                bal = kw_balance(c)
+                print("키움증권 OK (%s) — 보유 종목 %d개 · 추정 자산 %s원" % ("모의투자" if c["kiwoom"].get("mock", True) else "실전",
+                      len(bal.get("acnt_evlt_remn_indv_tot", [])), format(int(kw_num(bal.get("prsm_dpst_aset_amt", 0))), ",")))
+            except Exception as e:
+                print("키움증권 실패:", e)
         if c["kis"]["app_key"]:
             try:
                 bal = kis_balance(c)
@@ -470,7 +677,7 @@ def main(a):
         return
     if cmd == "price":
         sym = a[1].upper()
-        print(sym, format(upbit_price(sym) if is_coin(sym) else kis_price(c, sym), ","), "원")
+        print(sym, format(upbit_price(sym) if is_coin(sym) else st_price(c, sym), ","), "원")
         return
     if cmd in ("buy", "sell"):
         if len(a) < 3:
@@ -479,6 +686,9 @@ def main(a):
         return
     if cmd == "run":
         run(c)
+        return
+    if cmd == "serve":
+        serve(int(a[1]) if len(a) > 1 else 8787)
         return
     sys.exit("모르는 명령: " + cmd + " (help 로 목록 보기)")
 

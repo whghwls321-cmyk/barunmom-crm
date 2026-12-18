@@ -2,7 +2,7 @@
 
 **지금은 꺼져 있어요.** 대표님이 키와 한도를 정하고 "켜"라고 하기 전까지는 진짜 주문이 나가지 않습니다.
 
-- 주식: 한국투자증권 Open API (KIS Developers)
+- 주식: **키움증권 REST API** (기본, 맥에서 됨) 또는 한국투자증권 Open API — config.json `"stock_broker": "kiwoom"` 또는 `"kis"`
 - 코인: 업비트 Open API
 - 파이썬 기본 모듈만 써서 설치할 게 없어요. 맥북에 기본으로 있는 `python3`로 돌아가요.
 - 키는 맥북의 `~/.barunmom-trader/config.json`에만 저장돼요. 웹페이지나 GitHub에는 절대 올라가지 않아요. 파일 권한은 본인만 읽기(600)예요.
@@ -27,6 +27,7 @@
 ## 키 만들 때 꼭 지킬 것
 
 - **업비트**: [Open API 관리](https://upbit.com/mypage/open_api_management)에서 "자산 조회", "주문 조회", "주문하기"만 켜요. **"출금하기"는 끕니다.** 허용 IP에는 맥북의 공인 IP를 넣어요.
+- **키움증권**: [키움 REST API](https://openapi.kiwoom.com)에서 로그인 → API 사용 신청 → 앱키·시크릿키 발급. 처음에는 **모의투자**(상시 모의투자 신청 필요)로 시험해요(`"kiwoom": {"mock": true}`). 허용 IP를 묻으면 맥북 공인 IP를 넣어요. 계좌는 토큰이 정하므로 계좌번호 칸이 없어요.
 - **한국투자증권**: [KIS Developers](https://apiportal.koreainvestment.com/)에서 신청해요. 처음에는 **모의투자** 키로 시험하고(`"mock": true`), 나중에 실전 키로 바꿔요.
 
 ## 쓰는 법
@@ -51,3 +52,15 @@ python3 barunmom_trader.py stop        # 비상 정지
 | `interval_min` | 코인 봉 길이(분)예요. 주식은 일봉을 써요. |
 | `order_krw` | 한 번 살 때 쓰는 금액이에요. |
 | `stop_loss_pct`, `take_profit_pct` | 손절과 익절 비율(%)이에요. `0`이면 쓰지 않아요. |
+
+## 경제 프로그램 화면에서 바로 주문 (키움)
+
+```bash
+python3 barunmom_trader.py serve   # 맥북 안에서만 열리는 연결 창구 (127.0.0.1:8787)
+```
+
+켜 두면 경제 프로그램 → 주식 → 종목 화면에 "키움증권" 상자가 생겨요. 잔고가 보이고, "키움으로 사기/팔기"를 누르면 이 프로그램으로 주문이 와요.
+연습/실전 조건 3개와 한도는 똑같이 적용돼요. 경제 프로그램 페이지(github.io)에서만 부를 수 있어요.
+
+- `"kiwoom": {"mock": true}` + live 조건이 모두 맞으면 → 키움 **모의투자 서버**로 주문(가짜 돈)
+- `"mock": false` 로 바꿔야 실전 서버(진짜 돈)
