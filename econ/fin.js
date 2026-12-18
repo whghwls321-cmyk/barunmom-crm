@@ -12,7 +12,7 @@ function card(o){const F=window.GFIN||{d:{}},k=keyOf(o),d=k&&F.d[k],B=window.GBI
   const head=`<div class="fnh"><b>${E(o.name)}</b>${o.cap?`<small>시가총액 ${E(o.cap)}</small>`:''}</div>`;
   const sg=cmcOf(o),C=sg&&F.c&&F.c[sg];
   if(C&&C[0].length){const r=C[0],e=C[1],L=r[r.length-1],P=r[r.length-2],eL=(e.find(z=>z[0]===L[0])||[])[1],yl=y=>y>=2026?'최근':String(y).slice(2);
-    const g=P?((L[1]/P[1]-1)*100):null,mg=eL!=null?eL/L[1]*100:null,mx=Math.max(...r.map(x=>x[1]));
+    const g=P?((L[1]/P[1]-1)*100):null,mg=eL!=null&&Math.abs(eL)<=L[1]?eL/L[1]*100:null,mx=Math.max(...r.map(x=>x[1]));
     const bars=r.map(x=>{const ee=(e.find(z=>z[0]===x[0])||[])[1];return`<div class="fnb"><i style="height:${Math.max(2,x[1]/mx*54)}px"></i><u style="height:${ee==null?0:Math.max(1,Math.min(54,Math.abs(ee)/mx*54))}px"${ee<0?' class="neg"':''}></u><span>${yl(x[0])}</span></div>`}).join('');
     return head+`<div class="fng"><div><span>매출 (${L[0]>=2026?'최근 1년':L[0]})</span><b>${jo(L[1])}</b>${g!=null?`<em class="${g>=0?'up':'dn'}">전년보다 ${g>=0?'+':''}${g.toFixed(1)}%</em>`:''}</div>
      <div><span>세전 이익</span><b class="${eL<0?'dn':''}">${jo(eL)}</b>${mg!=null?`<em>이익률 ${mg.toFixed(1)}%</em>`:''}</div>
