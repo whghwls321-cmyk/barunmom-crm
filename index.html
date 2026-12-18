@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797592441"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797592510"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1231,7 +1231,7 @@ ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i-
   ${mbTop(LRs,d)}
   ${mbShow('lrec')&&LRs.length&&LRs[LRs.length-1].date===new Date(Date.now()+9*3600e3).toISOString().slice(0,10)?`<div class="card">${mbExCards(LRs[LRs.length-1])}</div>`:''}
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tb="${k}" class="${MB.tab===k?'on':''}">${l}</button>`).join('')}</div>
-  <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
+  <div class="card" id="mb-body">${body}</div><p class="mt" style="text-align:center">예약·취소·홀딩은 센터로 문의해 주세요.</p><p class="mbpay" style="text-align:center;font-size:10.5px;color:#8a93a3;margin:2px 8px 10px;line-height:1.5">바른몸연구소는 현금 결제를 받지 않습니다. 결제는 바른몸연구소 대표 계좌로 계좌이체하거나 카드로만 가능합니다. 직원 개인 이름·연락처·계좌로 이체하지 마세요. 이 경우 환불 등이 제한될 수 있으며 센터는 책임지지 않습니다.</p>${mbShow('sns')&&d.sns&&(d.sns.yt||d.sns.ig||d.sns.nb)?`<div class="mbsns">${d.sns.yt?`<a href="${esc(d.sns.yt)}" target="_blank" rel="noopener" style="background:#ff0000">▶ 유튜브</a>`:''}${d.sns.ig?`<a href="${esc(d.sns.ig)}" target="_blank" rel="noopener" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎ 인스타그램</a>`:''}${d.sns.nb?`<a href="${esc(d.sns.nb)}" target="_blank" rel="noopener" style="background:#03c75a">N 블로그</a>`:''}</div>`:''}</div>`;
   g.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{MB.tab=b.dataset.tb;mbRender()});
   g.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{MB.lim[b.dataset.more]=(MB.lim[b.dataset.more]||30)+50;mbRender()});
   g.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>mbCt(b.dataset.ct));
