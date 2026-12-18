@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797580062"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797580435"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1236,6 +1236,19 @@ function rqUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv'))
     const r=ok?await sb.rpc('approve_staff',{p_uid:ok}):await sb.rpc('reject_staff',{p_uid:no});if(r.error){M.style.color='#d33';M.textContent=r.error.message.replace(/^.*?: /,'');e.target.disabled=false;return}
     M.textContent=ok?(r.data&&r.data.linked?'수락했어요. 기존 직원 정보(예약·회원)에 연결됐어요.':'수락했어요. 새 직원으로 등록됐어요.'):'거절했어요.';await rqLoad();box.dataset.k='x'}}
 setInterval(()=>{try{mkStaffUI();rqUI()}catch(e){}},800);
+
+/* ---- 화면 전환: 📱 휴대폰 화면 / 💻 노트북 화면 (모든 화면 맨 위, 로그인 화면 포함) ---- */
+(function(){if(window.top!==window)return;
+  const css=document.createElement('style');css.textContent='#vwbar{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:10050;display:flex;gap:4px;background:#fff;border:1px solid #cfd8ea;border-radius:20px;padding:3px;box-shadow:0 2px 10px rgb(0 0 0/.12)}#vwbar button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:16px;padding:5px 12px;background:transparent;color:#334;cursor:pointer;white-space:nowrap}#vwbar button[aria-pressed=true]{background:#004FEC;color:#fff}#vwfr{position:fixed;inset:0;z-index:10040;background:#1d2433;display:flex;align-items:center;justify-content:center;padding:48px 10px 10px}#vwfr iframe{width:390px;height:100%;max-height:844px;border:10px solid #111;border-radius:36px;background:#fff;box-shadow:0 10px 40px rgb(0 0 0/.5)}#vw-tog{display:none!important}@media print{#vwbar{display:none}}';document.head.append(css);
+  const wide=()=>window.innerWidth>700;
+  const cur=()=>document.getElementById('vwfr')?'m':(wide()?(localStorage.getItem('bm-view')==='m'&&!wide()?'m':'pc'):(localStorage.getItem('bm-view')==='pc'?'pc':'m'));
+  function paint(){const b=document.getElementById('vwbar');if(!b)return;const v=cur();b.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+  function setV(v){try{localStorage.setItem('bm-view',v)}catch(e){}
+    if(wide()){let f=document.getElementById('vwfr');if(v==='m'){if(!f){f=document.createElement('div');f.id='vwfr';f.innerHTML='<iframe title="휴대폰 화면" src="'+location.href.replace(/#.*$/,'')+location.hash+'"></iframe>';document.body.append(f)}}else if(f)f.remove()}
+    else{const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content',v==='pc'?'width=1280':'width=device-width,initial-scale=1');setTimeout(()=>window.scrollTo(0,0),50)}
+    paint()}
+  function bar(){if(document.getElementById('vwbar'))return paint();const b=document.createElement('div');b.id='vwbar';b.innerHTML='<button type="button" data-v="m">📱 휴대폰 화면</button><button type="button" data-v="pc">💻 노트북 화면</button>';b.onclick=e=>{const x=e.target.closest('[data-v]');if(x)setV(x.dataset.v)};document.body.append(b);paint()}
+  const go=()=>{bar();setInterval(bar,2000)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
