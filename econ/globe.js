@@ -41,6 +41,7 @@ async function boot(){const bt=S.bt=(S.bt||0)+1;const m=$('#m');document.body.cl
    <div class="glhint">끌어서 돌리기 · 휠로 확대하면 위성 사진·지명이 자세히 · 나라에 마우스를 올리면 오늘 뉴스 · 누르면 자세히</div></div>`;
   S.yr=YR();S.top=top20();$('#glsub').textContent=`경제 규모 상위 ${S.top.length}개 나라 · ${S.yr}년 (IMF 세계경제전망 ${S.yr>=2026?'추정':''})`;
   panel();fxLoad();S.tm.push(setInterval(fxLoad,600000));usdt();S.tm.push(setInterval(usdt,10000));
+  if(window.FN&&!m._fnb){m._fnb=1;let lastCo=null;m.addEventListener('mouseover',e=>{const t=document.body.classList.contains('globemode')&&e.target.closest('[data-co]');if(!t){if(lastCo){lastCo=null;FN.hide()}return}if(t===lastCo)return;lastCo=t;const i=+t.dataset.co,c=GLD.CO[i];if(c)FN.show(e,{name:c[0],en:c[1],rank:i,cap:N(coJo(c),0)+'조 원',sub:c[8]})});m.addEventListener('mouseleave',()=>{lastCo=null;FN.hide()})}
   m.onclick=e=>{const t=e.target.closest('[data-m],[data-ck],[data-co],[data-pt],[data-tab],[data-back],[data-fly],[data-tile],[data-trf],[data-go],[data-whs],[data-city],[data-kr]');if(!t)return;
     if(t.dataset.city){const p=S.g?S.g.pointOfView():{lat:37.57,lng:126.98,altitude:1};const z=Math.max(4,Math.min(16,Math.log2(2.6/Math.max(.004,p.altitude))+4.2));window.CT&&CT.open({lat:p.lat,lng:p.lng,zoom:t.dataset.z?+t.dataset.z:z,name:t.dataset.nm||''});return}
     if(t.dataset.kr){selKr(+t.dataset.kr);return}
@@ -79,8 +80,8 @@ function layers(){if(!S.g)return;const pts=[],html=[];
   S.g.pointsData(pts).pointLat('lat').pointLng('lng').pointAltitude('alt').pointRadius(.22).pointColor('col').pointsMerge(false).pointLabel(p=>{const c=GLD.CO[p.i];return`<div class="gltip"><b>${E(c[0])}</b><span>시가총액 ${N(coJo(c),0)}조 원</span><span>${E(c[7])}</span></div>`}).onPointClick(p=>selCo(p.i));
   S.g.htmlElementsData(html).htmlLat('lat').htmlLng('lng').htmlAltitude(d=>d.t==='co'?(d.i<20?.02+.28*d.c[3]/GLD.CO[0][3]:.01):.01).htmlElement(d=>{const e=document.createElement('div');
     if(d.t==='cn'){e.className='glm cn'+(d.r>20?' r2':'')+(d.r>50?' r3':'');e.innerHTML=`${flag(d.c.i2)} ${E(d.c.ko)}`;e.onclick=()=>sel(d.k)}
-    else if(d.t==='kr'){e.className='glm kr2 '+d.x[4];e.textContent=d.x[0];e.onclick=()=>selKr(d.i)}
-    else if(d.t==='co'){e.className='glm co'+(d.c[2]==='KOR'?' kr':'')+(d.i>=20?' c2':'');e.innerHTML=`${ico(d.c[6],16)}<span>${E(d.c[0])}</span>`;e.onclick=()=>{selCo(d.i);setTimeout(()=>tilt(d.c[4],d.c[5]),1500)}}
+    else if(d.t==='kr'){e.className='glm kr2 '+d.x[4];e.textContent=d.x[0];e.onclick=()=>selKr(d.i);window.FN&&FN.bind(e,()=>({name:d.x[0],code:d.x[1],sub:d.x[5]}))}
+    else if(d.t==='co'){e.className='glm co'+(d.c[2]==='KOR'?' kr':'')+(d.i>=20?' c2':'');e.innerHTML=`${ico(d.c[6],16)}<span>${E(d.c[0])}</span>`;e.onclick=()=>{selCo(d.i);setTimeout(()=>tilt(d.c[4],d.c[5]),1500)};window.FN&&FN.bind(e,()=>({name:d.c[0],en:d.c[1],rank:d.i,cap:N(coJo(d.c),0)+'조 원',sub:d.c[8]}))}
     else{e.className='glm '+d.t;e.innerHTML=`<i>${d.t==='lm'?'🏛':'🏗'}</i><span>${E(d.x[0])}</span>`;e.title=d.x[3];e.onclick=()=>{if(d.t==='lm'&&window.G3D&&G3D.has(d.x[0]))tilt(d.x[1],d.x[2]);else S.g.pointOfView({lat:d.x[1],lng:d.x[2],altitude:.6},1200);toastG(`${d.t==='lm'?'랜드마크':'진행 중 사업'} · ${d.x[0]} — ${d.x[3]}`)}}
     e.style.pointerEvents='auto';return e})}
 function toastG(t){let d=$('#gltoast');if(!d){d=document.createElement('div');d.id='gltoast';d.className='gltoast';$('.gl').appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(toastG.t);toastG.t=setTimeout(()=>d.classList.remove('on'),6000)}
