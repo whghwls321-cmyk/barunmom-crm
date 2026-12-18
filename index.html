@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797595217"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797595428"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1386,7 +1386,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow','trash'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -1515,7 +1515,7 @@ function saleType(mid){const a=D.byM[mid]||[];if(!a.length&&!(S.members[mid]&&S.
 /* ================= 메뉴·라우팅 ================= */
 const MENU=[
  ['home','홈',[['home','홈']]],
- ['sched','스케줄러',[['sched','개인레슨 스케줄'],['gsched','그룹수업 스케줄'],['gclass','그룹수업 관리'],['bookings','예약내역']]],
+ ['sched','스케줄러',[['sched','개인레슨 스케줄'],['gsched','그룹수업 스케줄'],['gclass','그룹수업 관리'],['bookings','예약내역'],['trash','🗑 휴지통']]],
  ['cmapm','센터 지도',[['cmap','센터 지도']]],
  ['cust','고객관리',[['members','회원 검색'],['mcare','회원 관리'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
@@ -7663,6 +7663,31 @@ surveyBind=function(id){_surveyBindV0(id);try{const cv=document.getElementById('
     d.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px 20px 16px;width:min(300px,86vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div style="font-size:17px;font-weight:700;color:#1b2a44;margin-bottom:6px">종료할까요?</div><div style="font-size:13px;color:#6b7a90;margin-bottom:16px">뒤로 버튼을 한 번 더 눌러도 종료돼요.</div><div style="display:flex;gap:8px"><button type="button" data-bx="n" style="flex:1;padding:11px;border-radius:12px;border:1px solid #d5deec;background:#fff;font-size:15px">취소</button><button type="button" data-bx="y" style="flex:1;padding:11px;border-radius:12px;border:0;background:#12924f;color:#fff;font-weight:700;font-size:15px">종료</button></div></div>';
     d.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.bx==='y')bye()});document.body.appendChild(d);setTimeout(()=>{const x=document.getElementById('bmexit');if(x)x.remove()},6000)};
 }catch(e){console.error('back',e)}})();
+/* ===== v5x 스케줄 휴지통: 지운 일정은 7일 보관 후 자동 삭제, 되살리기 ===== */
+const TR_KEEP=7*864e5;
+write=(w=>function(col,id,obj){try{if(col==='sched'&&!window.BM_TR_SKIP&&S.sched&&!/bcsync/.test(location.search)){const old=(S.sched[id]&&S.sched[id].items)||[];const nw=new Set(((obj&&obj.items)||[]).map(x=>x.id));const gone=old.filter(x=>!nw.has(x.id)).map(x=>JSON.parse(JSON.stringify(x)));if(gone.length)setTimeout(()=>trKeep(id,gone),700)}}catch(e){console.error('trash',e)}return w(col,id,obj)})(write);
+function trKeep(d,gone){gone.forEach(it=>{if(Object.values(S.sched||{}).some(doc=>(doc.items||[]).some(x=>x.id===it.id)))return;put('trash','sc_'+d+'_'+it.id,{k:'sched',d,it,at:Date.now(),by:typeof meId!=='undefined'?meId||'':''})})}
+function trBack(){if(location.hash==='#trash')RENDER.trash();else trOpen()}
+function trList(){return Object.entries(S.trash||{}).filter(([,x])=>x&&x.k==='sched').sort((a,b)=>b[1].at-a[1].at)}
+function trPurge(){if(typeof readOnly!=='undefined'&&readOnly)return;Object.entries(S.trash||{}).forEach(([k,x])=>{if(x&&Date.now()-(x.at||0)>TR_KEEP)del('trash',k)})}
+function trWho(it){const b=(it.bk||[]).filter(x=>x&&x.m).map(x=>(S.members[x.m]||{}).name||'회원');return b.length?b.join(', '):(it.name||'일정')}
+function trHtml(){const L=trList();const row=([k,x])=>{const it=x.it||{},left=Math.max(0,Math.ceil((TR_KEEP-(Date.now()-x.at))/864e5)),dt=new Date(x.at);
+   return `<div class="trr"><div class="trm"><b>${esc(x.d.slice(5).replace('-','/'))} ${esc(it.time||'')} · ${esc(trWho(it))}</b><span>${esc(((S.staff||{})[it.staff]||{}).name||'')} · ${it.type==='pt'?'개인레슨':esc(it.type||'')} · 지운 때 ${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}</span></div><em class="${left<=1?'red':''}">${left}일 뒤 삭제</em><button type="button" class="sm pri" data-trr="${esc(k)}">되살리기</button>${IS_OWN()?`<button type="button" class="sm dan" data-trd="${esc(k)}">바로 삭제</button>`:''}</div>`};
+  return `<div class="trl">${L.length?L.map(row).join(''):'<p class="empty">휴지통이 비어 있어요.</p>'}</div>${L.length&&IS_OWN()?'<div style="text-align:right;margin-top:10px"><button type="button" class="sm dan" data-trall>휴지통 모두 비우기</button></div>':''}`}
+function trOpen(){if(location.hash==='#trash'){RENDER.trash();return}modal(`<div class="btop"><h2>🗑 휴지통 <small style="font-weight:400;color:#6b7a90;font-size:13px">지운 일정은 7일 동안 여기 있다가 자동으로 사라져요</small></h2><button class="sm" data-x>닫기</button></div><div id="trm">${trHtml()}</div>`)}
+SHELL.trash=()=>`<div class="head"><div><h1>🗑 휴지통</h1><div class="sub">지운 개인레슨·일정은 7일 동안 여기 있다가 자동으로 사라져요. 잘못 지웠으면 "되살리기"를 누르면 원래 날짜·시간으로 돌아가요.</div></div></div><div id="trpage" class="card" style="padding:14px"></div>`;
+BIND.trash=()=>{};RENDER.trash=()=>{const b=document.getElementById('trpage');if(b)b.innerHTML=trHtml();const m=document.getElementById('trm');if(m&&document.getElementById('modal').classList.contains('on'))m.innerHTML=trHtml()};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
+  if(t.closest('[data-tropen]')){trOpen();return}
+  if(b=t.closest('[data-trr]')){const k=b.dataset.trr,x=(S.trash||{})[k];if(!x)return;const doc=S.sched[x.d]||{items:[]};
+    if(!(doc.items||[]).some(i=>i.id===x.it.id)){window.BM_TR_SKIP=1;put('sched',x.d,{...doc,items:[...(doc.items||[]),x.it]});window.BM_TR_SKIP=0}del('trash',k);toast(`${x.d.slice(5).replace('-','/')} ${x.it.time||''} 일정을 원래 자리로 되살렸어요.`);setTimeout(()=>RENDER.trash(),60);return}
+  if(b=t.closest('[data-trd]')){const k=b.dataset.trd;ask('이 일정을 휴지통에서 바로 지울까요? 되살릴 수 없어요.',()=>{del('trash',k);setTimeout(trBack,60)},'바로 삭제');return}
+  if(t.closest('[data-trall]')){const L=trList();ask(`휴지통 ${L.length}개를 모두 지울까요? 되살릴 수 없어요.`,()=>{L.forEach(([k])=>del('trash',k));setTimeout(trBack,60)},'모두 비우기');return}});
+setInterval(()=>{const v=document.getElementById('sc-view');if(!v)return;let b=document.getElementById('trbtn');const n=trList().length;
+  if(!b){v.insertAdjacentHTML('afterend',`<button type="button" id="trbtn" class="sm" data-tropen title="지운 일정 7일 보관" style="margin-left:6px">🗑 휴지통<i></i></button>`);b=document.getElementById('trbtn')}
+  const i=b.querySelector('i');const tx=n?' '+n:'';if(i.textContent!==tx)i.textContent=tx},1000);
+setTimeout(trPurge,9000);setInterval(trPurge,36e5);
+(()=>{const st=document.createElement('style');st.textContent=`.trl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.trr{display:flex;align-items:center;gap:8px;border:1px solid #e1e8f3;border-radius:12px;padding:9px 11px;flex-wrap:wrap}.trm{flex:1;min-width:180px;display:flex;flex-direction:column}.trm b{font-size:14px;color:#1b2a44}.trm span{font-size:12px;color:#6b7a90}.trr em{font-style:normal;font-size:12px;color:#6b7a90}.trr em.red{color:#e0322b;font-weight:700}#trbtn i{font-style:normal;font-weight:700;color:#e0322b}`;document.head.appendChild(st)})();
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
