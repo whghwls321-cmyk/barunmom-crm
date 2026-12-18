@@ -46,7 +46,7 @@ function scoreHtml(o,ns){const R=rows(o,ns);if(!R.length)return'<div class="cbx"
 let uid=0;
 /* 지도 패널 안에 넣는 회사 상자: 재무 + 투자 점검표 + 뉴스 */
 function box(o){const id='cb'+(++uid);const fin=window.FN&&FN.has(o)?`<div class="cbsec">재무</div><div class="fninl">${FN.card(o)}</div>`:'';
-  const h=`<div class="cbbox" id="${id}">${fin}<div class="cbsec">투자 점검표</div><div class="cbsc">${scoreHtml(o,null)}</div><div class="cbsec">오늘 뉴스 <small>${E(o.q||o.name)}</small></div><div class="cbnews"><div class="t2empty">뉴스 불러오는 중…</div></div></div>`;
+  const h=`<div class="cbbox" id="${id}">${fin}<div class="cbsec">투자 점검표</div><div class="cbsc">${scoreHtml(o,null)}</div><div class="cbsec">오늘 뉴스 <small>${E(o.q||o.name)}</small></div><div class="cbnews"><div class="t2empty">뉴스 불러오는 중… (10~20초)</div></div></div>`;
   setTimeout(async()=>{const el=document.getElementById(id);if(!el)return;let v=[];try{v=await news(o.q||o.name,o.en)}catch(e){}const e2=document.getElementById(id);if(!e2)return;
     e2.querySelector('.cbnews').innerHTML=window.NW?NW.listHtml(v):'';e2.querySelector('.cbsc').innerHTML=scoreHtml(o,senti(v))},50);return h}
 window.CB={coIdx,cuOf,go,box,news,senti,scoreHtml};

@@ -10,7 +10,7 @@ function when(sd){if(!sd)return'';const t=Date.UTC(+sd.slice(0,4),+sd.slice(4,6)
 async function tr(arr){try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q='+encodeURIComponent(arr.join('\n')));const j=await r.json();const out=j[0].map(x=>x[0]).join('').split('\n');return out.length===arr.length?out:arr}catch(e){return arr}}
 function gd(q){return new Promise((res,rej)=>{Q.push({q,res,rej});pump()})}
 async function pump(){if(busy||!Q.length)return;busy=true;const w=Math.max(0,5600-(Date.now()-last));if(w)await new Promise(r=>setTimeout(r,w));const it=Q.shift();last=Date.now();
-  try{const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?format=json&mode=artlist&maxrecords=15&timespan=3d&sort=datedesc&query='+encodeURIComponent(it.q),{signal:tmo(15000)});const t=await r.text();it.res(JSON.parse(t).articles||[])}catch(e){it.rej(e)}busy=false;pump()}
+  try{const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?format=json&mode=artlist&maxrecords=15&timespan=3d&sort=datedesc&query='+encodeURIComponent(it.q),{signal:tmo(30000)});const t=await r.text();it.res(JSON.parse(t).articles||[])}catch(e){it.rej(e)}busy=false;pump()}
 /* 1순위: 구글 뉴스(한국어, 한국 언론이 쓴 그 나라 소식) → rss2json(무료, 브라우저에서 바로 읽힘). 2순위: GDELT(그 나라 언론, 번역) */
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 function whenD(d){const t=Date.parse(String(d).replace(' ','T')+'Z');if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<60?Math.max(1,m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'}

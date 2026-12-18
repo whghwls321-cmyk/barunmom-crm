@@ -63,6 +63,6 @@ function stockP(cu){const fs=fundsOf(cu);let nm=(fs[0]&&fs[0].h[0])||'';if(!nm){
 function stockMore(cu,nm){let i=window.CB?CB.coIdx(cu):-1;const en=(window.CB&&CB.ENC)?(((window.WHD&&Object.values(WHD.f).flatMap(f=>f.h).find(h=>h[2]===cu))||[])[1]||''):'';const o={name:nm,cu,q:qName(nm),en};if(i>=0)o.rank=i;
   return `<section class="t2card"><h3>투자 점검표 <small>성장·이익·값·큰손·뉴스</small></h3>${window.FN&&FN.has(o)?`<div class="fninl">${FN.card(o)}</div>`:''}<div id="whsc">${window.CB?CB.scoreHtml(o,null):''}</div></section>${nwSec(qName(nm),'whnw',o,en)}`}
 function nwSec(q,id,o,en){setTimeout(async()=>{const el=document.getElementById(id);if(!el||!window.CB)return;let v=[];try{v=await CB.news(q,en)}catch(e){}const e2=document.getElementById(id);if(!e2)return;e2.innerHTML=NW.listHtml(v);if(o){const s=document.getElementById('whsc');s&&(s.innerHTML=CB.scoreHtml(o,CB.senti(v)))}},30);
-  return `<section class="t2card"><h3>📰 ${E(q)} 최근 뉴스 <small>구글 뉴스 · 최근 3일</small></h3><div id="${id}"><div class="t2empty">불러오는 중…</div></div></section>`}
+  return `<section class="t2card"><h3>📰 ${E(q)} 최근 뉴스 <small>구글 뉴스 · 최근 3일</small></h3><div id="${id}"><div class="t2empty">불러오는 중… (해외 뉴스는 10~20초 걸려요)</div></div></section>`}
 window.WH={boot};
 })();
