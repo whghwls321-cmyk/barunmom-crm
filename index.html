@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797593784"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797595955"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1386,7 +1386,7 @@ const SALE_T=['신규','만료 전 재등록','만료 후 재등록'];
 const isRe=t=>/재등록/.test(t||'');
 
 /* ================= 저장소 ================= */
-const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow'];
+const COLS=['members','passes','pays','products','days','sched','leads','lockers','staff','exp','close','payroll','settings','classes','gcal','goods','tasks','notices','paycfg','joinreq','outbox','staffself','openclose','contracts','surveys','lrec','events','knowhow','trash'];
 const S={};COLS.forEach(c=>S[c]={});
 let mode='loading',db=null,ready=false,readOnly=false;
 const got=new Set();
@@ -1515,7 +1515,7 @@ function saleType(mid){const a=D.byM[mid]||[];if(!a.length&&!(S.members[mid]&&S.
 /* ================= 메뉴·라우팅 ================= */
 const MENU=[
  ['home','홈',[['home','홈']]],
- ['sched','스케줄러',[['sched','개인레슨 스케줄'],['gsched','그룹수업 스케줄'],['gclass','그룹수업 관리'],['bookings','예약내역']]],
+ ['sched','스케줄러',[['sched','개인레슨 스케줄'],['gsched','그룹수업 스케줄'],['gclass','그룹수업 관리'],['bookings','예약내역'],['trash','🗑 휴지통']]],
  ['cmapm','센터 지도',[['cmap','센터 지도']]],
  ['cust','고객관리',[['members','회원 검색'],['mcare','회원 관리'],['holdbox','홀딩 신청 승인함'],['consults','OT/상담 관리'],['leads','잠재고객 관리'],['notice','커뮤니티 관리'],['salesperf','세일즈 성과 분석'],['target','문자 대상 찾기']]],
  ['pass','이용권 관리',[['products','현장 판매 이용권'],['passes','판매 내역']]],
@@ -4757,7 +4757,7 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
 /* 끌어서 옮기기 (마우스: 바로, 터치: 꾹 누른 뒤) */
 {let DG=null,justDragged=0;const TOUCHBLOCK=e=>{if(DG&&DG.on)e.preventDefault()};
   const colAt=(x,y)=>document.elementsFromPoint(x,y).find(el=>el.classList&&el.classList.contains('col')&&el.dataset.d);
-  const start=()=>{DG.on=true;const r=DG.ev.getBoundingClientRect();DG.offY=DG.y0-r.top;DG.offX=DG.x0-r.left;const g=DG.ev.cloneNode(true);g.removeAttribute('data-item');g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:300;pointer-events:none;opacity:.9;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.25)`;
+  const start=()=>{DG.on=true;window.BM_DG=1;const r=DG.ev.getBoundingClientRect();DG.offY=DG.y0-r.top;DG.offX=DG.x0-r.left;const g=DG.ev.cloneNode(true);g.removeAttribute('data-item');g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:300;pointer-events:none;opacity:.9;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.25)`;
     g.insertAdjacentHTML('afterbegin','<div class="dglbl" style="position:absolute;left:0;bottom:100%;margin-bottom:2px;width:max-content;display:block;white-space:nowrap;background:#1f5ae0;color:#fff;font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap"></div>');document.body.appendChild(g);DG.g=g;DG.ev.style.opacity='.35';document.documentElement.style.userSelect='none';if(navigator.vibrate&&DG.touch)try{navigator.vibrate(15)}catch(e){}};
   const guide=()=>{if(!DG.gl){DG.gl=document.createElement('div');DG.gl.style.cssText='position:fixed;height:0;border-top:2px dashed #1f5ae0;z-index:299;pointer-events:none';document.body.appendChild(DG.gl)}return DG.gl};
   const move=(x,y)=>{if(!DG.on)return;const lb=DG.g.querySelector('.dglbl'),col=colAt(x,y);if(!col){DG.tgt=null;DG.g.style.left=(x-DG.offX)+'px';DG.g.style.top=(y-DG.offY)+'px';if(DG.gl)DG.gl.style.display='none';lb.textContent='여기에는 못 놓아요';return}
@@ -4765,7 +4765,7 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
     const ty=r.top+(m-c.open*60)/60*52;DG.g.style.left=(r.left+1)+'px';DG.g.style.width=(r.width-2)+'px';DG.g.style.top=ty+'px';const gl=guide();gl.style.display='';gl.style.left=r.left+'px';gl.style.width=r.width+'px';gl.style.top=(ty-1)+'px';
     if(DG.lastM!==m){DG.lastM=m;if(navigator.vibrate&&DG.touch)try{navigator.vibrate(5)}catch(e){}}
     DG.tgt={d:col.dataset.d,t:mt(m)};if(DG.tn===undefined){const w=document.createTreeWalker(DG.g,NodeFilter.SHOW_TEXT);let n;DG.tn=null;while(n=w.nextNode()){if(!lb.contains(n)&&/^\s*\d{1,2}:\d\d/.test(n.nodeValue)){DG.tn=n;break}}}if(DG.tn)DG.tn.nodeValue=DG.tn.nodeValue.replace(/\d{1,2}:\d\d/,DG.tgt.t);lb.innerHTML=`${+DG.tgt.d.slice(5,7)}/${+DG.tgt.d.slice(8)}(${QE_DN[pd(DG.tgt.d).getDay()]}) <b style="font-size:14px;display:inline">${DG.tgt.t}</b>~${mt(m+du)}`};
-  const end=()=>{if(!DG)return;clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});if(DG.on){DG.g.remove();if(DG.gl)DG.gl.remove();DG.ev.style.opacity='';document.documentElement.style.userSelect='';justDragged=Date.now();const{d,it}=findItem(DG.key);
+  const end=()=>{if(window.BM_DG)window.BM_DGT=Date.now();window.BM_DG=0;if(!DG)return;clearTimeout(DG.tm);document.removeEventListener('touchmove',TOUCHBLOCK,{passive:false});if(DG.on){DG.g.remove();if(DG.gl)DG.gl.remove();DG.ev.style.opacity='';document.documentElement.style.userSelect='';justDragged=Date.now();const{d,it}=findItem(DG.key);
       if(DG.tgt&&it&&(DG.tgt.d!==d||DG.tgt.t!==it.time))qeConfirm(DG.key,DG.tgt.d,{time:DG.tgt.t},'일정 옮기기')}DG=null};
   document.addEventListener('pointerdown',e=>{if(e.button>0)return;const ev=e.target.closest('#cal .ev[data-item]');if(!ev||schF.type!=='pt'||schView==='month')return;const{it}=findItem(ev.dataset.item);if(!it||it.type!=='pt')return;
     DG={ev,key:ev.dataset.item,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false,id:e.pointerId};
@@ -4773,8 +4773,8 @@ function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]
   document.addEventListener('pointermove',e=>{if(!DG||e.pointerId!==DG.id)return;const dx=e.clientX-DG.x0,dy=e.clientY-DG.y0,dist=Math.hypot(dx,dy);
     if(!DG.on){if(DG.touch){if(dist>10){clearTimeout(DG.tm);DG=null}return}if(dist>6)start();else return}
     move(e.clientX,e.clientY)});
-  document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)end()});document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id){if(DG.on&&DG.touch)return;end()}});
-  document.addEventListener('touchmove',e=>{if(DG&&DG.on&&DG.touch&&e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});document.addEventListener('touchend',()=>{if(DG&&DG.touch)end()});
+  document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)end()});document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id){if(DG.touch)return;end()}});
+  document.addEventListener('touchmove',e=>{if(!DG||!DG.touch||!e.touches[0])return;const t=e.touches[0];if(!DG.on){if(Math.hypot(t.clientX-DG.x0,t.clientY-DG.y0)>10){clearTimeout(DG.tm);DG=null}return}if(e.cancelable)e.preventDefault();move(t.clientX,t.clientY)},{passive:false});document.addEventListener('touchend',()=>{if(DG&&DG.touch)end()});document.addEventListener('touchcancel',()=>{if(DG&&DG.touch)end()});
   window.addEventListener('click',e=>{if(Date.now()-justDragged<400&&e.target.closest('#cal')){e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener('contextmenu',e=>{if(DG&&DG.touch)e.preventDefault()});
   const st=document.createElement('style');st.textContent='#cal .ev{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#cal .ev[data-item]{cursor:grab}';document.head.appendChild(st)}
@@ -4859,7 +4859,7 @@ const schPhone=()=>matchMedia('(max-width:760px)').matches;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  const setV=v=>{if(v===schView)return;schView=v;document.querySelectorAll('#sc-view [data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));render()};
  document.addEventListener('touchstart',e=>{if(!inCal(e.target)||!schPhone())return;if(e.touches.length===1){const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now()}}else sw=null},{passive:true});
- document.addEventListener('touchend',e=>{if(!sw||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+ document.addEventListener('touchend',e=>{if(window.BM_DG||Date.now()-(window.BM_DGT||0)<500){sw=null;return}if(!sw||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
   if(dt>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2||(window.visualViewport&&visualViewport.scale>1.05))return;
   const sc=document.querySelector('#cal')&&document.querySelector('#cal').parentElement;if(sc&&sc.scrollWidth>sc.clientWidth+4)return;
   const b=document.getElementById(dx<0?'sc-next':'sc-prev');if(b)b.click()},{passive:true});
@@ -7700,6 +7700,83 @@ surveyBind=function(id){_surveyBindV0(id);try{const cv=document.getElementById('
 .svmore summary{cursor:pointer;font-size:12px;color:#1f6bff;padding:4px 0}.svmore[open] summary{margin-bottom:5px}
 @media(max-width:760px){.svsum{grid-template-columns:110px 1fr}.svfig canvas{width:110px;height:200px}.svscore b{font-size:32px}.svgs{grid-template-columns:1fr}}
 `;document.head.appendChild(st)})();
+/* ===== v5w 휴대폰 뒤로가기: 창(팝업)이 열려 있으면 닫기만, 첫 화면에서는 "한 번 더 누르면 나가요" ===== */
+(()=>{try{if(window.BM_BACK)return;window.BM_BACK=1;let skip=0;
+  const st=()=>(history.state&&history.state.bm)||'';
+  if(st()!=='g'){history.replaceState({...(history.state||{}),bm:'root'},'');history.pushState({bm:'g'},'')}
+  const mo=document.getElementById('modal');const isOpen=()=>mo&&mo.classList.contains('on');
+  if(mo)new MutationObserver(()=>{const on=isOpen();if(on&&st()!=='m'){history.pushState({bm:'m'},'')}else if(!on&&st()==='m'){skip=1;history.back()}}).observe(mo,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('popstate',e=>{if(skip){skip=0;return}
+    if(isOpen()){const x=document.querySelector('#box [data-x]');if(x)x.click();else close();if(isOpen())close();return}
+    if(st()==='root'){const old=document.getElementById('bmexit');if(old){bye();return}history.pushState({bm:'g'},'');ask2()}});
+  const bye=()=>{try{window.close()}catch(_){}setTimeout(()=>{skip=1;history.go(-2)},80)};
+  const ask2=()=>{const d=document.createElement('div');d.id='bmexit';d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center';
+    d.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px 20px 16px;width:min(300px,86vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div style="font-size:17px;font-weight:700;color:#1b2a44;margin-bottom:6px">종료할까요?</div><div style="font-size:13px;color:#6b7a90;margin-bottom:16px">뒤로 버튼을 한 번 더 눌러도 종료돼요.</div><div style="display:flex;gap:8px"><button type="button" data-bx="n" style="flex:1;padding:11px;border-radius:12px;border:1px solid #d5deec;background:#fff;font-size:15px">취소</button><button type="button" data-bx="y" style="flex:1;padding:11px;border-radius:12px;border:0;background:#12924f;color:#fff;font-weight:700;font-size:15px">종료</button></div></div>';
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.bx==='y')bye()});document.body.appendChild(d);setTimeout(()=>{const x=document.getElementById('bmexit');if(x)x.remove()},6000)};
+}catch(e){console.error('back',e)}})();
+/* ===== v5x 스케줄 휴지통: 지운 일정은 7일 보관 후 자동 삭제, 되살리기 ===== */
+const TR_KEEP=7*864e5;
+write=(w=>function(col,id,obj){try{if(col==='sched'&&!window.BM_TR_SKIP&&S.sched&&!/bcsync/.test(location.search)){const old=(S.sched[id]&&S.sched[id].items)||[];const nw=new Set(((obj&&obj.items)||[]).map(x=>x.id));const gone=old.filter(x=>!nw.has(x.id)).map(x=>JSON.parse(JSON.stringify(x)));if(gone.length)setTimeout(()=>trKeep(id,gone),700)}}catch(e){console.error('trash',e)}return w(col,id,obj)})(write);
+function trKeep(d,gone){gone.forEach(it=>{if(Object.values(S.sched||{}).some(doc=>(doc.items||[]).some(x=>x.id===it.id)))return;put('trash','sc_'+d+'_'+it.id,{k:'sched',d,it,at:Date.now(),by:typeof meId!=='undefined'?meId||'':''})})}
+function trBack(){if(location.hash==='#trash')RENDER.trash();else trOpen()}
+function trList(){return Object.entries(S.trash||{}).filter(([,x])=>x&&x.k==='sched').sort((a,b)=>b[1].at-a[1].at)}
+function trPurge(){if(typeof readOnly!=='undefined'&&readOnly)return;Object.entries(S.trash||{}).forEach(([k,x])=>{if(x&&Date.now()-(x.at||0)>TR_KEEP)del('trash',k)})}
+function trWho(it){const b=(it.bk||[]).filter(x=>x&&x.m).map(x=>(S.members[x.m]||{}).name||'회원');return b.length?b.join(', '):(it.name||'일정')}
+function trHtml(){const L=trList();const row=([k,x])=>{const it=x.it||{},left=Math.max(0,Math.ceil((TR_KEEP-(Date.now()-x.at))/864e5)),dt=new Date(x.at);
+   return `<div class="trr"><div class="trm"><b>${esc(x.d.slice(5).replace('-','/'))} ${esc(it.time||'')} · ${esc(trWho(it))}</b><span>${esc(((S.staff||{})[it.staff]||{}).name||'')} · ${it.type==='pt'?'개인레슨':esc(it.type||'')} · 지운 때 ${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}</span></div><em class="${left<=1?'red':''}">${left}일 뒤 삭제</em><button type="button" class="sm pri" data-trr="${esc(k)}">되살리기</button>${IS_OWN()?`<button type="button" class="sm dan" data-trd="${esc(k)}">바로 삭제</button>`:''}</div>`};
+  return `<div class="trl">${L.length?L.map(row).join(''):'<p class="empty">휴지통이 비어 있어요.</p>'}</div>${L.length&&IS_OWN()?'<div style="text-align:right;margin-top:10px"><button type="button" class="sm dan" data-trall>휴지통 모두 비우기</button></div>':''}`}
+function trOpen(){if(location.hash==='#trash'){RENDER.trash();return}modal(`<div class="btop"><h2>🗑 휴지통 <small style="font-weight:400;color:#6b7a90;font-size:13px">지운 일정은 7일 동안 여기 있다가 자동으로 사라져요</small></h2><button class="sm" data-x>닫기</button></div><div id="trm">${trHtml()}</div>`)}
+SHELL.trash=()=>`<div class="head"><div><h1>🗑 휴지통</h1><div class="sub">지운 개인레슨·일정은 7일 동안 여기 있다가 자동으로 사라져요. 잘못 지웠으면 "되살리기"를 누르면 원래 날짜·시간으로 돌아가요.</div></div></div><div id="trpage" class="card" style="padding:14px"></div>`;
+BIND.trash=()=>{};RENDER.trash=()=>{const b=document.getElementById('trpage');if(b)b.innerHTML=trHtml();const m=document.getElementById('trm');if(m&&document.getElementById('modal').classList.contains('on'))m.innerHTML=trHtml()};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
+  if(t.closest('[data-tropen]')){trOpen();return}
+  if(b=t.closest('[data-trr]')){const k=b.dataset.trr,x=(S.trash||{})[k];if(!x)return;const doc=S.sched[x.d]||{items:[]};
+    if(!(doc.items||[]).some(i=>i.id===x.it.id)){window.BM_TR_SKIP=1;put('sched',x.d,{...doc,items:[...(doc.items||[]),x.it]});window.BM_TR_SKIP=0}del('trash',k);toast(`${x.d.slice(5).replace('-','/')} ${x.it.time||''} 일정을 원래 자리로 되살렸어요.`);setTimeout(()=>RENDER.trash(),60);return}
+  if(b=t.closest('[data-trd]')){const k=b.dataset.trd;ask('이 일정을 휴지통에서 바로 지울까요? 되살릴 수 없어요.',()=>{del('trash',k);setTimeout(trBack,60)},'바로 삭제');return}
+  if(t.closest('[data-trall]')){const L=trList();ask(`휴지통 ${L.length}개를 모두 지울까요? 되살릴 수 없어요.`,()=>{L.forEach(([k])=>del('trash',k));setTimeout(trBack,60)},'모두 비우기');return}});
+setInterval(()=>{const v=document.getElementById('sc-view');if(!v)return;let b=document.getElementById('trbtn');const n=trList().length;
+  if(!b){v.insertAdjacentHTML('afterend',`<button type="button" id="trbtn" class="sm" data-tropen title="지운 일정 7일 보관" style="margin-left:6px">🗑 휴지통<i></i></button>`);b=document.getElementById('trbtn')}
+  const i=b.querySelector('i');const tx=n?' '+n:'';if(i.textContent!==tx)i.textContent=tx},1000);
+setTimeout(trPurge,9000);setInterval(trPurge,36e5);
+(()=>{const st=document.createElement('style');st.textContent=`.trl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.trr{display:flex;align-items:center;gap:8px;border:1px solid #e1e8f3;border-radius:12px;padding:9px 11px;flex-wrap:wrap}.trm{flex:1;min-width:180px;display:flex;flex-direction:column}.trm b{font-size:14px;color:#1b2a44}.trm span{font-size:12px;color:#6b7a90}.trr em{font-style:normal;font-size:12px;color:#6b7a90}.trr em.red{color:#e0322b;font-weight:700}#trbtn i{font-style:normal;font-weight:700;color:#e0322b}`;document.head.appendChild(st)})();
+/* ===== v5y 급여 명세서: 직원이 자기 개인레슨 수당을 단계별로 이해하도록 설명 + 수업마다 계산식 ===== */
+const PG_W=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+function pgGuide(f){const l=(f.h&&f.h.lesson)||{},R=(f.lessonRows||[]),att=R.filter(r=>r.st==='출석');const vat=l.vat==='ex';const dr=(+f.rate||0)>1?(+f.rate)/100:(+f.rate||0);
+  const rates=[...new Set(R.map(r=>r.rate).filter(v=>v!=null))];const rN=R.find(r=>r.rate!=null&&r.isNew),rR=R.find(r=>r.rate!=null&&!r.isNew);
+  const rTxt=rates.length?(rN&&rR&&rN.rate!==rR.rate?`신규 결제 ${rN.rate}% · 재결제 ${rR.rate}%`:`${rates[0]}%`):'급여설정에 정한 비율';const r0=rates.length?(rN?rN.rate:rates[0]):40;
+  const ex=100000,s1=vat?ex/1.1:ex,s2=Math.round(s1*r0/100),s3=Math.round(s2*dr);
+  const e=att.find(r=>r.ps&&r.ps.total&&r.ps.price);let real='';
+  if(e){const g=+e.ps.price,u=g/e.ps.total;real=`<div class="pgex"><b>내 실제 수업 예시</b> ${esc(e.d.slice(5).replace('-','/'))} ${esc(typeof mname==='function'?mname(e.b.m):'')} · ${esc(e.ps.name||'')}<br>
+    ${PG_W(g)} ÷ ${e.ps.total}회 = 1회 ${PG_W(u)}${vat?` → 부가세 빼기 ÷1.1 = ${PG_W(u/1.1)}`:''} → × ${e.rate}% = <b>${PG_W(e.pay)}</b> (이 수업 수당)</div>`}
+  const abs=l.absent&&l.absent.on?`결석도 수당의 ${+l.absent.pct||0}%를 받아요.`:'결석한 수업은 수당이 없어요.';
+  return `<details class="pgg" ${localStorage.getItem('bm-pgg')==='0'?'':'open'}><summary>💡 내 개인레슨 수당, 이렇게 계산돼요 <span>(눌러서 접기·펴기)</span></summary>
+   <div class="pgset"><span>내 비율 <b>${esc(rTxt)}</b></span><span>부가세 <b>${vat?'빼고 계산 (÷1.1)':'포함 금액으로 계산'}</b></span><span>공제 <b>${dr?(dr*100).toFixed(1).replace(/\.0$/,'')+(Math.abs(dr-.033)<.0005?'% (프리랜서 원천징수)':'%'):'없음'}</b></span></div>
+   <ol class="pgst"><li><em>①</em><div><b>1회 수업 금액</b>회원이 낸 이용권 금액 ÷ 총 횟수</div><code>${PG_W(ex)} (예: 1회 금액)</code></li>
+    ${vat?`<li><em>②</em><div><b>부가세 빼기</b>결제 금액에는 부가세 10%가 들어 있어서 1.1로 나눠요</div><code>${PG_W(ex)} ÷ 1.1 = ${PG_W(s1)}</code></li>`:''}
+    <li><em>${vat?'③':'②'}</em><div><b>내 비율 곱하기</b>수업마다 원 단위로 반올림해요</div><code>${PG_W(s1)} × ${r0}% = ${PG_W(s2)}</code></li>
+    ${dr?`<li><em>${vat?'④':'③'}</em><div><b>공제 ${(dr*100).toFixed(1).replace(/\.0$/,'')}% 떼기</b>${Math.abs(dr-.033)<.0005?'한 달 합계에서 원천징수(소득세 3% + 지방소득세 0.3%)':'한 달 합계에서 떼요 (급여설정에 정한 공제율)'}</div><code>${PG_W(s2)} × ${(dr*100).toFixed(1)}% = ${PG_W(s3)}</code></li>`:''}
+    <li class="fin"><em>✓</em><div><b>실제로 받는 돈</b>1회 ${PG_W(ex)} 수업이면</div><code>${PG_W(s2-s3)}</code></li></ol>
+   ${real}
+   <div class="pgm"><b>이번 달 나</b> 출석 ${f.lessonN||0}회 · 결석 ${f.absN||0}회 → 개인레슨 수당 ${PG_W(f.lesson||0)} · 전체 급여(공제 전) ${PG_W(f.gross||0)} − 공제 ${PG_W(f.ded||0)} = <b>${PG_W(f.total||0)}</b></div>
+   <p class="pgn">${abs} 신규 결제·재결제 구분은 회원이 처음 산 이용권인지로 정해져요. "개인레슨 수당" 탭 › 스케줄별 내역의 "계산" 칸에 수업마다 계산식이 있어요. 세무 신고용 확정 금액은 아니에요. 비율·조건이 다르면 대표님께 말씀해 주세요.</p></details>`}
+paySlip=(o=>function(sid,ym){o(sid,ym);try{if(!['sum','lesson'].includes(slTab))return;const sv=S.payroll[ym+'_'+sid],f=payFinal(sid,ym);const b=document.querySelector('#box .bcm-b .sltab');if(!b)return;
+  b.insertAdjacentHTML('afterend',pgGuide(f));const d=document.querySelector('#box .pgg');d.addEventListener('toggle',()=>localStorage.setItem('bm-pgg',d.open?'1':'0'));
+  if(slTab==='lesson'&&slView==='sched'){const t=document.querySelector('#box .bcm-b table.svt2');if(!t)return;const vat=((f.h&&f.h.lesson)||{}).vat==='ex';const R=f.lessonRows||[];
+    const hr=t.querySelector('thead tr');if(hr)hr.insertAdjacentHTML('beforeend','<th>계산</th>');
+    t.querySelectorAll('tbody tr').forEach((tr,i)=>{const r=R[i];if(!r)return;const tt=r.ps&&r.ps.total&&((f.h&&f.h.lesson)||{}).mode==='rate'?`${Math.round(+r.ps.price||0).toLocaleString()}÷${r.ps.total}${vat?'÷1.1':''}×${r.rate??0}%${r.st!=='출석'?' (결석)':''}${r.ot?' (시간외)':''} = ${Math.round(r.pay).toLocaleString()}원`:'';tr.insertAdjacentHTML('beforeend',`<td class="pgc">${esc(tt)}</td>`)})}}catch(e){console.error('pg',e)}})(paySlip);
+(()=>{const st=document.createElement('style');st.textContent=`.pgg{background:#f3fbf6;border:1px solid #cfe9dc;border-radius:14px;padding:10px 14px;margin:10px 0}.pgg summary{cursor:pointer;font-weight:700;color:#0b6b45;font-size:15px}.pgg summary span{font-weight:400;font-size:11px;color:#6b7a90}
+.pgset{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pgset span{background:#fff;border:1px solid #dbe7e0;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#44536a}.pgset b{color:#1b2a44}
+.pgst{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.pgst li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:8px 10px;border:1px solid #e3ece7}.pgst em{font-style:normal;font-weight:800;color:#12924f;font-size:18px;width:22px;text-align:center}.pgst div{flex:1;display:flex;flex-direction:column;font-size:12px;color:#6b7a90}.pgst div b{font-size:14px;color:#1b2a44}.pgst code{font-family:inherit;font-weight:700;font-size:14px;color:#1b2a44;white-space:nowrap}.pgst li.fin{background:#12924f}.pgst li.fin *{color:#fff!important}.pgst li.fin code{font-size:18px}
+.pgex,.pgm{margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;color:#1b2a44;border:1px dashed #cfe9dc;line-height:1.6}.pgm b{color:#12924f;font-size:15px}.pgn{font-size:11.5px;color:#6b7a90;margin:8px 0 0}.pgc{font-size:11.5px;color:#44536a;white-space:nowrap}`;document.head.appendChild(st)})();
+/* ===== v5z 취소된 수업 칸 옆 빈자리: 눌러서 그 시간에 바로 다른 회원 예약 ===== */
+(()=>{const fix=()=>{const cal=document.getElementById('cal');if(!cal||!cal.classList.contains('cal'))return;
+  cal.querySelectorAll('.col .ev.cx[data-item]').forEach(ev=>{if(ev.dataset.cxd)return;ev.dataset.cxd=1;if(!/calc\(100% - 4px\)/.test(ev.style.width))return;
+    const[d,id]=ev.dataset.item.split('|');const{it}=findItem(ev.dataset.item);if(!it||it.type!=='pt')return;
+    ev.style.width='calc(50% - 4px)';const f=document.createElement('div');f.className='cxfree';f.dataset.cxfree=d+'|'+it.time+'|'+(it.staff||'');
+    f.style.cssText=`top:${ev.style.top};height:${ev.style.height};left:calc(50% + 1px);width:calc(50% - 3px)`;f.innerHTML=`<b>＋ ${esc(it.time)}</b><span>빈자리 예약</span>`;f.title='취소된 시간이에요. 눌러서 다른 회원을 예약해요.';ev.after(f)})};
+ const mo=new MutationObserver(()=>fix());const hook=()=>{const cal=document.getElementById('cal');if(cal&&!cal.dataset.cxo){cal.dataset.cxo=1;mo.observe(cal,{childList:true});fix()}};setInterval(hook,800);
+ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-cxfree]');if(!f)return;e.stopPropagation();const[d,t]=f.dataset.cxfree.split('|');itemForm(null,d,t,null,'pt')},true);
+ const st=document.createElement('style');st.textContent=`.cxfree{position:absolute;border:1.5px dashed #9fb6e0;border-radius:8px;background:rgba(31,107,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#1f6bff;font-size:11px;z-index:2;overflow:hidden}.cxfree b{font-size:12px}.cxfree span{color:#5b6b82}.cxfree:hover{background:rgba(31,107,255,.12);border-color:#1f6bff}`;document.head.appendChild(st)})();
 
 /* ===== 운동 노하우 · 선생님 레벨 (공유하고 인정받은 만큼 열려요) ===== */
 const KH_LV=[['보라','#8e44ad'],['남색','#3949ab'],['파랑','#1e88e5'],['초록','#2e9d4f'],['노랑','#e6b800'],['주황','#f57c00'],['빨강','#e53935']];
@@ -7802,9 +7879,12 @@ const GD_TOPICS=()=>{const kh=featOn('staff','kh'),c=khCfg();return [
  {k:'receipt',ic:'🧾',t:'결제·영수증 사진',d:'담당자 입력, 카드 영수증 사진 필수',kw:'결제 영수증 카드 사진 담당자 금액 현금 계좌 단말기 정산 환불',s:[{t:'결제 등록',sel:'.hsearch',b:['회원을 찾아 회원 상세에서 <b>이용권 판매</b>를 눌러요: 종류 → 상품 → 결제.','결제 수단·금액, <b>담당자(결제받은 사람)</b>를 꼭 적어요.']},{t:'카드 영수증 사진(필수)',b:['카드 결제면 단말기에서 나온 <b>카드 영수증을 휴대폰으로 찍어</b> 사진을 저장해요. 사진이 있어야 결제 등록이 끝나요.','PC에서 등록 중이면 휴대폰으로 같은 화면을 열어 찍거나, 사진 파일을 올려요.']}]},
  {k:'contract',ic:'✍️',t:'전자계약서',d:'가입 때 한 번, 마우스·손가락 서명',kw:'전자계약서 계약 서명 가입 동의 개인정보 미작성',s:[
   {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.','<b>회계관리 › 전자계약서 조회</b>에서 회원별로 다시 볼 수 있어요(권한이 있을 때).']}]},
- {k:'pay',ic:'💰',t:'내 정보·급여 명세서',d:'내 수업 시간, 확정된 내 명세서',kw:'급여 월급 명세서 정산 수당 내 정보 휴일 수업 시간 비밀번호',s:[
+ {k:'pay',ic:'💰',t:'급여·인센티브 일정',d:'1일 공지 → 1~5일 이의 제기 → 확정 → 20일 지급',kw:'급여 월급 명세서 정산 수당 인센티브 이의 제기 확정 지급 20일 3.3 공제 부가세 비율 내 정보 휴일 수업 시간',s:[
   {t:'임직원 관리(내 줄)',go:'staff',ck:1,sel:'#menu a[href="#staff"]',b:['<b>인사관리 › 임직원 관리</b>에는 내 줄만 보여요. 수업 가능 시간·휴일·예약 설정을 확인하세요.']},
-  {t:'급여정산',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>인사관리 › 급여정산</b>에는 대표님이 <b>확정한 내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.','레슨 수당은 이용권별 단가 × 출석한 수업 수로 계산돼요. 궁금한 점은 대표님께 물어보세요.']}]},
+  {t:'급여정산 열기',go:'payroll',pre:'staff',ck:1,sel:'#subs a[href="#payroll"]',b:['<b>급여정산</b>을 눌러 보세요. 대표님이 올린 <b>내 명세서만</b> 보여요. 다른 사람 급여는 볼 수 없어요.']},
+  {t:'인센티브는 어떻게 계산되나요',go:'payroll',b:['매달 <b>1일부터 말일까지</b> 한 수업·판매를 모아 계산해요.','레슨 수당 = <b>결제 금액 ÷ 1.1</b>(부가세 10% 빼기) × <b>내 수당 비율</b>. 명세서에서 수업마다 계산식을 볼 수 있어요.','지급할 때 <b>3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 떼고 들어가요.']},
+  {t:'1일 공지 → 1~5일 이의 제기',go:'payroll',b:['매달 <b>1일</b>에 지난달 명세서가 공지로 떠요.','<b>1일부터 5일까지</b> 명세서를 확인하고, 빠진 수업·틀린 금액이 있으면 <b>이의 제기</b>로 무엇이 잘못됐는지 대표님께 알려요.','5일이 지나면 이의 제기를 할 수 없으니 꼭 그 안에 확인하세요.']},
+  {t:'대표 확정 → 20일 지급',go:'payroll',b:['이의가 없으면 대표님이 <b>확정</b>을 눌러 바로 급여가 정산돼요. 이의가 있으면 고친 뒤 확정해요.','확정된 급여는 매달 <b>20일</b>에 지급돼요.']}]},
  ...(kh?[{k:'kh',ic:'🌈',t:'운동 노하우·레벨',d:'공유한 만큼 열려요',kw:'노하우 레벨 공유 인정 점수 잠김 열림 프로그램 무지개',s:[
   {t:'내가 공유한 만큼 볼 수 있어요',go:'knowhow',pre:'staff',ck:1,sel:'#subs a[href="#knowhow"]',b:['<b>인사관리 › 운동 노하우</b>에서 <b>＋ 내 노하우 공유하기</b>를 누르고 제목·분류·대상·방법·결과를 적어요. 공유 1개 = '+c.share+'점.','동료가 써 보고 <b>👍 인정</b>하면 1명당 '+c.peer+'점, 대표님 <b>⭐ 인정</b>은 '+c.boss+'점.','점수가 쌓이면 '+KH_LV.map(([n,col])=>`<span style="color:${col};font-weight:800">${n}</span>`).join(' → ')+' 순서로 레벨이 올라요.','<b>내 레벨과 같거나 낮은</b> 선생님 노하우는 전부 열리고, 높은 레벨 것은 제목만 보이다가 그 레벨이 되면 열려요.']}]}]:[]),
  {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
@@ -7870,7 +7950,7 @@ const GM_R={home:{ph:'',o:[['tour','🧭 고객이 와서 나갈 때까지 전�
  bookings:{ph:'resv',o:[['resv','📅 예약 잡기'],['attend','✅ 출석·결석']]},
  contracts:{ph:'sell',o:[['contract','✍️ 전자계약서 받기']]},
  passes:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},sales:{ph:'sell',o:[['receipt','🧾 결제·영수증 사진']]},
- staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 내 급여 명세서 보기']]},
+ staff:{ph:'',o:[['pay','💰 내 정보·수업 시간'],['kh','🌈 운동 노하우·레벨']]},payroll:{ph:'',o:[['pay','💰 급여 일정·이의 제기·계산 방법']]},
  knowhow:{ph:'',o:[['kh','🌈 노하우 공유하고 레벨 올리기']]}};
 function gmDraw(){let t=document.getElementById('gm-tog');const app=typeof ready!=='undefined'&&ready&&!document.getElementById('sbg')&&!document.getElementById('scgate');
   if(!app){if(t)t.remove();const p=document.getElementById('gm-pan');if(p)p.remove();return}
@@ -7892,6 +7972,242 @@ let tutT0=0;/* 순서: 가입 → 대표 수락 → 직원 계약서 서명 → 
 setInterval(()=>{if(tutOn||!ready||!meId||IS_OWN()||!S.staff[meId]||!gmOn()||document.querySelector('#modal.on'))return;if(!tutT0){tutT0=Date.now();return}if(Date.now()-tutT0<6000)return;try{if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return}catch(e){}if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
   const sk='bm-tutss-'+meId;try{if(sessionStorage.getItem(sk))return}catch(e){}
   const r=tutRec();try{sessionStorage.setItem(sk,'1')}catch(e){}if(r.stop||r.n>=TUT_MAX)return;tutSave({n:r.n+1});tutStart()},2000);
+/* ----- v5w 상담 질문 가이드 (대표 전용 시험판): ▶ 하나 → 위=대화(말풍선 실시간 받아쓰기), 아래=솔루션(다음 질문·고객 유형·다학제 가설·비슷한 회원), ■ 중지 → 분석 리포트 ----- */
+/* 무료: 브라우저 음성 인식(크롬·사파리) + 규칙 엔진(MX2 다학제 가설 재사용). 의료 진단이 아니라 질문 순서 도우미예요. */
+const CG_SL=[
+ /* [id, 이름, 묶음(p=통증일 때만), 고객 말에서 찾는 규칙, 질문(첫째가 기본), 왜 묻는지] */
+ ['where','불편한 곳','',/(허리|목|어깨|무릎|골반|고관절|발목|손목|팔꿈치|등|엉덩이|다리|종아리|허벅지|발바닥|머리|턱|손가락|발가락|옆구리|날개뼈|꼬리뼈)/,['오늘 가장 불편한 곳이 어디세요? 손으로 짚어 주실 수 있어요?','몸에서 제일 신경 쓰이는 곳이 어디예요?'],'부위가 정해져야 원인 가설(진료과 37개 질환)을 좁힐 수 있어요.'],
+ ['when','언제부터','p',/((\d+|한|두|세|네|몇|반)\s?(년|개월|달|주|일)\s?(전|째|정도|넘|됐|되었)|부터|어제|그제|작년|올해|최근에|예전부터|오래)/,['{w} 불편한 건 언제부터 그러셨어요? 처음 계기가 있었나요?','처음 아프기 시작한 게 언제쯤이에요? 다친 적이 있었나요?'],'6주 안의 급성과 3개월 넘은 만성은 운동 방향이 달라요.'],
+ ['vas','VAS 통증 점수','p',/((\d{1,2}|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?점)/,['0점이 안 아픈 거, 10점이 참을 수 없는 통증이면 지금은 몇 점이세요?','가장 심할 때는 몇 점, 평소엔 몇 점 정도예요? (0~10점)'],'VAS(Visual Analogue Scale, 시각 통증 척도)로 재 두면 다음 방문 때 좋아진 정도를 %로 보여 드릴 수 있어요. 통증이 없는 고객에게는 묻지 않아요.'],
+ ['aggr','심해지는 때','p',/((할|앉을|설|걸을|숙일|누울|일어날|들|돌릴|올릴|뛸) ?때|하면|오래|계단|운전|컴퓨터).{0,10}(더|심|아[프파]|불편|저리)/,['어떤 자세나 동작을 할 때 더 아프세요?','오래 앉아 있을 때, 서 있을 때, 걸을 때 중 언제 더 불편하세요?'],'심해지는 동작이 원인 구조를 알려 주고, 운동에서 피할 것을 정해 줘요.'],
+ ['ease','편해지는 때','p',/(쉬면|누우면|움직이면|스트레칭|풀어|마사지|따뜻|찜질|걸으면).{0,10}(나아|괜찮|풀|덜|편|좋아)/,['반대로 뭘 하면 좀 편해지세요?','쉬면 나아지세요, 아니면 움직이면 풀리세요?'],'쉬면 나아지면 기계적 통증, 움직이면 풀리면 염증성일 가능성이 커요.'],
+ ['pattern','하루 중 패턴','p',/(아침|오전|저녁|밤|자고 일어|오후|새벽|퇴근)/,['아침에 일어날 때랑 저녁 중 언제가 더 힘드세요?','아침에 뻣뻣한 게 풀리는 데 얼마나 걸려요?'],'아침 뻣뻣함이 30분 넘으면 류마티스내과 쪽 확인이 필요할 수 있어요.'],
+ ['nerve','저림·뻗침','p',/(저리|저림|찌릿|뻗|감각|힘이 ?빠|전기)/,['{w} 말고 팔이나 다리로 저리거나 뻗치는 느낌도 있으세요?','손이나 발에 힘이 빠지거나 감각이 둔한 곳이 있어요?'],'저림·힘 빠짐은 근육보다 신경 쪽 문제를 뜻해서 운동 강도를 바꿔요.'],
+ ['red','위험 신호','p',/(밤에|살이 ?빠|체중|열이|대변|소변|암)/,['혹시 밤에 누워 있어도 계속 아프거나, 이유 없이 살이 빠지거나, 대소변이 달라진 건 없으세요?'],'국제 기준 위험 신호예요. 하나라도 있으면 운동 전에 병원 확인이 먼저예요.'],
+ ['med','병원·치료','p',/(병원|진단|엑스레이|MRI|엠알아이|주사|물리치료|수술|약을|약 ?먹|약은|처방|한의원|도수|침 ?치료|침을|정형외과|재활)/,['병원에서 들은 진단이나 받아 본 치료가 있으세요? 효과는 어땠어요?','사진(엑스레이 등)을 찍어 보신 적 있어요?'],'이미 받은 치료와 효과를 알면 같은 걸 반복하지 않고 다음 단계로 갈 수 있어요.'],
+ ['rom','ROM 움직이는 범위','rom',/(올라가|안 ?올라|굽혀|굽히|펴|돌아가|돌리|각도|끝까지|걸려|걸리|당겨|당기|뻣뻣|유연|안 ?닿)/,[()=>cgRomQ(),'평소에 끝까지 안 움직여지거나 걸리는 동작이 있어요?'],'ROM(Range of Motion, 관절 가동 범위)을 상담 때 한 번 보면 첫 레슨 기준값이 생기고 레슨 기록의 ROM 모형에 그대로 옮길 수 있어요.'],
+ ['mmt','MMT 근력','mmt',/(힘이|버티|근력|약해|약하|힘 ?빠|힘들|잘 ?돼|괜찮)/,[()=>cgMmtQ(),'양쪽 중에 힘이 더 약하다고 느끼는 쪽이 있어요?'],'MMT(Manual Muscle Test, 도수 근력 검사)로 좌우 차이를 보면 다친 쪽·신경 문제를 가르고, 운동 시작 무게를 정해요.'],
+ ['rpe','RPE 운동 힘든 정도','rpe',/((\d{1,2}|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(점|정도|쯤)|숨이 ?차|헉헉|땀|힘든 ?정도|할 ?만|가볍|빡세|힘들)/,['운동할 때 힘든 정도를 0~10으로 하면, 평소 몇 정도까지 하세요? 10은 더는 못 할 만큼이에요.','어느 정도 힘들어야 "운동했다" 느낌이 드세요? 0~10점으로요.'],'RPE(Rating of Perceived Exertion, 운동 자각 강도)를 알아야 첫 레슨 강도를 맞추고 다음 레슨에서 올릴 폭을 정해요.'],
+ ['limit','못 하게 된 일','',/(못 ?하|못 ?해|힘들어|어려워|어렵|포기|안 ?돼|무서워서|겁나서)/,['이것 때문에 요즘 못 하게 된 일이나 참고 하시는 일이 있으세요?','그게 다시 편하게 되면 제일 먼저 뭘 하고 싶으세요?'],'"못 하게 된 일"이 가장 강한 동기예요. 목표와 재등록으로 이어져요.'],
+ ['job','하루 생활·직업','',/(회사|사무|앉아서|서서|운전|육아|아이|컴퓨터|주부|학생|직업|일을|출근|교대|현장|가게)/,['평소 하루를 어떻게 보내세요? 오래 앉아 계시는 편이에요?','하시는 일이 몸을 많이 쓰는 일이에요, 앉아서 하는 일이에요?'],'하루 8시간 자세가 레슨 1시간보다 몸에 더 크게 남아요. 숙제를 정할 때 써요.'],
+ ['sleep','잠','',/(잠|수면|자고|깨|불면|피곤)/,['요즘 잠은 몇 시간 정도, 푹 주무세요?'],'잠이 6시간보다 적으면 통증을 더 크게 느끼고 회복이 느려요.'],
+ ['exer','운동 경험','',/(필라테스|요가|헬스|PT|피티|수영|골프|러닝|달리기|등산|테니스|배드민턴|축구|크로스핏|운동)/,['지금까지 해 본 운동 중 좋았던 것과 안 맞았던 건 뭐였어요?','운동은 일주일에 몇 번 정도 하고 계세요?'],'안 맞았던 운동의 이유를 알면 중도 포기를 막을 수 있어요.'],
+ ['goal','목표','',/(목표|원하|되고 ?싶|하고 ?싶|싶어|싶다|바라|좋아지|빠지|다이어트|체형|자세 ?교정|건강하게|안 ?아프게)/,['3개월 뒤에 어떻게 달라져 있으면 "등록 잘했다" 싶으실까요?','숫자로 말하면요? 예를 들어 통증 몇 점, 몇 킬로그램, 몇 분 걷기처럼요.'],'목표를 숫자로 정해 두면 중간 점검에서 효과를 보여 드릴 수 있어요.'],
+ ['fear','걱정','',/(무서|겁|걱정|두려|불안|또 ?다칠)/,['운동하면서 가장 걱정되는 게 뭐예요?'],'걱정을 먼저 들어야 첫 레슨에서 안심시키고 그만두는 걸 막아요.'],
+ ['time','오실 수 있는 시간','',/(주 ?[1-7] ?(회|번)|일주일에|평일|주말|오전|오후|저녁 ?시간|점심|퇴근하고|시간이 ?(없|안))/,['일주일에 몇 번, 어느 시간대에 오실 수 있으세요?'],'빈도가 정해져야 회권과 기간을 맞춰 제안할 수 있어요.'],
+ ['decide','결정 기준','',/(가격|비용|얼마|부담|할인|남편|아내|가족|상의|생각해|고민)/,['등록을 정할 때 가장 중요하게 보시는 게 뭐예요? 효과, 시간, 비용 중에서요.'],'결정 기준을 알면 그 기준에 맞춰 설명할 수 있어요.']];
+const CG_PAIN=/(아[프파]|통증|불편|저리|결리|뻐근|뻣뻣|쑤시|시큰|찌릿|디스크|다쳤|부상|붓|굳)/;
+const CG_ROM={허리:'허리를 앞으로 천천히 숙여 볼게요. 손끝이 어디까지 내려가고, 어디가 당기세요?',목:'고개를 천천히 좌우로 돌려 보세요. 어느 쪽이 덜 돌아가세요?',어깨:'팔을 앞으로 머리 위까지 올려 보세요. 어느 높이에서 걸리세요?',무릎:'무릎을 끝까지 굽혔다 펴 볼게요. 어디서 걸리거나 아프세요?',골반:'누워서 무릎을 가슴 쪽으로 당겨 볼게요. 어느 쪽이 덜 올라오세요?',고관절:'누워서 무릎을 가슴 쪽으로 당겨 볼게요. 어느 쪽이 덜 올라오세요?',발목:'발끝을 몸 쪽으로 당겨 보세요. 양쪽이 같이 올라오세요?',등:'양팔을 가슴 앞에 모으고 몸통을 좌우로 돌려 보세요. 어느 쪽이 덜 돌아가세요?'};
+const CG_MMT={허리:'엎드려서 한 다리씩 뒤로 들어 볼게요. 제가 살짝 누를 때 버텨 보세요. 양쪽 힘이 같으세요?',목:'제가 이마에 손을 댈 테니 밀어 보세요. 아프지 않고 버틸 수 있으세요?',어깨:'팔을 옆으로 어깨 높이까지 들고 제가 누를 때 버텨 보세요. 양쪽이 같으세요?',무릎:'앉아서 무릎을 쭉 펴고 제가 발목을 누를 때 버텨 보세요. 양쪽 힘이 같으세요?',다리:'의자에서 손 안 짚고 한 발로 일어나 볼게요. 양쪽이 같으세요?',발목:'까치발을 한 발로 10번 해 볼게요. 양쪽이 같으세요?'};
+const cgPart=()=>((CG&&CG.info.where&&CG.info.where.v)||'').split(',')[0].trim();
+const cgRomQ=()=>CG_ROM[cgPart()]||(cgPart()?cgW().replace(/가$/,'')+' 움직일 수 있는 데까지 천천히 움직여 볼게요. 어디서 걸리거나 아프세요?':'팔을 머리 위로, 허리를 앞으로 숙이는 동작을 같이 해 볼게요. 걸리는 데가 있으면 말씀해 주세요.');
+const cgMmtQ=()=>CG_MMT[cgPart()]||'의자에서 손 안 짚고 일어나 볼게요. 한 발로도 되세요? 양쪽 힘이 같은지 볼게요.';
+/* 상황 판단: 통증 없는 고객에게는 VAS·저림·위험 신호를 묻지 않고, 운동 경험·목표가 있는 고객에게는 RPE를 물어요 */
+function cgGate(g){if(!g)return true;const pain=cgIsPain(),ty=(cgType()[0]||{}).id||'';
+  if(g==='p')return pain;
+  if(g==='rom')return pain||['posture','sport','rehab','senior'].includes(ty)||!!CG.info.limit;
+  if(g==='mmt')return (pain&&(!!CG.info.nerve||!!CG.info.limit||!!CG.info.aggr))||['rehab','senior','sport'].includes(ty)||!!(CG.mx.radic&&CG.mx.radic.h.length);
+  if(g==='rpe')return !!CG.info.exer||['weight','sport','stress','senior'].includes(ty)||(!pain&&cgCust().length>=3);return true}
+/* 다학제 가설(MX2)별로 가설을 가르는 질문 */
+const CG_MXQ={spinered:['밤에 누워 있어도 더 아프거나, 최근 이유 없이 살이 빠지거나 열이 난 적 있으세요?'],cauda:['소변이나 대변 보는 게 예전과 달라졌거나, 엉덩이 안쪽 감각이 둔해진 곳은 없으세요?'],cardiac:['운동하거나 계단 오를 때 가슴이 조이거나 두근거린 적 있으세요?'],myelo:['단추 잠그기나 젓가락질이 예전보다 어렵거나, 걸을 때 휘청거린 적 있어요?'],
+ lbp:['허리를 앞으로 숙일 때와 뒤로 젖힐 때 중 어느 쪽이 더 불편하세요?'],disc:['다리로 뻗치는 느낌이 무릎 아래까지 내려가요? 기침할 때 더 울리나요?'],neck:['고개를 숙이거나 돌릴 때 어느 방향이 제일 불편하세요? 하루 화면 보는 시간은요?'],shoulder:['팔을 머리 위로 올릴 때 어느 높이에서 아파요? 그쪽으로 누워 자면 아프세요?'],knee:['계단을 내려갈 때와 올라갈 때 중 언제 더 아파요? 붓거나 소리가 나나요?'],hip:['양말 신기나 다리 꼬기가 불편하세요? 옆으로 누우면 아픈 쪽이 있어요?'],ankle:['아침에 첫발 디딜 때 아파요? 발목을 자주 접질리세요?'],tendon:['물건을 쥐거나 들 때 아파요? 쓰기 시작할 때 아프다가 풀리나요?'],
+ radic:['저린 곳이 어디서 어디까지 이어지는지 손으로 그어 주실 수 있어요? 힘이 빠지는 느낌도 있어요?'],periph:['손끝이나 발끝 저림이 양쪽 다예요? 밤에 더 심해요?'],headache:['두통이 목 뒤에서 올라오나요? 일주일에 며칠이나 있어요?'],dizzy:['어지러울 때 주변이 빙빙 도나요, 아니면 붕 뜬 느낌이에요? 고개 돌릴 때 심해져요?'],rheum:['아침에 손이나 관절이 뻣뻣한 게 30분 넘게 가요? 여러 관절이 같이 붓나요?'],as:['쉬고 나면 더 뻣뻣하고 움직이면 풀리세요? 새벽에 아파서 깨신 적 있어요?'],fibro:['아픈 곳이 몇 군데나 돼요? 잠을 자도 피곤이 안 풀리세요?'],chronic:['통증이 3개월 넘게 이어졌어요? 그동안 기분이나 잠도 같이 달라졌어요?'],gout:['엄지발가락이 갑자기 빨갛게 붓고 아팠던 적 있으세요?'],thyroid:['요즘 쉽게 붓거나 추위를 많이 타세요? 갑상선 검사 받아 보셨어요?'],dm:['혈당 약을 드시거나 운동 중에 손이 떨리고 식은땀 난 적 있어요?'],osteo:['골밀도 검사 받아 보셨어요? 가볍게 넘어져서 뼈가 다친 적 있어요?'],htn:['혈압약 드세요? 운동할 때 얼굴이 많이 달아오르거나 머리가 아프세요?'],vein:['저녁이 되면 다리가 붓거나 무거워요? 혈관이 튀어나온 곳이 있어요?'],resp:['계단 한 층 오르면 숨이 많이 차세요? 기침이 오래 가나요?'],gi:['식사 뒤에 속이 쓰리거나 배에 힘줄 때 불편하세요?'],pelvic:['출산은 언제 하셨어요? 기침하거나 뛸 때 소변이 새는 느낌 있어요?'],meno:['생리 주기나 갱년기 변화가 있으세요? 그 뒤로 몸이 달라진 게 있어요?'],prost:['밤에 소변 때문에 몇 번 깨세요?'],mood:['요즘 기분이나 스트레스는 10점 중 몇 점이에요? 의욕이 떨어졌어요?'],fear:['어떤 동작이 제일 무서우세요? 그걸 하면 어떻게 될 것 같아요?'],sleep:['잠들기 어려우세요, 자다가 깨세요? 아파서 깨는 건가요?'],osa:['코를 골거나 자다가 숨이 멈춘다는 말 들어 보셨어요? 낮에 졸리세요?'],sarco:['최근 1년 안에 넘어진 적 있으세요? 의자에서 손 안 짚고 일어나실 수 있어요?'],nutri:['하루 끼니는 몇 번 드세요? 요즘 입맛이나 체중이 변했어요?']};
+/* 고객 유형 */
+const CG_TY=[['pain','통증 회복형',CG_PAIN,'통증 점수와 못 하게 된 일을 숫자로 잡고, 첫 4주 안에 "덜 아픈 경험"을 주는 게 재등록 핵심이에요.'],
+ ['posture','자세·체형 교정형',/(거북목|일자목|라운드|굽은|체형|자세|휘었|틀어|짝다리|척추측만|골반)/,'사진 비교(전·후)와 거울 피드백이 효과를 가장 잘 보여 줘요.'],
+ ['weight','체중·몸매형',/(다이어트|살|체중|뱃살|몸매|바디프로필|킬로|붓기|군살)/,'체중·둘레를 숫자로 재고 식단 습관 질문을 같이 해야 결과가 나와요.'],
+ ['sport','운동 수행형',/(골프|러닝|마라톤|테니스|등산|축구|비거리|기록|대회|배드민턴|스키|수영)/,'종목에서 아쉬운 동작 하나를 목표로 잡으면 동기가 오래가요.'],
+ ['senior','시니어 건강형',/(낙상|넘어|나이|어르신|연세|노인|골다공|퇴행성|손주)/,'넘어짐 예방·일어서기 같은 일상 기능을 목표로 잡아요.'],
+ ['women','산후·여성 건강형',/(출산|산후|임신|요실금|갱년기|폐경|생리|제왕)/,'골반저·복부 회복 순서를 설명하면 신뢰가 커져요.'],
+ ['rehab','수술 후 재활형',/(수술|재활|인대|파열|골절|깁스|핀|연골 ?수술)/,'수술 날짜·병원 지시(제한 각도·무게)를 먼저 확인해요.'],
+ ['stress','스트레스·컨디션형',/(스트레스|피곤|무기력|우울|잠|번아웃|컨디션|활력)/,'호흡·수면·기분 점수를 같이 기록하면 변화가 보여요.']];
+const CG_TYQ={weight:['지금 체중과 원하는 체중, 언제까지 바라세요? 하루 식사는 어떻게 드세요?'],sport:['그 운동에서 가장 아쉬운 동작이나 기록이 뭐예요?'],senior:['최근 1년 안에 넘어진 적 있으세요? 의자에서 손 안 짚고 일어나실 수 있어요?'],women:['출산은 언제 하셨고, 기침할 때 소변이 새거나 배가 벌어진 느낌 있으세요?'],rehab:['수술은 언제, 어느 병원에서 하셨어요? 의사 선생님이 하지 말라고 한 동작이 있어요?'],posture:['사진 찍으면 어느 쪽 어깨나 골반이 더 높아 보여요? 주변에서 자세 지적을 받으세요?'],stress:['요즘 스트레스는 10점 중 몇 점이에요? 운동으로 바라는 게 기분 전환이에요, 체력이에요?']};
+let CG=null;
+const cgNew=()=>({chat:[],live:'',on:false,rec:null,t0:0,sec:0,info:{},asked:{},skip:{},pend:null,mx:{},rep:null,vw:(localStorage.getItem('bm-cg-vw')||'ph')});
+function cgBig(s){const g=new Set();s=String(s).replace(/\s+/g,'');for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g}
+function cgSim(a,b){const A=cgBig(a),B=cgBig(b);if(!B.size)return 0;let n=0;B.forEach(x=>A.has(x)&&n++);return n/B.size}
+const CG_TQ=/(세요|셨어요|셨나요|으셨|나요|까요|니까|시나요|하셨|드릴게요|볼게요|보실래요|볼까요|주세요|드려요|주실래요|있으세요|어떠세요|맞으세요|계세요)[.?!\s]*$/;
+function cgWho(t){if(/(고객님|회원님|선생님이 ?보기에|제가 ?(볼게|봐 ?드릴|확인해 ?드릴))/.test(t))return 't';if(CG_TQ.test(t))return 't';
+  if(CG){const q=cgSug().map(x=>x.q);if(q.some(x=>cgSim(t,x)>=.45))return 't'}return 'c'}
+const cgW=()=>{const v=CG&&CG.info.where;return v?v.v.split(',')[0]+'가':'그쪽이'};
+const cgCust=()=>CG.chat.filter(x=>x.s==='c');
+function cgIsPain(){return !!(CG.info.where||cgCust().some(x=>CG_PAIN.test(x.t)))}
+/* 한 마디가 들어오면: 질문인지 보고(어떤 칸을 물었는지), 고객 말이면 칸 채우기 */
+function cgFeed(m){if(m.s==='t'){let best=null,bs=0;cgAll().forEach(x=>{const s=Math.max(...x.qs.map(q=>cgSim(m.t,q)));if(s>bs){bs=s;best=x}});
+    if(best&&bs>=.3){CG.asked[best.id]=1;CG.pend=best.id;m.k=best.id}else CG.pend=null;return}
+  CG_SL.forEach(([id,lab,,re])=>{if(['rom','mmt','rpe'].includes(id)||(CG.pend&&id==='vas'&&CG.pend!=='vas'))return;const mm=m.t.match(re);if(mm&&!CG.info[id])CG.info[id]={v:id==='where'?[...new Set(m.t.match(new RegExp(re.source,'g')))].join(', '):id==='vas'?mm[0]:cgCut(m.t),t:m.t,at:m.at}});
+  if(CG.pend&&!CG.info[CG.pend]){CG.info[CG.pend]={v:cgCut(m.t),t:m.t,at:m.at,ans:1}}
+  if(CG.pend&&CG.pend.startsWith('mx_')){const id=CG.pend.slice(3);CG.mx[id]=CG.mx[id]||{h:[]};if(/^(아니|없|안 ?그|그런 ?건 ?없|전혀)/.test(m.t.trim()))CG.mx[id].no=1;else CG.mx[id].h.push({t:m.t,m:'질문에 대한 답'})}
+  CG.pend=null;
+  MX2.forEach(([id,,,,res])=>{for(const re of res){const mm=m.t.match(re);if(mm){const neg=MX2_NEG.test(m.t.slice(mm.index+mm[0].length,mm.index+mm[0].length+10));const o=CG.mx[id]=CG.mx[id]||{h:[]};if(!o.h.some(h=>h.t===m.t))o.h.push({t:m.t,m:mm[0],neg});break}}})}
+const cgCut=t=>{t=String(t).trim();return t.length>46?t.slice(0,44)+'…':t};
+/* 가설 점수: 대화에서 걸린 문장 수로 0~90%, 범위 표시(근거가 적을수록 넓게) */
+function cgHyp(){const out=[];MX2.forEach(([id,dept,dept2,name,,ex,refs,,,red,why])=>{const o=CG.mx[id];if(!o||!o.h.length)return;const H=o.h.reduce((s,h)=>s+(h.neg?.3:1),0)*(o.no?.4:1);
+  const sc=Math.min(90,Math.max(5,Math.round(90*(1-Math.exp(-.45*H))))),hw=Math.round(28/Math.sqrt(1+o.h.length)+4);out.push({id,dept:dept+(dept2?' · '+dept2:''),name,ex,refs,red,why,h:o.h,sc,lo:Math.max(1,sc-hw),hi:Math.min(95,sc+hw),no:o.no})});
+  return out.sort((a,b)=>(b.red&&b.sc>=30)-(a.red&&a.sc>=30)||b.sc-a.sc)}
+function cgType(){const txt=cgCust().map(x=>x.t).join(' ');const sc=CG_TY.map(([id,n,re,tip])=>{const m=txt.match(new RegExp(re.source,'g'));return{id,n,tip,c:m?m.length:0}}).filter(x=>x.c);const tot=sc.reduce((s,x)=>s+x.c,0);return sc.map(x=>({...x,p:Math.round(100*x.c/tot)})).sort((a,b)=>b.c-a.c)}
+/* 지금 물어볼 수 있는 질문 전부 (우선순위 순) */
+function cgAll(){if(!CG)return[];const pain=cgIsPain(),H=cgHyp(),T=cgType(),L=[];const add=(id,lab,qs,why,pr,tag)=>L.push({id,lab,qs:qs.map(q=>(typeof q==='function'?q():q).replace('{w}',cgW())),why,pr,tag});
+  H.filter(h=>h.red&&!h.no).forEach(h=>add('mx_'+h.id,h.name,CG_MXQ[h.id]||[],'⚠ '+h.why,100,'안전 먼저'));
+  CG_SL.forEach(([id,lab,g,,qs,why],i)=>{if(!cgGate(g))return;if(id==='where'&&!pain){add(id,'다친 곳',['혹시 몸에 아프거나 운동할 때 조심해야 할 곳은 없으세요? 다친 적 있는 곳도요.'],'통증이 없는 고객이라 통증 점수는 묻지 않아요. 다친 적 있는 곳만 확인해 두면 강도를 안전하게 올릴 수 있어요.',40,'안전');return}if(id==='nerve'&&pain&&!/(허리|목|어깨|엉덩이|다리|팔|골반)/.test((CG.info.where||{}).v||''))return;add(id,lab,qs,why,60-i*2,'기본')});
+  H.filter(h=>!h.red&&!h.no).slice(0,3).forEach((h,k)=>add('mx_'+h.id,h.name,CG_MXQ[h.id]||[],`가설 "${h.name}" ${h.lo}~${h.hi}% 를 가르는 질문. ${h.why}`,(CG.info.where?55:30)-k*3+Math.round(h.sc/10),'다학제'));
+  if(T[0]&&CG_TYQ[T[0].id]&&!(T[0].id==='weight'&&cgCust().some(x=>/\d+ ?(킬로|키로|kg)/i.test(x.t))))add('ty_'+T[0].id,T[0].n,CG_TYQ[T[0].id],`${T[0].n} 고객으로 보여요(${T[0].p}%). ${T[0].tip}`,47,'유형');
+  return L.filter(x=>x.qs.length)}
+function cgSug(){if(!CG)return[];const L=cgAll().filter(x=>!CG.info[x.id]&&!CG.asked[x.id]&&!CG.skip[x.id]&&!(x.id.startsWith('mx_')&&CG.mx[x.id.slice(3)]&&CG.mx[x.id.slice(3)].asked));
+  const last=cgCust().slice(-1)[0],out=[];
+  if(last&&!last.fu){const t=last.t;if(/(좀|조금|약간|그냥|가끔|살짝|별로)/.test(t)&&CG_PAIN.test(t)&&!CG.info.vas)out.push({id:'vas',lab:'구체화',qs:[`"${(t.match(/(좀|조금|약간|그냥|가끔|살짝|별로)/)||[''])[0]}"라고 하셨는데, 0~10점으로 하면 몇 점쯤이에요?`],why:'막연한 말은 숫자로 바꿔야 기록·비교가 돼요.',pr:99,tag:'구체화'});
+    else if(/(못 ?하|포기|안 ?돼)/.test(t))out.push({id:'fu_dream',lab:'동기',qs:['그게 다시 되면 어떤 기분일 것 같으세요?'],why:'못 하게 된 일을 되찾는 그림을 말로 하게 하면 등록 동기가 커져요(동기 강화 상담).',pr:98,tag:'더 깊게'})}
+  return out.concat(L.sort((a,b)=>b.pr-a.pr)).slice(0,3).map(x=>({...x,q:x.qs[0]}))}
+function cgEmp(){const l=cgCust().slice(-1)[0];return l&&/(힘들|속상|스트레스|걱정|무서|우울|짜증|서러|눈물|지쳐)/.test(l.t)?'공감 먼저: "그동안 많이 힘드셨겠어요." 한마디 하고 질문해 주세요.':''}
+/* 우리 센터 비슷한 회원 (CRM 데이터, 처음 한 번 계산) */
+let CG_IDX=null,CG_IDXB=false;
+function cgIndex(){if(CG_IDX||CG_IDXB)return;CG_IDXB=true;const ids=Object.keys(S.members||{}),out={};let i=0;
+  const step=()=>{const end=Math.min(ids.length,i+30);for(;i<end;i++){const mid=ids[i];try{const T=mx2Texts(mid).map(x=>x.t).join(' \n ');if(!T)continue;const hs=MX2.filter(r=>r[4].some(re=>re.test(T))).map(r=>r[0]);const ty=CG_TY.filter(t=>t[2].test(T)).map(t=>t[0]);if(hs.length||ty.length)out[mid]={hs,ty}}catch(e){}}
+    if(i<ids.length)setTimeout(step,0);else{CG_IDX=out;CG_IDXB=false;cgDraw()}};step()}
+function cgSimilar(){if(!CG_IDX)return null;const H=cgHyp().filter(h=>!h.no),T=cgType();const key=H[0]?['h',H[0].id,H[0].name]:T[0]?['t',T[0].id,T[0].n]:null;if(!key)return null;
+  const L=Object.entries(CG_IDX).filter(([,o])=>key[0]==='h'?o.hs.includes(key[1]):o.ty.includes(key[1])).map(([m])=>m);if(!L.length)return{lab:key[2],n:0};
+  let liveN=0,re=0,ps=0;L.forEach(mid=>{const a=(D.byM||{})[mid]||[];ps+=a.length;if(a.length>=2)re++;const p=mstat(mid);if(p&&live(p.info.st))liveN++});
+  return{lab:key[2],n:L.length,live:Math.round(100*liveN/L.length),re:Math.round(100*re/L.length),avg:(ps/L.length).toFixed(1)}}
+/* ---------- 화면 ---------- */
+const CG_CSS=`#cg button{min-height:0;white-space:normal}#cg .cgtop button{white-space:nowrap;flex-shrink:0}#cg{position:fixed;inset:0;z-index:10030;background:#eef2f8;display:flex;justify-content:center;font-size:15px}html.vwon #cg{top:32px}
+#cg .cgw{width:100%;max-width:1100px;height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 0 1px #dde3ee}#cg.ph .cgw{max-width:440px}
+.cgtop{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #e3e8f2;background:#fff}.cgtop b{font-size:15px;color:#1b2a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.cgtop .cgclk{font-variant-numeric:tabular-nums;color:#e0245e;font-weight:800;font-size:13px}.cgtop .sp{flex:1}
+.cgtop button{font:inherit;font-size:13px;min-height:0;height:auto;line-height:1.3;border:1px solid #d5ddeb;background:#fff;border-radius:16px;padding:4px 10px;cursor:pointer;color:#334}.cgtop button[aria-pressed=true]{background:#0a4dff;color:#fff;border-color:#0a4dff}
+.cgidle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;color:#556}
+.cgplay{width:132px;height:132px;border-radius:50%;border:0;background:#0a4dff;color:#fff;font-size:54px;cursor:pointer;box-shadow:0 10px 30px rgb(10 77 255/.35);display:flex;align-items:center;justify-content:center;padding-left:10px}.cgplay:active{transform:scale(.96)}
+.cgidle small{font-size:12.5px;color:#889}.cgidle .cghl{font:inherit;font-size:13px;border:0;background:none;color:#0a4dff;text-decoration:underline;cursor:pointer}
+.cgchat{flex:1 1 50%;overflow-y:auto;padding:12px 10px 6px;background:#b9cfe6;display:flex;flex-direction:column;gap:6px;min-height:0}
+.cgb{max-width:80%;padding:8px 11px;border-radius:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;position:relative;font-size:15px}
+.cgb.sC{align-self:flex-start;background:#fff;border-top-left-radius:4px}.cgb.sT{align-self:flex-end;background:#fee500;border-top-right-radius:4px}.cgb.lv{align-self:center;background:rgb(255 255 255/.55);color:#556;font-style:italic}
+.cgb>i.cgl{display:block!important;font-style:normal;font-size:11px;color:#667;margin-bottom:2px}.cgb.sT>i.cgl{text-align:right}.cgb em{font-style:normal;font-size:10.5px;background:#0a4dff;color:#fff;border-radius:8px;padding:0 5px;margin-left:4px}
+.cgmid{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f6f8fc;border-top:1px solid #dde3ee;border-bottom:1px solid #dde3ee}.cgmid small{color:#778;font-size:11.5px;flex:1}
+.cgstop{font:inherit;font-weight:800;font-size:14px;border:0;background:#e0245e;color:#fff;border-radius:20px;padding:7px 14px;cursor:pointer;display:flex;align-items:center;gap:6px}.cgstop:before{content:'';width:10px;height:10px;background:#fff;border-radius:2px}
+.cgdot{width:9px;height:9px;border-radius:50%;background:#e0245e;animation:cgp 1s infinite}@keyframes cgp{50%{opacity:.25}}
+.cgsol{flex:1 1 50%;overflow-y:auto;padding:10px;min-height:0;display:grid;gap:10px;align-content:start}#cg.lt .cgsol{grid-template-columns:1.2fr 1fr}#cg.lt .cgsol>.full{grid-column:1/-1}
+.cgq{border:2px solid #0a4dff;border-radius:14px;padding:11px 12px;background:#f3f7ff}.cgq h4{margin:0 0 4px;font-size:12.5px;color:#0a4dff;display:flex;gap:6px;align-items:center}.cgq h4 span{background:#0a4dff;color:#fff;border-radius:8px;padding:0 6px;font-size:11px}
+.cgq p{margin:0;font-size:18px;font-weight:800;color:#13213f;line-height:1.4;word-break:keep-all}.cgq .why{font-size:12.5px;color:#556;margin-top:6px;font-weight:400}.cgq .row2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cgq button,.cgcard button{font:inherit;font-size:12.5px;border:1px solid #c9d3e6;background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
+.cgalt{display:flex;flex-direction:column;gap:5px}.cgalt button{font:inherit;text-align:left;border:1px solid #dde3ee;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px;color:#223}.cgalt button span{font-size:11px;color:#0a4dff;font-weight:700;margin-right:5px}
+.cgemp{background:#fff6e0;border:1px solid #f2d58a;border-radius:10px;padding:7px 10px;font-size:13px}
+.cgcard{border:1px solid #e1e6f0;border-radius:12px;padding:9px 11px;background:#fff}.cgcard h5{margin:0 0 6px;font-size:13px;color:#1b2a4a;display:flex;justify-content:space-between;gap:6px}.cgcard h5 small{color:#0a4dff;font-weight:800}
+.cgbar{height:6px;background:#e8edf6;border-radius:4px;overflow:hidden;margin-bottom:7px}.cgbar i{display:block;height:100%;background:#12924f}
+.cginfo{display:flex;flex-wrap:wrap;gap:5px}.cginfo span{font-size:12.5px;border-radius:9px;padding:3px 8px;background:#e9f7ef;color:#174d2f;border:1px solid #c5e8d3}.cginfo span.no{background:#f4f5f8;color:#99a;border-color:#e6e8ee}.cginfo b{font-weight:800;margin-right:3px}
+.cghy{display:flex;flex-direction:column;gap:5px}.cghy details{border:1px solid #e6eaf2;border-radius:9px;padding:6px 8px}.cghy summary{cursor:pointer;font-size:13.5px;list-style:none}.cghy summary::-webkit-details-marker{display:none}.cghy summary b{color:#0a4dff}.cghy .red summary{color:#c0143c}
+.cghy .d{font-size:12.5px;color:#445;margin-top:5px;line-height:1.5}.cgsm{font-size:13px;color:#334;line-height:1.55}.cgsm b{color:#0a4dff}.cgnote{font-size:11.5px;color:#889}
+.cgrep{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.cgrep h2{margin:0;font-size:19px}.cgrep h3{margin:0 0 6px;font-size:14.5px;color:#0a4dff}.cgrep .cgcard p{margin:3px 0;font-size:13.5px;line-height:1.55}
+.cgrep table{width:100%;border-collapse:collapse;font-size:13px}.cgrep td,.cgrep th{border-bottom:1px solid #edf0f5;padding:5px 4px;text-align:left;vertical-align:top}.cgrep th{width:34%;color:#556;font-weight:700}
+.cgkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cgkpi div{background:#f3f7ff;border-radius:10px;padding:8px;text-align:center}.cgkpi b{display:block;font-size:20px;color:#0a4dff}.cgkpi span{font-size:11.5px;color:#556}
+.cgact{display:flex;gap:6px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;padding:8px 0}.cgact button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid #c9d3e6;background:#fff;border-radius:18px;padding:7px 13px;cursor:pointer}.cgact .pri{background:#0a4dff;color:#fff;border-color:#0a4dff}
+.cgpick input{font:inherit;width:100%;padding:8px;border:1px solid #c9d3e6;border-radius:8px}.cgpick button{display:block;width:100%;text-align:left;font:inherit;border:0;border-bottom:1px solid #eef;background:#fff;padding:8px;cursor:pointer}
+@media print{body>*:not(#cg){display:none!important}#cg{position:static}#cg .cgtop,#cg .cgact{display:none}.cgrep{overflow:visible}}`;
+function cgOpen(){if(!document.getElementById('cg-css')){const s=document.createElement('style');s.id='cg-css';s.textContent=CG_CSS;document.head.append(s)}
+  if(!CG)CG=cgNew();let el=document.getElementById('cg');if(!el){el=document.createElement('div');el.id='cg';document.body.append(el);
+    el.addEventListener('click',cgClick)}cgIndex();cgDraw()}
+function cgClose(){cgStop(true);const el=document.getElementById('cg');if(el)el.remove();CG=null}
+const cgFmt=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60));
+function cgTop(){const v=CG.vw;return `<div class="cgtop"><button type="button" data-cg="x" aria-label="닫기">✕</button><b>상담 질문 가이드</b>${CG.on?'<span class="cgdot"></span><span class="cgclk" id="cg-clk">'+cgFmt(CG.sec)+'</span>':''}<span class="sp"></span><button type="button" data-cgv="ph" aria-pressed="${v==='ph'}">📱 휴대폰</button><button type="button" data-cgv="lt" aria-pressed="${v==='lt'}">💻 노트북</button></div>`}
+function cgDraw(){const el=document.getElementById('cg');if(!el||!CG)return;el.className=CG.vw;
+  if(!IS_OWN()){el.innerHTML=`<div class="cgw">${cgTop()}<div class="cgidle">${ownOnly()}</div></div>`;return}
+  if(CG.rep){el.innerHTML=`<div class="cgw">${cgTop()}${cgRepHtml()}</div>`;return}
+  if(!CG.on&&!CG.chat.length){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const h=cgHist();
+    el.innerHTML=`<div class="cgw">${cgTop()}<div class="cgidle"><button type="button" class="cgplay" data-cg="go" aria-label="상담 시작" ${SR?'':'disabled'}>▶</button><div>누르면 대화를 받아 적고<br>다음에 할 질문을 알려 드려요</div>${SR?'':'<div class="cgemp">이 브라우저는 음성 인식이 안 돼요. 크롬(안드로이드·PC)이나 아이폰 사파리에서 열어 주세요.</div>'}<small>녹음 파일은 저장하지 않아요. 글자만 이 기기에 남아요.</small>${h.length?`<button type="button" class="cghl" data-cg="hist">지난 상담 리포트 ${h.length}건</button>`:''}</div></div>`;return}
+  const chat=document.getElementById('cg-chat');const keep=chat&&chat.scrollHeight-chat.scrollTop-chat.clientHeight<40;
+  if(!chat||!document.getElementById('cg-sol')){el.innerHTML=`<div class="cgw">${cgTop()}<div class="cgchat" id="cg-chat"></div><div class="cgmid">${CG.on?'<button type="button" class="cgstop" data-cg="stop">중지하고 리포트</button>':'<button type="button" class="cgstop" data-cg="go" style="background:#0a4dff">▶ 이어서</button><button type="button" class="cgstop" data-cg="rep" style="background:#12924f">리포트</button>'}<small>말풍선을 누르면 고객 ↔ 선생님이 바뀌어요</small></div><div class="cgsol" id="cg-sol"></div></div>`}
+  cgChat(keep!==false);cgSol()}
+function cgChat(scroll){const c=document.getElementById('cg-chat');if(!c)return;
+  c.innerHTML=CG.chat.map((m,i)=>`<div class="cgb s${m.s.toUpperCase()}" data-cgi="${i}"><i class="cgl">${m.s==='t'?'선생님':'고객'} · ${cgFmt(m.sec||0)}${m.k?'<em>가이드 질문</em>':''}</i>${esc(m.t)}</div>`).join('')+(CG.live?`<div class="cgb lv">${esc(CG.live)}…</div>`:'')+(!CG.chat.length&&!CG.live?'<div class="cgb lv">듣고 있어요. 편하게 대화를 시작하세요.</div>':'');
+  if(scroll)c.scrollTop=c.scrollHeight}
+function cgSol(){const b=document.getElementById('cg-sol');if(!b)return;const S2=cgSug(),H=cgHyp(),T=cgType(),emp=cgEmp(),sim=cgSimilar();
+  const slots=CG_SL.filter(([,,g])=>cgGate(g)),got=slots.filter(([id])=>CG.info[id]).length,pc=Math.round(100*got/slots.length);const q=S2[0];
+  const red=H.filter(h=>h.red&&h.sc>=30&&!h.no);
+  b.innerHTML=`${red.length?`<div class="cgemp full" style="background:#ffe9ee;border-color:#f3a9b9;color:#8a0f2c"><b>⚠ 먼저 병원 확인 권유</b> ${red.map(h=>esc(h.name)+' → '+esc(h.dept)).join(' / ')}. 운동 판단 전에 진료를 권해 주세요.</div>`:''}
+  ${emp?`<div class="cgemp full">${esc(emp)}</div>`:''}
+  <div class="cgq">${q?`<h4>💬 이렇게 질문하세요 <span>${esc(q.tag)}</span></h4><p>"${esc(q.q)}"</p><div class="why">왜: ${esc(q.why)}</div><div class="row2"><button type="button" data-cgs="${esc(q.id)}">이건 건너뛰기</button>${q.qs.length>1?`<button type="button" data-cgn="${esc(q.id)}">다르게 묻기</button>`:''}</div>`:`<h4>💬 이렇게 질문하세요</h4><p>필요한 질문을 거의 다 했어요. 오늘 들은 걸 정리해서 말씀드리고 첫 레슨 날짜를 잡아 보세요.</p>`}
+   ${S2.length>1?`<div class="cgalt" style="margin-top:8px">${S2.slice(1).map(x=>`<button type="button" data-cgp="${esc(x.id)}"><span>${esc(x.tag)}</span>${esc(x.q)}</button>`).join('')}</div>`:''}</div>
+  <div class="cgcard"><h5>알아낸 것 <small>${got}/${slots.length} · ${pc}%</small></h5><div class="cgbar"><i style="width:${pc}%"></i></div><div class="cginfo">${slots.map(([id,lab])=>CG.info[id]?`<span title="${esc(CG.info[id].t)}"><b>${esc(lab)}</b>${esc(CG.info[id].v)}</span>`:`<span class="no">${esc(lab)}</span>`).join('')}</div></div>
+  <div class="cgcard"><h5>고객 유형 · 예상 <small>${T[0]?esc(T[0].n)+' '+T[0].p+'%':'듣는 중'}</small></h5>
+   ${T.length?`<div class="cgsm">${T.slice(0,3).map(t=>`${esc(t.n)} <b>${t.p}%</b>`).join(' · ')}<br>${esc(T[0].tip)}</div>`:'<div class="cgnote">고객이 말을 더 하면 유형을 추정해요.</div>'}
+   ${H.length?`<div class="cghy" style="margin-top:7px">${H.slice(0,4).map(h=>`<details class="${h.red?'red':''}"><summary>${h.red?'⚠ ':''}${esc(h.name)} <b>${h.lo}~${h.hi}%</b> · ${esc(h.dept.split(' · ')[0])}${h.no?' (아니라고 답함)':''}</summary><div class="d">${esc(h.why)}<br>대화 근거: ${h.h.slice(0,3).map(x=>'"'+esc(cgCut(x.t))+'"').join(', ')}${h.ex.length?'<br>이렇게 하면: '+esc(h.ex.join(', '))+' 위주 운동으로 시작':''}<br>먼저 볼 진료과: ${esc(h.dept)}</div></details>`).join('')}</div>`:''}
+   ${sim?`<div class="cgsm" style="margin-top:7px">우리 센터 비슷한 회원(${esc(sim.lab)}) <b>${sim.n}명</b>${sim.n?` · 지금 이용 중 <b>${sim.live}%</b> · 재등록 <b>${sim.re}%</b> · 평균 이용권 <b>${sim.avg}개</b>`:''}</div>`:CG_IDXB?'<div class="cgnote">우리 센터 회원 기록과 비교하는 중…</div>':''}
+   <div class="cgnote" style="margin-top:6px">가설은 대화 속 단어로 만든 참고용이에요. 의료 진단이 아니에요.</div></div>`}
+function cgClick(e){const t=e.target.closest('[data-cg],[data-cgv],[data-cgi],[data-cgs],[data-cgn],[data-cgp],[data-cgm],[data-cgh]');if(!t)return;
+  if(t.dataset.cgv){CG.vw=t.dataset.cgv;try{localStorage.setItem('bm-cg-vw',CG.vw)}catch(x){}const c=document.getElementById('cg-chat');document.getElementById('cg').innerHTML='';cgDraw();return}
+  if(t.dataset.cgi!=null){const m=CG.chat[+t.dataset.cgi];if(!m)return;m.s=m.s==='t'?'c':'t';cgRefeed();cgChat(false);cgSol();return}
+  if(t.dataset.cgs){CG.skip[t.dataset.cgs]=1;cgSol();return}
+  if(t.dataset.cgn){const x=cgAll().find(y=>y.id===t.dataset.cgn);if(x){const i=CG_SL.findIndex(s=>s[0]===x.id);if(i>=0){const s=CG_SL[i];s[4].push(s[4].shift())}else if(CG_MXQ[x.id.slice(3)])CG_MXQ[x.id.slice(3)].push(CG_MXQ[x.id.slice(3)].shift())}cgSol();return}
+  if(t.dataset.cgp){/* 다른 질문을 맨 위로: 나머지를 잠깐 뒤로 */const id=t.dataset.cgp;cgSug().forEach(x=>{if(x.id!==id)CG.skip[x.id]=2});cgSol();setTimeout(()=>{if(!CG)return;Object.keys(CG.skip).forEach(k=>CG.skip[k]===2&&delete CG.skip[k])},20000);return}
+  if(t.dataset.cgm){cgSaveMember(t.dataset.cgm);return}
+  if(t.dataset.cgh){const h=cgHist()[+t.dataset.cgh];if(h){CG=Object.assign(cgNew(),h.st||{},{rep:h.rep,on:false});cgDraw()}return}
+  const a=t.dataset.cg;
+  if(a==='x'){if(CG.on&&!confirm('상담 받아쓰기를 멈추고 나갈까요?'))return;cgClose();if(location.hash==='#coach')history.length>1?history.back():(location.hash='home');return}
+  if(a==='go')return cgStart();if(a==='stop'){cgStop();cgReport();return}if(a==='rep'){cgReport();return}
+  if(a==='new'){CG=cgNew();cgDraw();return}if(a==='back'){CG.rep=null;document.getElementById('cg').innerHTML='';cgDraw();return}
+  if(a==='copy'){const tx=cgRepText();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('리포트를 복사했어요.')).catch(()=>{prompt('복사해 주세요',tx)});return}
+  if(a==='print'){window.print();return}
+  if(a==='mem'){const p=document.getElementById('cg-pick');if(p){p.hidden=!p.hidden;const i=p.querySelector('input');if(i)i.focus()}return}
+  if(a==='hist'){const h=cgHist();const el=document.getElementById('cg');el.innerHTML=`<div class="cgw">${cgTop()}<div class="cgrep"><h2>지난 상담 리포트</h2>${h.map((x,i)=>`<button type="button" class="cgcard" style="text-align:left;font:inherit;cursor:pointer" data-cgh="${i}"><b>${esc(x.at)}</b> · ${esc(x.one||'')}</button>`).join('')}<div class="cgact"><button type="button" data-cg="new">← 처음으로</button></div></div></div>`;return}}
+function cgRefeed(){const ch=CG.chat;Object.assign(CG,{info:{},asked:{},pend:null,mx:{}});ch.forEach(m=>{delete m.k;cgFeed(m)})}
+/* ---------- 받아쓰기 ---------- */
+function cgStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
+  const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;CG.rec=r;CG.on=true;CG.t0=Date.now()-CG.sec*1000;
+  r.onresult=e=>{let itm='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;if(e.results[i].isFinal){if(s.trim())cgAdd(s.trim())}else itm+=s}CG.live=itm.trim();cgChat(true)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('마이크 사용을 허용해 주세요.');cgStop()}};
+  r.onend=()=>{if(CG&&CG.on&&CG.rec===r){try{r.start()}catch(x){setTimeout(()=>{try{CG&&CG.on&&CG.rec===r&&r.start()}catch(y){}},400)}}};
+  try{r.start()}catch(x){toast('녹음을 시작하지 못했어요.');CG.on=false;return}
+  CG.tm=setInterval(()=>{if(!CG)return;CG.sec=(Date.now()-CG.t0)/1000;const c=document.getElementById('cg-clk');if(c)c.textContent=cgFmt(CG.sec)},500);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(CG)CG.wl=w}).catch(()=>{})}catch(x){}
+  document.getElementById('cg').innerHTML='';cgDraw()}
+function cgAdd(t){const now=Date.now(),sec=(now-CG.t0)/1000,s=cgWho(t),last=CG.chat[CG.chat.length-1];
+  if(last&&last.s===s&&now-last.at<2500&&last.t.length<160&&!last.k){last.t+=' '+t;last.at=now;cgRefeed()}else{const m={s,t,at:now,sec};CG.chat.push(m);cgFeed(m)}
+  cgSol();try{localStorage.setItem('bm-cg-draft',JSON.stringify({chat:CG.chat,at:now}))}catch(x){}}
+function cgStop(quiet){if(!CG||!CG.on)return;CG.on=false;clearInterval(CG.tm);try{CG.rec&&CG.rec.stop()}catch(x){}if(CG.live){cgAdd(CG.live);CG.live=''}try{CG.wl&&CG.wl.release()}catch(x){}CG.wl=null;
+  if(!quiet){document.getElementById('cg').innerHTML='';cgDraw()}}
+/* ---------- 분석 리포트 ---------- */
+function cgReport(){if(!CG.chat.length){toast('받아 적은 대화가 없어요.');CG=cgNew();cgDraw();return}
+  const C=CG.chat,ct=C.filter(m=>m.s==='c'),tt=C.filter(m=>m.s==='t'),len=a=>a.reduce((s,m)=>s+m.t.replace(/\s/g,'').length,0);
+  const H=cgHyp(),T=cgType(),sim=cgSimilar();const slots=CG_SL.filter(([,,g])=>cgGate(g));const got=slots.filter(([id])=>CG.info[id]);
+  const open=tt.filter(m=>/(어떻|어떤|무엇|뭐|왜|언제|어디|얼마나|어느|몇)/.test(m.t)).length;
+  const cRatio=Math.round(100*len(ct)/Math.max(1,len(C)));const guided=tt.filter(m=>m.k).length;
+  const miss=cgAll().filter(x=>!CG.info[x.id]&&!x.id.startsWith('ty_')).slice(0,5);
+  const one=`${T[0]?T[0].n:'유형 미정'} · ${H[0]?H[0].name+' '+H[0].lo+'~'+H[0].hi+'%':'가설 없음'} · 정보 ${Math.round(100*got.length/slots.length)}%`;
+  CG.rep={at:today()+' '+new Date().toTimeString().slice(0,5),sec:Math.round(CG.sec),one,kpi:{info:Math.round(100*got.length/slots.length),cRatio,open:tt.length?Math.round(100*open/tt.length):0,guided:tt.length?Math.round(100*guided/tt.length):0,nt:tt.length,nc:ct.length},
+    info:got.map(([id,lab])=>[lab,CG.info[id].v]),miss:miss.map(x=>[x.lab,x.qs[0]]),T:T.slice(0,3).map(t=>[t.n,t.p,t.tip]),H:H.slice(0,5).map(h=>({n:h.name,lo:h.lo,hi:h.hi,dept:h.dept,red:h.red,why:h.why,ex:h.ex,ev:h.h.slice(0,3).map(x=>x.t),no:h.no})),sim,
+    chat:C.map(m=>({s:m.s,t:m.t,sec:m.sec||0}))};
+  CG.rep.tips=cgTips(CG.rep.kpi,got.length,slots.length);
+  try{const L=cgHist();L.unshift({at:CG.rep.at,one,rep:CG.rep});localStorage.setItem('bm-cg-hist',JSON.stringify(L.slice(0,30)));localStorage.removeItem('bm-cg-draft')}catch(x){}
+  document.getElementById('cg').innerHTML='';cgDraw()}
+function cgTips(k){const o=[];if(k.cRatio<60)o.push(`고객 말 비율이 ${k.cRatio}%예요. 상담은 고객이 60~70% 말할 때 정보가 가장 많이 나와요. 질문 뒤 3초 기다려 주세요.`);else o.push(`고객 말 비율 ${k.cRatio}%로 잘 들었어요.`);
+  if(k.open<50&&k.nt)o.push(`열린 질문(어떻게·언제·어디 등)이 ${k.open}%예요. "네/아니요"로 끝나는 질문보다 열린 질문을 늘려 보세요.`);
+  if(k.info<70)o.push(`필요한 정보의 ${k.info}%만 모았어요. 아래 "다음에 꼭 물어볼 것"을 첫 레슨 시작 때 물어보세요.`);else o.push(`필요한 정보의 ${k.info}%를 모았어요. 첫 레슨 계획을 세우기에 충분해요.`);return o}
+const cgHist=()=>{try{return JSON.parse(localStorage.getItem('bm-cg-hist')||'[]')}catch(x){return[]}};
+function cgRepHtml(){const r=CG.rep,k=r.kpi;return `<div class="cgrep"><div><h2>상담 분석 리포트</h2><div class="cgnote">${esc(r.at)} · ${cgFmt(r.sec)} · 고객 ${k.nc}마디 · 선생님 ${k.nt}마디</div></div>
+  <div class="cgcard"><h3>한 줄 결론</h3><p><b>${esc(r.one)}</b></p></div>
+  <div class="cgkpi"><div><b>${k.info}%</b><span>알아낸 정보</span></div><div><b>${k.cRatio}%</b><span>고객 말 비율</span></div><div><b>${k.open}%</b><span>열린 질문</span></div><div><b>${k.guided}%</b><span>가이드 질문 사용</span></div></div>
+  <div class="cgcard"><h3>상담 코칭</h3>${r.tips.map(x=>`<p>• ${esc(x)}</p>`).join('')}</div>
+  <div class="cgcard"><h3>고객 유형</h3>${r.T.length?r.T.map(([n,p,tip],i)=>`<p><b>${esc(n)} ${p}%</b>${i?'':' — '+esc(tip)}</p>`).join(''):'<p>대화가 짧아 유형을 정하지 못했어요.</p>'}</div>
+  <div class="cgcard"><h3>다학제 가설 · 예상</h3>${r.H.length?r.H.map(h=>`<p>${h.red?'⚠ ':''}<b>${esc(h.n)} ${h.lo}~${h.hi}%</b> → ${esc(h.dept)}${h.no?' (고객이 아니라고 답함)':''}<br><span class="cgnote">${esc(h.why)} 근거: ${h.ev.map(x=>'"'+esc(cgCut(x))+'"').join(', ')}${h.ex.length?' · 시작 운동: '+esc(h.ex.join(', ')):''}</span></p>`).join(''):'<p>대화에서 걸린 가설이 없어요.</p>'}<p class="cgnote">대화 속 단어로 만든 참고용 가설이에요. 의료 진단이 아니에요.</p></div>
+  ${r.sim&&r.sim.n?`<div class="cgcard"><h3>우리 센터 비슷한 회원</h3><p>${esc(r.sim.lab)} 기록이 있는 회원 <b>${r.sim.n}명</b> · 지금 이용 중 <b>${r.sim.live}%</b> · 재등록 <b>${r.sim.re}%</b> · 평균 이용권 <b>${r.sim.avg}개</b></p></div>`:''}
+  <div class="cgcard"><h3>알아낸 것</h3><table>${r.info.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')||'<tr><td>없음</td></tr>'}</table></div>
+  ${r.miss.length?`<div class="cgcard"><h3>다음에 꼭 물어볼 것</h3>${r.miss.map(([a,b])=>`<p><b>${esc(a)}</b> — "${esc(b)}"</p>`).join('')}</div>`:''}
+  <details class="cgcard"><summary><b>대화 원문 (${r.chat.length}마디)</b></summary>${r.chat.map(m=>`<p><b>${m.s==='t'?'선생님':'고객'}</b> ${cgFmt(m.sec)} ${esc(m.t)}</p>`).join('')}</details>
+  <div class="cgpick cgcard" id="cg-pick" hidden><h3>어느 회원에 저장할까요?</h3><input id="cg-q" placeholder="이름이나 전화번호" autocomplete="off"><div id="cg-qr"></div></div>
+  <div class="cgact"><button type="button" class="pri" data-cg="mem">👤 회원에 저장</button><button type="button" data-cg="copy">📋 복사</button><button type="button" data-cg="print">🖨 인쇄·PDF</button>${CG.chat.length?'<button type="button" data-cg="back">← 대화로</button>':''}<button type="button" data-cg="new">▶ 새 상담</button></div></div>`}
+document.addEventListener('input',e=>{if(e.target.id!=='cg-q')return;const q=e.target.value.trim(),o=document.getElementById('cg-qr');if(!o)return;
+  o.innerHTML=q?(matches(q).slice(0,8).map(([id,m])=>`<button type="button" data-cgm="${esc(id)}"><b>${esc(m.name)}</b> <span class="cgnote">${esc(phone(m.phone))}</span></button>`).join('')||'<div class="cgnote">검색 결과가 없어요.</div>'):''});
+function cgRepText(){const r=CG.rep,k=r.kpi;return [`[상담 분석 리포트] ${r.at} (${cgFmt(r.sec)})`,'한 줄 결론: '+r.one,`알아낸 정보 ${k.info}% · 고객 말 비율 ${k.cRatio}% · 열린 질문 ${k.open}% · 가이드 질문 사용 ${k.guided}%`,
+  '■ 고객 유형\n'+(r.T.map(([n,p])=>`- ${n} ${p}%`).join('\n')||'- 미정'),'■ 다학제 가설(참고용, 진단 아님)\n'+(r.H.map(h=>`- ${h.n} ${h.lo}~${h.hi}% → ${h.dept}${h.no?' (아니라고 답함)':''}`).join('\n')||'- 없음'),
+  '■ 알아낸 것\n'+(r.info.map(([a,b])=>`- ${a}: ${b}`).join('\n')||'- 없음'),'■ 다음에 꼭 물어볼 것\n'+(r.miss.map(([a,b])=>`- ${a}: ${b}`).join('\n')||'- 없음'),'■ 상담 코칭\n'+r.tips.map(x=>'- '+x).join('\n'),
+  '— 대화 원문 —\n'+r.chat.map(m=>`${m.s==='t'?'선생님':'고객'} ${cgFmt(m.sec)} ${m.t}`).join('\n')].join('\n\n')}
+function cgSaveMember(mid){const m=S.members[mid];if(!m||!CG.rep)return;const r=CG.rep;
+  put('members',mid,{...m,consults:[...(m.consults||[]),{d:today(),k:'상담 질문 가이드 리포트',t:cgRepText(),by:sname(meId)||'',sum:Object.fromEntries(r.info)}]});
+  const p=document.getElementById('cg-pick');if(p)p.hidden=true;toast(`${m.name}님 상담 기록에 저장했어요.`)}
+/* ---------- 메뉴: 연구·현황 › 상담 질문 가이드 (대표만) ---------- */
+{const lab=MENU.find(x=>x[0]==='lab');if(lab&&!lab[2].some(x=>x[0]==='coach'))lab[2].unshift(['coach','상담 질문 가이드']);R2M.coach='lab';OWNER_ONLY.push('coach')}
+SHELL.coach=()=>`<div class="lrempty">상담 질문 가이드를 여는 중…</div>`;
+BIND.coach=()=>{};
+RENDER.coach=()=>{if(!document.getElementById('cg'))cgOpen();else if(CG&&!CG.on&&!CG.chat.length&&!CG.rep)cgDraw()};
+addEventListener('hashchange',()=>{if(location.hash!=='#coach'&&document.getElementById('cg'))cgClose()});
+GLA.push(['MX2','Multidisciplinary Hypothesis 2','다학제 가설 엔진','대화·기록 속 단어로 37개 질환 가설과 먼저 볼 진료과를 찾는 바른몸 CRM 안의 규칙 엔진이에요. 의료 진단이 아니에요.']);
 const okR=k=>k==='knowhow'?featOn('staff','kh'):(!IS_OWN()&&['staff','payroll','paysetting'].includes(k))?k!=='paysetting':!(OWNER_ONLY.includes(k)&&!BOSS())&&!(ROUTE_P[k]&&!hasP(ROUTE_P[k]));
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(cur==='sched')render()},60000);
 route();boot();

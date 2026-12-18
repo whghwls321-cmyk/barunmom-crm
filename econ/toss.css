@@ -406,3 +406,10 @@ body.vmob .rpk{grid-template-columns:1fr 1fr}@media(max-width:760px){.rpk{grid-t
 .scw2 .t2card{border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,27,55,.05)}
 .scch{padding-top:10px}
 body.vmob .fdl{grid-template-columns:1fr}@media(max-width:760px){.fdl{grid-template-columns:1fr}}
+.rpv{margin:10px 0;padding:12px 14px;border-radius:12px;background:#f1f3f5;font-size:14px;line-height:1.5}
+.rpv.win{background:#fff0f1;border:1px solid #ffc9ce}.rpv.lose{background:#eef5ff;border:1px solid #c5dcff}
+.rpv em{font-style:normal;font-weight:700}.rpv small{display:block;color:#6b7684;margin-top:4px}
+.sclive{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#12924f;font-weight:600;margin-left:8px}
+.sclive i{width:8px;height:8px;border-radius:50%;background:#12924f;animation:slv 1s infinite}
+.sclive.off{color:#e03131}.sclive.off i{background:#e03131;animation:none}
+@keyframes slv{50%{opacity:.25}}
