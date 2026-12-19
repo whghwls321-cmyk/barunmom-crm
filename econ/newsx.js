@@ -16,15 +16,16 @@ const KW=['금리','환율','달러','물가','관세','트럼프','연준','Fed
 const kwOf=t=>KW.filter(k=>String(t).toLowerCase().includes(k.toLowerCase()));
 
 /* ----- 점수: 놓친 것 10 ----- */
-function ytScore(v){const h=Math.max(1,H(v.d));const vel=v.views/h;return Math.min(40,Math.log10(1+vel)*12)+(h<24?12:h<72?5:0)+(v.k==='AI'?4:0)}
+let CHV={};function chMed(){CHV={};const g={};(F.yt||[]).forEach(v=>{(g[v.ch]=g[v.ch]||[]).push(v.views/Math.max(1,H(v.d)))});Object.entries(g).forEach(([k,a])=>{a.sort((x,y)=>x-y);CHV[k]=a[Math.floor(a.length/2)]||1})}
+function ytScore(v){const h=Math.max(1,H(v.d));const vel=v.views/h,rel=vel/(CHV[v.ch]||vel||1);return Math.min(18,Math.log10(1+vel)*4)+Math.max(-6,Math.min(16,Math.log2(rel)*6))+(h<24?12:h<72?5:0)+(v.k==='AI'?3:0)}
 function aiScore(x){const h=H(x.d);return(x.w||0)+(x.n-1)*4+(h<24?10:h<72?4:0)}
-function why1(it){if(it.type==='yt'){const h=Math.max(1,H(it.d));return`${it.ch} 새 영상 · ${ago(H(it.d))} 올라와 조회 ${vw(it.views)}회 (시간당 ${vw(Math.round(it.views/h))}회)`}return`${it.p?'🏛 공식 발표 · ':''}${it.n>1?`${it.n}곳이 같이 다룸 · `:''}${E(it.src)} · ${ago(H(it.d))}`}
-function topList(){const S=seen(),hd=hide();const C=[];
+function why1(it){if(it.type==='yt'){const h=Math.max(1,H(it.d));return`${it.ch} 새 영상 · ${ago(H(it.d))} 올라와 조회 ${vw(it.views)}회 (시간당 ${vw(Math.round(it.views/h))}회)`}return`${it.type==='tech'?'💻 기술 · ':'🤖 AI · '}${it.p?'🏛 공식 발표 · ':''}${it.n>1?`${it.n}곳이 같이 다룸 · `:''}${E(it.src)} · ${ago(H(it.d))}`}
+function topList(){chMed();const S=seen(),hd=hide();const C=[];
  (F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.d)<96).forEach(v=>C.push(Object.assign({type:'yt',sc:ytScore(v)},v)));
- (F.ai||[]).filter(x=>H(x.d)<72).forEach(x=>C.push(Object.assign({type:'ai',sc:aiScore(x)},x)));
+ (F.ai||[]).filter(x=>H(x.d)<72).forEach(x=>C.push(Object.assign({type:'ai',sc:aiScore(x)},x)));(F.tech||[]).filter(x=>H(x.d)<72).forEach(x=>C.push(Object.assign({type:'tech',sc:aiScore(x)-3},x)));
  const bp=(BR&&BR.top)||[];bp.forEach((b,i)=>{const m=C.find(c=>c.u===b.u);if(m){m.sc+=40-i*2;m.cwhy=b.why}else C.push({type:b.type||'ai',u:b.u,t:b.t,tk:b.t,d:b.d||'',src:b.src||'',sc:40-i*2,cwhy:b.why,n:1,views:0,ch:b.ch||''})});
- C.sort((a,b)=>b.sc-a.sc);const out=[],used=new Set();for(const c of C){if(S.has(c.u)||used.has(c.u))continue;used.add(c.u);out.push(c);if(out.length>=10)break}return out}
-function card(it,i){const y=it.type==='yt';return`<a class="nxtop" href="${E(it.u)}" target="_blank" rel="noopener" data-u="${E(it.u)}"><b class="nxno">${i+1}</b>${y&&it.v?`<img loading="lazy" src="https://i.ytimg.com/vi/${E(it.v)}/mqdefault.jpg" alt="">`:`<span class="nxic">${y?'📺':'🤖'}</span>`}<div><p>${E(it.tk||it.t)}</p>${it.tk&&it.tk!==it.t?`<small class="nxorg">${E(it.t)}</small>`:''}<small>${why1(it)}</small>${it.cwhy?`<em>💡 ${E(it.cwhy)}</em>`:''}</div></a>`}
+ C.sort((a,b)=>b.sc-a.sc);const out=[],used=new Set(),per={};let ny=0;for(const c of C){if(S.has(c.u)||used.has(c.u))continue;const k=c.type==='yt'?c.ch:c.src;if((per[k]||0)>=(c.cwhy?3:2))continue;if(c.type==='yt'&&ny>=6&&!c.cwhy)continue;used.add(c.u);per[k]=(per[k]||0)+1;if(c.type==='yt')ny++;out.push(c);if(out.length>=10)break}return out}
+function card(it,i){const y=it.type==='yt';return`<a class="nxtop" href="${E(it.u)}" target="_blank" rel="noopener" data-u="${E(it.u)}"><b class="nxno">${i+1}</b>${y&&it.v?`<img loading="lazy" src="https://i.ytimg.com/vi/${E(it.v)}/mqdefault.jpg" alt="">`:`<span class="nxic">${y?'📺':it.type==='tech'?'💻':'🤖'}</span>`}<div><p>${E(it.tk||it.t)}</p>${it.tk&&it.tk!==it.t?`<small class="nxorg">${E(it.t)}</small>`:''}<small>${why1(it)}</small>${it.cwhy?`<em>💡 ${E(it.cwhy)}</em>`:''}</div></a>`}
 
 /* ----- 화면 ----- */
 async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();
