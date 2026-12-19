@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="njpub1219"><title>바른몸 CRM</title>
+<meta name="robots" content="njhub1219"><meta name="bm-build" content="njpub1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1736,6 +1736,11 @@ async function njlDraw(id){const box=$('#njl-box');if(!box||typeof njGet!=='func
   $('#njl-sv').onclick=async()=>{const us=$('#njl-u').value.split(/\s+/).map(x=>x.trim()).filter(x=>/^https:\/\/([a-z0-9-]+\.)?notion\.(so|site|com)\//.test(x));
     const cur=await njGet(id,true)||{};const d={...cur,mid:id,name:cur.name||(S.members[id]||{}).name||'',links:us.map(u=>({u})),url:us[0]||'',pub:$('#njl-p').checked?true:(gpub?false:undefined),lk:true,lkAt:Date.now()};if(d.pub===undefined)delete d.pub;if(!d.ses)d.ses=[];
     const r=await window.SB.from('docs').upsert({col:'botlog',id:'nj_'+id,data:d});if(r.error)return toast('저장 못 했어요: '+r.error.message);NJ[id]=d;toast('저장했어요.');njlDraw(id)}}
+/* 회원 상세 왼쪽 큰 버튼: 📓 노션 레슨일지 열기 (대표=모든 회원, 직원=열 수 있는 자기 고객) */
+async function mmNjBtn(id){const n=typeof njGet==='function'?await njGet(id):null;const b=document.querySelector('#mm-nj');if(!b||b.dataset.mid!==id)return;
+  const L=n?(n.links&&n.links.length?n.links:(n.url?[{u:n.url}]:[])):[];
+  b.innerHTML=L.length?L.map((x,i)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;background:#004FEC;color:#fff;font-weight:800;padding:11px;border-radius:10px;text-decoration:none">📓 노션 레슨일지 열기${L.length>1?' '+(i+1):''}</a>`).join(''):(IS_OWN()?`<button type="button" class="sm" style="width:100%;margin-top:8px" data-mmnj>📓 노션 레슨일지 링크 넣기</button>`:'');
+  const q=b.querySelector('[data-mmnj]');if(q)q.onclick=()=>{mTab='consult';drawMember()}}
 /* 대표가 처음 열 때 한 번만 회원 화면 노션 버튼 켜기 + 노션 원본 바로 열기(12/19 대표 요청: 동영상 보이게, 회원은 자기 것만) */
 setTimeout(()=>{try{if(window.BM_WEB&&typeof IS_OWN==='function'&&IS_OWN()&&S.settings){const mc=S.settings.member||{};if((mc.njAuto||0)<2){put('settings','member',{...mc,show:{...(mc.show||{}),nj:true,njpub:true},njAuto:2,at:Date.now()})}}}catch(e){}},6000);
 /* ---------- 구글 폼 설문 (응답 시트를 회원 이름·전화번호로 찾아 저장) ---------- */
@@ -2995,10 +3000,12 @@ function drawMember(){
   <div>${chip(s?s.info.st:'없음')} <span class="note">${esc(m.gender||'')}${age(m.birth)!==''?' · 만 '+age(m.birth)+'세':''}</span></div>
   <div class="note" style="margin-top:6px">${esc(phone(m.phone))}<br>회원번호 ${esc(m.no||'-')} · 등록 ${esc(m.joined||'')}${m.staff?'<br>담당 '+esc(sname(m.staff)):''}${lk?'<br>락커 '+esc(lk[0])+'번 ~'+esc(md(lk[1].end)):''}${m.source?'<br>유입 '+esc(m.source):''}${m.smsOff?'<br>문자 수신 거부':''}</div>
   <button class="${checked?'':'pri'}" style="width:100%;margin-top:10px" id="mm-ci" ${checked?'disabled':''}>${checked?'오늘 입장함':'체크인'}</button>
+  <div id="mm-nj" data-mid="${esc(id)}"></div>
   <div class="acts"><button id="mm-sell">이용권 판매</button><button id="mm-goods">일반 상품 판매</button><button id="mm-ct">전자계약서</button><button id="mm-hold">홀딩</button><button id="mm-pay">판매 수정·환불</button><button id="mm-pt">포인트</button><button id="mm-sms">문자</button><button id="mm-cs">상담</button><button id="mm-edit">정보 수정</button>${BOSS()?'<button class="dan" id="mm-del">삭제</button>':''}</div>
   <h3>보유 이용권</h3>${livePs.length?livePs.map(p=>`<div class="pcard"><b>${esc(p.name)}</b> ${chip(p.info.st)}<div class="note">${esc(p.start)} ~ ${esc(p.end)}<br>${esc(p.info.left)}${p.trainer?' · '+esc(sname(p.trainer)):''}</div></div>`).join(''):'<div class="note">유효한 이용권이 없어요.</div>'}</div>
   <div><div class="tabs">${T.map(([k,l])=>`<button data-mt="${k}" aria-pressed="${k===mTab}">${esc(l)}</button>`).join('')}</div>${body}</div></div>`;
   $('#mm-ci').onclick=()=>checkin(id);
+  if(typeof mmNjBtn==='function')mmNjBtn(id);
   $('#mm-sell').onclick=()=>{mTab='pass';drawMember();sellForm(id)};
   $('#mm-goods').onclick=()=>goodsSell(id);$('#mm-ct').onclick=()=>{const j=ctJoin(id);j?ctView(j[0]):ctWrite(id)};
   $('#mm-hold').onclick=()=>{const p=livePs.find(x=>x.info.st!=='정지중');p?holdForm(p.id):toast('홀딩할 이용권이 없어요.')};
@@ -6127,6 +6134,9 @@ setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){
   top.insertAdjacentHTML('afterend',`<div class="aihub"><div class="aihh"><b>오늘 수업 준비 · ${esc(m.name)}님</b><span id="aihs">${sum.join(' · ')}</span></div>
    <div class="aibtns"><button type="button" class="aib lr" data-ailr data-mid="${esc(mid)}" data-day="${esc(d)}">📝<b>레슨 기록</b><small>${esc(d.slice(5).replace('-','/'))} 기록하기</small></button>
    ${own?`<button type="button" class="aib ai" data-aih="ai" data-mid="${esc(mid)}" data-day="${esc(d)}">🤖<b>AI 제안</b><small>노션·설문 근거</small></button><button type="button" class="aib" data-aih="mx" data-mid="${esc(mid)}" data-day="${esc(d)}">🧬<b>다학제 가설</b><small>놓친 부분 찾기</small></button><button type="button" class="aib" data-aih="ml" data-mid="${esc(mid)}" data-day="${esc(d)}">📊<b>다음 범위</b><small>다층 해석</small></button><button type="button" class="aib" data-aih="sv" data-mid="${esc(mid)}" data-day="${esc(d)}">🧠<b>메타인지</b><small>${svOf(m)?'보기·대리 작성':'대리 작성하기'}</small></button>`:''}</div>${own?'<div class="aiprev" id="aiprev"></div>':''}</div>`);
+  {const hh=box.querySelector('.aihub .aihh');if(hh&&!box.querySelector('.ainj')){hh.insertAdjacentHTML('afterend','<div class="ainj" style="margin:8px 0;padding:10px 12px;border:1px solid #cfe0ff;background:#f3f7ff;border-radius:12px"><b>📓 노션 레슨일지</b> <span class="meta">불러오는 중…</span></div>');
+    njGet(mid,true).then(n=>{const el=box.querySelector('.ainj');if(!el)return;const L=n?(n.links&&n.links.length?n.links:(n.url?[{u:n.url}]:[])):[];const last=n&&n.ses&&n.ses[0];
+      el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>📓 노션 레슨일지</b>${last?`<span class="meta">마지막 ${esc((last.d||'').slice(5).replace('-','/'))}</span>`:''}<span style="flex:1"></span>${L.length?L.map((x,i)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener" style="background:#004FEC;color:#fff;font-weight:800;padding:8px 14px;border-radius:10px;text-decoration:none">노션 열기${L.length>1?' '+(i+1):''}</a>`).join(''):`<span class="meta">연결된 노션 페이지가 없어요${IS_OWN()?' (회원 상세 › 상담·레슨 일지에서 넣기)':''}</span>`}</div>`})}}
   if(own)njGet(mid).then(()=>{const p=document.getElementById('aiprev');if(!p)return;const S2=aiSuggest(mid).slice(0,3);const n=NJ[mid];const hs=document.getElementById('aihs');if(hs&&n&&n.ses[0])hs.insertAdjacentHTML('beforeend',` · 노션 일지 ${esc((n.ses[0].d||'').slice(5).replace('-','/'))}`);
     p.innerHTML=S2.length?S2.map(x=>`<button type="button" class="aipv lv${x.lv==='우선'?0:x.lv==='권함'?1:2}" data-aih="ai" data-mid="${esc(mid)}" data-day="${esc(d)}"><i>${x.lv==='우선'?'🔴':x.lv==='권함'?'🟠':'🟢'}</i>${esc(x.t||x.h)}</button>`).join(''):''})}catch(e){console.error(e)}}},80);
 
