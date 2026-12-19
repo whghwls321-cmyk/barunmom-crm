@@ -91,3 +91,5 @@ GLA.push(
  ['ASML','Advanced Semiconductor Materials Lithography','ASML(네덜란드 반도체 장비 회사)','최신 반도체를 찍어 내는 노광 장비를 세계에서 거의 혼자 만드는 회사.']
 );
 GLA.push(['CNN','Cable News Network','미국 케이블 뉴스 방송사','미국 24시간 뉴스 방송. 주식 시장 분위기를 0~100으로 보여 주는 "공포·탐욕 지수"를 매일 발표해요.']);
+GLA.push(['ICC','International Criminal Court','국제형사재판소','네덜란드 헤이그에 있는 국제 재판소. 전쟁 범죄·반인도 범죄를 저지른 개인을 재판해요.']);
+GLA.push(['ECB','European Central Bank','유럽중앙은행','유로를 쓰는 나라들의 중앙은행. 유로 지역 기준금리를 정해요.']);

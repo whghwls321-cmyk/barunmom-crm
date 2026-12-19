@@ -1,0 +1,35 @@
+name: econ-trader (연습 자동 매매 24시간)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"   # 혹시 끊겼을 때 1시간 안에 다시 켜짐 (이미 돌고 있으면 기다림)
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: econ-trader
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: 기록 가지(trader-data) 가져오기
+        run: |
+          git fetch origin trader-data && git worktree add data origin/trader-data && (cd data && git checkout -B trader-data) || (
+            git worktree add --detach data && cd data && git checkout --orphan trader-data && git rm -rfq . && echo "연습 매매 기록 (자동)" > README.md && git add README.md &&
+            git -c user.name=econ-bot -c user.email=econ-bot@users.noreply.github.com commit -qm "기록 시작" && git push -q origin trader-data )
+          printf 'bars/\nlog.jsonl\nconfig.json\nkiwoom_token.json\n' > data/.gitignore
+      - name: 연습 매매 (약 5시간 30분)
+        env:
+          BARUNMOM_CLOUD: "1"
+          BARUNMOM_HOME: ${{ github.workspace }}/data
+          BARUNMOM_SYNC: ${{ github.workspace }}/econ/trader/cloud_sync.sh
+          TZ: Asia/Seoul
+        run: python3 econ/trader/barunmom_trader.py cloud 19500
+      - name: 다음 실행 이어서 켜기
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run econ-trader.yml --ref main || true
