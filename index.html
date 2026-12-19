@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="njlink1219"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="njpub1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1725,7 +1725,8 @@ function journalBind(id){
   njlDraw(id);
 }
 /* 회원 화면 '노션 레슨일지 보기' 링크 관리 (대표만) — botlog nj_<mid>.links/pub. 매일 밤 노션 동기화가 이 값을 지키도록 lk:true */
-async function njlDraw(id){const box=$('#njl-box');if(!box||typeof IS_OWN!=='function'||!IS_OWN()||typeof njGet!=='function')return;const n=await njGet(id,true)||{};if(!$('#njl-box'))return;
+async function njlDraw(id){const box=$('#njl-box');if(!box||typeof njGet!=='function')return;const n=await njGet(id,true)||{};if(!$('#njl-box'))return;
+  if(typeof IS_OWN!=='function'||!IS_OWN()){const L=(n.links&&n.links.length?n.links:(n.url?[{u:n.url}]:[]));$('#njl-box').innerHTML=L.length?`<div class="panel" style="margin:0 0 12px;border:1px solid #cfe0ff;background:#f6f9ff"><b>📓 이 고객 노션 레슨일지</b> <div class="row" style="justify-content:flex-start">${L.map((x,i)=>`<a class="sm btnlink" href="${esc(x.u)}" target="_blank" rel="noopener">노션 열기${L.length>1?' '+(i+1):''}</a>`).join('')}</div></div>`:'';return}
   const L=(n.links&&n.links.length?n.links:(n.url?[{u:n.url,t:n.title}]:[])),gpub=!!(((S.settings.member||{}).show||{}).njpub),on=!!(((S.settings.member||{}).show||{}).nj);
   $('#njl-box').innerHTML=`<div class="panel" style="margin:0 0 12px;border:1px solid #cfe0ff;background:#f6f9ff"><b>📓 회원 화면 '노션 레슨일지 보기' 링크</b> <span class="meta">${on?'회원 화면에 버튼 켜짐':'센터 설정 › 회원용 화면에서 꺼져 있음'}${n.amb?' · ⚠️ 같은 이름 회원이 있어 확인 필요':''}</span>
   <textarea id="njl-u" rows="2" placeholder="https://www.notion.so/... (여러 개면 줄마다 하나)" style="width:100%;margin-top:6px">${esc(L.map(x=>x.u).join('\n'))}</textarea>
@@ -1735,8 +1736,8 @@ async function njlDraw(id){const box=$('#njl-box');if(!box||typeof IS_OWN!=='fun
   $('#njl-sv').onclick=async()=>{const us=$('#njl-u').value.split(/\s+/).map(x=>x.trim()).filter(x=>/^https:\/\/([a-z0-9-]+\.)?notion\.(so|site|com)\//.test(x));
     const cur=await njGet(id,true)||{};const d={...cur,mid:id,name:cur.name||(S.members[id]||{}).name||'',links:us.map(u=>({u})),url:us[0]||'',pub:$('#njl-p').checked?true:(gpub?false:undefined),lk:true,lkAt:Date.now()};if(d.pub===undefined)delete d.pub;if(!d.ses)d.ses=[];
     const r=await window.SB.from('docs').upsert({col:'botlog',id:'nj_'+id,data:d});if(r.error)return toast('저장 못 했어요: '+r.error.message);NJ[id]=d;toast('저장했어요.');njlDraw(id)}}
-/* 대표가 처음 열 때 한 번만 회원 화면 노션 버튼 켜기(12/19 대표 요청) */
-setTimeout(()=>{try{if(window.BM_WEB&&typeof IS_OWN==='function'&&IS_OWN()&&S.settings){const mc=S.settings.member||{};if(!mc.njAuto){put('settings','member',{...mc,show:{...(mc.show||{}),nj:true},njAuto:1,at:Date.now()})}}}catch(e){}},6000);
+/* 대표가 처음 열 때 한 번만 회원 화면 노션 버튼 켜기 + 노션 원본 바로 열기(12/19 대표 요청: 동영상 보이게, 회원은 자기 것만) */
+setTimeout(()=>{try{if(window.BM_WEB&&typeof IS_OWN==='function'&&IS_OWN()&&S.settings){const mc=S.settings.member||{};if((mc.njAuto||0)<2){put('settings','member',{...mc,show:{...(mc.show||{}),nj:true,njpub:true},njAuto:2,at:Date.now()})}}}catch(e){}},6000);
 /* ---------- 구글 폼 설문 (응답 시트를 회원 이름·전화번호로 찾아 저장) ---------- */
 const svCfg=()=>({name:'메타인지테스트',sheet:'',...(S.settings.survey||{})});
 const sheetId=v=>{const m=String(v||'').match(/\/d\/([A-Za-z0-9_-]{20,})/);return m?m[1]:String(v||'').trim()};
