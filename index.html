@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3182f6"><link rel="icon" type="image/png" href="app/icons/icon-192.png"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸"><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script><meta name="bm-build" content="1797661119"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797661710"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1190,6 +1190,7 @@ function mbBody(L,d){const vas=L.map(r=>[r.date.slice(5).replace('-','/'),mbVasM
 function mbExCards(last){if(!last)return '';const done=(last.ex||[]).filter(e=>e.n);if(!done.length)return '';const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),isT=last.date===td;
   const fig=n=>{try{return typeof window.BM_SFIG==='function'?window.BM_SFIG(n):''}catch(e){return ''}};
   return `<h3>${isT?'오늘 한 운동':'지난 수업('+esc(String(last.date||'').slice(5).replace('-','/'))+')에서 한 운동'} ${done.length}개 <span style="font-weight:400;font-size:12px;color:#667">집에서도 해 보세요</span></h3><div class="mbexg">${done.map((e,i)=>`<div class="mbexc"><div class="mbexf">${fig(e.n)||'<span class="mbexno">'+(i+1)+'</span>'}</div><b>${i+1}. ${esc(e.n)}</b><span>${[e.s&&e.s+'세트',e.c&&e.c+'회',e.kg&&e.kg+'kg',e.rpe!==''&&e.rpe!=null&&'힘든 정도 '+e.rpe+'/10'].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span></div>`).join('')}</div><p class="mt" style="margin:4px 0 12px">그림은 대략적인 동작이에요. 실제 자세는 선생님 지도에 따라 주세요.</p>`}
+const mbNewCss='.mbnb{display:inline-block;background:#004FEC;color:#fff!important;border:0;border-radius:10px;padding:9px 14px;font-weight:800;text-decoration:none;font-size:15px;cursor:pointer}';
 const mbExCss='.mbexg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0}.mbexc{background:#fff;border:1px solid #dbe3f1;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.mbexc b{font-size:13.5px}.mbexc span{font-size:12px;color:#5b6577}.mbexf{height:70px;display:flex;align-items:center;justify-content:center;background:#f5f8fe;border-radius:8px;margin-bottom:4px}.mbexf .mx2fig{display:flex;align-items:center;gap:2px;height:66px}.mbexf svg{height:64px;width:auto;max-width:46%}.mbexf i{font-style:normal;color:#99a}.mbexno{font-size:22px;font-weight:800;color:#9db7f5}';
 function mbLr(L,d){const R=L.slice().reverse(),lim=MB.lim.lr||10,S0=(d.stg&&d.stg.length?d.stg:MB_STG0);const last=R[0],done=(last.ex||[]).filter(e=>e.n);
   return `${mbExCards(last)}
@@ -1209,7 +1210,22 @@ function mbRefShare(d){const C=Object.assign({a1:50000,a2:200000,n:10},(d.refs||
   const t=`${cen.name||'바른몸 연구소'}에서 몸 관리 받고 있어요. 같이 해 볼래요?\n상담 오실 때 "${m.name||''} 소개"라고 말해 주세요.${cen.tel?'\n문의 '+cen.tel:''}${cen.addr?'\n'+cen.addr:''}`;
   if(navigator.share)return navigator.share({text:t}).catch(()=>{});
   try{navigator.clipboard.writeText(t);alert('소개 문구를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}catch(e){prompt('이 문구를 복사해서 보내 주세요.',t)}}
-function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss+mbExCss+mbRefCss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
+/* 처음 오신 분 할 일 (신규 접수 문자 → 회원 화면 로그인 → 여기서 순서대로 안내). 첫 결제 전까지만 보임 */
+const MBN_FORM='https://docs.google.com/forms/d/e/1FAIpQLScLdP2UUyELAnJ7Fh8ZxZ90ep0S-iVq_txSRRrBhE2VZ64MLg/viewform';
+function mbNewK(m){return 'bm-new-'+String(m.phone||'').replace(/\D/g,'').slice(-8)}
+function mbNew(d,c,paid){const m=d.member||{},cen=d.center||{};if(paid.length||c.ps.length)return '';let st={};try{st=JSON.parse(localStorage.getItem(mbNewK(m))||'{}')}catch(e){}
+  const ph=String(m.phone||'').replace(/\D/g,''),phF=ph.length===11?ph.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):ph;
+  const sv=MBN_FORM+'?usp=pp_url&entry.1485983478='+encodeURIComponent(m.name||'')+'&entry.1179078712='+encodeURIComponent(phF);
+  const map='https://map.naver.com/p/search/'+encodeURIComponent((cen.addr||'')||'바른몸연구소 광주 수완');
+  const S=[['sv','🧠','메타인지 테스트 작성하기','5~7분 · 몸 상태를 미리 알면 첫 시간부터 맞춤으로 준비해요.',`<a class="mbnb" data-mbn="sv" href="${esc(sv)}" target="_blank" rel="noopener">테스트 시작 →</a>`],
+    ['map','📍','오시는 길 확인','광주 수완 · '+esc(cen.addr||'지도에서 "바른몸연구소" 검색'),`<a class="mbnb" data-mbn="map" href="${esc(map)}" target="_blank" rel="noopener">지도 열기</a>${cen.tel?` <a class="mbnb" data-mbn="map" href="tel:${esc(String(cen.tel).replace(/[^\d]/g,''))}">📞 전화</a>`:''}`],
+    ['prep','📋','첫 방문 준비','편한 운동복 · 10분 일찍 도착 · 병원 검사 자료가 있으면 가져오기 · 예약 변경은 24시간 전까지',`<button type="button" class="mbnb" data-mbn="prep">확인했어요</button>`],
+    ['visit','🤝','첫 상담·맞춤 프로그램','테스트 결과로 불편한 곳의 원인과 우리가 할 방법을 설명드리고, 맞는 프로그램을 같이 정해요.',''] ];
+  const done=S.filter(x=>st[x[0]]).length,nx=S.findIndex(x=>!st[x[0]]&&x[4]);
+  return `<div class="card" id="mbn" style="border:2px solid #004FEC"><h3 style="margin:0 0 4px">처음 오신 분, 이렇게 해 주세요 (${done}/3)</h3><div class="bar"><i style="width:${Math.round(done/3*100)}%"></i></div>
+  ${S.map((x,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #eef2f8;${i===nx?'background:#f3f7ff;margin:0 -8px;padding:10px 8px;border-radius:10px':''}"><div style="font-size:22px">${st[x[0]]?'✅':x[1]}</div><div style="flex:1"><b>${i+1}. ${x[2]}</b>${i===nx?' <span style="color:#004FEC;font-weight:800">← 지금 할 일</span>':''}<div class="mt">${x[3]}</div>${x[4]?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${x[4]}</div>`:''}</div></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mbn]');if(!b||!MB.d)return;const k=mbNewK(MB.d.member||{});let st={};try{st=JSON.parse(localStorage.getItem(k)||'{}')}catch(x){}st[b.dataset.mbn]=Date.now();try{localStorage.setItem(k,JSON.stringify(st))}catch(x){}setTimeout(mbRender,b.tagName==='A'?800:0)});
+function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss+mbExCss+mbRefCss+mbNewCss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
   hide();const c=mbCalc(d),m=d.member||{},cen=d.center||{},live=c.ps.filter(p=>['이용중','임박','정지중'].includes(p.st));
   const pays=Object.values(d.pays||{}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),paid=pays.filter(p=>(+p.amount||0)>0),tot=pays.reduce((a,p)=>a+(+p.amount||0),0);
   const att=c.rows.filter(r=>r.st==='출석'),up=c.rows.filter(r=>r.st==='예약'&&r.day>=c.t);
@@ -1239,6 +1255,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   else {body=`<table><tr><th>이름</th><td>${esc(m.name)}</td></tr><tr><th>휴대폰</th><td>${esc(mph(m.phone))}</td></tr>${m.birth?`<tr><th>생년월일</th><td>${esc(m.birth)}</td></tr>`:''}${m.joined?`<tr><th>가입일</th><td>${esc(m.joined)}</td></tr>`:''}${(d.staff||{})[m.staff]?`<tr><th>담당</th><td>${esc(d.staff[m.staff])}</td></tr>`:''}${m.points?`<tr><th>포인트</th><td>${esc(m.points)}P</td></tr>`:''}</table><p class="mt" style="margin-top:10px">정보가 바뀌었으면 센터에 알려 주세요.${cen.tel?` 센터 전화 <a href="tel:${esc(mdig(cen.tel))}">${esc(cen.tel)}</a>`:''}${cen.addr?`<br>${esc(cen.addr)}`:''}</p>`}
   g.innerHTML=`<div class="w"><div class="top"><b class="l">b</b>${esc(cen.name||'바른몸 연구소')}<span class="sp"></span><button id="mb-rf">새로고침</button><button id="mb-out">로그아웃</button></div>
   <div class="card"><h2>${esc(m.name)} 회원님</h2><div class="mt">${esc(mph(m.phone))} · 오늘 ${esc(c.t)}</div></div>
+  ${mbNew(d,c,paid)}
   ${d.cfg&&d.cfg.notice?`<div class="card" style="border-left:4px solid #004FEC"><div class="nt">${esc(d.cfg.notice)}</div></div>`:''}
   <div class="card"><div class="sum"><div><b>${live.length}개</b><span>이용 중 이용권</span></div><div><b>${remSum}회</b><span>남은 횟수</span></div><div><b>${up.length}건</b><span>다가오는 예약</span></div>${mbShow('pays')?`<div><b>${paid.length}회</b><span>결제 · ${mwon(tot)}</span></div>`:`<div><b>${att.length}회</b><span>출석</span></div>`}</div></div>
 ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i--){const e=new Date(new Date(c.t).getTime()-i*7*864e5),s0=new Date(e.getTime()-6*864e5),f=x=>x.toISOString().slice(0,10);wk.push({l:f(e).slice(5).replace('-','/'),n:att.filter(r=>r.day>=f(s0)&&r.day<=f(e)).length})}
@@ -8293,7 +8310,7 @@ const GD_TOPICS=()=>{return [
  {k:'intake',ic:'➕',t:'신규 고객 접수',d:'내 이름·고객 이름·번호 → 회원가입 → 설문',kw:'신규 접수 새 고객 문의 이름 전화번호 메타인지 설문 문자 응답 구글폼 등록',s:[
   {t:'"신규 접수"를 눌러요.',sel:'#tb-in',ck:1,b:['화면 맨 위 줄에 있어요. 고객관리 › 신규 접수에서도 돼요.']},
   {t:'내 이름을 누르고, 이름과 전화번호만 넣어요.',b:['내 이름이 먼저 눌려 있어요. 내 고객으로 연결돼요.','"회원가입하고 설문 보내기"를 누르면 회원가입이 자동으로 돼요.','구글 캘린더에 처음 보는 이름을 넣어도 자동으로 회원이 생겨요. 그때는 번호만 넣으면 돼요.']},
-  {t:'"📱 문자로 보내기"를 눌러요.',b:['휴대폰 문자앱에 설문 링크가 채워져요. 보내기만 누르면 끝.','PC에서는 "카톡용 복사" → 카카오톡에 붙여넣기.','이름·번호는 설문에 미리 채워져 있어요.']},
+  {t:'"📱 문자로 보내기"를 눌러요.',b:['고객에게 회원 화면 링크가 가요. 고객이 이름·번호로 들어가면 설문·오시는 길·준비물을 순서대로 안내받아요.','PC에서는 "카톡용 복사" → 카카오톡에 붙여넣기.','이름·번호는 설문에 미리 채워져 있어요.']},
   {t:'응답은 저절로 들어와요.',go:'intake',b:['고객이 설문을 내면 1분 안에 "설문 도착"으로 바뀌고 알림이 떠요.','30분 안에 문자를 안 보내거나 48시간 응답이 없으면 대표님께 알림이 가요.']}]},
  {k:'resv',ic:'📅',t:'예약 잡기',d:'빈 시간 클릭 → 회원 → 이용권 → 예약',kw:'예약 잡기 레슨 시간 회원 이용권 메모 미등록',s:[
   {t:'개인레슨 스케줄 열기',go:'sched',ck:1,sel:'#menu a[href="#sched"]',b:['상단 메뉴 <b>스케줄러</b>를 눌러요. 개인레슨 스케줄이 열려요.','직원 계정에서는 <b>내 담당 수업만</b> 보여요. 위쪽 <b>일·3일·주·월</b> 버튼으로 보기 범위를 바꿔요.']},
@@ -8828,6 +8845,7 @@ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();rende
 /* ===== 신규 고객 접수 (1단계): 담당 선생님 클릭 + 이름·전화번호 → 자동 회원가입 → 메타인지 설문 문자 → 응답 자동 반영(구글 앱스 스크립트) → 막히면 대표 알림 ===== */
 const IN_FORM='https://docs.google.com/forms/d/e/1FAIpQLScLdP2UUyELAnJ7Fh8ZxZ90ep0S-iVq_txSRRrBhE2VZ64MLg/viewform';
 const IN_E={name:'entry.1485983478',phone:'entry.1179078712'};
+const IN_PORTAL='https://whghwls321-cmyk.github.io/barunmom-crm/?m';
 const IN_SHEET='10sbtBJz_zV5KOdu67rLYfR0dsaxKaDY6uUPS_w7QTdY',IN_GID=759108464;
 const IN_ST=['번호 필요','등록','설문 보냄','설문 도착'];
 /* 막힘 기준(대표 알림): 등록 후 30분 넘게 문자 안 보냄 / 문자 보낸 뒤 48시간 응답 없음 */
@@ -8839,8 +8857,8 @@ const inCfg=()=>{const c=(S.settings||{}).intake||{};return IN_BL.gas&&IN_BL.tok
 const inPh=p=>{let d=digits(p);if(d.startsWith('82'))d='0'+d.slice(2);return d};
 const inFmt=p=>{const d=inPh(p);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):d};
 function inLink(nm,ph){return IN_FORM+'?usp=pp_url&'+IN_E.name+'='+encodeURIComponent(nm)+'&'+IN_E.phone+'='+encodeURIComponent(inFmt(ph))}
-function inText(nm,ph){const c=inCfg();const t=c.msg||'안녕하세요 {이름}님, 바른몸연구소입니다 :)\n방문 전에 몸 상태를 미리 알면 첫 시간부터 {이름}님께 딱 맞게 준비할 수 있어요.\n아래 "메타인지 테스트"를 작성해 주세요 (약 5~7분, 이름·번호는 미리 채워져 있어요).\n{링크}';
-  return t.replace(/\{이름\}/g,nm).replace(/\{링크\}/g,inLink(nm,ph))}
+function inText(nm,ph){const c=inCfg();const t=c.msg||'안녕하세요 {이름}님, 바른몸연구소입니다 :)\n{이름}님 회원 등록이 끝났어요.\n아래 링크에서 이름과 휴대폰 번호를 넣으면, 첫 방문 전에 하실 일(메타인지 테스트 5~7분, 오시는 길, 준비물)을 순서대로 안내해 드려요.\n{회원링크}';
+  return t.replace(/\{이름\}/g,nm).replace(/\{회원링크\}/g,IN_PORTAL).replace(/\{링크\}/g,inLink(nm,ph))}
 function inSms(ph,txt){return 'sms:'+inPh(ph)+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt)}
 const inList=()=>Object.entries(S.members||{}).filter(([k,m])=>m&&!m.deleted&&m.in);
 const inAgo=t=>{const m=Math.round((Date.now()-t)/60e3);return m<60?m+'분':m<1440?Math.round(m/60)+'시간':Math.round(m/1440)+'일'};
@@ -8906,7 +8924,7 @@ function inSend(id){const l=S.members[id];if(!l)return;if(inPh(l.phone).length<1
   modal(`<h2>📨 ${esc(l.name)}님께 설문 보내기</h2><p class="note">휴대폰에서 <b>📱 문자로 보내기</b>를 누르면 문자앱에 내용이 채워져요. 문자앱에서 <b>보내기</b>만 누르세요. (무료)</p>
   <textarea readonly style="min-height:150px">${esc(txt)}</textarea>
   <div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn pri" id="in-sms" href="${esc(inSms(l.phone,txt))}" style="font-size:17px;padding:12px 18px">📱 문자로 보내기</a>
-  <button type="button" id="in-kk">💬 카톡용 복사</button><button type="button" id="in-lk">🔗 링크만 복사</button><button type="button" id="in-done">✓ 보냈어요</button><button type="button" data-x>나중에</button></div>
+  <button type="button" id="in-kk">💬 카톡용 복사</button><button type="button" id="in-lk">🔗 설문 링크만 복사</button><button type="button" id="in-done">✓ 보냈어요</button><button type="button" data-x>나중에</button></div>
   <p class="note">PC에서는 <b>카톡용 복사</b> → 카카오톡에 붙여넣기. 보낸 뒤 <b>✓ 보냈어요</b>를 누르면 "응답 기다림"으로 바뀌어요.</p>`,null,1);
   const sent=how=>inMark(id,how,txt);
   $('#in-sms').onclick=()=>{sent('문자앱');setTimeout(()=>{close();toast('문자앱에서 보내기를 눌러 주세요.')},400)};
