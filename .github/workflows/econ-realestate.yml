@@ -17,6 +17,10 @@ jobs:
           mkdir -p econ/re
           python3 econ/tools/re_auction.py econ/re/auction_raw.json || echo "auction fail"
           if [ -f econ/tools/re_build.py ]; then python3 econ/tools/re_build.py || echo "build fail"; fi
+      - name: 온비드 공매 물건 모으기(공공데이터포털 공식 API)
+        env:
+          ONBID_KEY: ${{ secrets.ONBID_KEY }}
+        run: python3 econ/tools/onbid_feed.py econ/re/auction.json || echo "onbid fail"
       - name: 저장
         run: |
           git config user.name "econ-bot"; git config user.email "econ-bot@users.noreply.github.com"

@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""온비드(한국자산관리공사) 공매 부동산 물건을 공공데이터포털 공식 Open API로 모아 econ/re/auction.json 에 넣는다.
+- 열쇠: 환경변수 ONBID_KEY (공공데이터포털 data.go.kr 일반 인증키, GitHub 저장소 Secrets 에 ONBID_KEY 로 넣기). 없으면 아무것도 안 함.
+- 새 서비스(B010003 OnbidRlstListSrvc2) 먼저, 안 되면 옛 서비스(KamcoPblsalThingInquireSvc) 사용.
+- 응답 칸 이름이 바뀌어도 되도록 후보 이름으로 찾아 넣음. 위치는 Nominatim 으로 찾아 econ/re/geo-cache.json 에 저장(1초 간격, 한 번에 최대 600곳).
+- 화면(econ/auction.js)이 읽는 형식: {at,src,cnt,items:[{id,mode,cs,kind,addr,addr2,sd,bld,land,appr,min,fail,date,end,st,dpsl,asset,org,exec,bidm,flags,lat,lng,u,first,views}]}
+"""
+import json, os, sys, time, re, datetime as dt, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+KEY = os.environ.get("ONBID_KEY", "").strip()
+OUT = sys.argv[1] if len(sys.argv) > 1 else "econ/re/auction.json"
+GEO = "econ/re/geo-cache.json"
+UA = "econ-program-onbid/1.0 (+https://whghwls321-cmyk.github.io/barunmom-crm/economy.html)"
+KST = dt.timezone(dt.timedelta(hours=9))
+NOW = dt.datetime.now(KST)
+LOG = []
+
+def fetch(url, tries=3):
+    for i in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40).read()
+        except Exception as e:
+            LOG.append(f"fetch fail {i+1}: {str(e)[:120]}")
+            time.sleep(2 + i * 3)
+    return None
+
+def parse(raw):
+    """JSON 이든 XML 이든 item 목록과 totalCount 를 돌려줌"""
+    if not raw:
+        return [], 0, "빈 응답"
+    t = raw.decode("utf-8", "replace").strip()
+    if t.startswith("{"):
+        try:
+            j = json.loads(t)
+        except Exception:
+            return [], 0, t[:200]
+        body = (j.get("response") or j).get("body") or j.get("body") or {}
+        head = (j.get("response") or j).get("header") or {}
+        items = body.get("items") or []
+        if isinstance(items, dict):
+            items = items.get("item") or []
+        if isinstance(items, dict):
+            items = [items]
+        return items, int(body.get("totalCount") or 0), str(head.get("resultMsg") or "")
+    try:
+        root = ET.fromstring(t)
+    except Exception:
+        return [], 0, t[:200]
+    msg = (root.findtext(".//resultMsg") or root.findtext(".//returnAuthMsg") or "")
+    items = [{c.tag: (c.text or "").strip() for c in it} for it in root.iter("item")]
+    return items, int(root.findtext(".//totalCount") or 0), msg
+
+def pick(d, *names):
+    low = {k.lower(): v for k, v in d.items()}
+    for n in names:
+        v = low.get(n.lower())
+        if v not in (None, "", "-"):
+            return v
+    return None
+
+def num(v):
+    if v in (None, ""):
+        return None
+    try:
+        return float(re.sub(r"[^\d.\-]", "", str(v)) or "x")
+    except Exception:
+        return None
+
+def dtm(v):
+    """20261221090000 / 2026-12-21 09:00 → 2026-12-21T09:00"""
+    if not v:
+        return None
+    s = re.sub(r"\D", "", str(v))
+    if len(s) >= 12:
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}T{s[8:10]}:{s[10:12]}"
+    if len(s) >= 8:
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+    return None
+
+KINDS = ["아파트", "다세대", "빌라", "오피스텔", "근린주택", "다가구", "주택", "근린상가", "근린시설", "근린생활", "상가", "사무실", "업무시설", "아파트형공장", "공장", "창고", "숙박", "판매", "의료", "종교", "교육", "노유자", "주유소", "자동차",
+         "대지", "임야", "잡종지", "과수원", "공장용지", "창고용지", "목장용지", "주차장", "도로", "학교용지", "하천", "제방", "유지", "묘지", "염전", "공원", "체육용지", "종교용지", "양어장", "주유소용지", "전", "답"]
+KMAP = {"다세대": "다세대/빌라", "빌라": "다세대/빌라", "근린생활": "근린시설", "상가": "근린상가", "숙박": "숙박시설", "판매": "판매시설", "의료": "의료시설", "종교": "종교시설", "교육": "교육시설", "노유자": "노유자시설", "자동차": "자동차시설", "양어장": "양어장용지"}
+
+def kind_of(cat, name):
+    s = f"{cat or ''} {name or ''}"
+    last = (cat or "").split(">")[-1].split("/")[-1].strip()
+    for k in KINDS:
+        if last == k or (len(k) > 1 and k in last):
+            return KMAP.get(k, k)
+    for k in KINDS:
+        if len(k) > 1 and k in s:
+            return KMAP.get(k, k)
+    return last or None
+
+SD = {"서울": "서울", "부산": "부산", "대구": "대구", "인천": "인천", "광주": "광주", "대전": "대전", "울산": "울산", "세종": "세종", "경기": "경기", "강원": "강원", "충청북": "충북", "충북": "충북", "충청남": "충남", "충남": "충남",
+      "전라북": "전북", "전북": "전북", "전라남": "전남", "전남": "전남", "경상북": "경북", "경북": "경북", "경상남": "경남", "경남": "경남", "제주": "제주"}
+
+def sd_of(addr):
+    a = (addr or "").strip()
+    if a.startswith("전남광주"):
+        return "광주" if "광산구" in a or "북구" in a or "서구" in a or "남구" in a or "동구" in a else "전남"
+    for k, v in SD.items():
+        if a.startswith(k):
+            return v
+    return ""
+
+def area(s, word):
+    m = re.search(word + r"[^\d]{0,6}([\d,]+\.?\d*)\s*(㎡|m2|제곱)", s or "")
+    return num(m.group(1)) if m else None
+
+def norm(d):
+    cs = pick(d, "cltrMngNo", "CLTR_MNMT_NO", "cltrMnmtNo", "pbctCltrNo", "CLTR_NO")
+    if not cs:
+        return None
+    name = pick(d, "cltrNm", "CLTR_NM", "goodsNm", "GOODS_NM") or ""
+    addr = pick(d, "ldnmAdrs", "LDNM_ADRS", "lctnAdrs", "adrs", "cltrAdrs") or name
+    cat = pick(d, "ctgrFullNm", "CTGR_FULL_NM", "prptDivNm", "ctgrNm")
+    appr = num(pick(d, "apzAmt", "APZ_AMT", "apslAsesAvgAmt", "apprAmt"))
+    mn = num(pick(d, "minBidPrc", "MIN_BID_PRC", "lowstBidPrc", "minBidAmt"))
+    goods = pick(d, "goodsNm", "GOODS_NM") or ""
+    x = {
+        "id": "p" + re.sub(r"\W", "", str(cs)) + "_" + str(pick(d, "pbctCdtnNo", "PBCT_CDTN_NO", "pbctNo", "PBCT_NO") or ""),
+        "mode": "공매", "cs": str(cs), "kind": kind_of(cat, name), "addr": addr,
+        "addr2": pick(d, "nmrdAdrs", "NMRD_ADRS", "rdnmAdrs"), "sd": sd_of(addr),
+        "bld": num(pick(d, "bldSqms", "BLD_SQMS")) or area(goods, "건물"), "land": num(pick(d, "landSqms", "LAND_SQMS")) or area(goods, "토지|대지"),
+        "appr": appr, "min": mn, "fail": int(num(pick(d, "uscbdCnt", "USCBD_CNT", "fallCnt")) or 0),
+        "date": dtm(pick(d, "pbctBegnDtm", "PBCT_BEGN_DTM", "bidBgngDt", "bidStrtDtm")), "end": dtm(pick(d, "pbctClsDtm", "PBCT_CLS_DTM", "bidEndDt", "bidClsDtm")),
+        "st": pick(d, "pbctCltrStatNm", "PBCT_CLTR_STAT_NM", "cltrSttsNm", "statNm") or "", "dpsl": pick(d, "dpslMtdNm", "DPSL_MTD_NM"),
+        "asset": pick(d, "prptDivNm", "PRPT_DIV_NM", "astDivNm"), "org": pick(d, "rqstOrgNm", "RQST_ORG_NM", "orgNm"), "exec": pick(d, "exctOrgNm", "EXCT_ORG_NM"),
+        "bidm": pick(d, "bidMtdNm", "BID_MTD_NM"), "views": int(num(pick(d, "iqryCnt", "IQRY_CNT")) or 0),
+        "note": goods[:200] if goods else None,
+        "u": "https://www.onbid.co.kr/",
+    }
+    if x["appr"] and x["min"] and not x["fail"]:
+        pass
+    return {k: v for k, v in x.items() if v not in (None, "")}
+
+def collect():
+    got, src = [], ""
+    # 1) 새 서비스
+    base = "https://apis.data.go.kr/B010003/OnbidRlstListSrvc2"
+    for op in ["getRlstCltrList", "getRlstCltrList2", "getOnbidRlstCltrList", "getRlstList"]:
+        for prpt in ["0007", "0010", ""]:  # 재산유형코드 후보(압류·국유 등). 빈값=전체 시도
+            q = {"serviceKey": KEY, "pageNo": 1, "numOfRows": 100, "resultType": "json", "pvctTrgtYn": "N"}
+            if prpt:
+                q["prptDivCd"] = prpt
+            items, tot, msg = parse(fetch(f"{base}/{op}?" + urllib.parse.urlencode(q, safe="%")))
+            LOG.append(f"new {op} {prpt}: {len(items)}/{tot} {msg[:80]}")
+            if items:
+                src = f"공공데이터포털 온비드 부동산 물건목록({op})"
+                pages = min(60, (tot + 99) // 100)
+                got += items
+                for pg in range(2, pages + 1):
+                    q["pageNo"] = pg
+                    it, _, _ = parse(fetch(f"{base}/{op}?" + urllib.parse.urlencode(q, safe="%")))
+                    if not it:
+                        break
+                    got += it
+                    time.sleep(.3)
+            if items and not prpt:
+                break
+        if got:
+            break
+    if got:
+        return got, src
+    # 2) 옛 서비스
+    base = "http://openapi.onbid.co.kr/openapi/services/KamcoPblsalThingInquireSvc/getKamcoPbctCltrList"
+    for dpsl in ["0001", "0002"]:  # 매각, 임대
+        q = {"serviceKey": KEY, "numOfRows": 100, "pageNo": 1, "DPSL_MTD_CD": dpsl}
+        items, tot, msg = parse(fetch(base + "?" + urllib.parse.urlencode(q, safe="%")))
+        LOG.append(f"old {dpsl}: {len(items)}/{tot} {msg[:80]}")
+        got += items
+        for pg in range(2, min(80, (tot + 99) // 100) + 1):
+            q["pageNo"] = pg
+            it, _, _ = parse(fetch(base + "?" + urllib.parse.urlencode(q, safe="%")))
+            if not it:
+                break
+            got += it
+            time.sleep(.3)
+    return got, "공공데이터포털 캠코 공매물건 조회(옛 서비스)" if got else ""
+
+def geocode(items):
+    try:
+        cache = json.load(open(GEO))
+    except Exception:
+        cache = {}
+    n = 0
+    for x in items:
+        a = re.sub(r"\s*(외\s*\d+\s*필지|제?\d+층.*|\(.*\)).*$", "", x.get("addr", "")).strip()
+        a = a.replace("전남광주통합특별시", "광주광역시")
+        if not a:
+            continue
+        if a not in cache:
+            if n >= 600:
+                continue
+            j = fetch("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": a, "format": "json", "limit": 1, "countrycodes": "kr"}), 1)
+            try:
+                r = json.loads(j or b"[]")
+                cache[a] = [float(r[0]["lat"]), float(r[0]["lon"])] if r else None
+            except Exception:
+                cache[a] = None
+            n += 1
+            time.sleep(1.1)
+        if cache.get(a):
+            x["lat"], x["lng"] = cache[a]
+    json.dump(cache, open(GEO, "w"), ensure_ascii=False)
+    LOG.append(f"geocode new {n}")
+
+def main():
+    if not KEY:
+        print("ONBID_KEY 없음 → 건너뜀 (공공데이터포털 인증키를 저장소 Secrets 에 ONBID_KEY 로 넣으면 매일 자동)")
+        return
+    raw, src = collect()
+    items = [x for x in (norm(d) for d in raw) if x]
+    try:
+        old = json.load(open(OUT))
+    except Exception:
+        old = {"items": []}
+    first = {x["id"]: x.get("first") for x in old.get("items", [])}
+    today = NOW.strftime("%Y-%m-%d")
+    seen = set()
+    out = []
+    for x in items:
+        if x["id"] in seen:
+            continue
+        seen.add(x["id"])
+        x["first"] = first.get(x["id"]) or today
+        out.append(x)
+    keep = [x for x in old.get("items", []) if x.get("mode") == "경매"]  # 경매 자료가 따로 들어오면 유지
+    geocode(out)
+    if not out and old.get("items"):
+        print("새 자료 0건 → 옛 파일 유지\n" + "\n".join(LOG))
+        return
+    res = {"at": NOW.strftime("%Y-%m-%d %H:%M"), "src": src, "cnt": {"공매": len(out), "경매": len(keep)}, "items": keep + out, "log": LOG[-20:]}
+    json.dump(res, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"공매 {len(out)}건 저장 ({src})\n" + "\n".join(LOG[-12:]))
+
+if __name__ == "__main__":
+    main()
