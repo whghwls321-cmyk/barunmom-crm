@@ -284,6 +284,6 @@ function bigChart(sym,name){const KX=window.KC;if(!KX||!KX.mount)return;const ov
  const kc=KX.mount($('#asmkc'),{tf:'d',only:['n','d','w','m','y'],height:Math.max(380,Math.min(620,innerHeight-190)),onTf:tf=>ld(tf)});
  const ld=async tf=>{const my=++tok;const r=await bigRows(sym,tf);if(my!==tok)return;kc.set(r.rows,tf);if(r.note)$('#asmnote').textContent='ℹ️ '+r.note};ld('d')}
 
-async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m)}[t]||rePage)(m)}
+async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m),nx:m=>NX.page(m)}[t]||rePage)(m)}
 window.AS={page,stop,q,proChart};
 })();

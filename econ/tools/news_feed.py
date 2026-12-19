@@ -19,7 +19,7 @@ YT = [
  ("@jocoding", "조코딩", "AI"), ("@unrealtech", "안될공학", "AI"), ("@teddynote", "테디노트", "AI"),
  ("@aiexplained-official", "AI Explained", "AI"), ("@TwoMinutePapers", "Two Minute Papers", "AI"), ("@mreflow", "Matt Wolfe", "AI"),
  ("@AndrejKarpathy", "Andrej Karpathy", "AI"), ("@lexfridman", "Lex Fridman", "AI"),
- ("@OpenAI", "OpenAI", "AI"), ("@anthropic-ai", "Anthropic", "AI"), ("@Google_DeepMind", "Google DeepMind", "AI"), ("@NVIDIA", "NVIDIA", "AI"),
+ ("@OpenAI", "OpenAI", "AI"), ("@anthropic-ai", "Anthropic", "AI"), ("@googledeepmind", "Google DeepMind", "AI"), ("@NVIDIA", "NVIDIA", "AI"),
 ]
 # AI 소식: (이름, 주소, 공식 여부)
 AI = [
@@ -33,6 +33,19 @@ AI = [
 ]
 GN_AI = ["OpenAI", "Anthropic Claude", "Google Gemini", "Nvidia AI chips", "AI regulation", "AI agents", "Meta AI Llama", "xAI Grok", "DeepSeek", "AI data center",
          "인공지능", "AI 반도체", "생성형 AI", "AI 기본법"]
+# 전 세계 기술 소식
+TECH = [
+ ("MIT Technology Review", "https://www.technologyreview.com/feed/", 1), ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/feed.rss", 1),
+ ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab", 0), ("The Verge", "https://www.theverge.com/rss/index.xml", 0),
+ ("TechCrunch", "https://techcrunch.com/feed/", 0), ("Hacker News (300점+)", "https://hnrss.org/frontpage?points=300", 0),
+]
+GN_TECH = ["semiconductor breakthrough", "quantum computing", "humanoid robot", "battery technology breakthrough", "nuclear fusion", "SMR small modular reactor",
+           "self-driving robotaxi", "6G", "space launch SpaceX", "biotech gene editing", "반도체 기술", "양자컴퓨터", "로봇 기술", "배터리 기술", "핵융합", "우주 발사"]
+TW = {"breakthrough": 6, "first": 4, "record": 4, "launch": 5, "quantum": 5, "robot": 4, "fusion": 5, "battery": 4, "chip": 4, "semiconductor": 4, "SpaceX": 4, "Starship": 4,
+      "gene": 4, "CRISPR": 5, "6G": 4, "reactor": 4, "세계 최초": 6, "최초": 4, "개발": 3, "양자": 5, "로봇": 4, "핵융합": 5, "배터리": 4, "반도체": 4, "우주": 4}
+TKIND = [("반도체", "semiconductor|chip|TSMC|반도체|파운드리"), ("양자", "quantum|양자"), ("로봇", "robot|humanoid|로봇"), ("에너지", "battery|fusion|reactor|SMR|solar|배터리|핵융합|원전|전력"),
+         ("우주", "space|SpaceX|Starship|NASA|rocket|satellite|우주|위성|발사"), ("바이오", "gene|CRISPR|biotech|drug|바이오|유전자|신약"), ("자동차", "self-driving|robotaxi|EV|Waymo|자율주행|전기차"),
+         ("통신", "6G|5G|satellite internet|통신"), ("AI", "AI|LLM|GPT|인공지능")]
 AIW = {"launch": 6, "release": 6, "announce": 5, "GPT": 6, "Claude": 6, "Gemini": 6, "Llama": 4, "Grok": 3, "DeepSeek": 5, "open-source": 4, "open source": 4,
        "regulation": 5, "law": 3, "ban": 4, "chip": 4, "Nvidia": 5, "data center": 4, "funding": 4, "billion": 4, "acquire": 5, "AGI": 5, "agent": 4,
        "출시": 6, "공개": 5, "규제": 5, "법": 3, "반도체": 4, "투자": 3, "인수": 5, "데이터센터": 4, "엔비디아": 5, "삼성": 3, "하이닉스": 4}
@@ -84,6 +97,7 @@ def rss(raw):
 
 def main():
     now = dt.datetime.now(KST)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     try:
         old = json.load(open(OUT))
     except Exception:
@@ -152,6 +166,67 @@ def main():
         except Exception as e:
             print("구글 뉴스 실패", q, e)
         time.sleep(0.5)
+    # 3) 기술 소식
+    tech = {}
+    def tadd(t, u, d, ds, src, off):
+        if not t or not u: return
+        key = re.sub(r"\W", "", t.lower())[:40]
+        if key in tech: tech[key]["n"] += 1; return
+        txt = t + " " + ds
+        w = sum(v for k, v in TW.items() if k.lower() in txt.lower())
+        kd = next((k for k, rx in TKIND if re.search(rx, txt, re.I)), "기타")
+        tech[key] = {"t": t, "u": u, "d": d, "src": src, "p": off, "w": min(30, w) + (8 if off else 0), "n": 1, "kd": kd, "first": seen_first.get(u) or stamp}
+    for nm, u, off in TECH:
+        try:
+            for t, l, d, ds, s_ in list(rss(fetch(u)))[:25]:
+                tadd(t, l, d, ds, nm, off)
+        except Exception as e:
+            print("기술 RSS 실패", nm, e)
+        time.sleep(0.4)
+    for q in GN_TECH:
+        lang = "hl=ko&gl=KR&ceid=KR:ko" if re.search("[가-힣]", q) else "hl=en-US&gl=US&ceid=US:en"
+        try:
+            for t, l, d, ds, s_ in list(rss(fetch("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:3d") + "&" + lang)))[:12]:
+                src = s_ or (t.rsplit(" - ", 1)[1] if " - " in t else "구글 뉴스")
+                tadd(re.sub(r"\s+-\s+[^-]{1,40}$", "", t), l, d, ds, src, 0)
+        except Exception as e:
+            print("구글 뉴스 실패", q, e)
+        time.sleep(0.5)
+    cut = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
+    for x in old.get("tech", []):
+        k = re.sub(r"\W", "", x["t"].lower())[:40]
+        if k not in tech and x.get("d", "") >= cut:
+            tech[k] = x
+    TL = sorted(tech.values(), key=lambda x: x.get("d", ""), reverse=True)[:400]
+    need = [x for x in TL if not x.get("tk")]
+    for x, t in zip(need, ko([x["t"] for x in need])):
+        x["tk"] = t
+
+    # 4) AI 기업 시가총액(companiesmarketcap 공개 CSV, 하루 한 번)
+    mcap = old.get("mcap") or {}
+    if (old.get("mcap_at") or "")[:10] != stamp[:10] or not mcap:
+        try:
+            import csv, io
+            txt = fetch("https://companiesmarketcap.com/?download=csv", 40).decode("utf-8", "ignore")
+            m2 = {}
+            for r in csv.DictReader(io.StringIO(txt)):
+                sym = (r.get("Symbol") or "").strip()
+                try:
+                    m2[sym] = [float(r.get("marketcap") or 0), float(r.get("price (USD)") or 0), int(r.get("Rank") or 0), r.get("Name"), r.get("country")]
+                except Exception:
+                    pass
+            if len(m2) > 1000:
+                mcap = m2; old["mcap_at"] = stamp
+        except Exception as e:
+            print("시가총액 실패", e)
+    want = set()
+    try:
+        js = open(os.path.join(os.path.dirname(os.path.dirname(OUT)), "aico-data.js")).read()
+        want = set(re.findall(r",\d+,'([^']+)'", js))
+    except Exception:
+        pass
+    mc_small = {k: v for k, v in mcap.items() if k in want} if want else {}
+
     cut = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
     for x in old.get("ai", []):  # 열흘 동안 유지
         k = re.sub(r"\W", "", x["t"].lower())[:40]
@@ -172,8 +247,8 @@ def main():
     yt.sort(key=lambda x: x.get("d", ""), reverse=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"at": stamp, "ch": chs, "yt": yt, "ai": AL}, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
-    print("saved yt", len(yt), "ai", len(AL), "channels ok", sum(1 for c in chs if c["ok"]), "/", len(chs))
+    json.dump({"at": stamp, "ch": chs, "yt": yt, "ai": AL, "tech": TL, "mcap": mc_small, "mcap_at": old.get("mcap_at")}, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    print("saved yt", len(yt), "ai", len(AL), "tech", len(TL), "mcap", len(mc_small), "channels ok", sum(1 for c in chs if c["ok"]), "/", len(chs))
 
 
 if __name__ == "__main__":
