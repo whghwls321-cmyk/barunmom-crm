@@ -9,15 +9,17 @@ concurrency: econ-signals
 jobs:
   sig:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: 부동산 선행 신호 모으기
         run: python3 econ/tools/re_signals.py econ/re/signals.js
       - name: 축제·공연 모으기
         run: python3 econ/tools/re_fest.py econ/re/fest.json || true
+      - name: 기사 속 실거래가·경매 결과 모으기
+        run: timeout 420 python3 econ/tools/re_pxnews.py econ/re/pxnews.json || true
       - name: 저장
         run: |
           git config user.name "econ-bot"; git config user.email "econ-bot@users.noreply.github.com"
-          git add econ/re/signals.js econ/re/sig-arch.json econ/re/fest.json
+          git add econ/re/signals.js econ/re/sig-arch.json econ/re/fest.json; git add econ/re/pxnews.json econ/re/geo-cache.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "부동산 선행 신호 갱신" && (git push || (git pull --rebase && git push)))

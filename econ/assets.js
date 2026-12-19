@@ -55,7 +55,7 @@ function rePage(m){const d=D();const hp=hpYoY(),br=baseRate();const ks=Object.ke
  <section class="t2card"><h3>부동산 주식으로 보기 <small>리츠 REITs(Real Estate Investment Trusts, 부동산 투자 회사: 건물 임대료를 나눠 받는 주식)</small></h3><div class="asgrid">${['329200','VNQ'].map(s=>card(s,{'329200':'TIGER 리츠부동산인프라 (한국)','VNQ':'뱅가드 미국 리츠 ETF'}[s])).join('')}</div></section>
  </div>`;
  m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b));side(b.dataset.st)});
- m.querySelectorAll('[data-ly]').forEach(b=>b.onclick=()=>{const k=b.dataset.ly;const need=layNeed(k);const inf=$('#aslayinfo');if(need){inf.innerHTML='🔑 '+need;inf.style.display='block';return}LAY[k]=LAY[k]?0:1;b.classList.toggle('on',!!LAY[k]);b.textContent=b.textContent.replace(/^[☑☐]/,LAY[k]?'☑':'☐');if(k==='fest'){festPins();return}inf.style.display=k==='pot'&&LAY.pot?'block':'none';if(k==='pot'&&LAY.pot)inf.innerHTML='<b>📈 개발 가능성</b> 빨강 높음(50점+) · 주황 중간(25~50) · 노랑 낮음. 칸을 누르면 근거가 나와요. 근거: 예정·공사 중 역과의 거리, 신도시·산단 범위·영향권(이미 개통한 곳은 값에 반영돼 가중치 낮춤). 개발제한구역·노후도는 브이월드 연결 뒤 더해요.';REDRAW()});
+ m.querySelectorAll('[data-ly]').forEach(b=>b.onclick=()=>{const k=b.dataset.ly;const need=layNeed(k);const inf=$('#aslayinfo');if(need){inf.innerHTML='🔑 '+need;inf.style.display='block';return}LAY[k]=LAY[k]?0:1;b.classList.toggle('on',!!LAY[k]);b.textContent=b.textContent.replace(/^[☑☐]/,LAY[k]?'☑':'☐');if(k==='fest'){festPins();return}if(k==='price'||k==='auc'){pxPins();return}inf.style.display=k==='pot'&&LAY.pot?'block':'none';if(k==='pot'&&LAY.pot)inf.innerHTML='<b>📈 개발 가능성</b> 빨강 높음(50점+) · 주황 중간(25~50) · 노랑 낮음. 칸을 누르면 근거가 나와요. 근거: 예정·공사 중 역과의 거리, 신도시·산단 범위·영향권(이미 개통한 곳은 값에 반영돼 가중치 낮춤). 개발제한구역·노후도는 브이월드 연결 뒤 더해요.';REDRAW()});
  side('top');pulseUI();proChart($('#ashpbr'),[{n:'집값 지수 (BIS 명목)',c:'#3182f6',pts:fm('QKRN628BIS').filter(p=>p[0]>=2000)},{n:'기준금리',c:'#f04452',pts:baseSeries().filter(p=>p[0]>=2000),u:'%',r:1}]);mapInit();sigLoad();archLoad().then(()=>sigDraw());tick(()=>pulseUI())}
 function side(k,id){const el=$('#asside');if(!el)return;const d=D();
  if(k==='top'){topUI(el);return}
@@ -203,6 +203,16 @@ async function focusTop(i,nat){const L=nat?NAT:TOP;const g=L[i];if(!g)return;con
 function openTop(i){const b=document.querySelector('[data-st=top]');if(b&&!b.classList.contains('on')){document.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b));side('top')}focusTop(i)}
 /* 🎉 축제·공연 층: econ/re/fest.json (공개 뉴스 RSS, 매시간) */
 let FP=[],FEST=null;const FIC={축제:'🎉',콘서트:'🎤',뮤지컬:'🎭',공연:'🎻',전시:'🖼'};
+/* 💰 집값 수준 · 🔨 경매: 기사 속 실제 거래가·경매 결과(econ/re/pxnews.json, 키 없이) */
+let PXP=[],PXD=null;
+async function pxPins(){PXP.forEach(m=>{try{m.remove()}catch(e){}});PXP=[];if(!MAP||!MAP.mk)return;if(!LAY.price&&!LAY.auc)return;const inf=$('#aslayinfo');
+ if(!PXD)try{PXD=await fetch('https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/re/pxnews.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json())}catch(e){}
+ if(!PXD){if(inf){inf.innerHTML='💰🔨 기사 속 거래가·경매 결과를 처음 모으는 중이에요. 몇 분 뒤 다시 켜 주세요.';inf.style.display='block'}return}
+ const L=PXD.px||[];const pps=L.map(x=>x.pp).sort((a,b)=>a-b);const pct=v=>pps.length?Math.round(pps.filter(x=>x<=v).length/pps.length*100):50;const col=q=>q>=80?'#e03131':q>=60?'#f76707':q>=40?'#fab005':q>=20?'#40c057':'#1c7ed6';
+ const pop=h=>{if(inf){inf.innerHTML=h;inf.style.display='block'}};
+ if(LAY.price)L.forEach(x=>{const q=pct(x.pp);PXP.push(MAP.mk(x.lat,x.lng,`<div class="aspx" style="background:${col(q)}">${x.p}억${x.hi?'↑':x.dn?'↓':''}</div>`,()=>pop(`<b>💰 ${E(x.nm)} ${x.a}㎡ ${x.p}억 원</b>${x.hi?' (신고가)':x.dn?' (내린 거래)':''}<br>평당 약 ${x.pp.toLocaleString()}만 원 → 지도 안 기사 거래 중 <b>상위 ${100-q}%</b><br><small>${E(x.d)} · ${E(x.src)} · <a href="${E(x.u)}" target="_blank" rel="noopener">기사</a></small>`)))});
+ if(LAY.auc)(PXD.auc||[]).forEach(x=>{PXP.push(MAP.mk(x.lat,x.lng,`<div class="asauc">🔨${x.nr?Math.round(x.nr)+'%':x.ga?x.ga+'억':''}</div>`,()=>pop(`<b>🔨 ${E(x.kind)} · ${E(x.rg)}</b><br>${x.ga?`감정가(나라가 매긴 값) ${x.ga}억 원 · `:''}${x.nb?`낙찰가(실제 팔린 값) ${x.nb}억 원 · `:''}${x.nr?`낙찰가율 <b>${x.nr}%</b> ${x.nr>=100?'= 감정가보다 비싸게 팔림(인기)':'= 감정가보다 싸게 팔림'}`:''}<br><small>${E(x.t)}<br>${E(x.d)} · ${E(x.src)} · <a href="${E(x.u)}" target="_blank" rel="noopener">기사</a></small>`)))});
+ pop(`${LAY.price?`<b>💰 집값 수준</b> 기사에 나온 실제 거래 ${L.length}건 · 색 = 평당가 순위 <span class="aspxl"><i style="background:#1c7ed6"></i>하위 20% <i style="background:#40c057"></i>~40% <i style="background:#fab005"></i>~60% <i style="background:#f76707"></i>~80% <i style="background:#e03131"></i>상위 20%</span> ↑신고가 ↓내림<br>`:''}${LAY.auc?`<b>🔨 경매·공매</b> 기사 속 결과 ${(PXD.auc||[]).length}건 · 숫자 = 낙찰가율(100% 넘으면 인기)<br>`:''}<small>${E(PXD.src)} · ${E(PXD.at)} · 공공데이터 키를 넣으면 국토부 실거래가 전체로 바뀌어요</small>`)}
 async function festPins(){FP.forEach(m=>{try{m.remove()}catch(e){}});FP=[];const inf=$('#aslayinfo');if(!LAY.fest){if(inf)inf.style.display='none';return}
  if(!FEST)try{FEST=await fetch('https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/re/fest.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json())}catch(e){}
  if(!FEST||!FEST.items){if(inf){inf.innerHTML='🎉 축제·공연 소식을 처음 모으는 중이에요. 잠시 뒤 다시 켜 주세요.';inf.style.display='block'}return}
@@ -303,7 +313,7 @@ function potCells(){const G=D().geo||{},S=D().seg||{},dv=D().dev,C={};const W={o
  return Object.values(C)}
 function potJSON(){return{type:'FeatureCollection',features:potCells().map(c=>{const lv=c.sc>=50?'높음':c.sc>=25?'중간':'낮음';const col=c.sc>=50?'#e03131':c.sc>=25?'#f59f00':'#ffd43b';const h=1/180,w=1/144;return{type:'Feature',properties:{kind:'pot',col,lv,sc:Math.round(c.sc),why:c.why.join(' · ')},geometry:{type:'Polygon',coordinates:[[[c.lng-w,c.lat-h],[c.lng+w,c.lat-h],[c.lng+w,c.lat+h],[c.lng-w,c.lat+h],[c.lng-w,c.lat-h]]]}}})}}
 function layBar(){return`<div class="aslay">${[['line','🛤 개발 노선'],['pot','📈 개발 가능성'],['zone','🏙 용도지역'],['price','💰 집값 수준'],['auc','🔨 경매·공매'],['fest','🎉 축제']].map(([k,n])=>`<button data-ly="${k}" class="${LAY[k]?'on':''}">${LAY[k]?'☑':'☐'} ${n}</button>`).join('')}</div>`}
-function layNeed(k){const m={zone:'용도지역(상업·주거·공업)과 개발제한구역은 국토부 브이월드 무료 키를 연결하면 켜져요.',price:'동네별 평당 실거래가 수준(상위·하위 %)은 공공데이터포털 무료 키(국토부 실거래가)를 연결하면 켜져요.',auc:'경매·공매 물건 핀은 공공데이터포털 무료 키(캠코 온비드 공매)를 연결하면 켜지고, 법원 경매는 수집이 되는 날부터 같이 찍혀요.'};return m[k]}
+function layNeed(k){const m={zone:'용도지역(상업·주거·공업)과 개발제한구역은 국토부 브이월드 무료 키를 연결하면 켜져요.',};return m[k]}
 /* 지도: 네이버(키 있으면) → 없으면 MapLibre */
 let MAPTOK=0,CURSEL=null,REDRAW=()=>{};async function mapInit(){const el=$('#asmap');if(!el)return;const tok=++MAPTOK;const d=D();let key='3fqbwhochd';/* 네이버 클라우드 Maps 공개 Client ID(사이트 주소로만 동작, 네이버 쪽 한도 하루 1,000·월 20,000, 넘으면 차단) */try{key=localStorage.getItem('ncp-key')||key}catch(e){}
  const src=$('#asmsrc');
