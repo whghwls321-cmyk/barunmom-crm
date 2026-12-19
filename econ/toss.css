@@ -628,3 +628,6 @@ body.secx nav.tabs{display:none}
 .nxday li small{display:block;color:#8b95a1;font-size:12px}.nxsk{display:block;color:#4e5968!important;font-size:12.5px!important;margin-top:2px}.nxh4{font-size:13px;color:#4e5968;margin:10px 0 4px}
 .fcall{margin:0;padding:0 0 0 22px}.fcall li{padding:6px 0;border-top:1px solid #f2f4f6}.fcall li:first-child{border-top:0}.fcall a{color:#191f28;text-decoration:none;cursor:pointer;display:block}.fcall a:hover b{text-decoration:underline}
 .fcall b{font-weight:600;font-size:14.5px}.fcall small{display:block;color:#8b95a1;font-size:12px}.fcallc{display:inline-block;font-size:11.5px;background:#f2f4f6;border-radius:6px;padding:1px 6px;margin-right:6px;color:#4e5968}
+.fctl td{vertical-align:top}.fctlh td{background:#f7f8fa;font-weight:700;color:#3182f6;font-size:13px}.fctl tr.hit td:first-child{color:#12924f}.fctl tr.miss td:first-child{color:#e03131}
+.fctlnm{cursor:pointer;color:#191f28;text-decoration:none}.fctlnm:hover b{text-decoration:underline}.fctlw{font-size:12.5px;color:#4e5968}.fcst{font-size:12.5px;white-space:nowrap}
+.fctl .fcr b{font-size:15px}.fctl .up b{color:#e03131}.fctl .dn b{color:#1971c2}.fk-st{color:#e03131}.fk-bd{color:#1971c2}.fk-re{color:#7048e8}.fk-sp{color:#d4a106}.fcmore summary{cursor:pointer;font-weight:700}
