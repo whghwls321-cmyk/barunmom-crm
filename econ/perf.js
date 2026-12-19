@@ -28,7 +28,17 @@ function row(r,i){const v=verdictOf(r),st=ST[r.st]||ST.off,op=OPEN[r.rid];
    ${op?`<tr class="pfdet"><td colspan="12"><div><b>어떻게 했나</b> ${E(r.desc||'')}<br><b>판정</b> ${v[2]} · t값 ${r.t.toFixed(2)} (2 넘으면 우연 아님) · 이긴 거래 평균 ${P(r.aw)} / 진 거래 평균 ${P(r.al)}<br>
    <b>많이 산 것</b> ${r.codes.map(c=>E(c[0])+' '+c[1]+'번').join(' · ')}<br><b>기간</b> ${TM(r.first)} ~ ${TM(r.last)}${r.lt?` · <b>마지막 거래</b> ${E(r.lt.name||r.lt.code)} ${P(r.lt.net||0,3)} (${E(r.lt.why||'')})`:''}
    ${(r.verdicts||[]).map(x=>`<br>📋 ${TM(x.t)} ${E(x.v)}`).join('')}</div></td></tr>`:''}`}
-async function load(){const r=await fetch(U+'/perf',{signal:AbortSignal.timeout(15000)});return r.json()}
+const CLOUD='https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/trader-data/perf.json';
+function hyp(x){const ks=['coin','us','kr'].filter(k=>F==='all'||k===F);let tot=0;
+  const body=ks.map(k=>{const q=(x.math||{})[k]||{},SG=q.sign||{},L=q.by_sig||[];if(!L.length)return'';tot+=q.tested||0;
+   return L.map(b=>{const ok=b.tr.lo>0&&b.te&&b.te.n>=10&&b.te.ev>0;return`<tr class="${ok?'win':b.tr.ev<0?'lose':''}"><td>${MK[k]}</td><td><b>${E(SG[b.sig]||b.sig)}</b></td><td>${b.H}분</td><td>+${b.tp}% / −${b.sl}%</td><td>${N(b.tr.n)}</td><td>${b.tr.wr.toFixed(1)}%</td><td class="${b.tr.ev>=0?'up':'dn'}"><b>${P(b.tr.ev,3)}</b></td><td><small>${P(b.tr.lo)} ~ ${P(b.tr.hi)}</small></td><td class="${b.te&&b.te.ev>=0?'up':'dn'}">${b.te?P(b.te.ev,3)+' <small>'+b.te.n+'번</small>':'-'}</td><td><span class="pfv ${ok?'win':b.tr.hi<0?'lose':'ml'}">${ok?'✅ 통과 → 자동 연습':b.tr.hi<0?'확실히 짐':'불확실'}</span></td></tr>`}).join('')}).join('');
+  if(!body)return'';
+  return`<h3 class="pfh3">🧪 세운 가설과 결과 <small style="font-weight:400;color:#8b95a1">가설(진입 신호) 11개 × 보유 시간 8개 × 익절 7개 × 손절 6개 = 시장마다 3,696개 조합을 시험 · 신호마다 가장 좋은 조합만 보여요</small></h3>
+  <div class="pftw"><table class="pft"><thead><tr><th>시장</th><th>가설 (언제 사나)</th><th>보유</th><th>익절/손절</th><th>거래</th><th>승률</th><th>1번당<br><small>앞 70%</small></th><th>95% 범위</th><th>확인<br><small>뒤 30%</small></th><th>판정</th></tr></thead><tbody>${body}</tbody></table></div>
+  <p class="pfnote">앞 70% 기간으로 고르고, 본 적 없는 뒤 30% 기간에서 다시 이겨야 통과예요. 통과한 상위 5개는 자동으로 연습 매매에 들어가요. 시험한 전체 조합 ${N(tot)}개.</p>`}
+async function load(){const src=localStorage.getItem('pf-src')||'cloud';
+  if(src!=='mac'){try{const r=await fetch(CLOUD+'?t='+Math.floor(Date.now()/60000),{signal:AbortSignal.timeout(15000),cache:'no-store'});if(r.ok){const x=await r.json();x._src='cloud';return x}}catch(e){}}
+  const r=await fetch(U+'/perf',{signal:AbortSignal.timeout(15000)});const x=await r.json();x._src='mac';return x}
 function draw(m){const x=D;if(!x){m.innerHTML='<div class="pf"><div class="srempty">맥북 프로그램에서 성과를 불러오는 중…</div></div>';return}
   if(!x.ok){m.innerHTML=`<div class="pf"><div class="srempty">${x.err?'오류: '+E(x.err):'맥북 프로그램과 연결되면 여기에 성과표가 떠요 (맥북 serve 새 버전 필요)'}</div></div>`;return}
   const all=x.rules||[],L=F==='all'?all:all.filter(r=>r.mk===F),fa=L.filter(r=>r.fast),sl=L.filter(r=>!r.fast),A=sum(L);
@@ -42,7 +52,7 @@ function draw(m){const x=D;if(!x){m.innerHTML='<div class="pf"><div class="sremp
      ${w?`<br>✅ 검증 통과 1등: ${E(SG[w.sig]||w.sig)} → +${w.tp}% 익절·−${w.sl}% 손절·${w.H}분 · 1번당 ${P(w.tr.ev,3)}, 확인 구간 ${w.te?P(w.te.ev,3):'-'} → <b>연습 자동 실행 중</b>`:t?`<br>1등 후보: ${E(SG[t.sig]||t.sig)} ${t.H}분 · 1번당 ${P(t.tr.ev,3)} (아직 검증 못 넘음)`:''}
      ${(q.hz||[]).length?`<br><small>오래 들고 있을수록 수수료(${fr(k)}) 넘는 비율: ${(q.hz||[]).filter(h=>[1,5,30,60].includes(h.H)).map(h=>`${h.H}분 ${h.pfee.toFixed(0)}%`).join(' · ')}</small>`:''}</div>`}).join('');
   m.innerHTML=`<div class="pf">
-  <div class="pfhd"><h2>🏆 자동 매매 성과표 <span class="t2pill">연습 계좌</span></h2><span class="pfseg">${[['all','전체'],['coin','🪙 코인'],['us','🇺🇸 미국'],['kr','🇰🇷 국내']].map(([k,n])=>`<button data-pf="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</span><small>${TM(x.now)} 기준 · 10초마다 새로</small></div>
+  <div class="pfhd"><h2>🏆 자동 매매 성과표 <span class="t2pill">연습 계좌</span></h2><span class="pfseg">${[['all','전체'],['coin','🪙 코인'],['us','🇺🇸 미국'],['kr','🇰🇷 국내']].map(([k,n])=>`<button data-pf="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</span><small>${TM(x.now)} 기준 · ${x._src==='cloud'?'☁️ GitHub 서버에서 24시간 (맥 필요 없음) · 5분마다 새로':'💻 맥북에서'}</small></div>
   <div class="pfhl">${head}</div>
   <div class="pfks">${card('전체',L,'all')}${card('⚡ 고빈도 (5분 안에 정리)',fa,'fast')}${card('🐢 일반 (10분~1시간 보유)',sl,'slow')}</div>
   <details class="pfhow" open><summary>어떻게 했나 (방법)</summary><ol>
@@ -55,6 +65,7 @@ function draw(m){const x=D;if(!x){m.innerHTML='<div class="pf"><div class="sremp
    <tbody>${L.length?L.map(row).join(''):'<tr><td colspan="12" class="srempty">아직 끝난 거래가 없어요 — 몇 분 안에 쌓여요</td></tr>'}</tbody></table></div>
   <p class="pfnote">줄을 누르면 자세히 열려요. 위쪽일수록 "95% 범위 아래쪽"이 큰 = 더 확실히 이기는 규칙이에요. 사라는 추천 아님 — 연습 결과예요.</p>
   <h3 class="pfh3">📐 수학으로 계속 찾는 중</h3>${mth}
+  ${hyp(x)}
   <h3 class="pfh3">지금 돌고 있는 규칙 ${run.length}개</h3><div class="pfrun">${run.map(r=>`<span class="${r.st==='run'?'on':''}">${E(r.name)}${r.held?` · 들고 있음 ${r.held}`:''}${r.st==='wait'?' · 장 열리면 시작':''}</span>`).join('')}</div>
   ${x.pap?`<p class="pfnote">연습 계좌 전체: ${N(x.pap.total)}원 (시작 ${N(x.pap.start)}원, ${W(x.pap.pl)})</p>`:''}</div>`;
   m.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{F=b.dataset.pf;localStorage.setItem('pf-mk',F);draw(m)});

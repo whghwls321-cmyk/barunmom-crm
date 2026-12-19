@@ -43,7 +43,8 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "coin-all-1"
+VER = "cloud-1"
+CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -118,6 +119,8 @@ def is_coin(sym):
 def live_ok(c, sym=None):
     """진짜 주문이 나갈 수 있는지 + 이유. 코인은 업비트 live 도 따로 켜야 함(업비트엔 모의투자가 없음)."""
     why = []
+    if CLOUD:
+        why.append("클라우드(GitHub)에서는 연습만")
     if sym and is_coin(sym) and not c["upbit"].get("live"):
         why.append('config.json 의 "upbit": {"live"} 가 false (업비트는 진짜 돈이라 따로 켜야 함)')
     if not c.get("live"):
@@ -477,6 +480,8 @@ def _kw_post(c, api_id, path, body, cont=None):
 def kw_price(c, code):
     if is_coin(code):
         return upbit_price(code.upper())
+    if CLOUD:
+        return yh_quote(code)["px"]
     if is_us(code):
         return kw_us_quote(c, code)["px"]
     return kw_num(kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code}).get("cur_prc"))
@@ -546,6 +551,8 @@ def kw_stock_list(c, force=False):
 def kw_quote(c, code):
     if is_coin(code):
         return coin_quote(code.upper())
+    if CLOUD:
+        return yh_quote(code)
     if is_us(code):
         return kw_us_quote(c, code)
     r = kw_post(c, "ka10001", "/api/dostk/stkinfo", {"stk_cd": code})
@@ -582,6 +589,8 @@ def kw_chart(c, code, tf="d"):
     """차트: tf = d(일) w(주) m(월) y(년), 분(1,3,5,10,15,30,45,60), 틱(t1,t3,t5,t10,t30) -> [시간, 시가, 고가, 저가, 종가, 거래량]"""
     if is_coin(code):
         return coin_chart(code.upper(), tf, 3 if str(tf).isdigit() else 1)
+    if CLOUD:
+        return yh_chart(code, tf)
     if is_us(code):
         return kw_us_chart(c, code, tf)
     tf = str(tf or "d")
@@ -730,6 +739,9 @@ def usd_krw(c):
     if _FX["v"] and time.time() - _FX["t"] < 600:
         return _FX["v"]
     try:
+        if CLOUD:
+            _FX.update(v=yh_quote("KRW=X")["px"], t=time.time())
+            return _FX["v"]
         kw_us_quote(c, "AAPL")
     except Exception:
         pass
@@ -1001,6 +1013,8 @@ def st_kiwoom(c):
 def st_price(c, code):
     if is_coin(code):
         return upbit_price(code.upper())
+    if CLOUD:
+        return yh_quote(code)["px"]
     return kw_price(c, code) if st_kiwoom(c) else kis_price(c, code)
 
 
@@ -2131,7 +2145,7 @@ def math_run(c, mk="us", reg_only=True):
     D = {}
     for code in codes:
         try:
-            rows = coin_chart(code, "1", 5) if is_coin(code) else kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
+            rows = coin_chart(code, "1", 5) if is_coin(code) else yh_chart(code, "1", "7d") if CLOUD else kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
             time.sleep(0.4)
         except Exception as e:
             rows = []
@@ -2240,14 +2254,14 @@ def math_run(c, mk="us", reg_only=True):
     _MATH = {"st": "ok", "t": now().isoformat(), "mk": mk, "fee_rt": rt, "codes": list(D.keys()), "bars": nb, "from": min(B[0][0] for B in D.values()),
              "to": max(B[-1][0] for B in D.values()), "hz": hz, "top": top, "by_sig": sorted(best_sig.values(), key=lambda x: -x["tr"]["ev"]), "tested": len(res),
              "ai": ai and {k: v for k, v in ai.items() if k in ("thr", "base", "test_n", "test_hit", "test_base", "names", "w", "goal")}, "alt": alt,
-             "sign": M_SIGN, "win": [x for x in top if x["ok"]][:3]}
+             "sign": M_SIGN, "win": [x for x in top if x["ok"]][:5]}
     _MATH["reg_only"] = bool(reg_only and mk == "us")
     _MATHS[mk] = _MATH
     save(MATH_F, _MATHS)
     # 찾은 규칙 저장 + 검증까지 이긴 1등은 연습으로 자동 실행 (실전이면 안 함)
     for x in _MATH["win"]:
         rule_save({"id": "math", "name": "📐 수학 규칙", "hf": 1, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cond": {"mk": mk}})
-    for wi, x in enumerate(_MATH["win"][:3] if not c.get("live") else []):  # 검증 통과 상위 3개까지 연습으로 바로 돌림
+    for wi, x in enumerate(_MATH["win"][:5] if not c.get("live") else []):  # 검증 통과 상위 3개까지 연습으로 바로 돌림
         with _BL:
             ss = sc_load()
             mid = {"us": "math-best", "coin": "math-best-coin"}.get(mk, "math-best-kr") + ("" if wi == 0 else "-%d" % (wi + 1))
@@ -2448,9 +2462,152 @@ def perf_view(c):
         mth[mk] = {"st": m.get("st"), "t": m.get("t"), "tested": m.get("tested"), "bars": m.get("bars"), "from": m.get("from"), "to": m.get("to"), "fee_rt": m.get("fee_rt"),
                    "win": [{"sig": w["sig"], "H": w["H"], "tp": w["tp"], "sl": w["sl"], "tr": w["tr"], "te": w["te"]} for w in (m.get("win") or [])],
                    "top": t0 and {"sig": t0["sig"], "H": t0["H"], "tp": t0["tp"], "sl": t0["sl"], "tr": t0["tr"], "te": t0["te"]}, "sign": m.get("sign") or M_SIGN,
-                   "hz": [{"H": h["H"], "abs": h["abs"], "pfee": h["pfee"]} for h in (m.get("hz") or [])]}
+                   "hz": [{"H": h["H"], "abs": h["abs"], "pfee": h["pfee"]} for h in (m.get("hz") or [])],
+                   "by_sig": [{"sig": b["sig"], "H": b["H"], "tp": b["tp"], "sl": b["sl"], "tr": b["tr"], "te": b["te"]} for b in (m.get("by_sig") or [])],
+                   "grid": {"sig": len(M_SIGS), "H": M_H, "tp": M_TP, "sl": M_SL}}
     return {"ok": True, "rules": out, "run": run, "math": mth, "pap": {k: v for k, v in paper_view(c).items() if k in ("start", "cash", "total", "pl", "rt")},
             "fees": {"coin": fees("KRW-BTC", c), "us": fees("AAPL", c), "kr": fees("005930", c)}, "now": now().isoformat(), "us_open": us_open(True), "kr_open": market_open()}
+
+
+# ---------- ☁️ 클라우드(GitHub) 연습 실행: 키움·맥 없이 공개 시세로 ----------
+KR_NAME = {"005930": "삼성전자", "000660": "SK하이닉스", "005380": "현대차", "035420": "NAVER", "035720": "카카오", "068270": "셀트리온",
+           "105560": "KB금융", "055550": "신한지주", "012330": "현대모비스", "028260": "삼성물산"}
+YAHOO = os.environ.get("BARUNMOM_YH_URL", "https://query1.finance.yahoo.com")
+_YC = {}
+
+
+def yh_sym(code):
+    code = str(code).upper()
+    return code + ".KS" if code.isdigit() else code.replace(".", "-") if code not in ("KRW=X",) else code
+
+
+def yh_get(code, rng="1d", interval="1m", age=20.0):
+    """야후 공개 차트(키 없음, 한 번에 시세+1분봉). 같은 종목은 age초 동안 다시 안 부름"""
+    k = (code, rng, interval)
+    x = _YC.get(k)
+    if x and time.time() - x[0] < age:
+        return x[1]
+    u = YAHOO + "/v8/finance/chart/%s?range=%s&interval=%s&includePrePost=true" % (urllib.parse.quote(yh_sym(code)), rng, interval)
+    r = http("GET", u, {"User-Agent": "barunmom-econ-practice/1.0"}, timeout=15)
+    res = (r.get("chart") or {}).get("result") or []
+    if not res:
+        raise RuntimeError("야후 자료 없음 " + code)
+    _YC[k] = (time.time(), res[0])
+    return res[0]
+
+
+def yh_rows(res):
+    m = res.get("meta") or {}
+    try:
+        from zoneinfo import ZoneInfo as _Z
+        tz = _Z(m.get("exchangeTimezoneName") or "UTC")
+    except Exception:
+        tz = KST
+    q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    out = []
+    for i, t in enumerate(res.get("timestamp") or []):
+        o, h, l, c_, v = (q.get(k, [None] * (i + 1))[i] for k in ("open", "high", "low", "close", "volume"))
+        if c_ is None:
+            continue
+        d = datetime.datetime.fromtimestamp(t, tz)
+        out.append([d.strftime("%Y-%m-%d %H:%M"), o, h, l, c_, v or 0])
+    return out
+
+
+def yh_quote(code):
+    res = yh_get(code)
+    m = res.get("meta") or {}
+    rows = yh_rows(res)
+    px = float(rows[-1][4]) if rows else float(m.get("regularMarketPrice") or 0)
+    pc = float(m.get("chartPreviousClose") or m.get("previousClose") or 0)
+    code = str(code).upper()
+    return {"code": code, "name": KR_NAME.get(code) or US_NAME.get(code) or m.get("shortName") or code, "px": px, "ch": (px / pc - 1) * 100 if pc else 0,
+            "v": float(m.get("regularMarketVolume") or 0), "pc": pc, "us": is_us(code), "cur": m.get("currency"), "src": "yahoo"}
+
+
+def yh_chart(code, tf="1", rng=None):
+    tf = str(tf or "d")
+    if tf.isdigit():
+        res = yh_get(code, rng or "5d", "1m" if tf == "1" else "%sm" % tf if tf in ("2", "5", "15", "30", "60", "90") else "5m", age=55)
+    else:
+        res = yh_get(code, rng or {"w": "5y", "m": "10y"}.get(tf, "1y"), {"w": "1wk", "m": "1mo"}.get(tf, "1d"), age=600)
+    return yh_rows(res)
+
+
+CLOUD_LABS = [  # 🐢 일반 5 + ⚡ 고빈도 5 (화면 🧪 버튼과 같은 규칙)
+    ("a", "A 평균보다 0.3%↓ 되돌림·60분", {"sig_mode": "bar:mr", "hold_s": 3600, "tp": 1.2, "sl": 2}),
+    ("b", "B 20봉 저점 찍고 양봉·30분", {"sig_mode": "bar:dip20", "hold_s": 1800, "tp": 0.8, "sl": 1.2}),
+    ("c", "C 20봉 고점 돌파·15분", {"sig_mode": "bar:brk20", "hold_s": 900, "tp": 1.2, "sl": 1.2}),
+    ("d", "D 거래량 3배 양봉·30분", {"sig_mode": "bar:vol", "hold_s": 1800, "tp": 0.8, "sl": 0.8}),
+    ("e", "E AI 점수 상위·10분", {"sig_mode": "bar:ai", "hold_s": 600, "tp": 0.3, "sl": 1.2}),
+    ("f", "F ⚡ 3틱 연속 오름·30초", {"sig_mode": "strict", "hold_s": 30, "tp": 0.1, "sl": 0.2}),
+    ("g", "G ⚡ 한 번에 +0.1% 튐·60초", {"sig_mode": "jump", "jump": 0.1, "hold_s": 60, "tp": 0.15, "sl": 0.25}),
+    ("h", "H ⚡ −0.15% 급락 줍기·90초", {"sig_mode": "dip", "dip": 0.15, "hold_s": 90, "tp": 0.15, "sl": 0.3}),
+    ("i", "I ⚡ 1분봉 오름·3분", {"sig_mode": "bar:up", "hold_s": 180, "tp": 0.2, "sl": 0.3}),
+    ("j", "J ⚡ 안 내려가는 틱·15초", {"sig_mode": "up", "hold_s": 15, "tp": 0.05, "sl": 0.15}),
+]
+
+
+def cloud_seed():
+    """처음이면 연습 계좌(100억)와 실험 규칙 30개(코인·미국·국내 × 10)를 만듦"""
+    if not os.path.exists(PAPER):
+        paper_reset(1e10)
+    with _BL:
+        ss = sc_load()
+        have = {x.get("id") for x in ss}
+        for mk, pre, flag in (("coin", "lab-coin-", "🪙 코인"), ("us", "lab-", "🇺🇸"), ("all", "lab-kr-", "🇰🇷")):
+            for k, n, p in CLOUD_LABS:
+                sid = pre + k
+                if sid in have:
+                    continue
+                bar = p["sig_mode"].startswith("bar:")
+                cond = {"mk": mk}
+                if mk == "coin":
+                    cond["coin_list"] = "TOP30" if bar else "ALL"
+                x = dict(hf=1, scan_k=2 if bar else 5, maxn=0, cool_s=0, day_loss=3, tick_s=5 if bar else 2, practice_only=True, on=True, ext=1,
+                         budget=1e6, pool=1e6, id=sid, name="🧪 %s · %s" % (n, flag), cond=cond)
+                if mk != "coin" and not bar:
+                    x["tick_s"] = 20  # 주식 공개 시세는 20초마다만 새로 받음
+                x.update(p)
+                ss.append(x)
+        save(SCREENERS, ss)
+
+
+def cloud_out():
+    """화면(🏆 성과표)이 읽을 파일: perf.json"""
+    c = cfg()
+    v = perf_view(c)
+    v["cloud"] = {"t": now().isoformat(), "ver": VER, "run": os.environ.get("GITHUB_RUN_ID"), "until": os.environ.get("_BM_UNTIL")}
+    save(os.path.join(HOME, "perf.json"), v)
+
+
+def cloud_run(secs):
+    """GitHub에서: 규칙 엔진(hf_loop)·수학(math_loop)을 secs초 돌리고, 5분마다 perf.json 쓰고 동기화 스크립트 실행"""
+    import subprocess
+    end = time.time() + secs
+    os.environ["_BM_UNTIL"] = datetime.datetime.fromtimestamp(end, KST).isoformat()
+    os.makedirs(HOME, exist_ok=True)
+    c0 = load(CFG, None) or {}
+    c0.update(live=False, limits={"allow": ["*"], "max_order_krw": 0, "max_daily_krw": 0, "max_daily_loss_pct": 0})
+    save(CFG, c0)  # 클라우드: 키 없음, 연습만, 모든 종목
+    cloud_seed()
+    threading.Thread(target=hf_loop, daemon=True).start()
+    threading.Thread(target=math_loop, daemon=True).start()
+    sync = os.environ.get("BARUNMOM_SYNC")
+    last = 0
+    while time.time() < end:
+        time.sleep(10)
+        if time.time() - last >= 300 or time.time() >= end:
+            last = time.time()
+            try:
+                cloud_out()
+            except Exception as e:
+                log("error", where="cloud_out", why=str(e)[:300])
+            if sync:
+                subprocess.run(["bash", sync], timeout=120)
+    cloud_out()
+    if sync:
+        subprocess.run(["bash", sync], timeout=120)
 
 
 def _ts(s):
@@ -2500,6 +2657,12 @@ ALLOW_ORIGINS = ("https://whghwls321-cmyk.github.io", "http://localhost:8765", "
 
 
 def serve(port=8787):
+    if sys.platform == "darwin" and os.environ.get("BARUNMOM_NOSLEEP", "1") == "1":
+        try:  # 맥: 이 프로그램이 도는 동안 잠자기 막기 (끝나면 caffeinate도 같이 끝남)
+            import subprocess
+            subprocess.Popen(["caffeinate", "-dimsu", "-w", str(os.getpid())], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
     import http.server
 
     class H(http.server.BaseHTTPRequestHandler):
@@ -2810,6 +2973,9 @@ def main(a):
         else:
             save(CFG, DEFAULT)
             print("만들었어요:", CFG, "\n이 파일을 열어 키를 붙여 넣으세요 (텍스트 편집기: open -e", CFG + ")")
+        return
+    if cmd == "cloud":
+        cloud_run(int(a[1]) if len(a) > 1 else 19800)
         return
     if cmd == "stop":
         os.makedirs(HOME, exist_ok=True)
