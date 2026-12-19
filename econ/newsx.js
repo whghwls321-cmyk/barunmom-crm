@@ -43,10 +43,28 @@ async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</di
  if(!F){m.innerHTML='<div class="asw"><div class="ashd"><h2>📰 뉴스</h2></div><div class="t2empty">첫 수집 중이에요. 몇 분 뒤 새로 고침해 주세요.</div></div>';return}
  const S=seen(),hd=hide();const newV=(F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.first||v.d)<24&&H(v.d)<36&&!S.has(v.u)).length;
  m.innerHTML=`<div class="asw"><div class="ashd"><h2>📰 뉴스</h2><span class="asupd">${E(F.at)} 수집 · 매시간</span><p>대표님이 놓치면 안 되는 것만 먼저. 본 것은 목록에서 빠져요.</p></div>
- <div class="nxsub">${[['top','🔟 놓친 것 10'],['yt',`📺 유튜버${newV?` <i>${newV}</i>`:''}`],['ai','🤖 AI 뉴스'],['co','🏢 AI 기업'],['tech','💻 기술'],['eco','📰 경제 뉴스']].map(([k,n])=>`<button data-sub="${k}" class="${SUB===k?'on':''}">${n}</button>`).join('')}</div><div id="nxb"></div></div>`;
- m.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;if(SUB==='eco'){location.hash='#news';return}page(m)});
+ <div id="nxb"></div></div>`;
+ {const IT=[['top','🔟 놓친 것 10'],['my','📺 내 구독 전체'],['yt',`⭐ 경제 유튜버${newV?` <i>${newV}</i>`:''}`],['ai','🤖 AI 뉴스'],['co','🏢 AI 기업'],['tech','💻 기술'],['eco','📰 경제 뉴스']];if(!page._i){page._i=1;SUB=SUBBAR.get('nx',SUB,IT.map(x=>x[0]))}if(SUB==='eco')SUB='top';SUBBAR.set('nx',IT,SUB,k=>{if(k==='eco'){location.hash='#news';return}SUB=k;page(m)})}
  const el=$('#nxb');el.onclick=e=>{const a=e.target.closest('a[data-u]');if(a)mark(a.dataset.u);const h=e.target.closest('[data-hide]');if(h){e.preventDefault();const s=LS.g('nx-hide',[]);const i=s.indexOf(h.dataset.hide);i>=0?s.splice(i,1):s.push(h.dataset.hide);LS.s('nx-hide',s);page(m)}};
- if(SUB==='top')topUI(el);else if(SUB==='yt')ytUI(el,m);else if(SUB==='co')coUI(el);else if(SUB==='tech')techUI(el);else aiUI(el,m)}
+ if(SUB==='my')myUI(el);else if(SUB==='top')topUI(el);else if(SUB==='yt')ytUI(el,m);else if(SUB==='co')coUI(el);else if(SUB==='tech')techUI(el);else aiUI(el,m)}
+/* 📺 내 구독 전체: 대표 구독 채널 530개 새 영상을 한 화면에 · 최신 순 */
+let SB=null,MYK='전체',MYQ='',MYN=60,MYSH=1;
+async function myUI(el){if(!SB){el.innerHTML='<div class="t2empty">구독 채널 530개 새 영상 불러오는 중…</div>';try{SB=await fetch(B+'subs.json?t='+Math.floor(Date.now()/300000)).then(r=>r.ok?r.json():null)}catch(e){SB=null}}
+ if(!SB||!SB.v){el.innerHTML='<div class="t2empty">첫 수집 중이에요(매시간 23분). 잠시 뒤 다시 열어 주세요.</div>';return}
+ const S=seen(),now=Date.now();const ago=d=>{const h=(now-new Date(d.replace(' ','T')+':00+09:00'))/36e5;return h<1?Math.max(1,Math.round(h*60))+'분 전':h<24?Math.round(h)+'시간 전':Math.round(h/24)+'일 전'};
+ const KS={};SB.v.forEach(v=>KS[v.k]=(KS[v.k]||0)+1);const cats=['전체',...Object.keys(KS).sort((a,b)=>KS[b]-KS[a])];
+ let V=SB.v.filter(v=>(MYK==='전체'||v.k===MYK)&&(MYSH||!v.sh));const q=MYQ.trim().toLowerCase();if(q)V=V.filter(v=>(v.t+' '+v.ch+' '+v.ds).toLowerCase().includes(q));
+ const n24=SB.v.filter(v=>(now-new Date(v.d.replace(' ','T')+':00+09:00'))<864e5).length,okc=SB.ch.filter(c=>c.ok).length;
+ let last='';const rows=V.slice(0,MYN).map(v=>{const day=v.d.slice(0,10);const hd=day!==last?`<div class="mydh">📅 ${day.slice(5).replace('-','월 ')}일</div>`:'';last=day;const u='https://www.youtube.com/watch?v='+v.v;
+  return hd+`<a class="myv ${S.has(u)?'seen':''}" href="${u}" target="_blank" rel="noopener" data-u="${u}"><img loading="lazy" src="https://i.ytimg.com/vi/${E(v.v)}/mqdefault.jpg" alt=""><div><p>${E(v.t)}</p><small><b>${E(v.ch)}</b> · ${ago(v.d)} · 조회 ${v.views>=1e4?(v.views/1e4).toFixed(1)+'만':v.views.toLocaleString()} · <span class="myk">${E(v.k)}</span>${v.sh?' · 쇼츠':''}</small>${v.ds?`<em>${E(v.ds)}</em>`:''}</div></a>`}).join('');
+ el.innerHTML=`<section class="t2card"><h3>📺 내 구독 채널 전체 새 영상 <small>${E(SB.at)} 수집 · 매시간 · 구독 ${SB.ch.length}개 중 ${okc}개 읽음 · 24시간 새 영상 ${n24}개 · 최신이 위</small></h3>
+ <div class="mybar"><div class="nxsub">${cats.map(c=>`<button data-myk="${E(c)}" class="${c===MYK?'on':''}">${E(c)}${c==='전체'?'':` <small>${KS[c]}</small>`}</button>`).join('')}</div>
+ <div class="myq"><input id="myq" placeholder="🔍 제목·채널 찾기" value="${E(MYQ)}"><label><input type="checkbox" id="mysh" ${MYSH?'checked':''}> 쇼츠 포함</label></div></div>
+ <div class="mylist">${rows||'<div class="t2empty">조건에 맞는 영상이 없어요</div>'}</div>${V.length>MYN?`<button class="asmore" id="mymore">더 보기 (${V.length-MYN}개 남음)</button>`:''}
+ <p class="t2fine">분야는 채널 이름·최근 영상 제목으로 자동으로 나눴어요. 본 영상은 흐리게 보여요. 지난 14일 영상까지.</p></section>`;
+ el.querySelectorAll('[data-myk]').forEach(b=>b.onclick=()=>{MYK=b.dataset.myk;MYN=60;myUI(el)});const qi=$('#myq');let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{MYQ=qi.value;MYN=60;myUI(el);const x=$('#myq');x.focus();x.setSelectionRange(x.value.length,x.value.length)},350)};
+ $('#mysh').onchange=e=>{MYSH=e.target.checked?1:0;myUI(el)};const mm=$('#mymore');if(mm)mm.onclick=()=>{MYN+=60;myUI(el)};
+ el.querySelectorAll('a.myv').forEach(a=>a.addEventListener('click',()=>{mark(a.dataset.u);a.classList.add('seen')}))}
 function topUI(el){const L=topList();el.innerHTML=`${BR&&BR.headline?`<section class="t2card nxbrief"><h3>☀️ 오늘 아침 한 줄 <small>${E(BR.at||'')} · Claude 판단</small></h3><p>${E(BR.headline)}</p></section>`:''}
  <section class="t2card"><h3>🔟 대표님이 아직 안 본 중요한 것 <small>유튜버 새 영상 + 전 세계 AI·경제 소식, 중요한 순서</small></h3>${L.map(card).join('')||'<div class="t2empty">다 보셨어요 👍</div>'}
  <p class="t2fine">순서 = 조회수가 붙는 속도·공식 발표 여부·여러 곳이 같이 다룬 정도·새로움${BR?' + Claude가 매일 아침 고른 것':''}. 누르면 "본 것"으로 빠지고 다음 것이 올라와요.</p><button class="asmore" id="nxreset">본 것 다시 보이기</button></section>`;

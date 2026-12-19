@@ -98,23 +98,24 @@ async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</di
  const S=M.stats,O=M.open||[],C=(M.closed||[]).slice().reverse(),N=M.names||{};const ms=meStats();
  const cAll=C.length?C:[];const cWin=S.win,cAvg=S.avg;const oAvg=O.length?O.reduce((s,p)=>s+(p.now_ret||0),0)/O.length:null;
  m.innerHTML=`<div class="asw"><div class="ashd"><h2>🔮 예측 검증</h2><span class="asupd">${E(M.at)} 기준 · 3시간마다 채점</span><p>"이럴 땐 이게 오른다"고 판단할 때마다 날짜·근거·예상 범위를 적고 연습 계좌로 실제로 사 봐요. 20거래일(약 한 달) 뒤 맞았는지 채점해요.</p></div>
- <div class="fcsc">
+ <div class="fcsc" data-sx="tl cls eq">
   <div><small>맞힌 비율 (끝난 예측)</small><b>${S.win!=null?f(S.win,1)+'%':'채점 전'}</b><span>${S.n?`${S.n}개 채점`:'첫 채점은 산 날부터 약 4주 뒤'}</span></div>
   <div><small>예측 한 번 평균</small><b>${S.avg!=null?pc(S.avg):oAvg!=null?pc(oAvg)+'<em>진행 중</em>':'–'}</b><span>${S.beat!=null?`코스피보다 나은 비율 ${f(S.beat,0)}%`:'진행 중 예측 '+O.length+'개'}</span></div>
   <div><small>전체 누적</small><b>${pc(S.ret)}</b><span>${S.kospi_since!=null?'같은 기간 코스피 '+pc(S.kospi_since):'수수료 포함'}</span></div>
   <div><small>예상 범위 적중</small><b>${S.inrng!=null?f(S.inrng,0)+'%':'–'}</b><span>결과가 과거 "보통 범위" 안에 든 비율</span></div>
  </div>
  ${timeline(O,C,N)}
- <section class="t2card"><h3>🧺 자산별 맞힌 비율 <small>주식·채권·부동산(리츠)·현물</small></h3><table class="astb"><tr><th>자산</th><th>진행 중 평균</th><th>끝난 것 맞힌 비율</th><th>끝난 것 평균</th></tr>${['주식','채권','부동산','현물'].map(k=>{const o=(S.by_class_open||{})[k]||{},c=(S.by_class_closed||{})[k]||{};return`<tr><td><b class="${CLS[k]||''}">${k}</b></td><td>${o.val?pc(o.ret):'–'}</td><td>${c.n?f(c.win,0)+'% ('+c.n+'번)':'–'}</td><td>${c.n?pc(c.avg):'–'}</td></tr>`}).join('')}</table></section>
- <section class="t2card"><h3>📈 누적 수익률 흐름 (%)</h3><div id="fceq"></div></section>
- <section class="t2card"><h3>🙋 대표님 vs 🤖 Claude <small>누가 맞았나</small></h3>
+ <section class="t2card" data-sx="cls"><h3>🧺 자산별 맞힌 비율 <small>주식·채권·부동산(리츠)·현물</small></h3><table class="astb"><tr><th>자산</th><th>진행 중 평균</th><th>끝난 것 맞힌 비율</th><th>끝난 것 평균</th></tr>${['주식','채권','부동산','현물'].map(k=>{const o=(S.by_class_open||{})[k]||{},c=(S.by_class_closed||{})[k]||{};return`<tr><td><b class="${CLS[k]||''}">${k}</b></td><td>${o.val?pc(o.ret):'–'}</td><td>${c.n?f(c.win,0)+'% ('+c.n+'번)':'–'}</td><td>${c.n?pc(c.avg):'–'}</td></tr>`}).join('')}</table></section>
+ <section class="t2card" data-sx="eq"><h3>📈 누적 수익률 흐름 (%)</h3><div id="fceq"></div></section>
+ <section class="t2card" data-sx="vs"><h3>🙋 대표님 vs 🤖 Claude <small>누가 맞았나</small></h3>
   <div class="fcvs"><div><small>🙋 대표님</small><b>${ms.win!=null?f(ms.win,0)+'%':'–'}</b><span>승률 · 평균 ${ms.avg!=null?pc(ms.avg):'–'} · ${ms.n}건</span></div><div class="fcvsm">VS</div><div><small>🤖 Claude (연습)</small><b>${cWin!=null?f(cWin,0)+'%':'채점 전'}</b><span>승률 · 평균 ${cAvg!=null?pc(cAvg):oAvg!=null?pc(oAvg)+' (진행 중)':'–'} · ${S.n||0}건</span></div></div>
   <p class="fcvsj">${ms.n&&S.n?(ms.avg>cAvg?'지금까지는 🙋 대표님 판단이 더 잘 맞았어요':'지금까지는 🤖 Claude 판단이 더 잘 맞았어요'):'둘 다 기록이 쌓이면 여기서 누가 더 맞았는지 알려 드려요.'}</p>
   <div class="fcme"><input id="me-n" placeholder="종목 (예: 삼성전자 또는 005930)"><input id="me-d" type="date"><input id="me-b" type="number" placeholder="산 가격(원)"><input id="me-s" type="number" placeholder="판 가격 (아직이면 비움)"><button id="me-add">➕ 내 투자 기록</button></div>
   <table class="astb"><tr><th>종목</th><th>산 날</th><th>산 가격</th><th>지금/판 가격</th><th>수익률</th><th></th></tr>${ms.L.map((t,i)=>{const now=t.sell!==''&&t.sell!=null?+t.sell:+t.cur;const r=now&&+t.buy?(now/+t.buy-1)*100:null;return`<tr><td>${E(t.n)}</td><td>${E(t.d)}</td><td>${f(+t.buy,0)}</td><td>${t.sell!==''&&t.sell!=null?f(+t.sell,0)+' (판)':`<input class="me-cur" data-i="${i}" type="number" value="${E(t.cur||'')}" placeholder="지금 가격">`}</td><td>${pc(r)}</td><td><button class="me-del" data-i="${i}">✕</button></td></tr>`}).join('')||'<tr><td colspan="6" class="t2empty">아직 기록이 없어요. 위에 넣으면 이 브라우저에 저장돼요.</td></tr>'}</table>
   <p class="t2fine">종목이 Claude 목록에 있으면 지금 가격을 자동으로 채워요(${E(M.px_d||'')} 기준). 없으면 직접 넣어 주세요.</p></section>
- <details class="t2card fcmore"><summary>📂 예측마다 자세히 (경로·예상 범위 그림) ${O.length+C.length}개</summary>${[...O.map(p=>predCard(p,N,0)),...C.map(p=>predCard(p,N,1))].join('')}</details>
+ <details class="t2card fcmore" data-sx="det" open><summary>📂 예측마다 자세히 (경로·예상 범위 그림) ${O.length+C.length}개</summary>${[...O.map(p=>predCard(p,N,0)),...C.map(p=>predCard(p,N,1))].join('')}</details>
  ${NOTE}</div>`;
+ {const IT=[['tl','🕒 시간순 기록'],['cls','🧺 자산별'],['eq','📈 누적 흐름'],['vs','🙋 대표 vs 🤖 Claude'],['det','📂 예측마다 자세히']];const k=SUBBAR.get('fc','tl',IT.map(x=>x[0]));SUBBAR.set('fc',IT,k,kk=>{SUBBAR.show(m,kk);window.dispatchEvent(new Event('resize'))});SUBBAR.show(m,k)}
  bindPaths(m);if(window.AS&&AS.proChart&&M.eq&&M.eq.length>1){const P=M.eq.map(([t,v])=>{const d=new Date(t.replace(' ','T')+':00+09:00');return[d.getFullYear()+(d-new Date(d.getFullYear(),0,1))/31536e6,+((v/(M.k_start||1e8)-1)*100).toFixed(2)]});AS.proChart($('#fceq'),[{n:'누적 수익률 (%)',c:'#3182f6',pts:P}],{h:220})}else $('#fceq').innerHTML='<div class="t2empty">기록이 쌓이면 선이 그려져요 (3시간마다 한 점)</div>';
  const look=n=>{n=String(n).trim();const px=M.px||{};if(px[n])return px[n];const k=Object.keys(N).find(c=>N[c][0]===n||N[c][0].replace(/\s/g,'')===n.replace(/\s/g,''));return k?px[k]:null};
  const L=meL();let ch=0;L.forEach(t=>{if((t.sell===''||t.sell==null)){const v=look(t.n);if(v&&Math.round(v)!==+t.cur){t.cur=Math.round(v);ch=1}}});if(ch){meS(L)}
@@ -135,7 +136,7 @@ function timeline(O,C,N){const R=[];const add=(p,done)=>{(done?p.parts:p.hold).f
  const now=new Date(Date.now()+9*36e5).toISOString().slice(0,10);const left=e=>{const x=Math.round((new Date(e)-new Date(now))/864e5);return x>0?`${x}일 뒤 채점`:'곧 채점'};
  let last='',lr='';const rows=R.map(x=>{if(x.r!=null&&Math.abs(x.r)<0.005)x.r=0;const same=(x.d+x.rule)===lr;lr=x.d+x.rule;const hd=x.d!==last?`<tr class="fctlh"><td colspan="5">📅 ${E(x.d)}</td></tr>`:'';last=x.d;
   return hd+`<tr class="${x.done?(x.hit?'hit':'miss'):''}"><td><span class="fcst">${x.done?(x.hit?'✅ 맞음':'❌ 틀림'):'⏳ 진행 중'}</span></td><td><a class="fctlnm" data-sym="${E(x.c)}" title="누르면 차트"><b>${E(x.nm)}</b></a> <small class="${CLS[x.cl]||''}">${E(x.cl)}</small></td><td class="fcr ${x.r>0?'up':x.r<0?'dn':''}"><b>${x.r==null?'–':pc(x.r,2)}</b></td><td>${same?'<small class="fctlw">↑ 같은 판단</small>':`<small>${E(x.rule)}</small><br><span class="fctlw">${E(x.why)}</span>`}</td><td><small>${x.done?E(x.end)+' 채점':E(x.end)+' · '+left(x.end)}${x.exp.n?`<br>예상 ${pc(x.exp.p25,1)}~${pc(x.exp.p75,1)}`:''}</small></td></tr>`}).join('');
- return`<section class="t2card"><h3>🕒 산 것 전부, 시간순 <small>최신이 위 · 누르면 차트 · 산 날부터 20거래일(약 4주) 뒤 맞았는지 채점</small></h3>
+ return`<section class="t2card" data-sx="tl"><h3>🕒 산 것 전부, 시간순 <small>최신이 위 · 누르면 차트 · 산 날부터 20거래일(약 4주) 뒤 맞았는지 채점</small></h3>
  <table class="astb fctl"><tr><th>결과</th><th>무엇을</th><th>산 뒤 몇 %</th><th>왜 샀나</th><th>언제 채점</th></tr>${rows||'<tr><td colspan="5" class="t2empty">아직 산 것이 없어요</td></tr>'}</table></section>`}
 
 window.FC={today,page};
