@@ -494,3 +494,12 @@ body.secx nav.tabs{display:none}
 .asmc{background:#f9fafb;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.asmc small{color:#4e5968;font-weight:600}.asmc small em{color:#8b95a1;font-style:normal;font-weight:400}.asmc b{font-size:19px}.askrw{font-size:12px;color:#8b95a1}
 .asp{margin-top:4px}.asln{width:100%;height:auto}.aslg{display:flex;gap:14px;font-size:12px;color:#4e5968;flex-wrap:wrap}.asl{display:flex;align-items:center;gap:10px;margin:8px 0}
 @media(max-width:900px){.asflow{grid-template-columns:repeat(3,1fr)}.as3,.as2{grid-template-columns:1fr}.asmapw{grid-template-columns:1fr;height:auto}.asmap{height:420px}.asside{max-height:560px}}
+.assig .whty{margin:8px 0}
+.asstg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.asstg div{background:#f2f8ff;border-radius:12px;padding:8px 12px;text-align:center;min-width:92px}.asstg b{display:block;font-size:20px;color:#1b64da}.asstg span{font-size:12px;color:#4e5968}.asstg i{color:#b0b8c1;font-style:normal}
+.assl{max-height:420px;overflow:auto}.assl a{display:block;padding:9px 6px;border-bottom:1px solid #f2f4f6;text-decoration:none;color:#191f28}.assl a.prim{background:#fbfdf6}.assl a:hover{background:#f9fafb}
+.assl b{font-size:14px;font-weight:600}.assl small{display:block;color:#8b95a1;font-size:11.5px;margin-top:2px}
+.assl em{background:#f04452;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px;margin-right:4px}
+.assl .st{background:#1b64da;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px;margin-right:4px}.assl .kd{background:#eef1f4;color:#4e5968;font-size:11px;border-radius:6px;padding:1px 6px;margin-right:6px}
+.ascad{position:absolute;left:10px;top:52px;z-index:3;border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:13px}.ascad.on{background:#03c75a;color:#fff;border-color:#03c75a}
+.aschk h4{margin:16px 0 4px;font-size:15px}
+.astabs{overflow-x:auto}.astabs button{white-space:nowrap;font-size:13px}

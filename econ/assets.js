@@ -45,6 +45,7 @@ async function newsInto(el,qs){el.innerHTML='<div class="t2empty">최근 소식 
 const KC={'철도':'#03c75a','신도시':'#3182f6','산업':'#f59f00','재건축':'#9b59b6','공항':'#e8590c'};
 function rePage(m){const d=D();const hp=hpYoY(),br=baseRate();const ks=Object.keys(KC);
  m.innerHTML=`<div class="asw">${head('🏠 부동산','경매·공매 물건 · 신도시·철도 개발 소식 · 집값과 금리. 지도에서 점을 누르면 오른쪽에 자세히 나와요.')}
+ <section class="t2card assig"><h3>⚡ 선행 신호 <small>뉴스 기사보다 먼저: 정부·지자체 보도자료·고시·예비타당성조사를 매시간 모음</small></h3><div id="assig"><div class="t2empty">불러오는 중…</div></div></section>
  <div class="as3">
   <div class="ascard"><small>집값 (1년 전보다)</small><b>${hp?(hp.v>0?'+':'')+hp.v.toFixed(1)+'%':'–'}</b><span>국제결제은행 BIS(Bank for International Settlements) 한국 주택가격지수 · ${E(hp?hp.at:'')} 분기</span></div>
   <div class="ascard"><small>한국은행 기준금리</small><b>${br!=null?br+'%':'–'}</b><span>대출 이자의 출발점 · 내리면 집값에 힘</span></div>
@@ -52,13 +53,13 @@ function rePage(m){const d=D();const hp=hpYoY(),br=baseRate();const ks=Object.ke
  </div>
  <div class="asmapw">
   <div class="asmap"><div id="asmap"></div><div class="asmk">${ks.map(k=>`<span><i style="background:${KC[k]}"></i>${k}</span>`).join('')}</div><div class="asmsrc" id="asmsrc"></div></div>
-  <div class="asside"><div class="astabs"><button data-st="dev" class="on">🏗 개발 소식</button><button data-st="auc">🔨 경매·공매</button><button data-st="chk">✅ 투자 점검</button></div><div id="asside"></div></div>
+  <div class="asside"><div class="astabs"><button data-st="dev" class="on">🏗 개발 소식</button><button data-st="auc">🔨 경매·공매</button><button data-st="chk">✅ 투자 점검</button><button data-st="calc">🧮 계산기</button><button data-st="here">📍 이 위치</button></div><div id="asside"></div></div>
  </div>
  <section class="t2card"><h3>집값과 금리 <small>파랑 = 집값 지수(2010=100) · 빨강 = 기준금리(%)</small></h3>${lines([{n:'집값 지수 (BIS 명목)',c:'#3182f6',pts:fm('QKRN628BIS').filter(p=>p[0]>=2000)},{n:'기준금리 ×20 (눈금 맞춤)',c:'#f04452',pts:baseSeries().filter(p=>p[0]>=2000).map(p=>[p[0],p[1]*20])}])}<p class="t2fine">금리를 20배로 그려 같은 눈금에 맞췄어요(기준금리 3% = 60). 2021~22년 금리가 0.5%→3.5%로 오르자 집값이 꺾인 게 보여요. 출처: BIS·FRED, 한국은행.</p></section>
  <section class="t2card"><h3>부동산 주식으로 보기 <small>리츠 REITs(Real Estate Investment Trusts, 부동산 투자 회사: 건물 임대료를 나눠 받는 주식)</small></h3><div class="asgrid">${['329200','VNQ'].map(s=>card(s,{'329200':'TIGER 리츠부동산인프라 (한국)','VNQ':'뱅가드 미국 리츠 ETF'}[s])).join('')}</div></section>
  </div>`;
  m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b));side(b.dataset.st)});
- side('dev');mapInit();tick()}
+ side('dev');mapInit();sigLoad();tick()}
 function side(k,id){const el=$('#asside');if(!el)return;const d=D();
  if(k==='dev'){const one=id&&d.dev.find(x=>x.id===id);
   if(one){el.innerHTML=`<button class="asback" data-back>← 목록</button><div class="asdv1"><span class="askd" style="background:${KC[one.k]}">${E(one.k)}</span><h3>${E(one.n)}</h3><dl><dt>지금</dt><dd>${E(one.s)}</dd><dt>목표</dt><dd>${E(one.g)}</dd><dt>영향 지역</dt><dd>${E(one.area||'')}</dd></dl><a href="${E(one.src)}" target="_blank" rel="noopener" class="t2fine">출처 기사 ↗</a><h4>최근 30일 소식 <small>구글 뉴스 · 매일 새로</small></h4><div id="asnews"></div><p class="t2fine">개발 호재는 이미 값에 들어가 있는 경우가 많아요. 착공·개통 일정이 미뤄지면 값이 빠질 수 있어요.</p></div>`;
@@ -69,6 +70,8 @@ function side(k,id){const el=$('#asside');if(!el)return;const d=D();
   el.innerHTML=`<div class="asauc">${A&&A.items&&A.items.length?aucList(A):`<div class="asnote">🔨 <b>경매·공매 물건 자동 수집</b>은 대표님 확인을 받는 중이에요. 확인되면 매일 아침 전국 물건을 여기 표로 넣고, 아래 점검 점수로 괜찮은 것만 추려 드려요.</div>`}
    <h4>무료로 물건 보는 곳</h4>${d.sites.map(s=>`<a class="assite${s.best?' best':''}" href="${E(s.u)}" target="_blank" rel="noopener"><span>${E(s.k)}</span><b>${E(s.n)} ↗</b><small>${E(s.d)}</small></a>`).join('')}
    <h4>경매와 공매 차이</h4><table class="astb"><tr><th></th><th>경매 (법원)</th><th>공매 (온비드)</th></tr><tr><td>누가 파나</td><td>빚 못 갚은 집을 법원이</td><td>세금 체납·나라 재산을 캠코가</td></tr><tr><td>입찰</td><td>법원에 직접 가서</td><td>인터넷으로</td></tr><tr><td>보증금</td><td>최저가의 10%</td><td>최저가의 10%</td></tr><tr><td>집 비우기(명도)</td><td>인도명령으로 비교적 쉬움</td><td>소송 필요할 때 많음</td></tr><tr><td>값 내려가는 폭</td><td>유찰마다 20~30%</td><td>유찰마다 10%</td></tr></table></div>`;return}
+ if(k==='calc'){calcUI(el);return}
+ if(k==='here'){hereUI(el,id);return}
  if(k==='chk'){el.innerHTML=`<div class="aschk"><p>물건 하나를 넣으면 남는 돈과 위험을 계산해요. <b>사라는 추천 아님</b> · 숫자는 대략이에요.</p>
   <label>감정가(만 원)<input id="ck-a" type="number" value="30000"></label><label>최저가(만 원)<input id="ck-m" type="number" value="21000"></label><label>주변 실거래가(만 원)<input id="ck-r" type="number" value="29000"></label><label>입찰가(만 원)<input id="ck-b" type="number" value="23000"></label><label>수리비(만 원)<input id="ck-x" type="number" value="500"></label>
   <label>주택 수(낙찰 뒤)<select id="ck-h"><option value="1">1채</option><option value="2">2채</option><option value="3">3채 이상</option></select></label>
@@ -78,20 +81,55 @@ function side(k,id){const el=$('#asside');if(!el)return;const d=D();
   el.querySelectorAll('input,select').forEach(i=>i.oninput=run);run()}}
 function aucScore(it){const d=D();const txt=JSON.stringify(it);let rk=0,fl=[];d.risks.forEach(r=>{if(new RegExp(r.k).test(txt)){rk+=r.w;fl.push(r.k.split('|')[0])}});const rate=it.ap?it.mn/it.ap:1;let sc=50+(1-rate)*60-rk+(/아파트/.test(it.us||'')?10:0);return{sc:Math.max(0,Math.min(100,Math.round(sc))),fl,rate}}
 function aucList(A){const its=A.items.map(it=>Object.assign({},it,aucScore(it))).sort((a,b)=>b.sc-a.sc);return`<div class="asnote">📅 ${E(A.at||'')} 기준 · ${A.items.length}건 중 점수 높은 순</div><table class="astb"><tr><th>점수</th><th>물건</th><th>최저가</th><th>위험</th></tr>${its.slice(0,60).map(x=>`<tr><td><b class="${x.sc>=65?'up':x.sc<45?'dn':''}">${x.sc}</b></td><td>${E(x.us||'')} ${E(x.ad||'')}<small>${E(x.cs||'')} · ${E(x.dt||'')}</small></td><td>${f((x.mn||0)/1e4,0)}만<small>감정가의 ${Math.round(x.rate*100)}%</small></td><td>${x.fl.length?x.fl.map(E).join(', '):'특이사항 없음'}</td></tr>`).join('')}</table>`}
+
+/* ---------- 선행 신호 ---------- */
+const SIGU='https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/re/signals.js';let SIG=null,SIGF='전체';
+const STG=['검토','계획','예타','확정','착공'];
+async function sigLoad(){try{const t=await fetch(SIGU+'?t='+Math.floor(Date.now()/300000)).then(r=>r.text());SIG=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){}sigDraw()}
+function sigDraw(){const el=$('#assig');if(!el)return;if(!SIG||!SIG.items){el.innerHTML='<div class="t2empty">첫 수집 중이에요. 매시 7분마다 새로 모아요.</div>';return}
+ const its=SIG.items;const cnt={};STG.forEach(x=>cnt[x]=its.filter(i=>i.st===x).length);const kinds=['전체','⏳ 예타·계획','규제','공급','정비','교통','산업','세금','법'];
+ const f=SIGF==='전체'?its:SIGF==='⏳ 예타·계획'?its.filter(i=>['검토','계획','예타'].includes(i.st)):its.filter(i=>i.k===SIGF);
+ const now=Date.now();const fresh=i=>now-new Date((i.first||i.d).replace(' ','T')+':00+09:00')<36e5*24;
+ el.innerHTML=`<div class="asstg">${STG.map((x,i)=>`<div><b>${cnt[x]}</b><span>${['🔍 검토·용역','🗺 계획 초안','📊 예비타당성','✅ 확정·고시','🏗 착공'][i]}</span></div>`).join('<i>→</i>')}</div>
+ <div class="whty">${kinds.map(k=>`<button data-sf="${k}" class="${SIGF===k?'on':''}">${k}</button>`).join('')}</div>
+ <div class="assl">${f.slice(0,40).map(i=>`<a href="${E(i.u)}" target="_blank" rel="noopener" class="${i.p?'prim':''}">${fresh(i)?'<em>NEW</em>':''}${i.st?`<span class="st">${E(i.st)}</span>`:''}<span class="kd">${E(i.k)}</span><b>${E(i.t)}</b><small>${E(i.src)} · ${E(i.d)}${i.p?' · 🏛 원문':''}</small></a>`).join('')||'<div class="t2empty">해당 신호 없음</div>'}</div>
+ <p class="t2fine">${E(SIG.at)} 기준 · 🏛 = 정부·지자체·LH 원문(기사보다 먼저). 단계는 제목·내용의 단어로 자동 분류해서 틀릴 수 있어요. 투자 판단 전 원문 확인 필수.</p>`;
+ el.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{SIGF=b.dataset.sf;sigDraw()})}
+/* ---------- 계산기 ---------- */
+function calcUI(el){el.innerHTML=`<div class="aschk">
+ <h4>🏦 대출 월 상환</h4><label>빌릴 돈(만 원)<input id="lc-p" type="number" value="30000"></label><label>금리(%)<input id="lc-r" type="number" step="0.05" value="4.0"></label><label>기간(년)<input id="lc-n" type="number" value="30"></label><label>내 연소득(만 원)<input id="lc-i" type="number" value="6000"></label><label>다른 대출 연 상환(만 원)<input id="lc-o" type="number" value="0"></label><div id="lc-out"></div>
+ <h4>🧾 취득세</h4><label>집값(만 원)<input id="tx-p" type="number" value="50000"></label><label>사고 나면 몇 채<select id="tx-h"><option value="1">1채</option><option value="2">2채</option><option value="3">3채</option><option value="4">4채 이상</option></select></label><label>규제지역(조정대상)<select id="tx-a"><option value="0">아님</option><option value="1">맞음</option></select></label><label>전용 85㎡ 넘음<select id="tx-b"><option value="0">아니오</option><option value="1">예</option></select></label><div id="tx-out"></div>
+ <h4>🎫 청약 가점</h4><label>무주택 기간(년)<input id="cy-a" type="number" value="5"></label><label>부양가족 수(나 빼고)<input id="cy-b" type="number" value="2"></label><label>청약통장 가입(년)<input id="cy-c" type="number" value="7"></label><div id="cy-out"></div>
+ <h4>🏠 전세가율 (깡통전세 위험)</h4><label>매매가(만 원)<input id="js-m" type="number" value="30000"></label><label>전세 보증금(만 원)<input id="js-j" type="number" value="24000"></label><label>선순위 대출(만 원)<input id="js-l" type="number" value="0"></label><div id="js-out"></div>
+ <p class="t2fine">세율·대출 규칙은 2026년 기준 대략값이에요. 정확한 세금은 위택스, 대출은 은행에서 확인하세요. 사라는 추천 아님.</p></div>`;
+ const v=id=>+($('#'+id)||{}).value||0;
+ const run=()=>{const P=v('lc-p'),r=v('lc-r')/1200,n=v('lc-n')*12;const m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;const dsr=v('lc-i')?(m*12+v('lc-o'))/v('lc-i')*100:0;const sm=(()=>{const r2=(v('lc-r')+1.5)/1200;return P*r2*Math.pow(1+r2,n)/(Math.pow(1+r2,n)-1)})();
+  $('#lc-out').innerHTML=`<div class="ascko ${dsr<=40?'good':'bad'}"><b>${f(m,1)}만 원</b>/월 · 총이자 ${f(m*n-P,0)}만 원</div><dl><dt>DSR(총부채원리금상환비율)</dt><dd class="${dsr>40?'dn':''}">${dsr.toFixed(1)}% ${dsr>40?'— 은행 한도 40% 넘음':'— 40% 안'}</dd><dt>스트레스 금리(+1.5%p) 때</dt><dd>${f(sm,1)}만 원/월</dd></dl>`;
+  const p=v('tx-p'),h=v('tx-h'),a=v('tx-a'),b=v('tx-b');let t;if(h===1||(h===2&&!a)){t=p<=60000?1:p<=90000?(p/10000*2/3-3):3}else if(h===2||(h===3&&!a))t=8;else t=12;const edu=t<=3?t*0.1:0.4,farm=b?(t<=3?0.2:(t>=12?1:0.6)):0;const tot=t+edu+farm;
+  $('#tx-out').innerHTML=`<div class="ascko mid"><b>${f(p*tot/100,0)}만 원</b> (${tot.toFixed(2)}%)</div><dl><dt>취득세</dt><dd>${t.toFixed(2)}%</dd><dt>지방교육세</dt><dd>${edu.toFixed(2)}%</dd><dt>농어촌특별세</dt><dd>${farm.toFixed(2)}%</dd></dl>`;
+  const A=v('cy-a'),B=v('cy-b'),C=v('cy-c');const sa=A<1?2:Math.min(32,2+Math.floor(A)*2),sb=Math.min(35,5+B*5),sc=C<0.5?1:C<1?2:Math.min(17,2+Math.floor(C));const tt=sa+sb+sc;
+  $('#cy-out').innerHTML=`<div class="ascko ${tt>=60?'good':tt>=45?'mid':'bad'}"><b>${tt}점</b> / 84점</div><dl><dt>무주택</dt><dd>${sa}/32</dd><dt>부양가족</dt><dd>${sb}/35</dd><dt>통장</dt><dd>${sc}/17</dd></dl><p class="t2fine">서울 인기 단지 당첨선은 보통 60~70점대예요(최근 보도 기준).</p>`;
+  const M=v('js-m'),J=v('js-j'),L=v('js-l');const rt=M?(J+L)/M*100:0;$('#js-out').innerHTML=`<div class="ascko ${rt<70?'good':rt<80?'mid':'bad'}"><b>${rt.toFixed(1)}%</b> ${rt>=80?'⚠️ 깡통전세 위험':rt>=70?'주의':'안전한 편'}</div><p class="t2fine">(전세금+먼저 잡힌 대출) ÷ 집값. 80% 넘으면 경매 때 보증금을 다 못 돌려받을 수 있어요. 전세보증보험(HUG) 가입 가능 여부 꼭 확인.</p>`};
+ el.querySelectorAll('input,select').forEach(i=>i.oninput=run);run()}
+/* ---------- 이 위치 바로 보기 ---------- */
+let HERE={lat:35.19,lng:126.82,n:'광주 수완'};
+function hereUI(el){const{lat,lng}=HERE;const L=[['네이버 부동산 (매물·시세)',`https://new.land.naver.com/complexes?ms=${lat},${lng},16&a=APT:ABYG:JGC`],['네이버 지도 (거리뷰·길찾기)',`https://map.naver.com/p?c=${lng},${lat},16,0,0,0,dh`],['국토부 실거래가',`https://rt.molit.go.kr/`],['토지이음 (용도지역·개발 제한)',`https://www.eum.go.kr/`],['학교알리미 (학군)',`https://www.schoolinfo.go.kr/`],['청약홈 (분양 일정)',`https://www.applyhome.co.kr/`],['법원경매정보',`https://www.courtauction.go.kr/`],['온비드 공매',`https://www.onbid.co.kr/`]];
+ el.innerHTML=`<p>지도에서 아무 곳이나 누르면 그 위치 기준으로 바로가기가 바뀌어요.</p><div class="asnote">📍 ${E(HERE.n||'')} (${lat.toFixed(4)}, ${lng.toFixed(4)})</div>${L.map(([n,u])=>`<a class="assite" href="${E(u)}" target="_blank" rel="noopener"><b>${E(n)} ↗</b></a>`).join('')}<h4>이 근처 최근 소식</h4><div id="asnews"></div>`;newsInto($('#asnews'),(HERE.n||'')+' 부동산')}
+function setHere(lat,lng,n){HERE={lat,lng,n:n||''};const b=document.querySelector('[data-st=here]');if(b){document.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===b));side('here')}}
 /* 지도: 네이버(키 있으면) → 없으면 MapLibre */
-async function mapInit(){const el=$('#asmap');if(!el)return;const d=D();let key='3fqbwhochd';/* 네이버 클라우드 Maps 공개 Client ID(사이트 주소로만 동작, 네이버 쪽 한도 하루 1,000·월 20,000, 넘으면 차단) */try{key=localStorage.getItem('ncp-key')||key}catch(e){}
+let MAPTOK=0;async function mapInit(){const el=$('#asmap');if(!el)return;const tok=++MAPTOK;const d=D();let key='3fqbwhochd';/* 네이버 클라우드 Maps 공개 Client ID(사이트 주소로만 동작, 네이버 쪽 한도 하루 1,000·월 20,000, 넘으면 차단) */try{key=localStorage.getItem('ncp-key')||key}catch(e){}
  const src=$('#asmsrc');
  let nfail=false;try{const m0=new Date().toISOString().slice(0,7),c=JSON.parse(localStorage.getItem('ncp-cnt')||'{}');if(c.m!==m0){c.m=m0;c.n=0}if(key&&c.n>=(+localStorage.getItem('ncp-cap')||20000))nfail=true;else if(key){c.n++;localStorage.setItem('ncp-cnt',JSON.stringify(c))}}catch(e){}
  window.navermap_authFailure=()=>{try{sessionStorage.setItem('ncp-off','1')}catch(e){}stop();const m=$('#m');if(m&&CUR==='re')rePage(m)};
  try{if(sessionStorage.getItem('ncp-off'))nfail=true}catch(e){}
  if(key&&!nfail){try{await new Promise((ok,no)=>{if(window.naver&&naver.maps)return ok();const s=document.createElement('script');s.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(key);s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-   const nm=naver.maps;const map=new nm.Map(el,{center:new nm.LatLng(36.4,127.6),zoom:7,mapTypeControl:true});d.dev.forEach(x=>{const mk=new nm.Marker({position:new nm.LatLng(x.lat,x.lng),map,icon:{content:`<div class="aspin" style="background:${KC[x.k]}">${E(x.n.split(' (')[0])}</div>`,anchor:new nm.Point(10,10)}});nm.Event.addListener(mk,'click',()=>{side('dev',x.id)})});
+   if(tok!==MAPTOK||!document.body.contains(el))return;const nm=naver.maps;el.innerHTML='<div id="asnmap" style="width:100%;height:100%"></div>';const map=new nm.Map($('#asnmap'),{center:new nm.LatLng(36.4,127.6),zoom:7,mapTypeControl:true,mapTypeControlOptions:{style:nm.MapTypeControlStyle.BUTTON,position:nm.Position.TOP_LEFT},zoomControl:true,zoomControlOptions:{position:nm.Position.TOP_RIGHT},scaleControl:true});const cad=new nm.CadastralLayer();$('#asmsrc').insertAdjacentHTML('beforebegin','<button class="ascad" id="ascad">🗺 지적도</button>');$('#ascad').onclick=e=>{const on=!cad.getMap();cad.setMap(on?map:null);e.target.classList.toggle('on',on)};nm.Event.addListener(map,'click',e=>{const c=e.coord;setHere(c.lat(),c.lng(),'누른 위치')});d.dev.forEach(x=>{const mk=new nm.Marker({position:new nm.LatLng(x.lat,x.lng),map,icon:{content:`<div class="aspin" style="background:${KC[x.k]}">${E(x.n.split(' (')[0])}</div>`,anchor:new nm.Point(10,10)}});nm.Event.addListener(mk,'click',()=>{side('dev',x.id)})});
    MAP={remove(){map.destroy&&map.destroy()},flyTo(x){map.morph(new nm.LatLng(x.lat,x.lng),11)}};src.innerHTML='지도: 네이버 지도 · <a data-nk>키 바꾸기</a>';src.querySelector('[data-nk]').onclick=keyBox;return}catch(e){src.textContent='네이버 지도 키가 안 맞아요. 무료 지도로 보여 드려요.'}}
  try{const ML0=await import('./vendor/maplibre/maplibre-gl.mjs');const ML=ML0.default||ML0;if(!$('#ctcss')){const l=document.createElement('link');l.id='ctcss';l.rel='stylesheet';l.href='econ/vendor/maplibre/maplibre-gl.css';document.head.appendChild(l)}
   const st=await fetch('https://tiles.openfreemap.org/styles/positron').then(r=>r.json());st.layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])l.layout['text-field']=['coalesce',['get','name:ko'],['get','name_ko'],['get','name']];if(l.id==='background'&&l.paint)l.paint['background-color']='#f8f9f4';if(/water/.test(l.id)&&l.type==='fill'&&l.paint)l.paint['fill-color']='#b8dcf0';if(/park|wood|grass/.test(l.id)&&l.type==='fill'&&l.paint)l.paint['fill-color']='#d8ecd0'});
-  if(!$('#asmap'))return;const map=new ML.Map({container:'asmap',style:st,center:[127.6,36.4],zoom:6.3});map.addControl(new ML.NavigationControl(),'top-right');
+  if(!$('#asmap')||tok!==MAPTOK)return;const map=new ML.Map({container:'asmap',style:st,center:[127.6,36.4],zoom:6.3});map.addControl(new ML.NavigationControl(),'top-right');
   d.dev.forEach(x=>{const e=document.createElement('div');e.className='aspin';e.style.background=KC[x.k];e.textContent=x.n.split(' (')[0];e.onclick=()=>side('dev',x.id);new ML.Marker({element:e}).setLngLat([x.lng,x.lat]).addTo(map)});
-  MAP={remove(){map.remove()},flyTo(x){map.flyTo({center:[x.lng,x.lat],zoom:11})}};src.innerHTML=(nfail?'네이버 지도 무료 한도·키 문제로 무료 지도 사용 중 · ':'지도: OpenFreeMap(무료) · ')+'<a data-nk>네이버 지도 키</a>';src.querySelector('[data-nk]').onclick=keyBox}catch(e){el.innerHTML='<div class="t2empty">지도를 불러오지 못했어요. 새로고침해 주세요.</div>'}}
+  map.on('click',e=>setHere(e.lngLat.lat,e.lngLat.lng,'누른 위치'));MAP={remove(){map.remove()},flyTo(x){map.flyTo({center:[x.lng,x.lat],zoom:11})}};src.innerHTML=(nfail?'네이버 지도 무료 한도·키 문제로 무료 지도 사용 중 · ':'지도: OpenFreeMap(무료) · ')+'<a data-nk>네이버 지도 키</a>';src.querySelector('[data-nk]').onclick=keyBox}catch(e){el.innerHTML='<div class="t2empty">지도를 불러오지 못했어요. 새로고침해 주세요.</div>'}}
 function keyBox(){const v=prompt('네이버 클라우드 플랫폼 Maps의 Client ID(키 ID)를 붙여 넣어 주세요.\n(공개용 ID라 이 브라우저에만 저장돼요. 지우려면 비워서 확인)','');if(v===null)return;try{v.trim()?localStorage.setItem('ncp-key',v.trim()):localStorage.removeItem('ncp-key')}catch(e){}location.reload()}
 
 /* ================= 📜 채권 ================= */
