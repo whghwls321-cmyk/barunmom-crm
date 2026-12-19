@@ -2586,6 +2586,9 @@ MKT_SYMS = ["^IRX", "^FVX", "^TNX", "^TYX", "TLT", "IEF", "SHY", "HYG", "LQD", "
             "KRW=X", "DX-Y.NYB", "VNQ", "329200", "^KS11", "^GSPC"]
 
 
+MKT_CHART = ["GC=F", "SI=F", "PL=F", "HG=F", "CL=F", "BZ=F", "NG=F", "ZW=F", "ZC=F", "ZS=F", "KC=F", "KRW=X", "^KS11", "329200"]
+
+
 def cloud_mkt():
     """채권·현물·부동산 탭용 시세(야후 공개, 5분마다) → mkt.json"""
     q = {}
@@ -2601,6 +2604,21 @@ def cloud_mkt():
             q[c] = {"err": str(e)[:80]}
         time.sleep(0.3)
     save(os.path.join(HOME, "mkt.json"), {"t": datetime.datetime.now(KST).isoformat(timespec="seconds"), "q": q})
+    # 큰 차트용 봉(시가·고가·저가·종가·거래량): 1시간마다 일봉 2년 + 5분봉 5일
+    global _MKTC_T
+    if time.time() - globals().get("_MKTC_T", 0) > 3300:
+        _MKTC_T = time.time()
+        cc = {}
+        for c in MKT_CHART:
+            try:
+                cc[c] = {"d": [r[:1] + [round(x, 4) if isinstance(x, float) else x for x in r[1:]] for r in yh_rows(yh_get(c, "2y", "1d", age=600))],
+                         "m5": [r[:1] + [round(x, 4) if isinstance(x, float) else x for x in r[1:]] for r in yh_rows(yh_get(c, "5d", "5m", age=600))]}
+                for r in cc[c]["d"]:
+                    r[0] = r[0][:10]
+            except Exception as e:
+                cc[c] = {"err": str(e)[:80]}
+            time.sleep(0.4)
+        save(os.path.join(HOME, "mktc.json"), {"t": datetime.datetime.now(KST).isoformat(timespec="seconds"), "c": cc})
 
 
 def cloud_run(secs):

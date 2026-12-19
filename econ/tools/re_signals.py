@@ -100,5 +100,18 @@ def main():
     now = (dt.datetime.utcnow() + dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write("window.ASSIG=" + json.dumps({"at": now, "src": ok, "items": L[:200]}, ensure_ascii=False) + ";\n")
-    print("saved", len(L), json.dumps(ok, ensure_ascii=False))
+    # 보관함: 지난 신호 전부(언제든 검색), 같은 제목은 하나만
+    AR = os.path.join(os.path.dirname(OUT), "sig-arch.json")
+    try:
+        arch = json.load(open(AR))
+    except Exception:
+        arch = []
+    have = {re.sub(r"\W", "", a.get("t", ""))[:30] for a in arch}
+    for x in L:
+        k2 = re.sub(r"\W", "", x["t"])[:30]
+        if k2 not in have:
+            have.add(k2); arch.append({k: x.get(k) for k in ("t", "u", "d", "src", "k", "w", "tags", "p", "st", "first")})
+    arch.sort(key=lambda a: a.get("d", ""), reverse=True)
+    json.dump(arch[:20000], open(AR, "w"), ensure_ascii=False, separators=(",", ":"))
+    print("saved", len(L), "archive", len(arch), json.dumps(ok, ensure_ascii=False))
 main()
