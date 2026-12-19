@@ -2195,7 +2195,7 @@ function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!
   const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>b.st==='취소');
   const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} <span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
     :`<b>${esc(i.time)} ${esc(i.name||'그룹수업')}</b><span>${n}/${esc(i.cap)}명${i.room?' · '+esc(i.room):''}</span>`;
-  return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))};${style}">${body}<span class="evs">${i.gid?'📅 ':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
+  return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))};${style}">${body}<span class="evs">${i.gid||i.gidl?'<span title="구글 캘린더 연동 확인됨">📅✓ </span>':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
 function schRender(ty){return()=>{
   const c=cfg(),t=today();
   $('#sc-staff').innerHTML=[...(IS_OWN()||schF.type!=='pt'?[['','미지정']]:[]),...staffList().filter(([k])=>IS_OWN()||schF.type!=='pt'||k===meId).map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
@@ -2227,27 +2227,30 @@ function schRender(ty){return()=>{
   $('#cal').innerHTML=html;
 }}
 /* ---------- 구글 캘린더 연동: 예약 작업이 gcal/{날짜}에 일정을 넣으면 회원 이름으로 맞춰 개인레슨 예약을 만든다 ---------- */
-let GCU=[],gcBusy=false,gcTimer=null;
-const gcName=t=>String(t||'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/님/g,'').replace(/\s+/g,'').trim();
+let GCU=[],gcBusy=false,gcTimer=null;const gcNewSent={};
+const gcName=t=>{let x=String(t||'').replace(/\(.*?\)|\[.*?\]/g,'');if(/님/.test(x))x=x.split('님')[0];return x.replace(/고정|[-_.,~!·]/g,'').replace(/\s+/g,'').trim()};
 const gcKey=e=>String(e).replace(/[^A-Za-z0-9_]/g,'').slice(-40);
-const gcLooks=t=>/님/.test(t)||/^[가-힣]{2,4}$/.test(String(t||'').replace(/\(.*?\)|\[.*?\]/g,'').trim());
+const gcLooks=t=>/님|고정|\(고\)/.test(t);
 function gcIndex(){const ix={};for(const[k,m]of Object.entries(S.members)){if(m.deleted)continue;const n=gcName(m.name);if(n)(ix[n]=ix[n]||[]).push(k)}return ix}
 function gcSync(){
   if(gcBusy||!ready||readOnly||!(S.settings.gcal&&S.settings.gcal.on))return;gcBusy=true;
   try{
-    const t=today(),ix=gcIndex(),map=(S.settings.gcal&&S.settings.gcal.map)||{},un=[];
-    for(const[d,doc]of Object.entries(S.gcal)){
+    const t=today(),ix=gcIndex(),map=(S.settings.gcal&&S.settings.gcal.map)||{},un=[],ok=[];
+    for(const[d,doc]of Object.entries(gcAll())){
       if(d.length!==10||d<t)continue;
       const evs=doc.events||[],ids=new Set(evs.map(e=>e.e));
       const cur=(S.sched[d]&&S.sched[d].items)||[];let items=cur.slice(),ch=false;
       for(const ev of evs){
         const nm=gcName(ev.t);let mid=map[ev.e]||map[nm]||null,c=mid?[mid]:(ix[nm]||[]);
         if(mid&&!S.members[mid]){mid=null;c=ix[nm]||[]}
-        const ex=items.find(i=>i.gid===ev.e);
-        if(c.length!==1){if(!ex&&gcLooks(ev.t))un.push({d,ev,nm,n:c.length,c});continue}
+        let ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);
+        if(c.length!==1){if(!ex&&(gcLooks(ev.t)||c.length>1)){un.push({d,ev,nm,n:c.length,c});if(!c.length&&/님/.test(ev.t)&&typeof window.BM_NEW_FROM_GCAL==='function'&&!gcNewSent[ev.e]){gcNewSent[ev.e]=1;try{window.BM_NEW_FROM_GCAL({name:nm,title:ev.t,staff:ev.s||'',cal:ev.c||'',date:d,time:ev.a,dur:+ev.d||50,eventId:ev.e})}catch(er){}}}continue}
         mid=c[0];
+        if(!ex){const dup=items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st!=='취소')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
+          if(dup){items=items.map(i=>i===dup?{...i,gidl:ev.e}:i);ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||dup.staff||'',c:ev.c||'',how:'link',at:Date.now()});continue}}
+        if(ex&&ex.gidl===ev.e)continue;
         if(!ex){const p=usable(mid,'lesson'),k=gcKey(ev.e);
-          items.push({id:'gc'+k,type:'pt',gid:ev.e,gcn:ev.c||'',name:'',time:ev.a,dur:+ev.d||50,staff:ev.s||(p&&p.trainer)||'',room:'',cap:1,bk:[{id:'gb'+k,m:mid,p:p?p.id:null,st:'예약',at:Date.now(),gc:1}]});ch=true}
+          items.push({id:'gc'+k,type:'pt',gid:ev.e,gcn:ev.c||'',name:'',time:ev.a,dur:+ev.d||50,staff:ev.s||(p&&p.trainer)||'',room:'',cap:1,bk:[{id:'gb'+k,m:mid,p:p?p.id:null,st:'예약',at:Date.now(),gc:1}]});ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||(p&&p.trainer)||'',c:ev.c||'',how:'new',at:Date.now()})}
         else if(ex.time!==ev.a||(+ex.dur)!==(+ev.d||50)||(ev.s&&ex.staff!==ev.s)){items=items.map(i=>i===ex?{...i,time:ev.a,dur:+ev.d||50,staff:ev.s||i.staff}:i);ch=true}
         else{const b=(ex.bk||[]).find(b=>b.gc);if(b&&b.m!==mid&&b.st==='예약'){items=items.map(i=>i===ex?{...i,bk:i.bk.map(x=>x===b?{...x,m:mid,p:(usable(mid,'lesson')||{}).id||null}:x)}:i);ch=true}}
       }
@@ -2256,24 +2259,63 @@ function gcSync(){
       if(ch)put('sched',d,{...(S.sched[d]||{}),items});
     }
     GCU=un.sort((a,b)=>(a.d+a.ev.a).localeCompare(b.d+b.ev.a));
+    if(ok.length){const o=(S.settings.gcok&&S.settings.gcok.list)||[];const seen=new Set(o.map(x=>x.e));put('settings','gcok',{list:[...o,...ok.filter(x=>!seen.has(x.e))].slice(-80)})}
   }finally{gcBusy=false}
   const b=$('#sc-gc');if(b)b.innerHTML=gcBtn();
 }
-function gcQueue(){clearTimeout(gcTimer);gcTimer=setTimeout(gcSync,400)}
+/* 웹 버전: 예약 작업이 botlog gcal_{날짜}·gcal__meta에 넣은 일정을 10분마다 읽어 합친다 */
+let GCB={},gcBAt=0,gcBL=false;
+async function gcLoadB(){if(gcBL||Date.now()-gcBAt<6e5||typeof SB==='undefined'||!window.SB)return;gcBL=true;
+  try{const{data}=await SB.from('docs').select('id,data').eq('col','botlog').like('id','gcal\\_%');const o={};for(const r of data||[]){const k=r.id.slice(5);o[k==='_meta'?'_meta':k]=r.data}GCB=o;gcBAt=Date.now();gcQueue()}catch(e){}finally{gcBL=false}}
+const gcAll=()=>({...(S.gcal||{}),...GCB});
+function gcQueue(){clearTimeout(gcTimer);gcTimer=setTimeout(gcSync,400);gcLoadB()}
+/* 구글 캘린더 → CRM 확인 알림: 들어간 일정은 담당 선생님·대표에게 "확인됨", 안 되는 것은 대표에게 경고 */
+const gcSeenK=()=>'bm-gcseen-'+(meId||'x');
+function gcSeen(){try{return JSON.parse(localStorage.getItem(gcSeenK())||'{}')}catch(e){return{}}}
+function gcSetSeen(o){try{localStorage.setItem(gcSeenK(),JSON.stringify(o))}catch(e){}}
+function gcIssues(){const g=S.settings.gcal||{},meta=gcAll()._meta||{},cals=g.cals||{},out=[];
+  if(!g.on)return out;
+  if(meta.at&&Date.now()-meta.at>3*36e5)out.push({k:'stale'+today(),t:`구글 캘린더 확인이 ${Math.round((Date.now()-meta.at)/36e5)}시간째 안 되고 있어요.`,b:'자동 확인 작업이 멈췄을 수 있어요. Claude에게 "캘린더 연동 확인해 줘"라고 말해 주세요.'});
+  if(GCU.length)out.push({k:'un'+today()+GCU.length,t:`CRM에 못 넣은 구글 일정이 ${GCU.length}건 있어요.`,b:GCU.slice(0,3).map(u=>`${md(u.d)} ${u.ev.a} ${u.ev.c||''} "${u.ev.t}" (${u.n?'같은 이름 '+u.n+'명':'회원 없음'})`).join(' · '),go:1});
+  if(meta.list){const linked=new Set(meta.list.map(c=>{const v=cals[c.id];return v!==undefined?v:c.s}).filter(v=>v&&v!=='-'));
+    const miss=staffList().filter(([k,x])=>x.role==='강사'&&!linked.has(k)&&!(g.skip||{})[k]).map(([k,x])=>x.name);
+    const um=meta.list.filter(c=>{const v=cals[c.id];return (v!==undefined?v:c.s)===''});
+    if(um.length)out.push({k:'um'+today()+um.length,t:`선생님이 정해지지 않은 구글 캘린더 ${um.length}개가 있어요.`,b:'연동 창에서 캘린더마다 선생님을 골라 주세요(안 쓰는 건 "연동 안 함"). 고르기 전까지 그 캘린더 일정은 CRM에 안 들어가요: '+um.map(c=>c.n).join(', '),go:1});
+    if(miss.length)out.push({k:'miss'+today()+miss.join(),t:`구글 캘린더가 CRM에 연결 안 된 선생님: ${miss.join(', ')}`,b:'선생님에게 📚 가이드 › "🗓 내 구글 캘린더 → CRM 자동 연결"을 보여 주세요. 공유하면 1시간 안에 저절로 연결돼요.',go:1})}
+  return out}
+function gcPop(){if(!ready||!(S.settings.gcal&&S.settings.gcal.on)||document.querySelector('.fbov,.fbpop,#bmg.on,#tutov'))return;
+  const sn=gcSeen(),own=IS_OWN();
+  const L=((S.settings.gcok&&S.settings.gcok.list)||[]).filter(x=>!sn[x.e]&&Date.now()-x.at<3*864e5&&(own||x.s===meId));
+  let html='',keys=[],go='';
+  if(L.length){keys=L.map(x=>x.e);const x=L[0];
+    html=`<b>✅ 확인됨: 구글 캘린더 → CRM${L.length>1?` (외 ${L.length-1}건)`:''}</b><p>${esc(md(x.d))} ${esc(x.a)} ${esc(mname(x.m))}님 일정이 ${esc(sname(x.s)||x.c||'')} 선생님 개인레슨 스케줄에 ${x.how==='link'?'이미 있던 예약과 연결됐어요':'들어갔어요'}. Claude가 확인했어요.</p>`;go='sched'}
+  else if(own){const I=gcIssues().filter(i=>!sn[i.k]);if(I.length){keys=[I[0].k];html=`<b>⚠ ${esc(I[0].t)}</b><p>${esc(I[0].b)}</p>`;go=I[0].go?'gc':''}}
+  if(!html)return;
+  const p=document.createElement('div');p.className='fbpop';p.innerHTML=html+`<div><button type="button" data-g1>확인</button>${go?`<button type="button" class="pri" data-g2>${go==='gc'?'연동 창 열기':'스케줄 보기'}</button>`:''}</div>`;
+  document.body.appendChild(p);const done=()=>{const s2=gcSeen();keys.forEach(k=>s2[k]=1);gcSetSeen(s2);p.remove()};
+  p.querySelector('[data-g1]').onclick=done;const b2=p.querySelector('[data-g2]');if(b2)b2.onclick=()=>{done();if(go==='gc'){location.hash='sched';setTimeout(gcPanel,300)}else location.hash='sched'}}
+setInterval(()=>{try{gcPop()}catch(e){}},5000);
 const gcBtn=()=>`캘린더 연동${GCU.length?` <span class="badge">${GCU.length}</span>`:''}`;
 function gcPanel(){
-  const meta=S.gcal._meta||{},ix=gcIndex();
+  const meta=gcAll()._meta||{},ix=gcIndex();
   const memOpt=(ids)=>opt((ids.length?ids:Object.keys(S.members)).map(k=>[k,S.members[k].name+' '+digits(S.members[k].phone).slice(-4)]).sort((a,b)=>a[1].localeCompare(b[1],'ko')));
   const draw=()=>{const L=GCU;return `<h2>구글 캘린더 연동</h2>
   <p class="note">강사 캘린더 일정의 제목에서 "님", 괄호를 뺀 이름이 회원 이름과 같으면 개인레슨 예약으로 자동 등록돼요. 1시간마다 확인해요.${meta.at?` 마지막 확인: ${new Date(meta.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}</p>
   ${meta.cals?`<p class="meta">연결된 캘린더: ${esc(meta.cals.join(', '))}</p>`:''}
+  <div class="grid2" style="margin-top:8px"><label>직원이 캘린더를 공유할 내 구글 이메일<input id="gc-share" type="email" value="${esc((S.settings.gcal||{}).share||meta.share||'')}" placeholder="예: 대표 지메일"></label></div>
+  <p class="meta">직원 가이드 "🗓 내 구글 캘린더 → CRM 자동 연결"에 이 이메일이 보여요.</p>
+  ${(meta.list||[]).length?`<h3 style="margin-top:12px">캘린더 ↔ 선생님</h3><table class="tbl"><thead><tr><th>구글 캘린더</th><th>선생님</th></tr></thead><tbody>${meta.list.map(c=>{const cs=((S.settings.gcal||{}).cals||{})[c.id];const v=cs!==undefined?cs:(c.s||'');return `<tr><td>${esc(c.n)}</td><td><select data-gcc="${esc(c.id)}"><option value="-" ${v==='-'?'selected':''}>연동 안 함</option><option value="" ${v===''?'selected':''}>선택 안 됨</option>${staffList().map(([k,x])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table><p class="meta">새로 공유된 캘린더는 이름으로 선생님을 자동으로 찾아요. 못 찾으면 여기서 골라 주세요. 다음 확인(1시간 안)부터 반영돼요.</p>`:''}
+  <h3 style="margin-top:12px">공유 안 했다고 알리지 않을 선생님</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${staffList().filter(([,x])=>x.role==='강사').map(([k,x])=>`<label class="ck"><input type="checkbox" data-gcskip="${esc(k)}" ${((S.settings.gcal||{}).skip||{})[k]?'checked':''}> ${esc(x.name)}</label>`).join('')}</div>
   <h3 style="margin-top:12px">확인이 필요한 일정 ${L.length}건</h3>
   ${L.length?`<table class="tbl"><thead><tr><th>날짜</th><th>시간</th><th>캘린더</th><th>일정 제목</th><th>이유</th><th>회원 지정</th></tr></thead><tbody>${L.map((u,i)=>`<tr><td>${esc(md(u.d))} (${wd(u.d)})</td><td>${esc(u.ev.a)}</td><td>${esc(u.ev.c||'')}</td><td>${esc(u.ev.t)}</td><td>${u.n?`같은 이름 ${u.n}명`:'회원 없음'}</td><td><select data-gcm="${i}"><option value="">선택</option>${memOpt(u.c)}</select></td></tr>`).join('')}</tbody></table>
   <p class="meta">회원을 지정하면 같은 제목의 다음 일정도 그 회원으로 연결돼요.</p>`:'<p class="meta">모든 일정이 회원과 연결됐어요.</p>'}
   <div class="row"><label class="ck grow"><input type="checkbox" id="gc-on" ${(S.settings.gcal||{}).on?'checked':''}> CRM에 자동 반영 켜기</label><button type="button" data-x>닫기</button></div>
-  <p class="meta">캘린더를 읽어 오는 1시간 자동 확인은 원하실 때 시작해 드려요. 켜기 전까지는 스케줄표에 아무것도 바뀌지 않아요.</p>`};
+  <p class="meta">선생님이 자기 구글 캘린더에 "회원이름님"으로 넣으면 1시간마다 읽어 그 선생님 개인레슨 스케줄에 넣어요. 이미 CRM에 손으로 넣은 같은 회원 예약(앞뒤 1시간)은 새로 만들지 않고 연결만 해요. 구글에서 지우면 CRM 예약도 취소돼요(출석·결석 처리된 건 그대로).</p>`};
   modal(draw(),()=>{$('#box').innerHTML=draw()});
-  $('#box').addEventListener('change',e=>{if(e.target.id==='gc-on'){const g=S.settings.gcal||{};put('settings','gcal',{...g,on:e.target.checked});toast(e.target.checked?'캘린더 자동 반영을 켰어요.':'캘린더 자동 반영을 껐어요.');gcQueue();return}
+  $('#box').addEventListener('change',e=>{if(e.target.id==='gc-share'){const g=S.settings.gcal||{};put('settings','gcal',{...g,share:e.target.value.trim()});toast('저장했어요.');return}
+    const cc=e.target.closest('[data-gcc]');if(cc){const g=S.settings.gcal||{};put('settings','gcal',{...g,cals:{...(g.cals||{}),[cc.dataset.gcc]:cc.value}});toast('저장했어요. 다음 확인부터 반영돼요.');return}
+    const sk=e.target.closest('[data-gcskip]');if(sk){const g=S.settings.gcal||{};put('settings','gcal',{...g,skip:{...(g.skip||{}),[sk.dataset.gcskip]:sk.checked}});toast('저장했어요.');return}
+    if(e.target.id==='gc-on'){const g=S.settings.gcal||{};put('settings','gcal',{...g,on:e.target.checked});toast(e.target.checked?'캘린더 자동 반영을 켰어요.':'캘린더 자동 반영을 껐어요.');gcQueue();return}
     const s=e.target.closest('[data-gcm]');if(!s||!s.value)return;const u=GCU[+s.dataset.gcm];if(!u)return;
     const g=S.settings.gcal||{};put('settings','gcal',{...g,map:{...(g.map||{}),[u.nm]:s.value}});toast(`"${u.ev.t}" 일정을 ${mname(s.value)}님으로 연결했어요.`);gcQueue()});
 }
@@ -8204,6 +8246,14 @@ const GD_TOPICS=()=>{return [
  {k:'receipt',ic:'🧾',t:'결제·영수증 사진',d:'담당자 입력, 카드 영수증 사진 필수',kw:'결제 영수증 카드 사진 담당자 금액 현금 계좌 단말기 정산 환불',s:[{t:'결제 등록',sel:'.hsearch',b:['회원을 찾아 회원 상세에서 <b>이용권 판매</b>를 눌러요: 종류 → 상품 → 결제.','결제 수단·금액, <b>담당자(결제받은 사람)</b>를 꼭 적어요.']},{t:'카드 영수증 사진(필수)',b:['카드 결제면 단말기에서 나온 <b>카드 영수증을 휴대폰으로 찍어</b> 사진을 저장해요. 사진이 있어야 결제 등록이 끝나요.','PC에서 등록 중이면 휴대폰으로 같은 화면을 열어 찍거나, 사진 파일을 올려요.']}]},
  {k:'contract',ic:'✍️',t:'전자계약서',d:'가입 때 한 번, 마우스·손가락 서명',kw:'전자계약서 계약 서명 가입 동의 개인정보 미작성',s:[
   {t:'계약서 받기',go:'sched',b:['계약서가 없는 회원은 일정 창에 <b>전자계약서 미작성</b> 버튼이 보여요. 누르면 계약서가 열려요.','회원이 내용을 읽고 <b>마우스나 손가락으로 서명</b>하면 저장돼요. 가입 때 한 번만 받으면 돼요.']}]},
+ {k:'gcal',ic:'🗓',t:'내 구글 캘린더 → CRM 자동 연결',d:'구글 캘린더에 넣으면 내 레슨 스케줄에 저절로',kw:'구글 캘린더 공유 연동 연결 자동 일정 대표 설정 gmail 지메일',s:[
+  {t:'내 구글 캘린더를 대표님께 한 번만 공유해요.',b:['한 번 해 두면 그다음부터는 <b>구글 캘린더에만 넣어도</b> CRM 내 레슨 스케줄에 저절로 들어가요.','휴대폰 구글 캘린더 앱에서는 공유 메뉴가 없어요. <b>컴퓨터</b>(또는 휴대폰 크롬의 "데스크톱 사이트")에서 해요.']},
+  {t:'이 파란 버튼으로 구글 캘린더 설정을 열어요.<br><a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;background:#0a4dff;color:#fff;font-weight:800;text-decoration:none;font-size:16px">구글 캘린더 설정 열기 ↗</a>',b:['새 창으로 열려요. 내 구글 계정으로 로그인돼 있어야 해요.','다 하고 이 창으로 돌아와서 "다음"을 눌러요.']},
+  {t:'왼쪽 "내 캘린더 설정"에서 내 이름을 눌러요.',b:['맨 위에 있는 <b>내 이름(또는 내 이메일)</b> 캘린더예요.']},
+  {t:'"특정 사용자 또는 그룹과 공유"로 내려가요.',b:['<b>+ 사용자 및 그룹 추가</b>를 눌러요.']},
+  {t:(()=>{const m=((S.settings||{}).gcal||{}).share||((typeof gcAll==='function'?gcAll():{})._meta||{}).share;return m?`대표님 이메일 <b>${esc(m)}</b>을 넣어요. <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(m)}');this.textContent='복사됨 ✓'" style="font-size:14px;padding:4px 10px;border-radius:8px;border:1px solid #c9d3e6;background:#fff;cursor:pointer">복사</button>`:'대표님 구글 이메일을 넣어요.'})(),b:[(()=>{const m=((S.settings||{}).gcal||{}).share||((typeof gcAll==='function'?gcAll():{})._meta||{}).share;return m?`대표님 이메일: <b>${esc(m)}</b> <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(m)}');this.textContent='복사됨 ✓'">복사</button>`:'대표님 구글 이메일을 넣어요(모르면 대표님께 물어봐요).'})(),'권한은 <b>"모든 일정 세부정보 보기"</b>로 고르고 <b>보내기</b>를 눌러요. 끝이에요.']},
+  {t:'일정 제목은 "회원이름님"으로 써요.',b:['예: <b>홍길동님</b>. 시작·끝 시간도 실제 수업 시간으로요.','이름이 CRM 회원과 같으면 1시간 안에 <b>내 개인레슨 스케줄</b>에 예약으로 들어가요.','같은 이름 회원이 둘이면 대표님 화면에 "확인 필요"로 떠요.']},
+  {t:'구글에서 지우거나 옮기면 CRM도 따라 바뀌어요.',b:['CRM에 이미 손으로 넣은 같은 예약은 두 번 생기지 않아요.','출석·결석 처리된 수업은 구글에서 지워도 CRM에 남아요.']}]},
  {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
   {t:'휴대폰·PC 화면',sel:'#vw-tog',b:['<b>🖥 / 📱</b> 버튼으로 PC 화면·휴대폰 화면을 바꿔요. 이 기기에 기억돼요.','전문 용어·영어 약자에 <b>마우스를 올리거나 길게 누르면</b> 풀이 말풍선이 떠요.']}]}]};
 const GD_FLOW=[['lead','📞','문의·잠재고객'],['sv','🧠','메타인지 설문'],['cs','🎙','첫 상담·녹음'],['sell','💳','이용권·결제·계약서'],['resv','📅','예약'],['prep','📋','수업 준비'],['lrec','📝','레슨 기록'],['att','✅','출석'],['next','🔔','다음 예약·알림'],['re','🔁','재등록']];
