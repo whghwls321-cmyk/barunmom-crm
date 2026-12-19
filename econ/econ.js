@@ -432,3 +432,6 @@ function boot(){if(!window.ED){$('#m').innerHTML='<p>자료 파일(econ/data.js)
   document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')setY(Y-1);if(e.key==='ArrowRight')setY(Y+1)});
   Y=Math.min(TY,YMAX);const h0=readHash();if(h0.y)Y=h0.y;s.value=Y;r.value=Y;tab=h0.t;setY(Y);BOOT=0;go()}
 return{boot,setY,I,val}})();
+/* 새 버전 자동 반영: 1분마다 econ/ver.json 확인 → 화면 버전과 다르면 입력 중이 아닐 때 새로고침 */
+(function(){const me=((document.querySelector('script[src*="econ/econ.js"]')||{}).src||'').split('v=')[1];if(!me)return;
+ setInterval(async()=>{try{const j=await fetch('econ/ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(j.v&&j.v!==me){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;location.reload()}}catch(e){}},60000)})();
