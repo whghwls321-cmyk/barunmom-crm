@@ -277,13 +277,13 @@ function minAgg(R,n){if(!R.length||n<=5)return R;const o=[];let cur=null,ck='';R
 async function bigRows(sym,tf){const C=await loadMC();const c=C&&C.c&&C.c[sym];const R=a=>a.filter(x=>x[4]!=null).map(x=>({t:x[0],o:x[1]==null?x[4]:x[1],h:x[2]==null?x[4]:x[2],l:x[3]==null?x[4]:x[3],c:x[4],v:x[5]||0}));
  if(/^\d+$/.test(tf)){if(c&&c.m5&&c.m5.length)return{rows:minAgg(R(c.m5),+tf)};const o=q(sym);if(o&&o.s&&o.s.length){let p=o.s[0];return{rows:o.s.map((v,i)=>{const r={t:'오늘 '+i,o:p,h:Math.max(p,v),l:Math.min(p,v),c:v,v:0};p=v;return r}),note:'5분 종가만 있어 봉 모양은 대략이에요'}}return{rows:[]}}
  let d=c&&c.d&&c.d.length?R(c.d):null,note='';if(!d){const y=window.ED&&ED.yh&&ED.yh[sym];const a=(tf==='d'?(y&&y.d):(y&&y.mo))||[];let p=a.length?a[0][1]:0;d=a.map(([t,v])=>{const r={t:t.slice(0,10),o:p,h:Math.max(p,v),l:Math.min(p,v),c:v,v:0};p=v;return r});note='시가·고가·저가가 아직 없어 종가로 그린 대략 봉이에요(1시간 안에 진짜 봉으로 바뀌어요)'}
- return{rows:tf==='d'?d:KC.agg(d,tf),note}}
-function bigChart(sym,name){if(!window.KC)return;const ov=document.createElement('div');ov.className='asmodal';ov.innerHTML=`<div class="asmbox"><div class="asmhd"><b>${E(name)}</b><span id="asmpx"></span><button class="asmx" aria-label="닫기">✕</button></div><div id="asmkc"></div><p class="t2fine" id="asmnote">국제 선물 최근월 · 야후 공개 시세(1시간마다 봉, 5분마다 값) · 휠로 확대, 끌어서 이동, 단축키는 차트 도구 막대 참고</p></div>`;document.body.appendChild(ov);
+ return{rows:tf==="d"?d:window.KC.agg(d,tf),note}}
+function bigChart(sym,name){const KX=window.KC;if(!KX||!KX.mount)return;const ov=document.createElement('div');ov.className='asmodal';ov.innerHTML=`<div class="asmbox"><div class="asmhd"><b>${E(name)}</b><span id="asmpx"></span><button class="asmx" aria-label="닫기">✕</button></div><div id="asmkc"></div><p class="t2fine" id="asmnote">국제 선물 최근월 · 야후 공개 시세(1시간마다 봉, 5분마다 값) · 휠로 확대, 끌어서 이동, 단축키는 차트 도구 막대 참고</p></div>`;document.body.appendChild(ov);
  let tok=0;const close=()=>{tok=-1;ov.remove();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector('.asmx').onclick=close;
  const o=q(sym);$('#asmpx').innerHTML=o?`$${f(o.p,2)} ${pc(chg(o))}`:'';
- const kc=KC.mount($('#asmkc'),{tf:'d',only:['n','d','w','m','y'],height:Math.max(380,Math.min(620,innerHeight-190)),onTf:tf=>ld(tf)});
+ const kc=KX.mount($('#asmkc'),{tf:'d',only:['n','d','w','m','y'],height:Math.max(380,Math.min(620,innerHeight-190)),onTf:tf=>ld(tf)});
  const ld=async tf=>{const my=++tok;const r=await bigRows(sym,tf);if(my!==tok)return;kc.set(r.rows,tf);if(r.note)$('#asmnote').textContent='ℹ️ '+r.note};ld('d')}
 
-async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage}[t]||rePage)(m)}
-window.AS={page,stop,q};
+async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m)}[t]||rePage)(m)}
+window.AS={page,stop,q,proChart};
 })();
