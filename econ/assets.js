@@ -61,7 +61,7 @@ function side(k,id){const el=$('#asside');if(!el)return;const d=D();
  if(k==='top'){topUI(el);return}
  if(k==='dev'){const one=id&&d.dev.find(x=>x.id===id);
   if(one){el.innerHTML=`<button class="asback" data-back>← 목록</button><div class="asdv1"><span class="askd" style="background:${KC[one.k]}">${E(one.k)}</span><h3>${E(one.n)}</h3><dl><dt>지금</dt><dd>${E(one.s)}</dd><dt>목표</dt><dd>${E(one.g)}</dd><dt>영향 지역</dt><dd>${E(one.area||'')}</dd></dl>${segTable(one.id)}<div class="aslegend"><span><i style="background:#03c75a;height:4px"></i>개통</span><span><i style="background:#f59f00;height:4px"></i>공사 중</span><span><i style="background:#8b95a1;height:4px"></i>계획(점선)</span></div><p class="t2fine">지도에 구간마다 상태·개통 시기 꼬리표가 붙어요. 노선·역은 공개 자료로 그린 위치예요. 정확한 경계는 <a href="https://www.eum.go.kr/" target="_blank" rel="noopener">토지이음 ↗</a>에서 확인하세요.</p><a href="${E(one.src)}" target="_blank" rel="noopener" class="t2fine">출처 기사 ↗</a><button class="asback" data-pv>🚶 이 곳 거리뷰·바로가기</button><h4>최근 30일 소식 <small>구글 뉴스 · 매일 새로</small></h4><div id="asnews"></div><p class="t2fine">개발 호재는 이미 값에 들어가 있는 경우가 많아요. 착공·개통 일정이 미뤄지면 값이 빠질 수 있어요.</p></div>`;
-   el.querySelector('[data-back]').onclick=()=>side('dev');el.querySelector('[data-pv]').onclick=()=>setHere(one.lat,one.lng,one.n);newsInto($('#asnews'),one.q);if(MAP&&MAP.flyTo)MAP.flyTo(one);return}
+   el.querySelector('[data-back]').onclick=()=>side('dev');el.querySelector('[data-pv]').onclick=()=>setHere(one.lat,one.lng,one.n);newsInto($('#asnews'),one.q);if(MAP&&MAP.flyTo)MAP.flyTo(one);devPoly(one);return}
   el.innerHTML=`<div class="asdvl">${d.dev.map(x=>`<a data-dv="${x.id}"><i style="background:${KC[x.k]}"></i><b>${E(x.n)}</b><small>${E(x.s)}</small><em>${E(x.g)}</em></a>`).join('')}</div><p class="t2fine">${E(d.at)} 조사 · 각 사업을 누르면 구글 뉴스로 지난 30일 소식을 그때그때 새로 읽어 와요.</p><h4>오늘의 부동산 개발 뉴스</h4><div id="asnews"></div>`;
   el.querySelectorAll('[data-dv]').forEach(a=>a.onclick=()=>side('dev',a.dataset.dv));newsInto($('#asnews'),'신도시 OR 착공 OR 철도 개발 부동산');return}
  if(k==='auc'){const A=window.ASAUC;
@@ -169,6 +169,12 @@ async function boundary(g){const p=place(g);const ck='bd:'+p;if(BCACHE[ck])retur
   j.forEach(e=>{if(!pt)pt=[+e.lat,+e.lon];const gj=e.geojson;if(!gj)return;if(gj.type==='Polygon')R.push(gj.coordinates[0].map(([x,y])=>[y,x]));else if(gj.type==='MultiPolygon')gj.coordinates.forEach(c=>R.push(c[0].map(([x,y])=>[y,x])))});
   if(pt)R=R.filter(r=>r.some(([la,ln])=>Math.abs(la-pt[0])<.03&&Math.abs(ln-pt[1])<.03))}catch(e){}
  return BCACHE[ck]={kw:p,R,pt}}
+/* 개발 항목 경계: 오픈스트리트맵에 실제로 그려진 구역 면을 찾아 빨간 선으로 · 화면 가득 */
+const NQ={ys:['용인 반도체클러스터 일반산업단지','용인 반도체 국가산업단지'],ws:['남양주 왕숙'],gy:['계양 테크노밸리','인천계양'],hn:['하남 교산'],cr:['고양 창릉'],bc:['부천 대장'],gs:['광명 시흥 공공주택지구'],gd:['가덕도신공항','가덕도'],gjair:['광주 공군 비행장','광주공항']};
+async function devPoly(one){if(!MAP||!MAP.poly)return;MAP.poly([]);const g=(D().geo||{})[one.id];if(g&&g.line)return;const qs=(NQ[one.id]||[]).concat([one.n.replace(/\s*\(.*\)/,'')]);const R=[];
+ for(const q of qs){const ck='dv:'+q;let r=BCACHE[ck];if(!r){try{const j=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&limit=6&countrycodes=kr&q='+encodeURIComponent(q)).then(x=>x.json());r=[];j.forEach(e=>{const gj=e.geojson;if(!gj||Math.hypot(+e.lat-one.lat,+e.lon-one.lng)>.25)return;if(gj.type==='Polygon')r.push(gj.coordinates[0].map(([x,y])=>[y,x]));else if(gj.type==='MultiPolygon')gj.coordinates.forEach(c=>r.push(c[0].map(([x,y])=>[y,x])))});BCACHE[ck]=r}catch(e){r=[]}}R.push(...r);if(R.length)break}
+ const inf=$('#aslayinfo');if(R.length){MAP.poly(R,true);if(inf){inf.innerHTML=`<b>🟥 ${E(one.n)}</b> 빨간 선 = 지도(오픈스트리트맵)에 실제로 그려진 구역 경계.`;inf.style.display='block'}}
+ else if(inf){inf.innerHTML=`<b>📍 ${E(one.n)}</b> 아직 공개 지도에 구역 경계가 없어서 위치만 크게 보여 드려요. 정식 경계는 브이월드 키를 넣으면 자동으로 그려져요.`;inf.style.display='block'}}
 async function focusTop(i,nat){const L=nat?NAT:TOP;const g=L[i];if(!g)return;const sel=nat?`details[data-ni="${i}"]`:`details[data-ti="${i}"]`;
  document.querySelectorAll('.astop details').forEach(o=>{if(!o.matches(sel))o.open=false});const d=document.querySelector(sel);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),60)}
  if(!g.lat||!MAP||!MAP.go)return;const wide=g.r&&/^(서울|경기|인천|강원|충북|충남|전북|전남|경북|경남|부산|대구|광주|대전|울산|세종|제주)$/.test(g.r[0]);MAP.go(g.lat,g.lng,wide?10:13);
