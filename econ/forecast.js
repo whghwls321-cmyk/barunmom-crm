@@ -50,6 +50,20 @@ function ruleCard(r,full){const b=r.bt||{};return`<div class="fcrule ${r.on?'on'
 const IV=[['t10','미국 10년 금리 한 달 변화','%p',['rates_down','≤ −0.15%p'],['rates_up','≥ +0.15%p']],['kr','원/달러 한 달 변화','%',['krw_weak','≥ +1.5%'],['krw_strong','≤ −1.5%']],['oil','원유 한 달 변화','%',['oil_up','≥ +8%'],['oil_down','≤ −8%']],['cg','구리÷금 한 달 변화','%',['cyc_up','≥ +4%'],['cyc_down','≤ −4%']],['cr','하이일드÷우량채 한 달 변화','%',['credit','≤ −1.5%']],['ma','코스피가 60일선보다','%',['risk_on','위 + 한 달 +2%']]];
 
 /* ================= 🧭 오늘의 판단 ================= */
+async function boardFill(m){const box=m.querySelector('#fcboard');if(!box)return;const I=(M&&M.ind)||{},S=(M&&M.stats)||{};const x=c=>I[c]||{};
+ const mv=(c,nm,unit)=>{const o=x(c);if(o.p==null)return null;const up=o.d1>0,big=Math.abs(o.d1)>=1;return{t:`${nm} ${big?(up?'크게 올랐어요':'크게 내렸어요'):(up?'조금 올랐어요':'조금 내렸어요')} ${o.d1>0?'+':''}${f(o.d1,1)}% · 한 달 ${o.m1>0?'+':''}${f(o.m1,1)}%`,sym:c}};
+ const on=(M.rules||[]).filter(r=>r.on);const rt=on.slice(0,2).map(r=>({t:`${r.name.replace(/^\S+\s/,'')} 신호 → ${r.path[r.path.length-1]}`,href:'#today'}));
+ const t10=x('^TNX'),ir=x('^IRX');const O=M.open||[];const oAvg=O.length?O.reduce((a,p)=>a+(p.now_ret||0),0)/O.length:null;const nx=O.reduce((a,p)=>a+(p.hold||[]).length,0);const nextEnd=O.map(p=>p.end).sort()[0];
+ const C=[['📈 주식','#ihome',[mv('^KS11','코스피'),mv('^GSPC','미국 S&P500'),...rt].filter(Boolean)],
+  ['🏠 부동산','#re',[{t:'불러오는 중…'}]],
+  ['📜 채권','#bond',[t10.p!=null?{t:`미국 10년 금리 ${f(t10.p,2)}% · 한 달 ${t10.m1>0?'+':''}${f(t10.m1,2)}%p → ${t10.m1>0?'금리 ↑ = 채권값 ↓':'금리 ↓ = 채권값 ↑'}`,sym:'^TNX'}:null,ir.p!=null?{t:`미국 3개월 금리 ${f(ir.p,2)}% (짧은 금리)`,sym:'^IRX'}:null,mv('HYG','위험한 회사채(하이일드)')].filter(Boolean)],
+  ['🥇 현물','#spot',[mv('GC=F','금'),mv('CL=F','기름(원유)'),mv('HG=F','구리'),mv('KRW=X','원/달러 환율')].filter(Boolean)],
+  ['📰 뉴스','#nx',[{t:'불러오는 중…'}]],
+  ['🔮 예측 검증','#fc',[{t:`Claude가 연습으로 산 것 ${nx}개 · 지금 평균 ${oAvg!=null?pc(oAvg):'–'}`,href:'#fc'},{t:S.n?`맞힌 비율 ${f(S.win,0)}% (${S.n}번 채점)`:`첫 채점 ${nextEnd||'약 4주 뒤'}`,href:'#fc'}]]];
+ const draw=()=>{box.innerHTML=`<h3 class="fcbh">📋 한눈에 보기 <small>탭마다 꼭 알 것 · 누르면 그 화면으로</small></h3><div class="fcbg">${C.map(([h,href,L])=>`<div class="fcbc"><a class="fcbt" href="${href}">${h} ›</a><ul>${L.slice(0,3).map(r=>r.sym?`<li><a class="asclk" data-big="${E(r.sym)}" data-nm="${E(r.t)}">${E(r.t)}</a></li>`:`<li><a href="${E(r.href||href)}"${r.ext?' target="_blank" rel="noopener"':''}${r.ri!=null?` data-ri="${r.ri}"`:''}>${E(r.t)}</a></li>`).join('')||'<li>오늘은 조용해요</li>'}</ul></div>`).join('')}</div>`;
+  box.querySelectorAll('[data-ri]').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash='#re';setTimeout(()=>{try{document.querySelector(`details[data-ti="${a.dataset.ri}"] summary`).click()}catch(x){}},2500)})};draw();
+ try{const R=window.AS&&AS.reHeads?await AS.reHeads():[];C[1][2]=R.map(r=>({t:`${r.i+1}. ${r.t}`,ri:r.i,href:'#re'}))}catch(e){C[1][2]=[]}
+ try{const N=window.NX&&NX.top?await NX.top():[];C[4][2]=N.slice(0,3).map(x=>({t:x.tk||x.t,href:x.u,ext:1}))}catch(e){C[4][2]=[]}draw()}
 async function allFill(m){const box=m.querySelector('#fcall');if(!box)return;const R=[];const I=(M&&M.ind)||{};
  Object.entries(I).forEach(([c,x])=>{if(x&&x.d1!=null&&Math.abs(x.d1)>=1.2)R.push({sc:30+Math.abs(x.d1)*6,ic:'📈',cat:'시장',t:`${x.n||c} 오늘 ${x.d1>0?'+':''}${f(x.d1,2)}${c==='^TNX'?'%p':'%'}${x.m1!=null?` (한 달 ${x.m1>0?'+':''}${f(x.m1,1)}%)`:''}`,why:Math.abs(x.d1)>=2.5?'하루에 크게 움직임':'평소보다 큰 움직임',sym:c})});
  if(SIG&&SIG.items){const W={예타:14,확정:12,착공:10,계획:9,검토:5};SIG.items.map(i=>({i,s:(i.w||0)+(i.p?15:0)+(W[i.st]||0)})).sort((a,b)=>b.s-a.s).slice(0,3).forEach(({i,s},n)=>R.push({sc:24+s/3-n*2,ic:'🏠',cat:'부동산',t:String(i.t).replace(/\s+-\s+[^-]{1,30}$/,''),why:`${i.st||i.k||'개발'} 단계 선행 신호`,href:'#re'}))}
@@ -57,13 +71,14 @@ async function allFill(m){const box=m.querySelector('#fcall');if(!box)return;con
  N.forEach((x,n)=>R.push({sc:(x.sc||20)*0.9-n,ic:x.type==='yt'?'📺':x.type==='tech'?'💻':'🤖',cat:x.type==='yt'?'유튜버':x.type==='tech'?'기술':'AI',t:x.tk||x.t,why:x.cwhy||(x.type==='yt'?`${x.ch} · 평소보다 빨리 보는 영상`:x.n>1?`${x.n}곳이 같이 보도`:x.p?'공식 발표':''),href:x.u,ext:1}));
  R.sort((a,b)=>b.sc-a.sc);const per={},out=[];for(const r of R){if((per[r.cat]||0)>=3)continue;per[r.cat]=(per[r.cat]||0)+1;out.push(r);if(out.length>=10)break}
  box.innerHTML=`<h3>🗞 오늘 꼭 알 것 <small>시장·부동산·AI·기술·유튜버를 모아 Claude가 중요한 순서로 · 분야마다 최대 3개</small></h3><ol class="fcall">${out.map(r=>`<li>${r.sym?`<a class="asclk" data-big="${E(r.sym)}" data-nm="${E(r.t)}">`:`<a href="${E(r.href||'#')}"${r.ext?' target="_blank" rel="noopener"':''}>`}<span class="fcallc">${r.ic} ${E(r.cat)}</span><b>${E(r.t)}</b>${r.why?`<small>${E(r.why)}</small>`:''}</a></li>`).join('')||'<li>오늘은 크게 볼 게 없어요</li>'}</ol><p class="t2fine">점수 = 시장은 하루 움직임 크기, 부동산은 개발 단계·원문 확인, 뉴스는 공식 발표·여러 매체 보도·조회 속도. 사라는 추천 아님.</p>`}
-async function today(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();if(!M||!M.rules){m.innerHTML=`<div class="asw"><div class="ashd"><h2>🧭 오늘의 판단</h2></div>${empty}</div>`;allFill(m);return}
+async function today(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();if(!M||!M.rules){m.innerHTML=`<div class="asw"><div class="ashd"><h2>🧭 오늘의 판단</h2></div>${empty}</div>`;allFill(m);boardFill(m);return}
  const on=M.rules.filter(r=>r.on).sort((a,b)=>(b.buy-a.buy)||((b.bt||{}).avg||0)-((a.bt||{}).avg||0)),off=M.rules.filter(r=>!r.on);const I=M.ind||{},S=M.stats||{};
  const mk=(c,u)=>{const x=I[c]||{};return`<div class="fcm"><small>${E(x.n||c)}</small><b>${x.p!=null?f(x.p,c==='^TNX'?3:2)+(u||''):'–'}</b><span>오늘 ${c==='^TNX'?(x.d1!=null?`<span class="${x.d1>0?'up':'dn'}">${x.d1>0?'+':''}${f(x.d1,2)}%</span>`:'–'):pc(x.d1)} · 한 달 ${c==='^TNX'?(x.m1!=null?`<span class="${x.m1>0?'up':'dn'}">${x.m1>0?'+':''}${f(x.m1,2)}%p</span>`:'–'):pc(x.m1,1)}</span>${spark(x.s)}</div>`};
  let reTop='';if(SIG&&SIG.items){const W={예타:14,확정:12,착공:10,계획:9,검토:5};reTop=SIG.items.map(i=>({i,s:(i.w||0)+(i.p?15:0)+(W[i.st]||0)})).sort((a,b)=>b.s-a.s).slice(0,3).map(({i})=>`<a class="fcre" href="#re"><span>${E(i.st||i.k)}</span>${E(String(i.t).replace(/\s+-\s+[^-]{1,30}$/,''))}</a>`).join('')}
  const conc=on.length?on.slice(0,3).map(r=>{const b=r.bt||{};return`<li><b>${E(r.name)}</b> → ${E(r.path[r.path.length-1])}. ${b.n?`과거 5년 같은 때 20일 뒤 평균 ${pc(b.avg)} (승률 ${f(b.win,0)}%).`:''} ${r.buy?'🤖 연습 계좌로 샀어요.':'과거 통계가 약해 사지 않았어요.'}</li>`}).join(''):'<li>오늘은 크게 켜진 신호가 없어요. 무리하지 않고 기다리는 날이에요.</li>';
  m.innerHTML=`<div class="asw"><div class="ashd"><h2>🧭 오늘의 판단</h2><span class="asupd">${E(M.at)} 계산 · 3시간마다</span><p>금리·환율·유가·경기·신용·주식·부동산 신호를 한 번에 보고, 어디로 퍼질지와 과거에 실제로 어땠는지 숫자로 보여 드려요.</p></div>
- <section class="t2card fcconc"><h3>📌 결론부터</h3><ol>${conc}</ol><div class="fcacct"><a href="#fc">🔮 예측 검증 보기 →</a><span>연습 계좌 ${won(S.equity)}원 · 시작 뒤 ${pc(S.ret)}${S.n?` · 끝난 예측 ${S.n}개 승률 ${f(S.win,0)}%`:''}</span></div></section>
+ <section class="fcboard" id="fcboard"></section>
+  <section class="t2card fcconc"><h3>📌 결론부터</h3><ol>${conc}</ol><div class="fcacct"><a href="#fc">🔮 예측 검증 보기 →</a><span>연습 계좌 ${won(S.equity)}원 · 시작 뒤 ${pc(S.ret)}${S.n?` · 끝난 예측 ${S.n}개 승률 ${f(S.win,0)}%`:''}</span></div></section>
   <section class="t2card" id="fcall"><h3>🗞 오늘 꼭 알 것 <small>시장·부동산·AI·기술·유튜버를 모아 Claude가 중요한 순서로</small></h3><div class="t2empty">모으는 중…</div></section>
  <div class="fc4">
   <section class="t2card"><h3><a href="#ihome">📈 주식</a></h3>${mk('^KS11')}${mk('^GSPC')}</section>

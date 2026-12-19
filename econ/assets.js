@@ -362,5 +362,5 @@ function bigChart(sym,name){const KX=window.KC;if(!KX||!KX.mount)return;const ov
 
 async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m),nx:m=>NX.page(m),log:m=>RQ.page(m)}[t]||rePage)(m)}
 document.addEventListener('click',e=>{const c=e.target.closest('#m .asclk[data-big]');if(c)bigChart(c.dataset.big,c.dataset.nm)});
-window.AS={page,stop,q,proChart,bigChart};
+window.AS={page,stop,q,proChart,bigChart,reHeads:async()=>{if(!SIG){try{const t=await fetch(SIGU+'?t='+Math.floor(Date.now()/300000)).then(r=>r.text());SIG=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return[]}}rankTop();return TOP.slice(0,3).map((g,i)=>({t:headline(g),i}))}};
 })();
