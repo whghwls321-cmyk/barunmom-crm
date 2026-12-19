@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njhub1219"><meta name="bm-build" content="ev2x1219"><title>바른몸 CRM</title>
+<meta name="robots" content="njhub1219"><meta name="bm-build" content="ev2x1219b"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1153,7 +1153,7 @@ const mwon=n=>(Math.round(Number(n)||0)).toLocaleString('ko-KR')+'원';
 const EV2X={name:'회원권 2배 이벤트',s:'2026-10-01',e:'2027-01-30',use:'2027-12-31',cap:30,
   reg:{10:9,30:26,50:43,100:85},ev:{10:8,30:22,50:36,100:70},
   tiers:[{l:'대표·부원장 레슨',u:{30:100000,50:150000,90:230000,120:300000}},{l:'매니저 레슨',u:{30:70000,50:100000,90:160000,120:200000}}]};
-const ev2xOn=t=>t>=EV2X.s&&t<=EV2X.e;
+const ev2xOn=t=>t>=EV2X.s&&t<=EV2X.e;window.EV2X=EV2X;window.ev2xOn=ev2xOn;/* 직원 화면(결제 창)에서도 씀 */
 /* 병원 비교 기준(근거): 도수치료 관리급여 1회 43,850원·본인부담 95%(2026.7.1 시행, 연 15회 한도), 체외충격파 의원급 중간값 70,000원(2026.9.3 보건복지부·심평원 비급여 공개) */
 const HOSP={dosu:43850,dosuSelf:Math.round(43850*0.95),eswt:70000,dosuMax:15};
 const MB_EV_PROG={30:'ONE POINT · 한 부분 집중 관리',50:'STANDARD · 기본 컨디셔닝',90:'SIGNATURE · 코어 학습',120:'KINEMATIC · 건강 컨설팅'};
