@@ -506,3 +506,6 @@ body.secx nav.tabs{display:none}
 .asstn{background:#fff;border:2px solid #191f28;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;white-space:nowrap;color:#191f28}
 .aslegend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:8px 0}.aslegend i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:middle}
 .sgc{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:4px;vertical-align:middle}.asseg td{font-size:12px}.asmk b{font-size:12px;margin-left:4px}
+.aslay{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:4px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.15);flex-wrap:wrap;justify-content:center;max-width:92%}
+.aslay button{border:0;background:#f2f4f6;border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer;color:#4e5968}.aslay button.on{background:#03c75a;color:#fff}
+.aslayinfo{display:none;position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:4;background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;max-width:86%;box-shadow:0 2px 10px rgba(0,0,0,.15)}
