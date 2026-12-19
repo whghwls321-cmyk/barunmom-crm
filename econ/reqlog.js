@@ -1,0 +1,10 @@
+/* 📝 요청 기록: 대표가 경제 프로그램에 말한 요청 전부 (econ/log/reqs.json, 최신이 위) */
+(function(){const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let D=null,F='전체',Q='';
+async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';try{D=await fetch('https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/log/reqs.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json())}catch(e){try{D=await fetch('econ/log/reqs.json').then(r=>r.json())}catch(e2){}}draw(m)}
+const kind=s=>/^완료/.test(s)?'완료':/진행/.test(s)?'진행 중':/대기|일부|따로/.test(s)?'일부·대기':'기타';
+function draw(m){const R=((D&&D.rows)||[]).slice().reverse();const C={};R.forEach(r=>{const k=kind(r.st);C[k]=(C[k]||0)+1});const L=R.filter(r=>(F==='전체'||kind(r.st)===F)&&(!Q||r.req.includes(Q)));let last='';
+ m.innerHTML=`<div class="asw"><div class="ashd"><h2>📝 요청 기록</h2><span class="asupd">${E(D&&D.at||'')} 기준 · 새 요청이 오면 바로 추가</span><p>대표님이 경제 프로그램에 말한 요청을 전부 적어 둬요. 최신이 위. 말이 바뀐 것도 그대로 남겨요.</p></div>
+ <div class="fcsc">${['전체','완료','진행 중','일부·대기'].map(k=>`<div class="rqk${F===k?' on':''}" data-f="${k}"><small>${k}</small><b>${k==='전체'?R.length:(C[k]||0)}건</b></div>`).join('')}</div>
+ <section class="t2card"><input id="rqq" class="assq" placeholder="찾기 (예: 부동산, AI)" value="${E(Q)}"><table class="astb rqt"><tr><th>언제</th><th>요청</th><th>상태</th></tr>${L.map(r=>{const d=r.at.split(' ')[0];const hd=d!==last?`<tr class="fctlh"><td colspan="3">📅 ${E(d)}</td></tr>`:'';last=d;const k=kind(r.st);return hd+`<tr><td><small>${E(r.at.split(' ').slice(1).join(' '))}</small></td><td>${E(r.req)}</td><td><span class="rqs ${k==='완료'?'ok':k==='진행 중'?'go':'wt'}">${E(r.st)}</span></td></tr>`}).join('')||'<tr><td colspan="3" class="t2empty">없어요</td></tr>'}</table></section></div>`;
+ m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;draw(m)});const q=m.querySelector('#rqq');q.oninput=()=>{Q=q.value.trim();const p=q.selectionStart;draw(m);const n=m.querySelector('#rqq');n.focus();n.setSelectionRange(p,p)}}
+window.RQ={page};})();

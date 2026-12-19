@@ -633,3 +633,4 @@ body.secx nav.tabs{display:none}
 .fctl .fcr b{font-size:15px}.fctl .up b{color:#e03131}.fctl .dn b{color:#1971c2}.fk-st{color:#e03131}.fk-bd{color:#1971c2}.fk-re{color:#7048e8}.fk-sp{color:#d4a106}.fcmore summary{cursor:pointer;font-weight:700}
 .aswhy2{margin:4px 0 2px;background:#f7f8fa;border-radius:8px;padding:6px 9px}.aswhy2 p{margin:1px 0;font-size:12.5px;line-height:1.5;color:#333d4b}
 .aswhy2 u{text-decoration:none;font-weight:700;color:#3182f6}
+.rqk{cursor:pointer}.rqk.on{outline:2px solid #3182f6}.rqt td:first-child{white-space:nowrap;width:70px}.rqs{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap}.rqs.ok{background:#e6f6ec;color:#12924f}.rqs.go{background:#e8f3ff;color:#1b64da}.rqs.wt{background:#fff4e6;color:#d9480f}
