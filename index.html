@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="gfix1219"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="ph1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -8876,9 +8876,9 @@ function inLate(l){const i=l.in;if(!i)return '';const n=Date.now();
 function inNew(pre){pre=pre||{};const st=Object.entries(S.staff||{}).filter(([k,s])=>s&&s.name&&String(s.active)!=='False'&&s.active!==false&&!s.out);let mgr=pre.mgr||(S.staff[meId]?meId:'');
   modal(`<h2>➕ 신규 고객 접수</h2><p class="note">담당 선생님을 누르고, 이름과 전화번호만 넣으면 <b>회원가입 → 메타인지 설문 문자</b>까지 자동이에요.</p>
   <form id="inf"><div class="fl"><label>담당 선생님 (누르기)</label><div id="in-m" style="display:flex;flex-wrap:wrap;gap:6px">${st.map(([k,s])=>`<button type="button" class="sm${k===mgr?' pri':''}" data-mg="${k}" style="font-size:15px;padding:8px 12px">${esc(s.name)}</button>`).join('')}</div></div>
-  <div class="fl"><label>고객 이름</label><input id="in-n" value="${esc(pre.name||'')}" placeholder="홍길동" autocomplete="off"></div>
+  <div class="fl"><label>고객 이름</label><input id="in-n" value="${esc(pre.name||'')}" placeholder="예: 김바른" autocomplete="off"></div>
   <div class="fl"><label>전화번호</label><input id="in-p" value="${esc(pre.phone||'')}" placeholder="010-0000-0000" inputmode="tel" autocomplete="off"></div>
-  <div class="fl"><label>소개해 준 분 (있으면)</label><input id="in-r" placeholder="예: 진성환" autocomplete="off"></div>
+  <div class="fl"><label>소개해 준 분 (있으면)</label><input id="in-r" placeholder="예: 홍길동" autocomplete="off"></div>
   <div class="row"><button type="button" data-x>닫기</button><button type="button" class="pri" id="in-go">회원가입하고 설문 보내기 →</button></div></form>`,null,1);
   $('#in-m').onclick=e=>{const b=e.target.closest('[data-mg]');if(!b)return;mgr=b.dataset.mg;$$('#in-m [data-mg]').forEach(x=>x.classList.toggle('pri',x===b))};
   if(pre.name&&!pre.phone)setTimeout(()=>$('#in-p').focus(),50);
@@ -8898,7 +8898,7 @@ function inSave(nm,ph,mgr,mid0,ref){const l8=x=>inPh(x).slice(-8);
   put('members',id,o);if(lead)put('leads',lead[0],{...lead[1],status:'등록',mid:id});
   toast(ex?`${nm}님은 이미 회원이라 그 회원에 붙였어요.`:`${nm}님 회원가입 완료 (담당 ${sname(mgr)}).`);
   setTimeout(()=>{inContact(id);inAuto(id)||inSend(id)},60)}
-/* 구글 연락처 이름 (대표님 규칙): "김현숙 26.6(진성환님 소개)" = 26년 6월 첫 방문, 진성환님 소개 */
+/* 구글 연락처 이름 (대표님 규칙): "김바른 26.6(홍길동님 소개)" = 26년 6월 첫 방문, 홍길동님 소개 */
 function inCtName(m){const j=String(m.joined||today()),y=j.slice(2,4),mo=+j.slice(5,7);return `${m.name} ${y}.${mo}`+(m.ref?`(${String(m.ref).replace(/님$/,'')}님 소개)`:'')}
 function inContact(id){const c=inCfg(),m=S.members[id];if(!c.gas||!c.tok||!m||inPh(m.phone).length<10||(m.in&&m.in.ct))return;const nm=inCtName(m);
   fetch(c.gas+'?t='+encodeURIComponent(c.tok)+'&act=contact&name='+encodeURIComponent(nm)+'&to='+inPh(m.phone)).then(r=>r.json()).then(j=>{const x=S.members[id];if(!x)return;
