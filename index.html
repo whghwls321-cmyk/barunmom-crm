@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="innew1219"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="tel1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -8870,8 +8870,8 @@ const inCfg=()=>{const c=(S.settings||{}).intake||{};return IN_BL.gas&&IN_BL.tok
 const inPh=p=>{let d=digits(p);if(d.startsWith('82'))d='0'+d.slice(2);return d};
 const inFmt=p=>{const d=inPh(p);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):d};
 function inLink(nm,ph){return IN_FORM+'?usp=pp_url&'+IN_E.name+'='+encodeURIComponent(nm)+'&'+IN_E.phone+'='+encodeURIComponent(inFmt(ph))}
-function inText(nm,ph){const c=inCfg();const t=c.msg||'안녕하세요 {이름}님, 바른몸연구소입니다 :)\n{이름}님 회원 등록이 끝났어요.\n아래 링크에서 이름과 휴대폰 번호를 넣으면, 첫 방문 전에 하실 일(메타인지 테스트 5~7분, 오시는 길, 준비물)을 순서대로 안내해 드려요.\n{회원링크}';
-  return t.replace(/\{이름\}/g,nm).replace(/\{회원링크\}/g,IN_PORTAL).replace(/\{링크\}/g,inLink(nm,ph))}
+function inText(nm,ph){const c=inCfg();const t=c.msg||'안녕하세요 {이름}님, 바른몸연구소입니다 :)\n{이름}님 회원 등록이 끝났어요.\n아래 링크에서 이름과 휴대폰 번호를 넣으면, 첫 방문 전에 하실 일(메타인지 테스트 5~7분, 오시는 길, 준비물)을 순서대로 안내해 드려요.\n{회원링크}\n\n📱 바른몸연구소 번호 {센터번호} 를 연락처에 저장해 주세요. 카카오톡 친구로 자동 추가돼서 카톡으로 편하게 연락드릴 수 있어요.';
+  const tel=((S.settings||{}).center||{}).tel||'';return t.replace(/\{센터번호\}/g,tel).replace(/\{이름\}/g,nm).replace(/\{회원링크\}/g,IN_PORTAL).replace(/\{링크\}/g,inLink(nm,ph))}
 function inSms(ph,txt){return 'sms:'+inPh(ph)+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt)}
 const inList=()=>Object.entries(S.members||{}).filter(([k,m])=>m&&!m.deleted&&m.in);
 const inAgo=t=>{const m=Math.round((Date.now()-t)/60e3);return m<60?m+'분':m<1440?Math.round(m/60)+'시간':Math.round(m/1440)+'일'};
