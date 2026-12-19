@@ -8665,7 +8665,10 @@ const IN_SHEET='10sbtBJz_zV5KOdu67rLYfR0dsaxKaDY6uUPS_w7QTdY',IN_GID=759108464;
 const IN_ST=['번호 필요','등록','설문 보냄','설문 도착'];
 /* 막힘 기준(대표 알림): 등록 후 30분 넘게 문자 안 보냄 / 문자 보낸 뒤 48시간 응답 없음 */
 const IN_LATE={send:30*60e3,reply:48*3600e3};
-const inCfg=()=>(S.settings||{}).intake||{};
+/* 스크립트 주소·비밀 키는 Claude가 설치하면 botlog/intake_gas에 저장됨 (직원 화면에서도 읽힘) */
+let IN_BL={};async function inBl(){try{if(typeof SB==='undefined')return;const r=await SB.from('docs').select('data').eq('col','botlog').eq('id','intake_gas').maybeSingle();if(r&&r.data&&r.data.data)IN_BL=r.data.data}catch(e){}}
+inBl();setInterval(inBl,5*60e3);
+const inCfg=()=>{const c=(S.settings||{}).intake||{};return IN_BL.gas&&IN_BL.tok?{...c,gas:IN_BL.gas,tok:IN_BL.tok}:c};
 const inPh=p=>{let d=digits(p);if(d.startsWith('82'))d='0'+d.slice(2);return d};
 const inFmt=p=>{const d=inPh(p);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):d};
 function inLink(nm,ph){return IN_FORM+'?usp=pp_url&'+IN_E.name+'='+encodeURIComponent(nm)+'&'+IN_E.phone+'='+encodeURIComponent(inFmt(ph))}
