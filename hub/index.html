@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내 프로그램</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 프로그램">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ef);--mut:light-dark(#666,#aaa)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{display:flex;justify-content:flex-end;padding:10px 14px}
+.vm{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.vm button{font:inherit;font-size:14px;padding:0 12px;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.vm button.on{background:var(--ink);color:var(--bg)}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;padding:0 14px 14px;width:100%;max-width:1240px;margin:0 auto}
+body.mob main{grid-template-columns:minmax(0,1fr);max-width:480px}
+main a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:22px;text-decoration:none;color:#fff;min-height:220px;padding:24px;text-align:center}
+main a:focus-visible{outline:4px solid #ffe600;outline-offset:3px}
+.crm{background:#1f5fd6}.eco{background:light-dark(#111,#2c2c2a)}
+svg{width:84px;height:84px}
+b{font-size:clamp(30px,6vw,44px);font-weight:700}
+#gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#gate p{color:var(--mut);margin:0}
+#gate a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:#1f5fd6;color:#fff;text-decoration:none;font-weight:700}
+.hide{display:none!important}
+.top{gap:10px;align-items:center}
+#ins{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#ffe600;color:#111;cursor:pointer;margin-right:auto}
+#ios{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + env(safe-area-inset-bottom));z-index:9}
+#ios div{background:#fff;color:#111;border-radius:18px;padding:20px;max-width:420px;width:100%;font-size:17px;line-height:1.6}
+#ios ol{margin:6px 0 12px;padding-left:22px}
+#ios button{font:inherit;width:100%;min-height:48px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700}
+#ios .ar{font-size:40px;text-align:center;line-height:1}
+</style>
+</head>
+<body>
+<div id="gate"><p id="gm">확인 중…</p></div>
+<div class="top hide" id="top"><button id="ins" type="button" class="hide">📲 홈 화면에 추가</button><div class="vm" role="group" aria-label="화면 크기"><button id="vd" class="on" type="button">데스크톱</button><button id="vmb" type="button">모바일</button></div></div>
+<main class="hide" id="main">
+<a class="crm" href="../">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 13.8c1.8.7 3 2.6 3 5.2"/></svg>
+<b>바른몸 CRM</b></a>
+<a class="eco" href="../economy.html">
+<svg viewBox="0 0 24 24" fill="none" stroke="#ffe600" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>
+<b>경제 프로그램</b></a>
+</main>
+<div id="ios" class="hide"><div><b style="font-size:20px">홈 화면에 추가 (아이폰)</b><ol><li>화면 아래 가운데 <b>공유 버튼 □↑</b> 누르기</li><li><b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol><button id="iosx" type="button">알겠어요</button><div class="ar">⬇</div></div></div>
+<script src="../config.js"></script>
+<script src="../supabase.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const setM=m=>{document.body.classList.toggle('mob',m);$('vd').classList.toggle('on',!m);$('vmb').classList.toggle('on',m);try{localStorage.setItem('hub-mob',m?'1':'')}catch(e){}};
+$('vd').addEventListener('click',()=>setM(false));$('vmb').addEventListener('click',()=>setM(true));
+try{if(localStorage.getItem('hub-mob'))setM(true)}catch(e){}
+const open=()=>{$('gate').classList.add('hide');$('top').classList.remove('hide');$('main').classList.remove('hide');try{localStorage.setItem('hub-ok','1')}catch(e){}};
+const deny=t=>{try{localStorage.removeItem('hub-ok')}catch(e){}$('top').classList.add('hide');$('main').classList.add('hide');$('gate').classList.remove('hide');$('gate').innerHTML='<h2>대표 전용 화면이에요</h2><p></p><a href="../">바른몸 CRM에서 대표로 로그인</a>';$('gate').querySelector('p').textContent=t};
+try{if(localStorage.getItem('hub-ok'))open()}catch(e){}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let dp=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!standalone)$('ins').classList.remove('hide')});
+addEventListener('appinstalled',()=>{dp=null;$('ins').classList.add('hide')});
+if(isIOS&&!standalone)$('ins').classList.remove('hide');
+$('ins').addEventListener('click',async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('ins').classList.add('hide')}else $('ios').classList.remove('hide')});
+$('iosx').addEventListener('click',()=>$('ios').classList.add('hide'));
+(async()=>{
+ try{
+  const CFG=window.BM_CFG||{};
+  const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  const {data}=await sb.auth.getSession();const s=data.session;
+  if(!s){deny('이 기기에서 대표 계정으로 로그인한 뒤 다시 열어 주세요.');return}
+  const r=await sb.from('accounts').select('role').eq('uid',s.user.id).maybeSingle();
+  if(r.error){if(localStorage.getItem('hub-ok'))return;deny('확인하지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+  if(r.data&&r.data.role==='대표')open();else deny('대표 계정만 열 수 있어요.');
+ }catch(e){try{if(localStorage.getItem('hub-ok'))return}catch(_){}deny('확인하지 못했어요. 잠시 후 다시 열어 주세요.')}
+})();
+}
+</script>
+</body>
+</html>
