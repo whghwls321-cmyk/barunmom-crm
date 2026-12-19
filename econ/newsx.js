@@ -1,5 +1,5 @@
 /* 경제 프로그램 — 📰 뉴스 탭 (12/19)
-   🔟 놓친 것 10 · 📺 유튜버(새 영상 알림·비교) · 🤖 AI 흐름 · 📰 경제 뉴스
+   🔟 놓친 것 10 · 📺 유튜버(새 영상 알림·비교) · 🤖 AI 뉴스 · 📰 경제 뉴스
    자료: econ/news/feed.json(GitHub가 매시간 수집) + econ/news/brief.json(Claude가 매일 아침 요약·판단) */
 (function(){
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -21,7 +21,7 @@ function ytScore(v){const h=Math.max(1,H(v.d));const vel=v.views/h,rel=vel/(CHV[
 function aiScore(x){const h=H(x.d);return(x.w||0)+(x.n-1)*4+(h<24?10:h<72?4:0)}
 function why1(it){if(it.type==='yt'){const h=Math.max(1,H(it.d));return`${it.ch} 새 영상 · ${ago(H(it.d))} 올라와 조회 ${vw(it.views)}회 (시간당 ${vw(Math.round(it.views/h))}회)`}return`${it.type==='tech'?'💻 기술 · ':'🤖 AI · '}${it.p?'🏛 공식 발표 · ':''}${it.n>1?`${it.n}곳이 같이 다룸 · `:''}${E(it.src)} · ${ago(H(it.d))}`}
 function topList(){chMed();const S=seen(),hd=hide();const C=[];
- (F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.d)<96).forEach(v=>C.push(Object.assign({type:'yt',sc:ytScore(v)},v)));
+ (F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.d)<96).forEach(v=>C.push(Object.assign({type:'yt',sc:ytScore(v)+(v.g==='구독'?6:0)},v)));
  (F.ai||[]).filter(x=>H(x.d)<72).forEach(x=>C.push(Object.assign({type:'ai',sc:aiScore(x)},x)));(F.tech||[]).filter(x=>H(x.d)<72).forEach(x=>C.push(Object.assign({type:'tech',sc:aiScore(x)-3},x)));
  const bp=(BR&&BR.top)||[];bp.forEach((b,i)=>{const m=C.find(c=>c.u===b.u);if(m){m.sc+=40-i*2;m.cwhy=b.why}else C.push({type:b.type||'ai',u:b.u,t:b.t,tk:b.t,d:b.d||'',src:b.src||'',sc:40-i*2,cwhy:b.why,n:1,views:0,ch:b.ch||''})});
  C.sort((a,b)=>b.sc-a.sc);const out=[],used=new Set(),per={};let ny=0;for(const c of C){if(S.has(c.u)||used.has(c.u))continue;const k=c.type==='yt'?c.ch:c.src;if((per[k]||0)>=(c.cwhy?3:2))continue;if(c.type==='yt'&&ny>=6&&!c.cwhy)continue;used.add(c.u);per[k]=(per[k]||0)+1;if(c.type==='yt')ny++;out.push(c);if(out.length>=10)break}return out}
@@ -32,7 +32,7 @@ async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</di
  if(!F){m.innerHTML='<div class="asw"><div class="ashd"><h2>📰 뉴스</h2></div><div class="t2empty">첫 수집 중이에요. 몇 분 뒤 새로 고침해 주세요.</div></div>';return}
  const S=seen(),hd=hide();const newV=(F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.first||v.d)<24&&H(v.d)<36&&!S.has(v.u)).length;
  m.innerHTML=`<div class="asw"><div class="ashd"><h2>📰 뉴스</h2><span class="asupd">${E(F.at)} 수집 · 매시간</span><p>대표님이 놓치면 안 되는 것만 먼저. 본 것은 목록에서 빠져요.</p></div>
- <div class="nxsub">${[['top','🔟 놓친 것 10'],['yt',`📺 유튜버${newV?` <i>${newV}</i>`:''}`],['ai','🤖 AI 흐름'],['co','🏢 AI 기업'],['tech','💻 기술'],['eco','📰 경제 뉴스']].map(([k,n])=>`<button data-sub="${k}" class="${SUB===k?'on':''}">${n}</button>`).join('')}</div><div id="nxb"></div></div>`;
+ <div class="nxsub">${[['top','🔟 놓친 것 10'],['yt',`📺 유튜버${newV?` <i>${newV}</i>`:''}`],['ai','🤖 AI 뉴스'],['co','🏢 AI 기업'],['tech','💻 기술'],['eco','📰 경제 뉴스']].map(([k,n])=>`<button data-sub="${k}" class="${SUB===k?'on':''}">${n}</button>`).join('')}</div><div id="nxb"></div></div>`;
  m.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;if(SUB==='eco'){location.hash='#news';return}page(m)});
  const el=$('#nxb');el.onclick=e=>{const a=e.target.closest('a[data-u]');if(a)mark(a.dataset.u);const h=e.target.closest('[data-hide]');if(h){e.preventDefault();const s=LS.g('nx-hide',[]);const i=s.indexOf(h.dataset.hide);i>=0?s.splice(i,1):s.push(h.dataset.hide);LS.s('nx-hide',s);page(m)}};
  if(SUB==='top')topUI(el);else if(SUB==='yt')ytUI(el,m);else if(SUB==='co')coUI(el);else if(SUB==='tech')techUI(el);else aiUI(el,m)}
@@ -40,21 +40,27 @@ function topUI(el){const L=topList();el.innerHTML=`${BR&&BR.headline?`<section c
  <section class="t2card"><h3>🔟 대표님이 아직 안 본 중요한 것 <small>유튜버 새 영상 + 전 세계 AI·경제 소식, 중요한 순서</small></h3>${L.map(card).join('')||'<div class="t2empty">다 보셨어요 👍</div>'}
  <p class="t2fine">순서 = 조회수가 붙는 속도·공식 발표 여부·여러 곳이 같이 다룬 정도·새로움${BR?' + Claude가 매일 아침 고른 것':''}. 누르면 "본 것"으로 빠지고 다음 것이 올라와요.</p><button class="asmore" id="nxreset">본 것 다시 보이기</button></section>`;
  $('#nxreset').onclick=()=>{LS.s('nx-seen',[]);topUI(el)}}
-function ytUI(el,m){const hd=hide(),S=seen();const chs=(F.ch||[]).filter(c=>c.ok);const V=(F.yt||[]).filter(v=>!hd.has(v.ch)&&(!CHF||v.ch===CHF));
+let YG='전체';
+function ytUI(el,m){const hd=hide(),S=seen();const last={},cnt={};(F.yt||[]).forEach(v=>{if(!last[v.ch]||v.d>last[v.ch])last[v.ch]=v.d;if(H(v.d)<168)cnt[v.ch]=(cnt[v.ch]||0)+1});
+ const gOf=c=>c.g||'추천';const chs=(F.ch||[]).filter(c=>c.ok&&(YG==='전체'||gOf(c)===YG||c.k===YG)).sort((a,b)=>(gOf(a)==='구독'?0:1)-(gOf(b)==='구독'?0:1)||String(last[b.n]||'').localeCompare(String(last[a.n]||'')));
+ const okN=new Set(chs.map(c=>c.n));const V=(F.yt||[]).filter(v=>!hd.has(v.ch)&&okN.has(v.ch)&&(!CHF||v.ch===CHF)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+ const nSub=(F.ch||[]).filter(c=>c.g==='구독').length,nPick=(F.ch||[]).filter(c=>c.ok&&c.g!=='구독').length;const GS=['전체','구독','추천',...new Set((F.ch||[]).map(c=>c.k))];
  const rec=(F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.d)<72);const KM={};rec.forEach(v=>kwOf(v.tk+' '+v.t).forEach(k=>{(KM[k]=KM[k]||new Set()).add(v.ch)}));const top=Object.entries(KM).sort((a,b)=>b[1].size-a[1].size).slice(0,8);
  el.innerHTML=`${BR&&BR.yt?`<section class="t2card nxbrief"><h3>🧑‍🤝‍🧑 유튜버들 비교 요약 <small>${E(BR.at||'')} · Claude가 최근 영상 제목·설명을 비교</small></h3>${(Array.isArray(BR.yt)?BR.yt:[BR.yt]).map(x=>`<p>${E(x)}</p>`).join('')}</section>`:''}
  <section class="t2card"><h3>🔥 최근 3일 여러 유튜버가 같이 다룬 주제</h3>${top.length?`<div class="nxkw">${top.map(([k,s])=>`<div><b>${E(k)}</b><span>${s.size}명</span><small>${[...s].map(E).join(' · ')}</small></div>`).join('')}</div>`:'<div class="t2empty">겹치는 주제 없음</div>'}</section>
  <section class="t2card"><h3>📺 새 영상 <small>채널을 눌러 그 채널만 · ✕로 숨기기</small></h3>
- <div class="nxch"><button data-ch="" class="${!CHF?'on':''}">전체</button>${chs.map(c=>`<button data-ch="${E(c.n)}" class="${CHF===c.n?'on':''} ${hd.has(c.n)?'off':''}">${E(c.n)}<small>${E(c.k)}</small><span data-hide="${E(c.n)}" title="${hd.has(c.n)?'다시 보이기':'숨기기'}">${hd.has(c.n)?'↺':'✕'}</span></button>`).join('')}</div>
+ <p class="nxrule">📌 <b>놓는 순서</b>: ① 대표님이 구독한 경제 채널(${nSub}개)이 먼저, Claude가 고른 채널(${nPick}개)은 뒤 ② 그 안에서는 <b>가장 최근에 영상을 올린 채널</b>이 앞 ③ 아래 영상도 <b>최신 순</b>. 채널 옆 숫자는 최근 7일 올린 영상 수예요.</p>
+ <div class="whty">${GS.map(g=>`<button data-yg="${E(g)}" class="${YG===g?'on':''}">${g==='구독'?'⭐ 내 구독':g==='추천'?'🤖 Claude 추천':E(g)}</button>`).join('')}</div>
+ <div class="nxch"><button data-ch="" class="${!CHF?'on':''}">전체</button>${chs.map(c=>`<button data-ch="${E(c.n)}" class="${CHF===c.n?'on':''} ${hd.has(c.n)?'off':''}">${c.g==='구독'?'⭐':''}${E(c.n)}<small>${E(c.k)}${last[c.n]?' · '+ago(H(last[c.n])):''}${cnt[c.n]?' · '+cnt[c.n]+'개':''}</small><span data-hide="${E(c.n)}" title="${hd.has(c.n)?'다시 보이기':'숨기기'}">${hd.has(c.n)?'↺':'✕'}</span></button>`).join('')}</div>
  <div class="nxgrid">${V.slice(0,60).map(v=>{const nw=H(v.first||v.d)<24&&H(v.d)<36&&!S.has(v.u);return`<a class="nxv${S.has(v.u)?' seen':''}" href="${E(v.u)}" target="_blank" rel="noopener" data-u="${E(v.u)}"><div class="nxth"><img loading="lazy" src="https://i.ytimg.com/vi/${E(v.v)}/mqdefault.jpg" alt="">${nw?'<em>NEW</em>':''}</div><p>${E(v.tk||v.t)}</p><small>${E(v.ch)} · ${ago(H(v.d))} · 조회 ${vw(v.views)}</small>${(()=>{const b=BR&&BR.vids&&BR.vids[v.v];return b?`<span class="nxsum">📝 ${E(b)}</span>`:''})()}</a>`}).join('')}</div>
  ${(F.ch||[]).some(c=>!c.ok)?`<p class="t2fine">못 찾은 채널: ${(F.ch||[]).filter(c=>!c.ok).map(c=>E(c.n)).join(', ')} (주소가 바뀌었을 수 있어요 · 다음 수집 때 다시 찾아요)</p>`:''}
- <p class="t2fine">보고 싶은 유튜버가 있으면 이름만 말씀해 주세요. 목록에 넣으면 매시간 새 영상을 확인해요. 처음 목록은 Claude가 골랐어요(경제·주식·부동산·AI 대표 채널).</p></section>`;
- el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-hide]'))return;CHF=b.dataset.ch;ytUI(el,m)})}
+ <p class="t2fine">보고 싶은 유튜버가 있으면 이름만 말씀해 주세요. 목록에 넣으면 매시간 새 영상을 확인해요. ⭐는 대표님 유튜브 구독 채널 530개 중 경제·주식·부동산·재테크 관련 ${nSub}개(12/19 구독 목록을 읽기만 해서 가져옴), 🤖는 Claude가 고른 해외·AI 채널이에요.</p></section>`;
+ el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-hide]'))return;CHF=b.dataset.ch;ytUI(el,m)});el.querySelectorAll('[data-yg]').forEach(b=>b.onclick=()=>{YG=b.dataset.yg;CHF='';ytUI(el,m)})}
 function aiUI(el,m){const A=(F.ai||[]);const kinds=['전체','🏛 공식 발표','🇰🇷 한국','🔥 많이 다룸'];
  const L=A.filter(x=>AIF==='전체'?true:AIF==='🏛 공식 발표'?x.p:AIF==='🇰🇷 한국'?/[가-힣]/.test(x.t):x.n>1).sort((a,b)=>aiScore(b)-aiScore(a)||String(b.d).localeCompare(String(a.d)));
  const T={},P={};A.forEach(x=>{const h=H(x.d);kwOf(x.t+' '+(x.tk||'')).forEach(k=>{if(h<72)T[k]=(T[k]||0)+1;else if(h<240)P[k]=(P[k]||0)+1})});
  const tr=Object.keys(T).map(k=>({k,n:T[k],p:(P[k]||0)/2.33})).sort((a,b)=>b.n-a.n).slice(0,10);
- el.innerHTML=`${BR&&BR.ai?`<section class="t2card nxbrief"><h3>🌍 전 세계 AI 흐름 <small>${E(BR.at||'')} · Claude가 매일 아침 정리</small></h3>${(Array.isArray(BR.ai)?BR.ai:[BR.ai]).map(x=>`<p>${E(x)}</p>`).join('')}</section>`:''}
+ el.innerHTML=`${BR&&BR.ai?`<section class="t2card nxbrief"><h3>🌍 오늘의 AI 뉴스 요약 <small>${E(BR.at||'')} · Claude가 매일 아침 정리</small></h3>${(Array.isArray(BR.ai)?BR.ai:[BR.ai]).map(x=>`<p>${E(x)}</p>`).join('')}</section>`:''}
  <section class="t2card"><h3>📊 요즘 AI에서 많이 나오는 말 <small>최근 3일 기사 수 · 괄호는 그 전 일주일 하루 평균 대비</small></h3><div class="nxtr">${tr.map(x=>{const up=x.p?x.n/x.p:null;return`<div><b>${E(x.k)}</b><span>${x.n}건</span><small class="${up>1.3?'up':up!=null&&up<.8?'dn':''}">${up==null?'새로 등장':up>1.3?'▲ '+up.toFixed(1)+'배':up<.8?'▼ 줄어듦':'비슷'}</small></div>`}).join('')}</div></section>
  <section class="t2card"><h3>🤖 AI 소식 <small>OpenAI·구글·딥마인드·엔비디아·허깅페이스 공식 블로그 + 세계 뉴스 + Hacker News · 영어는 한국어로 옮김</small></h3>
  <div class="whty">${kinds.map(k=>`<button data-af="${k}" class="${AIF===k?'on':''}">${k}</button>`).join('')}</div>

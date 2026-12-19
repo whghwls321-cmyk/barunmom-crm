@@ -11,15 +11,83 @@ KST = dt.timezone(dt.timedelta(hours=9))
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
 
 # 유튜버(처음엔 Claude가 고름, 대표가 빼거나 더함): (핸들, 이름, 분야)
+# (핸들 또는 채널ID, 이름, 분야, 묶음) · 구독 = 대표 유튜브 구독 채널 중 경제 관련(12/19 읽기만), 추천 = Claude가 고른 것
 YT = [
- ("@syukaworld", "슈카월드", "경제"), ("@3protv", "삼프로TV", "경제"), ("@hkwowtv", "한국경제TV", "경제"),
- ("@understanding.", "언더스탠딩", "경제"), ("@sosumonkey", "소수몽키", "주식"), ("@ndaqtrader", "김직선", "주식"),
- ("@weolbu_official", "월급쟁이부자들TV", "부동산"), ("@buiknam", "부동산 읽어주는 남자", "부동산"),
- ("@BloombergTelevision", "Bloomberg TV", "경제"), ("@CNBC", "CNBC", "경제"), ("@YahooFinance", "Yahoo Finance", "경제"),
- ("@jocoding", "조코딩", "AI"), ("@unrealtech", "안될공학", "AI"), ("@teddynote", "테디노트", "AI"),
- ("@aiexplained-official", "AI Explained", "AI"), ("@TwoMinutePapers", "Two Minute Papers", "AI"), ("@mreflow", "Matt Wolfe", "AI"),
- ("@AndrejKarpathy", "Andrej Karpathy", "AI"), ("@lexfridman", "Lex Fridman", "AI"),
- ("@OpenAI", "OpenAI", "AI"), ("@anthropic-ai", "Anthropic", "AI"), ("@googledeepmind", "Google DeepMind", "AI"), ("@NVIDIA", "NVIDIA", "AI"),
+ ("UCupslRq5jW95UGzPjOZz0FA", "와이스트릿", "주식", "구독"),
+ ("UCWV2Uy79TOpB1bk8hnq1nGw", "월텍남", "주식", "구독"),
+ ("UCRBSQuWkwQR8Pe_038AbeEw", "윤빛부동산 중개·경매", "부동산", "구독"),
+ ("UCHHaqYhO5hbqx4x3f96xJaQ", "머니스웨거", "경제", "구독"),
+ ("UCjHn_Os5NoCXZyoXzuKth9w", "소비더머니", "경제", "구독"),
+ ("UCQ2DWm5Md16Dc3xRwwhVE7Q", "EO Korea", "창업", "구독"),
+ ("UCr-BsqUguoNpv3kxjsjorgA", "AI 머니", "AI", "구독"),
+ ("UCHOr_VemlNPfFxx42qBYP_w", "경자노소", "부동산", "구독"),
+ ("UC2QeHNJFfuQWB4cy3M-745g", "부읽남TV", "부동산", "구독"),
+ ("UCYigs8o_hgHJtfE0KnqVLeA", "장사건물주 강호동", "부동산", "구독"),
+ ("UCnnqB7SaH8o-NHLonSFfE3A", "여의도 정보맨", "주식", "구독"),
+ ("UCvyLk1MNpiUxfsi9R3YGOig", "월급쟁이건물주", "부동산", "구독"),
+ ("UCvil4OAt-zShzkKHsg9EQAw", "김작가 TV", "경제", "구독"),
+ ("UCWgXoKQ4rl7SY9UHuAwxvzQ", "BZCF 비즈까페", "창업", "구독"),
+ ("UC5CyCSvCdoEP-VgQmFq3iww", "싱글파이어", "재테크", "구독"),
+ ("UCiHCmazdsMM9j3Jbqx3p7Ig", "김짠부", "재테크", "구독"),
+ ("UC6ij59Gy_HnqO4pFu9A_zgQ", "주식단테", "주식", "구독"),
+ ("UCNlQ2wMsg_mR7brbvOkHrwQ", "3.1경제독립tv", "경제", "구독"),
+ ("UCriq8I8GEESkQq0svX19oCw", "부티플", "재테크", "구독"),
+ ("UCmshc9VpICv4oPyjMK3Vk_w", "똑재TV", "재테크", "구독"),
+ ("UCAVdqlngIAxHtwlCA2hjv3A", "집코노미", "부동산", "구독"),
+ ("UC8L4UAyMMBqK7Ulf3FgkdQA", "집공략", "부동산", "구독"),
+ ("UChlv4GSd7OQl3js-jkLOnFA", "삼프로TV", "경제", "구독"),
+ ("UCIUni4ScRp4mqPXsxy62L5w", "언더스탠딩", "경제", "구독"),
+ ("UCBNUcGXcGSNIzd2EjxmSesQ", "광주 부동산 채널", "부동산", "구독"),
+ ("UCPTy0BNqiv-0SdAvFgrXvXg", "매경 라이브", "경제", "구독"),
+ ("UCA_hgsFzmynpv1zkvA5A7jA", "지식인사이드", "경제", "구독"),
+ ("UCtLk7WqN5Q5oLEmTW4_eOpg", "대읽남 담보대출가이드", "부동산", "구독"),
+ ("UCelFN6fJ6OY6v8pbc_SLiXA", "티타임즈TV", "창업", "구독"),
+ ("UCWQf4EtNPWJSEiXEGv9y7nw", "대신TV", "주식", "구독"),
+ ("UC2iTeBq1P151zPPuENMBq-g", "불장TV", "코인", "구독"),
+ ("UCdnKljR85LaltNTQ_Ms7i9A", "원픽리포트", "주식", "구독"),
+ ("UCsJ6RuBiTVWRX156FVbeaGg", "슈카월드", "경제", "구독"),
+ ("UCEPcMXd3yQWolxBHSGOd07w", "부동산2인자", "부동산", "구독"),
+ ("UCnz0ghEwEpUcFR-ESkfKXEg", "투트랙", "부동산", "구독"),
+ ("UCZ1TnBS8k1swzD1LR3S9B6w", "모두의부동산", "부동산", "구독"),
+ ("UC0G0Z05LATPtpUkxeOrEjOA", "국토교통부", "부동산", "구독"),
+ ("UCI6C5V4J8FWRcLcOdh1yElw", "강민우 돈깡TV", "주식", "구독"),
+ ("UCVsmuy9k72_evioY2UoQkbQ", "마경환의 투자학교", "주식", "구독"),
+ ("UC24GunwxbQ66-uYoOxs3B_g", "레노tv 상가투자", "부동산", "구독"),
+ ("UCkzxJZSiJThYL34ajiCyVJQ", "온비드", "부동산", "구독"),
+ ("UCC3yfxS5qC6PCwDzetUuEWg", "소수몽키", "주식", "구독"),
+ ("UCeN2YeJcBCRJoXgzF_OU3qw", "안될공학", "AI", "구독"),
+ ("UC4ssvEl2lPhCkvc60EGUMTQ", "돈버는형님들", "창업", "구독"),
+ ("UCfu0gSdwD_VUO9Wwyg1eRxw", "김직선", "주식", "구독"),
+ ("UC7la0-ZLCRSkl3U6j2ejmtw", "월세받는 고수들", "부동산", "구독"),
+ ("UCqyQjzWImx-ydEEjWkK4e8Q", "세무천재 서성우", "재테크", "구독"),
+ ("UC4aKROXQ8mY_FBT5VOi2tJA", "돈크라테스", "재테크", "구독"),
+ ("UCEoF-IS2vWlL1MGIMBry5Lw", "아파트써처", "부동산", "구독"),
+ ("UCeg5g-vWgtgzQ0cYNV2Cyow", "토스", "재테크", "구독"),
+ ("UC9nLq3rvvi_6J3teWiGCDlA", "머니구조대", "재테크", "구독"),
+ ("UCp2Qbxfx3oqDBmyP_HdoBHQ", "정영민TV", "부동산", "구독"),
+ ("UCG_8Rz6M9BbpY-akoCArykQ", "ETF 연구소", "주식", "구독"),
+ ("UCu2zEGFRzAifXPI92rZ4ykA", "워너장", "주식", "구독"),
+ ("UC5Tbnog9aFafzH4DAwgM__g", "경제도우미", "경제", "구독"),
+ ("UClmeZlFO9010e0-bjexuWxw", "머니웨이브", "경제", "구독"),
+ ("UC_E6vjoKo8QQAjKLRlxZtzw", "내성적인 건물주", "부동산", "구독"),
+ ("UC7g6JHokHTaBjrmOFX2enYA", "경매대마왕", "부동산", "구독"),
+ ("UCQ71dGJLl-czZlirOmDaPPA", "정다르크 돈버는 비밀", "창업", "구독"),
+ ("@hkwowtv", "한국경제TV", "경제", "추천"),
+ ("@weolbu_official", "월급쟁이부자들TV", "부동산", "추천"),
+ ("@BloombergTelevision", "Bloomberg TV", "경제", "추천"),
+ ("@CNBC", "CNBC", "경제", "추천"),
+ ("@YahooFinance", "Yahoo Finance", "경제", "추천"),
+ ("@jocoding", "조코딩", "AI", "추천"),
+ ("@teddynote", "테디노트", "AI", "추천"),
+ ("@aiexplained-official", "AI Explained", "AI", "추천"),
+ ("@TwoMinutePapers", "Two Minute Papers", "AI", "추천"),
+ ("@mreflow", "Matt Wolfe", "AI", "추천"),
+ ("@AndrejKarpathy", "Andrej Karpathy", "AI", "추천"),
+ ("@lexfridman", "Lex Fridman", "AI", "추천"),
+ ("@OpenAI", "OpenAI", "AI", "추천"),
+ ("@anthropic-ai", "Anthropic", "AI", "추천"),
+ ("@googledeepmind", "Google DeepMind", "AI", "추천"),
+ ("@NVIDIA", "NVIDIA", "AI", "추천")
 ]
 # AI 소식: (이름, 주소, 공식 여부)
 AI = [
@@ -111,8 +179,8 @@ def main():
 
     # 1) 유튜브: 핸들 → 채널 ID(한 번 찾으면 저장) → 채널 RSS(최근 15개)
     yt, chs = [], []
-    for h, nm, kd in YT:
-        cid = CH.get(h)
+    for h, nm, kd, gp in YT:
+        cid = h if h.startswith("UC") else CH.get(h)
         if not cid:
             try:
                 page = fetch("https://www.youtube.com/" + h, 20).decode("utf-8", "ignore")
@@ -122,7 +190,7 @@ def main():
             except Exception as e:
                 print("채널 찾기 실패", h, e)
             time.sleep(0.6)
-        st = {"h": h, "n": nm, "k": kd, "id": cid or "", "ok": False}
+        st = {"h": h, "n": nm, "k": kd, "g": gp, "id": cid or "", "ok": False}
         if cid:
             try:
                 root = ET.fromstring(fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + cid))
@@ -133,7 +201,7 @@ def main():
                     stt = mg.find("m:community/m:statistics", NS) if mg is not None else None
                     views = int(stt.get("views", "0")) if stt is not None else 0
                     u = "https://www.youtube.com/watch?v=" + vid
-                    yt.append({"u": u, "v": vid, "t": e.findtext("a:title", "", NS), "d": iso(e.findtext("a:published", "", NS)), "ch": nm, "k": kd,
+                    yt.append({"u": u, "v": vid, "t": e.findtext("a:title", "", NS), "d": iso(e.findtext("a:published", "", NS)), "ch": nm, "k": kd, "g": gp,
                                "views": views, "desc": desc[:600], "first": seen_first.get(u) or stamp})
                 st["ok"] = True
             except Exception as ex:
