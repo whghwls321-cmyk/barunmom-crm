@@ -1,0 +1,105 @@
+{
+ "at": "2026-12-19 20:20",
+ "headline": "AI는 OpenAI GPT-6.3 Astra·구글 Gemini Helium·딥시크 V4.1이 한 주에 쏟아지며 '더 싸고 빠른 AI' 경쟁이 붙었고, 시장은 마이크론 실적 뒤 반도체 상승과 D램 가격 걱정이 엇갈리고 있어요.",
+ "top": [
+  {
+   "type": "ai",
+   "u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE53N0JNNHROeUJLZzRCSEstUGNDa0xGVVZpQUhfejZtOFd0NXZfQTZjYjBQTWNlSVhabGtacERsWkdPQzJvMHhHNUVnczk2ZHlCZGhVUGdSLUdpblZGWXBZVFdOT1hrQQ?oc=5",
+   "t": "OpenAI, GPT-6.3 Astra 출시",
+   "why": "OpenAI 새 주력 모델이 나왔어요. AI 경쟁 구도와 엔비디아·클라우드 수요를 바꿀 수 있는 이번 주 가장 큰 AI 소식이에요.",
+   "src": "Mashable",
+   "d": "2026-12-19 17:10"
+  },
+  {
+   "type": "ai",
+   "u": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQYl9SRVprNkJNNFBObDd3cnF4T3dMZHlJUENrNUlRQUNfZFV3Z0VrSk5teE81YmdMRVoyTUZSTWRJR054M3hFenVKb0ZKMDlhWlBqMk9qUHdLSExXQmJmQ0p4ZkZlb2pUM2NVQkxZS1k3RTZLd21id2lzaVJIdW1vZDk2UkxFd2lFNVl6OTB0VE9BZmc2MU1HeTRYOEp1RXBuMW9JRk5ZUllxUkY4cTRNUlVwSWF1OG5BUXNocXZwV0tkNl9NM1FSODk0NXVGZFBZOGp6V3E5c3VLNE5k?oc=5",
+   "t": "Google, 초당 251개 토큰으로 $1.50/$7.50에 새롭고 더 빠르고 성능이 뛰어난 저가형 AI 모델 Gemini Helium 출시",
+   "why": "구글이 싸고 빠른 모델로 맞불을 놨어요. AI 가격 경쟁이 빨라지면 기업들의 AI 도입이 더 넓어져요.",
+   "src": "VentureBeat",
+   "d": "2026-12-19 04:19"
+  },
+  {
+   "type": "yt",
+   "u": "https://www.youtube.com/watch?v=OB-SViTryRo",
+   "t": "[26.12.18 오전 방송 전체보기] AI·반도체주 동반 급등 속 뉴욕증시 이틀째 랠리...마이크론 실적 발표",
+   "why": "마이크론 실적과 AI·반도체 급등을 정리한 방송이에요. 대표님이 보는 SK하이닉스·삼성전자와 바로 연결돼요.",
+   "src": "삼프로TV",
+   "d": "2026-12-18 12:18"
+  },
+  {
+   "type": "yt",
+   "u": "https://www.youtube.com/watch?v=Z_oa4rIWkU8",
+   "t": "서울 전역, 경기 12곳 토허제 6개월 전격연장. 전월세난 가중시킬 우려 커져. 토허제 정량기준이나 위원은 비공개 (백종훈 언더스탠딩 기자)",
+   "why": "서울 전역·경기 12곳 토지거래허가구역 6개월 연장. 부동산 탭 선행 신호 1위와 같은 소식이고, 전월세 부담이 커질 수 있어요.",
+   "src": "언더스탠딩",
+   "d": "2026-12-17 21:25"
+  },
+  {
+   "type": "yt",
+   "u": "https://www.youtube.com/watch?v=xLuJvdAFrL8",
+   "t": "'킹달러'가 돌아왔다! 금도 은도 비트코인도 떨어지는데, 지금 전세계 돈이 향하는 곳은 따로 있습니다 [주간머니이슈 · 경제]",
+   "why": "킹달러(달러 강세)로 금·은·비트코인이 같이 떨어지는 이유를 짚어요. 현물 탭 금값 흐름과 같이 보면 좋아요.",
+   "src": "월급쟁이부자들TV",
+   "d": "2026-12-18 07:00"
+  },
+  {
+   "type": "yt",
+   "u": "https://www.youtube.com/watch?v=ndcXLxyGO-4",
+   "t": "[12월 18일 마감시황] 반도체 호황은 끝나는 걸까? DRAM 가격 하락 전망과 2027년 초 투자 전략ㅣ홍선애, 이권희, 김장열 [클로징벨 라이브]",
+   "why": "D램 가격 하락 전망이 나와요. 반도체 상승세와 반대 의견이라 균형 있게 볼 필요가 있어요.",
+   "src": "삼프로TV",
+   "d": "2026-12-18 17:27"
+  },
+  {
+   "type": "yt",
+   "u": "https://www.youtube.com/watch?v=GrShJzxW2dc",
+   "t": "AI 수요는 폭발하는데 금융위기가 온다? 전력 부족이 부를 데이터센터 부실과 2027년 투자 전략 (한동대 AI융합학부 김학주 교수)",
+   "why": "AI 수요는 폭발하는데 전력 부족이 데이터센터 부실로 번질 수 있다는 경고. 2027년 투자 위험 점검용이에요.",
+   "src": "언더스탠딩",
+   "d": "2026-12-18 16:55"
+  },
+  {
+   "type": "yt",
+   "u": "https://www.youtube.com/watch?v=r59BBOXyjM0",
+   "t": "\"2027년, 부동산 판도 확 바뀝니다\" 내년 서울 집값 전망부터 앞으로 주목해야 할 수도권 유망 지역까지 (서울대 김경민 교수 · 풀버전)",
+   "why": "2027년 서울 집값 전망과 수도권 유망 지역. 부동산 탭 개발 지도와 비교해 보세요.",
+   "src": "월급쟁이부자들TV",
+   "d": "2026-12-19 08:00"
+  },
+  {
+   "type": "ai",
+   "u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE40dU1BYTNHdEUxWWt3TFBnMEJQUUk1ekJ2b0tQZHFCckM4MWVaenFDQXJIRE1rQXNpTGRCLXJDZVRkVU45VHdQYm5Mcm9ZbWpseWc?oc=5",
+   "t": "DeepSeek V4.1 Flash 1214: 컴퓨터 사용, 벤치마크 및 가격",
+   "why": "중국 딥시크가 1/3 가격 모델을 또 냈어요. AI 가격 하락 압력이 커지는 신호예요.",
+   "src": "Fello AI",
+   "d": "2026-12-19 17:11"
+  },
+  {
+   "type": "tech",
+   "u": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxONVRRWkx2R2pTaEd5MU5TWHJEbXdwS1FpOFlqX25HcHVZbkp3Z1JYSFpXMHhPTlRBQkdpWjhnZy1FX1dPdGtBTTZXajU4endiazNNdjF1dG15UWh0UEwyX3hVQXhQOFJUY2FPZmc1WlhxT1pYQUs5Z3U5NUVybEJKaGNBYVhpU1hLV214TGpSVkdVdXRrdWhDM2ZnMVBTZXU5TEl6a0VVSjk2OGNHMDdCMDJNakI5eEJnRmxYSXZPaXRVNXZNTWdqUmdnQWxaa29aYUxB?oc=5",
+   "t": "SpaceX는 크리스마스 16일 전에 우주선 비행을 계획합니다. 이륙은 언제입니까?",
+   "why": "스페이스X 스타십 16번째 시험 발사(12월 20일)가 예정돼 있어요. 우주 관련주에 영향이 갈 수 있어요.",
+   "src": "Palm Beach Daily News",
+   "d": "2026-12-19 18:46"
+  }
+ ],
+ "yt": [
+  "반도체: 삼프로TV는 마이크론 실적 뒤 AI·반도체 동반 급등을 전했지만, 같은 날 마감 시황에서는 D램 가격 하락 전망으로 '반도체 호황이 끝나나'를 다뤄 의견이 엇갈려요. 한국경제TV는 2027년 코스피 반등의 열쇠로 삼성전자·SK하이닉스를 꼽았어요.",
+  "미국 vs 한국: 슈카월드는 '미장(미국 증시)의 시대'와 '미장은 폭등했는데 우리는 왜'를 연달아 다뤄 미국 쪽이 강하다는 데 무게를 뒀어요. 삼프로TV는 산타랠리에 바로 올라타기보다 '보릿고개' 뒤를 진짜 매수 기회로 봤어요.",
+  "달러·현물: 월급쟁이부자들TV는 킹달러 속 금·은·비트코인 동반 하락을, 삼프로TV·Yahoo Finance는 비트코인이 4.5만 달러 근처 채굴 원가선에서 버티는지를 짚었어요.",
+  "부동산: 언더스탠딩이 토지거래허가구역 6개월 연장과 신도시 강제수용 보상을 다뤘고, 월급쟁이부자들TV는 2027년 서울 집값 전망을 냈어요. 규제 연장이 전월세 부담을 키운다는 데는 의견이 같아요.",
+  "AI: OpenAI·AI Explained·Yahoo Finance가 GPT-6.3 Astra를, 안될공학이 엔비디아의 AI 데스크톱을, 언더스탠딩이 AI 전력 부족 위험을 다뤘어요. 'AI 수요는 강하지만 전기와 돈이 병목'이라는 시각이 겹쳐요."
+ ],
+ "vids": {},
+ "ai": [
+  "이번 주 OpenAI GPT-6.3 Astra, 구글 Gemini Helium, 딥시크 V4.1 Flash가 거의 동시에 나오며 성능보다 '같은 성능을 더 싸게'로 경쟁 축이 옮겨 가고 있어요.",
+  "OpenAI는 실시간 영상 대화(GPT-Live 1.2)와 애플워치·카플레이 연동으로 휴대폰 밖 기기로 넓히고, 구글은 2026년 결산에서 '에이전트(스스로 일하는 AI) 시대'를 내세웠어요.",
+  "칩 쪽은 엔비디아가 개발자용 AI 에이전트 도구를 늘리는 가운데, 미국 의회에서 엔비디아 칩 수출 문제가 다시 쟁점이 됐어요. 마이크론은 미국 내 생산 확대를 발표했어요.",
+  "흐름 정리: 모델 값이 빠르게 내려가면 AI를 쓰는 회사(소프트웨어·서비스)는 유리하고, 계산량이 늘어 칩·메모리·전력 수요는 계속 커져요. 다만 전력 부족과 데이터센터 빚이 위험 요인으로 꼽혀요."
+ ],
+ "tech": [
+  "스페이스X가 스타십 16번째 시험 비행(12월 20일, 플로리다 첫 발사)을 준비 중이고, 아마존 저궤도 위성(Leo) 24기도 쏘아 올렸어요.",
+  "칼텍 연구진이 양자 컴퓨터로 고에너지 입자 충돌을 시뮬레이션해 양자 컴퓨터의 실제 쓰임새를 한 걸음 넓혔어요.",
+  "배터리 원가를 최대 50% 줄일 수 있다는 기술 소식과 마이크론·애플의 미국 반도체 공장 확장이 이어져, '공급망을 자기 나라로'가 계속되고 있어요."
+ ]
+}
