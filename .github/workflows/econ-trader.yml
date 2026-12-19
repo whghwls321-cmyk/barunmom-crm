@@ -17,9 +17,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: 기록 가지(trader-data) 가져오기
         run: |
-          git fetch origin trader-data && git worktree add data origin/trader-data && (cd data && git checkout -B trader-data) || {
+          git fetch origin trader-data && git worktree add data origin/trader-data && (cd data && git checkout -B trader-data) || (
             git worktree add --detach data && cd data && git checkout --orphan trader-data && git rm -rfq . && echo "연습 매매 기록 (자동)" > README.md && git add README.md &&
-            git -c user.name=econ-bot -c user.email=econ-bot@users.noreply.github.com commit -qm "기록 시작" && git push -q origin trader-data; }
+            git -c user.name=econ-bot -c user.email=econ-bot@users.noreply.github.com commit -qm "기록 시작" && git push -q origin trader-data )
           printf 'bars/\nlog.jsonl\nconfig.json\nkiwoom_token.json\n' > data/.gitignore
       - name: 연습 매매 (약 5시간 30분)
         env:
