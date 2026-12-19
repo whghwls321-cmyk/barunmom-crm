@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="kk1219"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="njlink1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1166,7 +1166,13 @@ function mbCalc(d){const t=mtoday(),used={},resv={},rows=[],absD=((d.center||{})
     if(p.refunded)st='환불';else if((p.holds||[]).some(h=>h.s<=t&&t<=h.e))st='정지중';else if(p.start>t)st='예정';else if((p.end&&p.end<t)||(rem!==null&&rem<=0))st='만료';else if((dl!==null&&dl<=7)||(rem!==null&&rem<=3))st='임박';else st='이용중';
     return{id,...p,u,r,rem,dl,st}}).sort((a,b)=>{const o=x=>['이용중','임박','정지중','예정'].includes(x.st)?0:1;return o(a)-o(b)||(b.end||'').localeCompare(a.end||'')});
   return{ps,rows,t}}
-function mbShow(k){const s=((MB.d||{}).cfg||{}).show||{};return ['nj','lrnote'].includes(k)?s[k]===true:s[k]!==false}
+function mbShow(k){const s=((MB.d||{}).cfg||{}).show||{};return ['nj','lrnote','njpub'].includes(k)?s[k]===true:s[k]!==false}
+/* 노션 레슨일지 보기 버튼: 본인 nj_<mid> 문서의 링크만 서버가 내려줌. 노션 원본은 웹 공개(전체 njpub 또는 회원별 pub)일 때만 바로 열고, 아니면 앱 안 레슨일지 탭 */
+function mbNjLinks(d){const n=d.nj||{};const L=(n.links&&n.links.length?n.links:(n.url?[{u:n.url,t:n.title}]:[])).filter(x=>/^https:\/\/([a-z0-9-]+\.)?notion\.(so|site|com)\//.test(x.u||''));return L}
+function mbNjCard(d){if(!mbShow('nj')||!d.nj)return '';const n=d.nj,L=mbNjLinks(d),pub=n.pub===true||(mbShow('njpub')&&n.pub!==false),ses=!!(n.ses&&n.ses.length);
+  if(pub&&L.length)return `<div class="card" style="border:2px solid #004FEC"><div class="n" style="font-weight:800;margin-bottom:8px">📓 내 레슨일지</div><div style="display:flex;flex-direction:column;gap:8px">${L.map((x,i)=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#004FEC;color:#fff;font-weight:800;padding:13px;border-radius:12px;text-decoration:none">노션 레슨일지 보기${L.length>1?' '+(i+1):''}</a>`).join('')}</div><div class="mt" style="margin-top:6px">선생님이 노션에 쓴 레슨일지가 열려요. 이 링크는 회원님 것이에요. 다른 사람에게 보내지 마세요.</div></div>`;
+  if(ses)return `<div class="card" style="border:2px solid #004FEC"><button type="button" data-mbtab="nj" style="width:100%;background:#004FEC;color:#fff;font-weight:800;padding:13px;border-radius:12px;border:0;font-size:15px">📓 노션 레슨일지 보기</button></div>`;return ''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mbtab]');if(!b||!MB.d)return;MB.tab=b.dataset.mbtab;mbRender();setTimeout(()=>{const t=document.querySelector('#mbp .tabs,#mbp [data-t]');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},50)});
 const MB_STG0=['인식','이해','액션','피드백','반복','체화','자연스러움','협응'];
 function mbPN(k){return (window.BM_PN||{})[k]||k}
 function mbRomAvg(r){const v=(r.rom||[]).flatMap(x=>[x.r,x.l]).filter(x=>x!==''&&x!=null).map(Number).filter(x=>!isNaN(x));return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}
@@ -1247,7 +1253,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   else if(MB.tab==='body')body=mbBody(LRs,d);
   else if(MB.tab==='lr')body=mbLr(LRs,d);
   else if(MB.tab==='ev')body=EVs.map(e=>`<div class="ps" style="border-left:4px solid ${esc(e.color||'#004FEC')}"><div class="n">${esc(e.name||'')}</div><div class="mt">${esc(e.s||'')}${e.e?' ~ '+esc(e.e):''}</div>${e.desc?`<div class="nt" style="margin-top:6px">${esc(e.desc)}</div>`:''}</div>`).join('')||'<div class="em">진행 중인 이벤트가 없어요.</div>';
-  else if(MB.tab==='nj'){const L=((d.nj||{}).ses||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,MB.lim.nj||10);body=L.map(x=>`<div class="ps"><div class="n">${esc(x.d||'')} 레슨일지</div>${['state','do','fb','next'].map(k=>x[k]&&x[k].length?`<div class="mt" style="margin-top:6px"><b>${({state:'오늘의 상태',do:'한 것',fb:'피드백',next:'다음 단계'})[k]}</b><br>${(Array.isArray(x[k])?x[k]:[x[k]]).map(esc).join('<br>')}</div>`:'').join('')}</div>`).join('')||'<div class="em">레슨일지가 없어요.</div>'}
+  else if(MB.tab==='nj'){const L=((d.nj||{}).ses||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,MB.lim.nj||10);body=L.map(x=>`<div class="ps"><div class="n">${esc(x.d||'')} 레슨일지</div>${['state','cause','ex','do','fb','next'].map(k=>x[k]&&x[k].length?`<div class="mt" style="margin-top:6px"><b>${({state:'오늘의 상태',cause:'원인',ex:'진행한 운동',do:'한 것',fb:'변화·피드백',next:'다음 단계'})[k]}</b><br>${(Array.isArray(x[k])?x[k]:[x[k]]).map(esc).join('<br>')}</div>`:'').join('')}</div>`).join('')||'<div class="em">레슨일지가 없어요.</div>'}
   else if(MB.tab==='res'){const hist=c.rows.filter(r=>!(r.st==='예약'&&r.day>=c.t)).reverse(),lim=MB.lim.res||30;
     const line=r=>`<tr><td>${esc(r.day.slice(2))} (${mdow(r.day)}) ${esc(r.it.time||'')}</td><td>${esc(r.it.name||(r.it.type==='group'?'그룹수업':'개인레슨'))}${(d.staff||{})[r.it.staff]?`<div class="mt">${esc(d.staff[r.it.staff])}</div>`:''}</td><td>${r.seq?r.seq+'회차':'-'}</td><td class="r"><span class="chip ${r.st==='출석'?'gr':r.st==='예약'?'':r.st==='결석'?'r':'g'}">${esc(r.st)}</span></td></tr>`;
     body=`<h3>다가오는 예약 ${up.length}건</h3>${up.length?`<table><tr><th>일시</th><th>수업</th><th>회차</th><th class="r">상태</th></tr>${up.map(line).join('')}</table>`:'<div class="em">예약된 수업이 없어요.</div>'}
@@ -1259,6 +1265,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   else {body=`<table><tr><th>이름</th><td>${esc(m.name)}</td></tr><tr><th>휴대폰</th><td>${esc(mph(m.phone))}</td></tr>${m.birth?`<tr><th>생년월일</th><td>${esc(m.birth)}</td></tr>`:''}${m.joined?`<tr><th>가입일</th><td>${esc(m.joined)}</td></tr>`:''}${(d.staff||{})[m.staff]?`<tr><th>담당</th><td>${esc(d.staff[m.staff])}</td></tr>`:''}${m.points?`<tr><th>포인트</th><td>${esc(m.points)}P</td></tr>`:''}</table><p class="mt" style="margin-top:10px">정보가 바뀌었으면 센터에 알려 주세요.${cen.tel?` 센터 전화 <a href="tel:${esc(mdig(cen.tel))}">${esc(cen.tel)}</a>`:''}${cen.addr?`<br>${esc(cen.addr)}`:''}</p>`}
   g.innerHTML=`<div class="w"><div class="top"><b class="l">b</b>${esc(cen.name||'바른몸 연구소')}<span class="sp"></span><button id="mb-rf">새로고침</button><button id="mb-out">로그아웃</button></div>
   <div class="card"><h2>${esc(m.name)} 회원님</h2><div class="mt">${esc(mph(m.phone))} · 오늘 ${esc(c.t)}</div></div>
+  ${mbNjCard(d)}
   ${mbNew(d,c,paid)}
   ${d.cfg&&d.cfg.notice?`<div class="card" style="border-left:4px solid #004FEC"><div class="nt">${esc(d.cfg.notice)}</div></div>`:''}
   <div class="card"><div class="sum"><div><b>${live.length}개</b><span>이용 중 이용권</span></div><div><b>${remSum}회</b><span>남은 횟수</span></div><div><b>${up.length}건</b><span>다가오는 예약</span></div>${mbShow('pays')?`<div><b>${paid.length}회</b><span>결제 · ${mwon(tot)}</span></div>`:`<div><b>${att.length}회</b><span>출석</span></div>`}</div></div>
@@ -1697,7 +1704,7 @@ async function capInit(){try{MCP=window.claude&&window.claude.use?await window.c
 function journalTab(id,m){
   const L=[...(m.consults||[])].map((c,i)=>[c,i]).reverse().filter(([c])=>jFilter==='전체'||(jFilter==='레슨 일지'?c.k==='레슨 일지':c.k!=='레슨 일지'));
   const nc=NCACHE[id];
-  return `<div class="jbar"><b>노션 레슨일지</b><button class="sm" id="nt-get" ${MCP?'':'disabled'}>${nc?'다시 찾기':'노션에서 찾기'}</button></div>
+  return `<div id="njl-box"></div><div class="jbar"><b>노션 레슨일지</b><button class="sm" id="nt-get" ${MCP?'':'disabled'}>${nc?'다시 찾기':'노션에서 찾기'}</button></div>
   <div id="nt-box">${!MCP?'<p class="note">노션 연동은 대표님 계정으로 claude.ai에서 열었을 때 돼요.</p>':nc?(nc.err?`<p class="note">${esc(nc.err)}</p>`:nc.list.length?`<ul class="list">${nc.list.map((p,i)=>`<li><div class="grow"><b>${esc(p.title)}</b><div class="meta">${esc(p.path||'')} · ${esc((p.timestamp||'').slice(0,10))}</div>${p.body?`<div class="jtxt nbody">${esc(p.body)}</div>`:''}</div><button class="sm" data-nopen="${i}">${p.body?'접기':'내용 보기'}</button>${/^https:\/\//.test(p.url)?`<a class="sm btnlink" href="${esc(p.url)}" target="_blank" rel="noopener">노션에서 열기</a>`:''}</li>`).join('')}</ul>`:'<p class="note">이 회원 이름으로 된 노션 일지를 찾지 못했어요.</p>'):'<p class="note">버튼을 누르면 노션 "고객 레슨일지"에서 이 회원의 일지를 찾아 보여 줘요.</p>'}</div>
   <div class="jbar" style="margin-top:14px"><div class="seg">${['전체','상담 일지','레슨 일지'].map(k=>`<button class="sm" data-jf="${k}" aria-pressed="${jFilter===k}">${k}</button>`).join('')}</div></div>
   <form id="cf" class="fi"><div class="grid2"><label>날짜<input type="date" id="cf-d" value="${today()}"></label><label>종류<select id="cf-k">${opt(['상담 일지','레슨 일지','OT','재등록 상담','불만·요청','기타'])}</select></label></div><label style="margin-top:8px">내용<textarea id="cf-t" required></textarea></label><div class="row"><button class="pri">기록 추가</button></div></form>
@@ -1715,7 +1722,21 @@ function journalBind(id){
   $('#box').querySelectorAll('[data-jf]').forEach(b=>b.onclick=()=>{jFilter=b.dataset.jf;drawMember()});
   const g=$('#nt-get');if(g)g.onclick=()=>notionFind(id);
   $('#box').querySelectorAll('[data-nopen]').forEach(b=>b.onclick=()=>notionOpen(id,+b.dataset.nopen));
+  njlDraw(id);
 }
+/* 회원 화면 '노션 레슨일지 보기' 링크 관리 (대표만) — botlog nj_<mid>.links/pub. 매일 밤 노션 동기화가 이 값을 지키도록 lk:true */
+async function njlDraw(id){const box=$('#njl-box');if(!box||typeof IS_OWN!=='function'||!IS_OWN()||typeof njGet!=='function')return;const n=await njGet(id,true)||{};if(!$('#njl-box'))return;
+  const L=(n.links&&n.links.length?n.links:(n.url?[{u:n.url,t:n.title}]:[])),gpub=!!(((S.settings.member||{}).show||{}).njpub),on=!!(((S.settings.member||{}).show||{}).nj);
+  $('#njl-box').innerHTML=`<div class="panel" style="margin:0 0 12px;border:1px solid #cfe0ff;background:#f6f9ff"><b>📓 회원 화면 '노션 레슨일지 보기' 링크</b> <span class="meta">${on?'회원 화면에 버튼 켜짐':'센터 설정 › 회원용 화면에서 꺼져 있음'}${n.amb?' · ⚠️ 같은 이름 회원이 있어 확인 필요':''}</span>
+  <textarea id="njl-u" rows="2" placeholder="https://www.notion.so/... (여러 개면 줄마다 하나)" style="width:100%;margin-top:6px">${esc(L.map(x=>x.u).join('\n'))}</textarea>
+  <label class="ck"><input type="checkbox" id="njl-p" ${n.pub===true||(gpub&&n.pub!==false)?'checked':''}> 이 회원 노션 페이지를 웹에 공개했음 (켜면 회원이 노션 원본을 바로 열어요)</label>
+  <div class="row" style="justify-content:flex-start"><button class="sm pri" type="button" id="njl-sv">링크 저장</button>${L.map((x,i)=>`<a class="sm btnlink" href="${esc(x.u)}" target="_blank" rel="noopener">노션 열기${L.length>1?' '+(i+1):''}</a>`).join('')}</div>
+  <p class="note">이름으로 자동 연결했어요. 틀리면 주소를 고치고 저장하세요. 회원은 자기 것만 받아요.</p></div>`;
+  $('#njl-sv').onclick=async()=>{const us=$('#njl-u').value.split(/\s+/).map(x=>x.trim()).filter(x=>/^https:\/\/([a-z0-9-]+\.)?notion\.(so|site|com)\//.test(x));
+    const cur=await njGet(id,true)||{};const d={...cur,mid:id,name:cur.name||(S.members[id]||{}).name||'',links:us.map(u=>({u})),url:us[0]||'',pub:$('#njl-p').checked?true:(gpub?false:undefined),lk:true,lkAt:Date.now()};if(d.pub===undefined)delete d.pub;if(!d.ses)d.ses=[];
+    const r=await window.SB.from('docs').upsert({col:'botlog',id:'nj_'+id,data:d});if(r.error)return toast('저장 못 했어요: '+r.error.message);NJ[id]=d;toast('저장했어요.');njlDraw(id)}}
+/* 대표가 처음 열 때 한 번만 회원 화면 노션 버튼 켜기(12/19 대표 요청) */
+setTimeout(()=>{try{if(window.BM_WEB&&typeof IS_OWN==='function'&&IS_OWN()&&S.settings){const mc=S.settings.member||{};if(!mc.njAuto){put('settings','member',{...mc,show:{...(mc.show||{}),nj:true},njAuto:1,at:Date.now()})}}}catch(e){}},6000);
 /* ---------- 구글 폼 설문 (응답 시트를 회원 이름·전화번호로 찾아 저장) ---------- */
 const svCfg=()=>({name:'메타인지테스트',sheet:'',...(S.settings.survey||{})});
 const sheetId=v=>{const m=String(v||'').match(/\/d\/([A-Za-z0-9_-]{20,})/);return m?m[1]:String(v||'').trim()};
@@ -4041,14 +4062,14 @@ SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(ca
 <p class="note">장소·운영 시간·휴일은 아래 「운영 관리」에서, 예약 규칙은 센터관리 › 예약정책에서 정해요.</p><div class="row"><button class="pri">저장</button></div></form>${opsHtml()}
 ${window.BM_WEB&&BOSS()?'<div class="panel"><h2>자동 백업 연결 키</h2><p>매일 밤 구글 시트 백업과 구글 폼 설문 가져오기를 Claude가 대신 하려면 이 키가 필요해요. 키 원문은 서버에 저장되지 않아요(지문만 저장).</p><p class="note" id="bot-st">확인 중…</p><button class="pri" id="bot-new">새 키 만들기</button></div>':''}${window.BM_WEB&&BOSS()?`<div class="panel" id="mbx"><h2>회원용 화면</h2><p>회원이 같은 주소에서 <b>회원</b>을 고르고 이름+휴대폰 번호를 넣으면 자기 정보만 봐요. 다른 회원 정보는 서버에서 막혀요.</p>
 <label class="ck"><input type="checkbox" id="mb-on"> 회원 조회 켜기</label><label class="ck"><input type="checkbox" id="mb-pin"> 비밀번호(PIN) 추가로 받기 <span class="meta">(처음 들어올 때 회원이 직접 정함)</span></label>
-<h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지'],['body','내 몸 변화(통증·가동범위·근력·학습 단계)'],['lrec','레슨 기록·한 운동'],['plan','다음 수업 계획'],['events','이벤트'],['refer','친구 소개 적립금'],['sns','센터 유튜브·인스타'],['lrnote','선생님 레슨 메모(기본 꺼짐)'],['nj','노션 레슨일지(기본 꺼짐)']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
+<h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지'],['body','내 몸 변화(통증·가동범위·근력·학습 단계)'],['lrec','레슨 기록·한 운동'],['plan','다음 수업 계획'],['events','이벤트'],['refer','친구 소개 적립금'],['sns','센터 유튜브·인스타'],['lrnote','선생님 레슨 메모(기본 꺼짐)'],['nj','노션 레슨일지 보기 버튼'],['njpub','노션 페이지를 웹에 공개했음(회원이 노션 원본을 바로 열기)']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
 <label style="margin-top:8px">회원 화면 맨 위 안내 문구<textarea id="mb-nt" maxlength="500" placeholder="예: 예약 변경은 하루 전까지 카톡으로 알려 주세요."></textarea></label>
 <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="pri" type="button" id="mb-sv">저장</button><button type="button" id="mb-ln">회원용 링크 복사</button><button type="button" id="mb-lg">접속 기록</button><button type="button" id="mb-pl">PIN 초기화</button></div><p class="note">회원용 링크: 로그인 화면이 <b>회원</b> 탭으로 열려요. 공지를 회원에게 보이려면 공지 등록 때 "회원 화면에도 보이기"를 체크하세요.</p></div>`:''}<div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원이 직접 예약·홀딩 신청 (회원 화면은 조회만)</li></ul></div></div>`;
 BIND.center=()=>{if($('#exp-go'))$('#exp-go').onclick=async()=>{const o={v:1,at:Date.now(),cols:{}};COLS.forEach(c=>{if(!['pw','joinreq','staffself'].includes(c))o.cols[c]=S[c]});let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
   const data=JSON.stringify(o);if(!dl){copy(data,'파일 저장을 쓸 수 없어 내용을 복사했어요.');return}try{await dl.save({filename:'barunmom-crm-'+today()+'.json',data});toast('파일을 내려받았어요.')}catch(e){toast('내려받기를 취소했어요.')}};const c=cfg();$('#ce-n').value=c.name;opsBind();$('#ce-tel').value=c.tel||'';$('#ce-addr').value=c.addr||'';
   $('#cf2').onsubmit=e=>{e.preventDefault();put('settings','center',{...(S.settings.center||{}),name:val('ce-n')||APP,tel:val('ce-tel'),addr:val('ce-addr')});toast('저장했어요.')};
-  if($('#mbx')){const mc=S.settings.member||{},sh=mc.show||{};$('#mb-on').checked=!!mc.on;$('#mb-pin').checked=!!mc.pin;$('#mb-nt').value=mc.notice||'';$$('[data-mbs]').forEach(x=>x.checked=['nj','lrnote'].includes(x.dataset.mbs)?sh[x.dataset.mbs]===true:sh[x.dataset.mbs]!==false);
+  if($('#mbx')){const mc=S.settings.member||{},sh=mc.show||{};$('#mb-on').checked=!!mc.on;$('#mb-pin').checked=!!mc.pin;$('#mb-nt').value=mc.notice||'';$$('[data-mbs]').forEach(x=>x.checked=['nj','lrnote','njpub'].includes(x.dataset.mbs)?sh[x.dataset.mbs]===true:sh[x.dataset.mbs]!==false);
     $('#mb-sv').onclick=()=>{const show={};$$('[data-mbs]').forEach(x=>show[x.dataset.mbs]=x.checked);put('settings','member',{...(S.settings.member||{}),on:$('#mb-on').checked,pin:$('#mb-pin').checked,show,notice:$('#mb-nt').value.trim(),at:Date.now()});toast($('#mb-on').checked?'저장했어요. 회원 조회가 켜져 있어요.':'저장했어요. 회원 조회는 꺼져 있어요.')};
     $('#mb-ln').onclick=()=>copy(location.origin+location.pathname+'?m','회원용 링크를 복사했어요.');
     $('#mb-lg').onclick=async()=>{const r=await window.SB.rpc('member_log');if(r.error)return toast('불러오지 못했어요: '+r.error.message);const L=r.data||[];
