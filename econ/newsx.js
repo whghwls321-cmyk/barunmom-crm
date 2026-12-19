@@ -11,7 +11,18 @@ const hide=()=>new Set(LS.g('nx-hide',[]));
 const H=d=>{const t=new Date(String(d||'').replace(' ','T')+':00+09:00').getTime();return isNaN(t)?9999:(Date.now()-t)/36e5};
 const ago=h=>h<1?Math.max(1,Math.round(h*60))+'분 전':h<24?Math.floor(h)+'시간 전':h<48?'어제':Math.floor(h/24)+'일 전';
 const vw=n=>n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':n>=1e3?(n/1e3).toFixed(1)+'천':String(n||0);
-async function load(){const t=Math.floor(Date.now()/300000);try{F=await fetch(B+'feed.json?t='+t).then(r=>r.json())}catch(e){}try{BR=await fetch(B+'brief.json?t='+t).then(r=>r.ok?r.json():null)}catch(e){BR=null}}
+async function load(){const t=Math.floor(Date.now()/300000);try{F=await fetch(B+'feed.json?t='+t).then(r=>r.json())}catch(e){}try{BR=await fetch(B+'brief.json?t='+t).then(r=>r.ok?r.json():null)}catch(e){BR=null}try{AR=await fetch(B+'arena.json?t='+t).then(r=>r.ok?r.json():null)}catch(e){AR=null}}
+let AR=null;const JK=/stock price|quote & history|주가, 뉴스|시세 및 역사|price target|\(NASDAQ:|\(NYSE:/i;
+/* 날짜별 AI 핵심: 하루 최대 4줄, 공식 발표·여러 곳이 다룬 것·중요 단어 점수 순 */
+function aiDays(){const A=(F.ai||[]).filter(x=>!JK.test(x.t)&&H(x.d)<24*14);const g={};A.forEach(x=>{const d=String(x.d).slice(0,10);(g[d]=g[d]||[]).push(x)});
+ const cur=(BR&&BR.ai_days)||{};Object.keys(cur).forEach(d=>{g[d]=g[d]||[]});
+ return Object.keys(g).sort().reverse().map(d=>{const c=(cur[d]||[]).map(t=>({tk:t,cur:1}));const L=g[d].filter(x=>x.p||x.n>1||(x.w||0)>=8).sort((a,b)=>aiScore(b)-aiScore(a));const seenK=new Set();const out=[...c];for(const x of L){const k=(x.tk||x.t).replace(/\W/g,'').slice(0,14);if(seenK.has(k))continue;seenK.add(k);out.push(x);if(out.length>=4)break}return[d,out]}).filter(x=>x[1].length)}
+function arenaUI(){if(!AR||!AR.m)return'';const C={OpenAI:'#10a37f',Google:'#4285f4',Anthropic:'#d97757',Meta:'#0866ff',xAI:'#111',DeepSeek:'#4d6bfe',Alibaba:'#ff6a00'};const mn=Math.min(...AR.m.map(x=>x[2]))-20,mx=Math.max(...AR.m.map(x=>x[2]));const best={};AR.m.forEach(x=>{if(!best[x[1]]||best[x[1]]<x[2])best[x[1]]=x[2]});
+ return`<section class="t2card"><h3>🏆 지금 어떤 AI가 제일 잘하나 <small>${E(AR.at)} 기준</small></h3><p class="nxrule">${E(AR.src)}. 막대가 길수록 사람들이 더 좋다고 고른 AI예요. 점수 차이 10점 안쪽은 사실상 비슷해요.</p>
+ <h4 class="nxh4">회사별 1등 모델</h4><div class="hbars">${Object.entries(best).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>`<div class="hb"><span>${i+1}. ${E(k)}</span><i style="width:${((v-mn)/(mx-mn)*100).toFixed(1)}%;background:${C[k]||'#8b95a1'}"></i><b>${v}</b></div>`).join('')}</div>
+ <h4 class="nxh4">모델 순위</h4><div class="hbars">${AR.m.map((x,i)=>`<div class="hb" title="${E(x[1])} · 점수 ${x[2]}"><span>${i+1}. ${E(x[0])}</span><i style="width:${((x[2]-mn)/(mx-mn)*100).toFixed(1)}%;background:${C[x[1]]||'#8b95a1'}"></i><b>${x[2]}</b></div>`).join('')}</div>
+ <div class="fcleg">${Object.keys(best).map(k=>`<span><i style="background:${C[k]||'#8b95a1'}"></i>${E(k)}</span>`).join('')}</div>
+ <p class="t2fine">출처: <a href="${E(AR.url)}" target="_blank" rel="noopener">LMArena</a> (<a href="${E(AR.via)}" target="_blank" rel="noopener">집계 페이지</a>) · 매일 아침 다시 확인해요. Claude도 이 순위에 들어 있으니, 판단은 표 숫자 그대로만 보여 드려요.</p></section>`}
 const KW=['금리','환율','달러','물가','관세','트럼프','연준','Fed','엔비디아','삼성','하이닉스','반도체','AI','테슬라','애플','비트코인','코인','부동산','아파트','전세','재건축','청약','금값','유가','중국','일본','미국','코스피','나스닥','배당','ETF','경기','침체','실적','OpenAI','GPT','Claude','Gemini','에이전트','로봇','데이터센터','전력','원전','방산','조선','2차전지'];
 const kwOf=t=>KW.filter(k=>String(t).toLowerCase().includes(k.toLowerCase()));
 
@@ -57,14 +68,18 @@ function ytUI(el,m){const hd=hide(),S=seen();const last={},cnt={};(F.yt||[]).for
  <p class="t2fine">보고 싶은 유튜버가 있으면 이름만 말씀해 주세요. 목록에 넣으면 매시간 새 영상을 확인해요. ⭐는 대표님 유튜브 구독 채널 530개 중 경제·주식·부동산·재테크 관련 ${nSub}개(12/19 구독 목록을 읽기만 해서 가져옴), 🤖는 Claude가 고른 해외·AI 채널이에요.</p></section>`;
  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-hide]'))return;CHF=b.dataset.ch;ytUI(el,m)});el.querySelectorAll('[data-yg]').forEach(b=>b.onclick=()=>{YG=b.dataset.yg;CHF='';ytUI(el,m)})}
 function aiUI(el,m){const A=(F.ai||[]);const kinds=['전체','🏛 공식 발표','🇰🇷 한국','🔥 많이 다룸'];
- const L=A.filter(x=>AIF==='전체'?true:AIF==='🏛 공식 발표'?x.p:AIF==='🇰🇷 한국'?/[가-힣]/.test(x.t):x.n>1).sort((a,b)=>aiScore(b)-aiScore(a)||String(b.d).localeCompare(String(a.d)));
+ const L=A.filter(x=>!JK.test(x.t)).filter(x=>AIF==='전체'?true:AIF==='🏛 공식 발표'?x.p:AIF==='🇰🇷 한국'?/[가-힣]/.test(x.t):x.n>1).sort((a,b)=>aiScore(b)-aiScore(a)||String(b.d).localeCompare(String(a.d)));
  const T={},P={};A.forEach(x=>{const h=H(x.d);kwOf(x.t+' '+(x.tk||'')).forEach(k=>{if(h<72)T[k]=(T[k]||0)+1;else if(h<240)P[k]=(P[k]||0)+1})});
  const tr=Object.keys(T).map(k=>({k,n:T[k],p:(P[k]||0)/2.33})).sort((a,b)=>b.n-a.n).slice(0,10);
- el.innerHTML=`${BR&&BR.ai?`<section class="t2card nxbrief"><h3>🌍 오늘의 AI 뉴스 요약 <small>${E(BR.at||'')} · Claude가 매일 아침 정리</small></h3>${(Array.isArray(BR.ai)?BR.ai:[BR.ai]).map(x=>`<p>${E(x)}</p>`).join('')}</section>`:''}
+ const DAYS=aiDays();const dl=d=>{const x=new Date(d+'T00:00:00');return`${x.getMonth()+1}/${x.getDate()} (${'일월화수목금토'[x.getDay()]})`};
+ el.innerHTML=`<div class="nxai2"><div><section class="t2card"><h3>📅 날짜별 AI 핵심 <small>최신이 위 · 한 줄씩 · 공식 발표나 여러 매체가 다룬 것만</small></h3>
+ <div class="nxdays">${DAYS.map(([d,L])=>`<div class="nxday"><b>${dl(d)}</b><ul>${L.map(x=>x.cur?`<li>⭐ ${E(x.tk)}</li>`:`<li><a href="${E(x.u)}" target="_blank" rel="noopener">${x.p?'🏛 ':''}${E(x.tk||x.t)}</a>${x.sk?`<small class="nxsk">${E(x.sk)}</small>`:''}<small>${E(x.src)}${x.n>1?` · ${x.n}곳 보도`:''}</small></li>`).join('')}</ul></div>`).join('')||'<div class="t2empty">모으는 중이에요</div>'}</div></section></div>
+ <div>${arenaUI()}</div></div>
+ ${BR&&BR.ai?`<section class="t2card nxbrief"><h3>🌍 오늘의 AI 뉴스 요약 <small>${E(BR.at||'')} · Claude가 매일 아침 정리</small></h3>${(Array.isArray(BR.ai)?BR.ai:[BR.ai]).map(x=>`<p>${E(x)}</p>`).join('')}</section>`:''}
  <section class="t2card"><h3>📊 요즘 AI에서 많이 나오는 말 <small>최근 3일 기사 수 · 괄호는 그 전 일주일 하루 평균 대비</small></h3><div class="nxtr">${tr.map(x=>{const up=x.p?x.n/x.p:null;return`<div><b>${E(x.k)}</b><span>${x.n}건</span><small class="${up>1.3?'up':up!=null&&up<.8?'dn':''}">${up==null?'새로 등장':up>1.3?'▲ '+up.toFixed(1)+'배':up<.8?'▼ 줄어듦':'비슷'}</small></div>`}).join('')}</div></section>
  <section class="t2card"><h3>🤖 AI 소식 <small>OpenAI·구글·딥마인드·엔비디아·허깅페이스 공식 블로그 + 세계 뉴스 + Hacker News · 영어는 한국어로 옮김</small></h3>
  <div class="whty">${kinds.map(k=>`<button data-af="${k}" class="${AIF===k?'on':''}">${k}</button>`).join('')}</div>
- <div class="nxai">${L.slice(0,80).map(x=>`<a href="${E(x.u)}" target="_blank" rel="noopener" data-u="${E(x.u)}" class="${seen().has(x.u)?'seen':''}">${x.p?'<span class="nxp">🏛 공식</span>':''}${x.n>1?`<span class="nxn">${x.n}곳</span>`:''}${H(x.d)<24?'<em>NEW</em>':''}<p>${E(x.tk||x.t)}</p>${x.tk&&x.tk!==x.t?`<small class="nxorg">${E(x.t)}</small>`:''}<small>${E(x.src)} · ${ago(H(x.d))}</small></a>`).join('')}</div></section>`;
+ <div class="nxai">${L.slice(0,80).map(x=>`<a href="${E(x.u)}" target="_blank" rel="noopener" data-u="${E(x.u)}" class="${seen().has(x.u)?'seen':''}">${x.p?'<span class="nxp">🏛 공식</span>':''}${x.n>1?`<span class="nxn">${x.n}곳</span>`:''}${H(x.d)<24?'<em>NEW</em>':''}<p>${E(x.tk||x.t)}</p>${x.sk?`<small class="nxsk">${E(x.sk)}</small>`:''}${x.tk&&x.tk!==x.t?`<small class="nxorg">${E(x.t)}</small>`:''}<small>${E(x.src)} · ${ago(H(x.d))}</small></a>`).join('')}</div></section>`;
  el.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{AIF=b.dataset.af;aiUI(el,m)})}
 /* ----- 💻 기술 ----- */
 function techUI(el){const A=F.tech||[];const kinds=['전체',...new Set(A.map(x=>x.kd))].filter(Boolean);const sc=x=>(x.w||0)+(x.n-1)*4+(H(x.d)<24?10:H(x.d)<72?4:0);
@@ -98,5 +113,5 @@ function coDetail(o,fx,M){const g=o.g;let fin='<p class="t2fine">비상장이거
  if(g){const rv=g[0]||[],pf=g[1]||[];const mx=Math.max(...rv.map(x=>x[1]),1);fin=`<div class="cofin"><div><h5>매출 (10억 달러)</h5>${rv.map(([y,v])=>`<div class="hb"><span>${y}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${f1(v)}</b></div>`).join('')}</div><div><h5>세전 이익 (10억 달러)</h5>${pf.map(([y,v])=>`<div class="hb"><span>${y}</span><i style="width:${(Math.max(0,v)/mx*100).toFixed(1)}%;background:#12b886"></i><b class="${v<0?'dn':''}">${f1(v)}</b></div>`).join('')}</div>
  <dl><dt>시가총액</dt><dd>${o.mc?M.mc[2](o.mc)+` ($${f1(o.mc/1e9)}B · 세계 ${o.mrk}위)`:'–'}</dd><dt>매출 성장 (연평균)</dt><dd>${o.gr!=null?(o.gr>0?'+':'')+o.gr.toFixed(1)+'%':'–'}</dd><dt>이익률 (최근)</dt><dd>${rv.length&&pf.length?(pf[pf.length-1][1]/rv[rv.length-1][1]*100).toFixed(1)+'%':'–'}</dd><dt>PER (주가÷이익)</dt><dd>${g[4]!=null?f1(g[4])+'배':'–'}</dd><dt>시총 ÷ 매출</dt><dd>${o.mc&&o.rev?(o.mc/1e9/o.rev).toFixed(1)+'배':'–'}</dd></dl></div>`}
  return`<div class="codet"><div class="cobig" data-wk="${E(o.wk)}"></div><div><dl class="codl"><dt>🛠 만드는 것</dt><dd>${E(o.mk)}</dd><dt>💵 돈 버는 법</dt><dd>${E(o.money)}</dd><dt>🧭 가는 방향</dt><dd>${E(o.dir)}</dd><dt>⭐ 잘하는 것</dt><dd>${E(o.good)}</dd><dt>📰 최근 1주 AI 뉴스</dt><dd>${o.news}건</dd></dl>${fin}</div></div>`}
-window.NX={page};
+window.NX={page,top:async()=>{if(!F)await load();if(!F)return[];return topList()}};
 })();

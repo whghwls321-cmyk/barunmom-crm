@@ -123,6 +123,9 @@ def fetch(u, t=25):
     return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "ko,en;q=0.8"}), timeout=t).read()
 
 
+JUNK = re.compile(r"stock price|quote & history|주가, 뉴스|price target|shares (rise|fall|jump)|\(NASDAQ:|\(NYSE:|stock forecast", re.I)
+
+
 def ko(texts):
     """영어 제목 → 한국어(구글 번역 공개 주소). 실패하면 원문"""
     out = list(texts)
@@ -216,8 +219,9 @@ def main():
         if not t or not u: return
         key = re.sub(r"\W", "", t.lower())[:40]
         if key in ai: ai[key]["n"] += 1; return
+        if JUNK.search(t): return
         w = sum(v for k, v in AIW.items() if k.lower() in (t + " " + ds).lower())
-        ai[key] = {"t": t, "u": u, "d": d, "src": src, "p": off, "w": min(30, w) + (12 if off else 0), "n": 1, "first": seen_first.get(u) or stamp}
+        ai[key] = {"t": t, "u": u, "d": d, "src": src, "p": off, "ds": (re.sub(r"\s+", " ", ds).strip()[:220] if off else ""), "w": min(30, w) + (12 if off else 0), "n": 1, "first": seen_first.get(u) or stamp}
     for nm, u, off in AI:
         try:
             for t, l, d, ds, s in list(rss(fetch(u)))[:25]:
@@ -298,13 +302,16 @@ def main():
     cut = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
     for x in old.get("ai", []):  # 열흘 동안 유지
         k = re.sub(r"\W", "", x["t"].lower())[:40]
-        if k not in ai and x.get("d", "") >= cut:
+        if k not in ai and x.get("d", "") >= cut and not JUNK.search(x["t"]):
             ai[k] = x
     AL = sorted(ai.values(), key=lambda x: x.get("d", ""), reverse=True)[:400]
     # 한국어 제목
     need = [x for x in AL if not x.get("tk")]
     for x, t in zip(need, ko([x["t"] for x in need])):
         x["tk"] = t
+    sneed = [x for x in AL if x.get("ds") and not x.get("sk")][:60]
+    for x, t in zip(sneed, ko([x["ds"] for x in sneed])):
+        x["sk"] = t
     yneed = [x for x in yt if not x.get("tk")]
     oldtk = {x["u"]: x.get("tk") for x in old.get("yt", [])}
     for x in yneed:
