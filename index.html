@@ -1146,7 +1146,7 @@ const mcss=`.mbstg{display:flex;gap:3px}.mbstg i{flex:1;font-style:normal;text-a
 #mbp .em{color:#8a93a6;text-align:center;padding:20px}#mbp .nt{white-space:pre-wrap;line-height:1.55;font-size:14px}#mbp .more{width:100%;font:inherit;border:1px solid #d5dbe6;background:#fff;border-radius:8px;padding:8px;margin-top:8px;cursor:pointer}
 #mbp .ctw{border:1px solid #e3e8f2;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}#mbp .ctw .g{flex:1}#mbp .ctw button{font:inherit;font-size:13px;font-weight:700;border:1px solid #004FEC;color:#004FEC;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
 #mbp .doc{background:#fff;border-radius:14px;padding:16px;font-size:13px;line-height:1.6}#mbp .doc table{font-size:13px}#mbp .doc th,#mbp .doc td{border:1px solid #ccd;padding:5px 7px}#mbp .doc .ctsec{border:1px solid #ccd;padding:8px 12px}#mbp .doc .ctsg2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:12px}#mbp .doc .ctsg2>div{display:flex;align-items:center;gap:10px}#mbp .doc .ctsg2 img{height:60px}#mbp .doc .ctseal{border:2px solid #c22;color:#c22;padding:3px 5px;font-size:11px;border-radius:4px}#mbp .doc .note{color:#888;font-size:12px}`;
-const MB={d:null,tab:'pass',lim:{}};
+const MB={d:null,tab:'pass',lim:{}};window.BM_MB=MB;
 const mdig=t=>String(t||'').replace(/\D/g,'');
 const mwon=n=>(Math.round(Number(n)||0)).toLocaleString('ko-KR')+'원';
 const mph=p=>{const x=mdig(p);return x.length===11?x.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):x.length===10?x.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):x};
@@ -9144,6 +9144,34 @@ function mic(s,btn){if(!SR){alert('이 브라우저는 말하기 인식을 못 �
 window.BM_ITP=itpOpen;
 (function addBtn(){var b=document.getElementById('tb-brief');if(!b){return setTimeout(addBtn,800)}if(document.getElementById('tb-itp'))return;
   b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-itp" title="외국인 회원과 말·글로 바로 통역">🌐 통역</button><span class="sep">|</span>');document.getElementById('tb-itp').onclick=itpOpen})();
+})();
+</script>
+<script>/* ===== 레슨 푸시 알림(회원 화면): 예약 24·6·3시간 전 휴대폰 알림 (Web Push, 무료) ===== */
+(function(){
+var VAPID='BBci2hlSlUYxfcbe6Qm_-FwiFi_1f0q8PHNYdRuyZunWk319nLNhRXTNG5pLcjcXPMmO9tOYvTlGpkwwQKwscTE';
+function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');var r=atob(b+'==='.slice((b.length+3)%4)),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function can(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function ios(){return /iPhone|iPad|iPod/.test(navigator.userAgent)}
+async function curSub(){try{var r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function setOn(on,box){var MB=window.BM_MB||{},sb=window.SB;var cr=MB.cred||{};var msg=box.querySelector('.pmsg');msg.textContent='처리 중…';
+  try{var reg=await navigator.serviceWorker.register('sw.js');reg=await navigator.serviceWorker.ready;var s=await reg.pushManager.getSubscription();
+    if(on){var p=await Notification.requestPermission();if(p!=='granted'){msg.textContent='휴대폰 설정에서 이 앱(또는 브라우저)의 알림을 허용해 주세요.';return}
+      if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});}
+    if(s){var r=await sb.rpc('member_push',{nm:cr.nm,ph:cr.ph,pin:cr.pin||null,sub:s.toJSON(),on_:on,ua:navigator.userAgent});
+      if(r.error){msg.textContent=/member_push|function/i.test(r.error.message||'')?'센터에서 알림 기능을 준비 중이에요. 곧 켜져요.':(r.error.message||'').replace(/^.*?: /,'');return}
+      if(!on)await s.unsubscribe();}
+    try{on?localStorage.setItem('bm-push','1'):localStorage.removeItem('bm-push')}catch(e){}
+    draw(box)}catch(e){msg.textContent='알림을 켜지 못했어요: '+(e.message||e)}}
+async function draw(box){var on=false;if(can()&&Notification.permission==='granted'){var s=await curSub();on=!!s&&localStorage.getItem('bm-push')==='1'}
+  var H='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:22px">🔔</div><div style="flex:1;min-width:180px"><b>레슨 알림 '+(on?'켜짐':'받기')+'</b><div class="mt">예약한 레슨 24시간 · 6시간 · 3시간 전에 휴대폰으로 알려 드려요.</div></div>';
+  if(!can())H+='</div><div class="mt" style="margin-top:6px">'+(ios()?'아이폰은 Safari 아래 공유 버튼 → "홈 화면에 추가" 후, 생긴 아이콘으로 열면 알림을 켤 수 있어요.':'이 브라우저는 알림을 지원하지 않아요. 크롬이나 바른몸 앱에서 열어 주세요.')+'</div>';
+  else H+=(on?'<button class="pbtn" data-on="0" style="background:#fff;color:#4e5968;border:1px solid #d1d6db;border-radius:8px;padding:8px 14px">끄기</button>':'<button class="pbtn" data-on="1" style="background:#3182f6;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600">알림 켜기</button>')+'</div>';
+  box.innerHTML=H+'<div class="pmsg mt" style="margin-top:4px"></div>';
+  var b=box.querySelector('.pbtn');if(b)b.onclick=function(){setOn(b.dataset.on==='1',box)}}
+function card(){if(typeof mbShow==='function'&&!mbShow('push'))return;var w=document.querySelector('#mbp .w');if(!w||w.querySelector('#mb-push'))return;var first=w.querySelector('.card');if(!first)return;
+  var box=document.createElement('div');box.className='card';box.id='mb-push';first.after(box);draw(box)}
+var pend=0;new MutationObserver(function(){if(pend)return;pend=1;setTimeout(function(){pend=0;try{card()}catch(e){console.error('push card',e)}},150)}).observe(document.body,{childList:true,subtree:true});
+window.BM_PUSH={draw:draw,card:card};
 })();
 </script>
 </body>
