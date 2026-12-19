@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """법원경매정보(courtauction.go.kr) 매각 물건 검색 결과를 하루 1번 모아 econ/re/auction_raw.json에 저장.
 대표 승인(12/19 카드 "매일 자동 수집 켜기"). 하루 1회, 페이지 사이 1.5초 쉬기."""
-import json, sys, time, datetime as dt, urllib.request, http.cookiejar, os
+import json, sys, time, datetime as dt, urllib.request, urllib.error, http.cookiejar, os
 B = "https://www.courtauction.go.kr"
 cj = http.cookiejar.CookieJar()
 op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
@@ -28,12 +28,19 @@ def body(page, size, d0, d1):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "econ/re/auction_raw.json"
     days = int(os.environ.get("RE_DAYS", "14")); maxp = int(os.environ.get("RE_MAXPAGE", "80"))
-    get(REF)
+    for pth in ("/", "/pgj/index.on", REF):
+        try:
+            get(pth); print("entry ok", pth); break
+        except Exception as e:
+            print("entry fail", pth, e)
     t = dt.datetime.utcnow() + dt.timedelta(hours=9)
     d0 = t.strftime("%Y%m%d"); d1 = (t + dt.timedelta(days=days)).strftime("%Y%m%d")
     items, info = [], {}
     for p in range(1, maxp + 1):
-        j = post("/pgj/pgjsearch/searchControllerMain.on", body(p, 100, d0, d1))
+        try:
+            j = post("/pgj/pgjsearch/searchControllerMain.on", body(p, 100, d0, d1))
+        except urllib.error.HTTPError as e:
+            print("post fail", e.code, e.read()[:500]); break
         if p == 1: print("TOP", json.dumps(j, ensure_ascii=False)[:1200])
         d = j.get("data") if isinstance(j.get("data"), dict) else j
         if d.get("ipcheck") is False: print("blocked"); break
