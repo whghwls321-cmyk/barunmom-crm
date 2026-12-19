@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797662058"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="hin1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -9021,6 +9021,13 @@ setInterval(inPull,60e3);setTimeout(inPull,4000);setInterval(inWatch,20e3);setTi
 (function inTop(){const a=document.getElementById('tb-lead');if(!a){setTimeout(inTop,500);return}if(document.getElementById('tb-in'))return;
   a.insertAdjacentHTML('beforebegin','<a href="#intake" id="tb-in" style="font-weight:800">신규 접수 <i>⊕</i></a><span class="sep">|</span>');
   document.getElementById('tb-in').onclick=e=>{e.preventDefault();location.hash='#intake';setTimeout(()=>inNew(),120)}})();
+/* 맨 위 새로고침(↻)·마이크(🎙) 옆 "신규 고객" 버튼: 누르면 바로 신규 접수 창 */
+function inHbtn(){const re=document.getElementById('h-re');if(!re)return;if(document.getElementById('h-in'))return;
+  const b=document.createElement('button');b.type='button';b.id='h-in';b.className='hbtn';b.title='신규 고객 접수';b.setAttribute('aria-label','신규 고객 접수');b.textContent='+신규';
+  b.style.cssText='width:auto;padding:0 10px;color:#fff;background:#12924f;border-color:#12924f;font-size:15px;font-weight:800;white-space:nowrap';
+  b.onclick=()=>{if(location.hash!=='#intake')location.hash='#intake';setTimeout(()=>inNew(),150)};
+  const cg=document.getElementById('h-cg');(cg||re).after(b)}
+inHbtn();setInterval(()=>{const b=document.getElementById('h-in'),cg=document.getElementById('h-cg');if(!b)inHbtn();else if(cg&&cg.nextElementSibling!==b)cg.after(b)},1500);
 
 /* 직원 가이드에 "신규 고객 접수" 넣기 */
 
