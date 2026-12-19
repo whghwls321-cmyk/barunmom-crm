@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "perf-1"
+VER = "coin-all-1"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -170,6 +170,9 @@ def upbit_jwt(c, params=None):
 
 
 def upbit_price(sym):
+    q = _CB["d"].get(sym) if time.time() - _CB["t"] < 3 else None
+    if q:
+        return q["px"]
     r = http("GET", UPBIT + "/v1/ticker?markets=" + urllib.parse.quote(sym))
     return float(r[0]["trade_price"])
 
@@ -184,8 +187,74 @@ COIN_NAME = {"KRW-BTC": "비트코인", "KRW-ETH": "이더리움", "KRW-XRP": "�
              "KRW-ADA": "에이다", "KRW-TRX": "트론", "KRW-AVAX": "아발란체", "KRW-LINK": "체인링크", "KRW-SUI": "수이"}
 
 
+_CB = {"t": 0, "d": {}}
+_CM = {"t": 0, "l": []}
+
+
+def coin_markets():
+    """업비트 원화(KRW) 마켓 전체 종목 + 한국어 이름 (6시간마다 새로)"""
+    if _CM["l"] and time.time() - _CM["t"] < 6 * 3600:
+        return _CM["l"]
+    try:
+        r = http("GET", UPBIT + "/v1/market/all?isDetails=false")
+        L = [(x["market"], x.get("korean_name") or x["market"]) for x in r if str(x.get("market", "")).startswith("KRW-")]
+        if L:
+            _CM.update(t=time.time(), l=L)
+            for m, n in L:
+                COIN_NAME.setdefault(m, n)
+    except Exception:
+        pass
+    return _CM["l"] or [(m, n) for m, n in COIN_NAME.items()]
+
+
+def _cq(r):
+    m = r["market"]
+    return {"code": m, "name": COIN_NAME.get(m, m.split("-")[-1]), "px": float(r["trade_price"]), "ch": float(r.get("signed_change_rate") or 0) * 100,
+            "v": float(r.get("acc_trade_volume_24h") or 0), "val": float(r.get("acc_trade_price_24h") or 0), "o": float(r.get("opening_price") or 0),
+            "h": float(r.get("high_price") or 0), "l": float(r.get("low_price") or 0), "pc": float(r.get("prev_closing_price") or 0), "coin": True, "cur": "KRW"}
+
+
+def coin_bulk(age=1.0):
+    """원화 마켓 전 종목 시세를 한 번에 (요청 1번) — 1초 저장"""
+    if _CB["d"] and time.time() - _CB["t"] < age:
+        return _CB["d"]
+    try:
+        r = http("GET", UPBIT + "/v1/ticker/all?quote_currencies=KRW")
+    except Exception:
+        ms = [m for m, n in coin_markets()]
+        r = []
+        for i in range(0, len(ms), 100):
+            r += http("GET", UPBIT + "/v1/ticker?markets=" + ",".join(ms[i:i + 100]))
+    coin_markets()
+    _CB.update(t=time.time(), d={x["market"]: _cq(x) for x in r if str(x.get("market", "")).startswith("KRW-")})
+    return _CB["d"]
+
+
+def coin_top(n=30):
+    """24시간 거래대금 많은 순 상위 n개 (n=0이면 전부)"""
+    d = coin_bulk(5.0)
+    L = sorted(d.values(), key=lambda q: -q.get("val", 0))
+    return [q["code"] for q in (L[:n] if n else L)]
+
+
+def coin_list(spec, dflt="KRW-BTC,KRW-ETH,KRW-XRP,KRW-SOL,KRW-DOGE"):
+    """감시 목록: 'ALL' = 원화 마켓 전부, 'TOP30' = 거래대금 상위 30개, 아니면 쉼표 목록"""
+    s = str(spec or dflt).strip().upper()
+    if s == "ALL":
+        return coin_top(0)
+    if s.startswith("TOP"):
+        return coin_top(int(s[3:] or 30))
+    return [x.strip() for x in s.split(",") if x.strip()]
+
+
 def coin_quote(sym):
-    """업비트 공개 시세 (키 필요 없음). 코인은 24시간 거래."""
+    """업비트 공개 시세 (키 필요 없음). 코인은 24시간 거래. 전 종목 한 번에 받은 것(2초 안) 먼저 씀."""
+    try:
+        q = coin_bulk(2.0).get(sym)
+        if q:
+            return q
+    except Exception:
+        pass
     r = http("GET", UPBIT + "/v1/ticker?markets=" + urllib.parse.quote(sym))[0]
     return {"code": sym, "name": COIN_NAME.get(sym, sym.split("-")[-1]), "px": float(r["trade_price"]), "ch": float(r.get("signed_change_rate") or 0) * 100,
             "v": float(r.get("acc_trade_volume_24h") or 0), "o": float(r.get("opening_price") or 0), "h": float(r.get("high_price") or 0),
@@ -1815,7 +1884,13 @@ def hf_tick(c, sc):
     hold_s = float(sc.get("hold_s") or 15)
     maxn = int(sc.get("maxn") or 0) or 10 ** 6  # 0 = 무제한
     lk, dflt = ("coin_list", HF_COIN) if coin else ("us_list", HF_US) if us else ("kr_list", HF_KR)
-    watch = [x.strip().upper() for x in str((sc.get("cond") or {}).get(lk) or dflt).split(",") if x.strip()]
+    if coin:
+        watch = coin_list((sc.get("cond") or {}).get(lk) or dflt)
+        if not str(sc.get("sig_mode") or "").startswith("bar:"):
+            coin_bulk(1.0)  # 틱 규칙: 전 종목 시세를 한 번에 받으니 매번 전부 봄
+            sc["scan_k"] = max(int(sc.get("scan_k") or 2), len(watch))
+    else:
+        watch = [x.strip().upper() for x in str((sc.get("cond") or {}).get(lk) or dflt).split(",") if x.strip()]
     today = t.strftime("%Y-%m-%d")
     dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
     base = float(sc.get("budget") or 0) or 1
@@ -2048,10 +2123,15 @@ def math_run(c, mk="us", reg_only=True):
     _MATH = dict(_MATH, st="run", t0=now().isoformat())
     _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="run", t0=now().isoformat())
     codes = [x.strip() for x in {"us": HF_US, "kr": HF_KR, "coin": HF_COIN}.get(mk, HF_KR).split(",") if x.strip()]
+    if mk == "coin":
+        try:
+            codes = coin_top(20) or codes  # 코인: 거래대금 상위 20개
+        except Exception:
+            pass
     D = {}
     for code in codes:
         try:
-            rows = coin_chart(code, "1", 10) if is_coin(code) else kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
+            rows = coin_chart(code, "1", 5) if is_coin(code) else kw_us_chart(c, code, "1", pages=8) if is_us(code) else kw_chart(c, code, "1")
             time.sleep(0.4)
         except Exception as e:
             rows = []
