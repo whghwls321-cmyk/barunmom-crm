@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "coin-1"
+VER = "perf-1"
 
 DEFAULT = {
     "_설명": "키는 이 파일에만 저장됩니다. 출금 권한은 절대 켜지 마세요. live를 true로 바꾸고 BARUNMOM_LIVE=YES 로 실행해야만 진짜 주문이 나갑니다.",
@@ -2167,16 +2167,17 @@ def math_run(c, mk="us", reg_only=True):
     # 찾은 규칙 저장 + 검증까지 이긴 1등은 연습으로 자동 실행 (실전이면 안 함)
     for x in _MATH["win"]:
         rule_save({"id": "math", "name": "📐 수학 규칙", "hf": 1, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cond": {"mk": mk}})
-    if _MATH["win"] and not c.get("live"):
-        x = _MATH["win"][0]
+    for wi, x in enumerate(_MATH["win"][:3] if not c.get("live") else []):  # 검증 통과 상위 3개까지 연습으로 바로 돌림
         with _BL:
             ss = sc_load()
-            mid = {"us": "math-best", "coin": "math-best-coin"}.get(mk, "math-best-kr")
+            mid = {"us": "math-best", "coin": "math-best-coin"}.get(mk, "math-best-kr") + ("" if wi == 0 else "-%d" % (wi + 1))
             old = next((s for s in ss if s.get("id") == mid), None)
-            new = {"id": mid, "name": "📐 수학 1등 %s · %s %d분" % ({"us": "🇺🇸", "coin": "🪙"}.get(mk, "🇰🇷"), M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
+            new = {"id": mid, "name": "📐 수학 %d등 %s · %s %d분" % (wi + 1, {"us": "🇺🇸", "coin": "🪙"}.get(mk, "🇰🇷"), M_SIGN.get(x["sig"], x["sig"]), x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
                    "maxn": 0, "practice_only": True, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
                    "budget": 1000000, "cond": {"mk": mk}}
             if old:
+                if old.get("guard_off") and old.get("guard_off") == rule_save(new):
+                    continue  # 연습에서 확실히 진 걸로 꺼진 규칙은 다시 안 켬
                 if not old.get("held"):
                     old.update(new)
             else:
@@ -2230,6 +2231,7 @@ def lab_guard():
             verdict = None
             if sc.get("on") and st["n"] >= 30 and st["hi"] < 0:
                 sc["on"] = False
+                sc["guard_off"] = rid
                 verdict = "자동으로 끔: %d번 거래, 1번당 %+.2f%%, 95%% 범위 %+.2f~%+.2f%% (확실히 짐)" % (st["n"], st["ev"], st["lo"], st["hi"])
             elif st["n"] >= 100 and st["lo"] > 0 and not sc.get("verified"):
                 sc["verified"] = True
@@ -2261,7 +2263,7 @@ def math_loop():
             try:
                 c = cfg()
                 opn = True if mk == "coin" else us_open(True) if mk == "us" else market_open()
-                gap = 1800 if opn else 6 * 3600
+                gap = 600 if mk == "coin" else 1800 if opn else 6 * 3600  # 코인은 쉬는 시간이 없어서 10분마다
                 if not c.get("live") and not os.path.exists(STOP) and time.time() - last[mk] >= gap:
                     last[mk] = time.time()
                     math_run(c, mk)
@@ -2273,6 +2275,102 @@ def math_loop():
         except Exception as e:
             log("error", where="lab_guard", why=str(e)[:300])
         time.sleep(60)
+
+
+# ---------- 🏆 성과표: 매매 일지 전체를 규칙별로 모음 (파일 끝까지 이어 읽기, 매번 처음부터 안 읽음) ----------
+_PERF = {"off": 0, "agg": {}, "ser": {}, "lock": threading.Lock()}
+
+
+def perf_mk(code):
+    code = str(code or "")
+    return "coin" if code.upper().startswith("KRW-") else "us" if is_us(code) else "kr"
+
+
+def perf_scan():
+    with _PERF["lock"]:
+        try:
+            sz = os.path.getsize(JOURNAL)
+        except OSError:
+            return
+        if sz < _PERF["off"]:
+            _PERF.update(off=0, agg={}, ser={})
+        with open(JOURNAL, "rb") as f:
+            f.seek(_PERF["off"])
+            data = f.read()
+        cut = data.rfind(b"\n") + 1
+        _PERF["off"] += cut
+        for ln in data[:cut].decode("utf-8", "replace").splitlines():
+            try:
+                r = json.loads(ln)
+            except Exception:
+                continue
+            rid = r.get("rid") or r.get("sid") or "?"
+            a = _PERF["agg"].setdefault(rid, {"rid": rid, "n": 0, "s": 0.0, "ss": 0.0, "nw": 0, "sw": 0.0, "sl": 0.0, "pl": 0.0, "fee": 0.0, "sec": 0.0,
+                                                 "first": r.get("t"), "codes": {}})
+            x = float(r.get("net") or 0)
+            a["n"] += 1
+            a["s"] += x
+            a["ss"] += x * x
+            if x > 0:
+                a["nw"] += 1
+                a["sw"] += x
+            else:
+                a["sl"] += x
+            a["pl"] += float(r.get("pl") or 0)
+            a["fee"] += float(r.get("fee") or 0)
+            a["sec"] += float(r.get("sec") or 0)
+            a["last"] = r.get("t")
+            a["sid"], a["rule"], a["desc"] = r.get("sid"), r.get("rule"), r.get("desc")
+            a["mk"] = perf_mk(r.get("code"))
+            a["codes"][r.get("name") or r.get("code")] = a["codes"].get(r.get("name") or r.get("code"), 0) + 1
+            a["lt"] = {k: r.get(k) for k in ("t", "name", "code", "buy", "sell", "net", "pl", "why", "sec")}
+            h = str(r.get("t", ""))[:13]
+            sk = rid
+            se = _PERF["ser"].setdefault(sk, {})
+            se[h] = se.get(h, 0.0) + float(r.get("pl") or 0)
+
+
+def perf_view(c):
+    perf_scan()
+    R = {r.get("rid"): r for r in load(RULES, [])}
+    ss = {x.get("id"): x for x in sc_load()}
+    out = []
+    for rid, a in _PERF["agg"].items():
+        n = a["n"]
+        ev = a["s"] / n
+        sd = ((a["ss"] - n * ev * ev) / (n - 1)) ** 0.5 if n > 1 and a["ss"] - n * ev * ev > 0 else 0
+        se = sd / n ** 0.5 if n > 1 else 0
+        aw = a["sw"] / a["nw"] if a["nw"] else 0
+        al = a["sl"] / (n - a["nw"]) if n - a["nw"] else 0
+        p = (R.get(rid) or {}).get("params") or {}
+        sc = ss.get(a.get("sid")) or {}
+        cur = sc.get("on") and rule_save(sc) == rid
+        fast = bool(p.get("hf")) and float(p.get("hold_s") or 0) <= 300 or bool(p.get("scalp")) and float(p.get("hold_max") or 99) <= 5
+        st = "on" if cur else ("verified" if sc.get("verified") and rule_save(sc) == rid else "off")
+        if not cur and any("자동으로 끔" in (v.get("v") or "") for v in (R.get(rid) or {}).get("verdicts", [])):
+            st = "auto_off"
+        if cur and sc.get("verified"):
+            st = "verified"
+        out.append({"rid": rid, "sid": a.get("sid"), "name": a.get("rule"), "desc": (R.get(rid) or {}).get("desc") or a.get("desc"), "mk": a.get("mk"), "fast": fast,
+                    "n": n, "wr": a["nw"] / n * 100, "ev": ev, "lo": ev - 1.96 * se, "hi": ev + 1.96 * se, "t": ev / se if se else 0, "aw": aw, "al": al,
+                    "need": abs(al) / (aw + abs(al)) * 100 if (aw + abs(al)) else 100, "pl": round(a["pl"]), "fee": round(a["fee"]), "sec": a["sec"] / n,
+                    "first": a.get("first"), "last": a.get("last"), "lt": a.get("lt"), "st": st, "held": len(sc.get("held") or {}) if cur else 0,
+                    "verdicts": ((R.get(rid) or {}).get("verdicts") or [])[-3:], "codes": sorted(a["codes"].items(), key=lambda x: -x[1])[:5],
+                    "ser": sorted(_PERF["ser"].get(rid, {}).items())[-72:]})
+    out.sort(key=lambda x: -x["lo"])
+    run = [{"id": x.get("id"), "name": x.get("name"), "mk": "coin" if sc_coin(x) else "us" if sc_us(x) else "kr", "fast": bool(x.get("hf")) and float(x.get("hold_s") or 0) <= 300,
+            "held": len(x.get("held") or {}), "st": (x.get("last") or {}).get("st"), "why": (x.get("last") or {}).get("why"), "tpm": (x.get("last") or {}).get("tpm"),
+            "open_at": (x.get("last") or {}).get("open_at"), "rid": rule_save(x)} for x in ss.values() if x.get("on")]
+    mth = {}
+    for mk in ("coin", "us", "kr"):
+        m = _MATHS.get(mk) or {}
+        t0 = (m.get("top") or [None])[0]
+        mth[mk] = {"st": m.get("st"), "t": m.get("t"), "tested": m.get("tested"), "bars": m.get("bars"), "from": m.get("from"), "to": m.get("to"), "fee_rt": m.get("fee_rt"),
+                   "win": [{"sig": w["sig"], "H": w["H"], "tp": w["tp"], "sl": w["sl"], "tr": w["tr"], "te": w["te"]} for w in (m.get("win") or [])],
+                   "top": t0 and {"sig": t0["sig"], "H": t0["H"], "tp": t0["tp"], "sl": t0["sl"], "tr": t0["tr"], "te": t0["te"]}, "sign": m.get("sign") or M_SIGN,
+                   "hz": [{"H": h["H"], "abs": h["abs"], "pfee": h["pfee"]} for h in (m.get("hz") or [])]}
+    return {"ok": True, "rules": out, "run": run, "math": mth, "pap": {k: v for k, v in paper_view(c).items() if k in ("start", "cash", "total", "pl", "rt")},
+            "fees": {"coin": fees("KRW-BTC", c), "us": fees("AAPL", c), "kr": fees("005930", c)}, "now": now().isoformat(), "us_open": us_open(True), "kr_open": market_open()}
 
 
 def _ts(s):
@@ -2455,6 +2553,11 @@ def serve(port=8787):
                     threading.Thread(target=_go, daemon=True).start()
                     cur = _MATHS[mk]
                 return self._send(200, dict({k: v for k, v in cur.items() if k != "ai_model"}, ok=True, mk=mk))
+            if self.path.startswith("/perf"):
+                try:
+                    return self._send(200, perf_view(c))
+                except Exception as e:
+                    return self._send(200, {"ok": False, "err": str(e)[:300]})
             if self.path.startswith("/journal"):
                 return self._send(200, {"ok": True, "rows": journal_read(), "rules": load(RULES, []), "now": now().isoformat()})
             if self.path.startswith("/screeners"):
