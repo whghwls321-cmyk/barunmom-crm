@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="tel1219"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="kk1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1212,18 +1212,22 @@ function mbRefShare(d){const C=Object.assign({a1:50000,a2:200000,n:10},(d.refs||
   try{navigator.clipboard.writeText(t);alert('소개 문구를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}catch(e){prompt('이 문구를 복사해서 보내 주세요.',t)}}
 /* 처음 오신 분 할 일 (신규 접수 문자 → 회원 화면 로그인 → 여기서 순서대로 안내). 첫 결제 전까지만 보임 */
 const MBN_FORM='https://docs.google.com/forms/d/e/1FAIpQLScLdP2UUyELAnJ7Fh8ZxZ90ep0S-iVq_txSRRrBhE2VZ64MLg/viewform';
+const MBN_KTEL='010-6500-2021',MBN_KLINK='';/* 바른몸연구소 카톡 번호 (대표 12/19). 카톡 QR 친구추가 링크가 생기면 MBN_KLINK에 */
 function mbNewK(m){return 'bm-new-'+String(m.phone||'').replace(/\D/g,'').slice(-8)}
 function mbNew(d,c,paid){const m=d.member||{},cen=d.center||{};if(paid.length||c.ps.length)return '';let st={};try{st=JSON.parse(localStorage.getItem(mbNewK(m))||'{}')}catch(e){}
   const ph=String(m.phone||'').replace(/\D/g,''),phF=ph.length===11?ph.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):ph;
   const sv=MBN_FORM+'?usp=pp_url&entry.1485983478='+encodeURIComponent(m.name||'')+'&entry.1179078712='+encodeURIComponent(phF);
   const map='https://map.naver.com/p/search/'+encodeURIComponent((cen.addr||'')||'바른몸연구소 광주 수완');
-  const S=[['sv','🧠','메타인지 테스트 작성하기','5~7분 · 몸 상태를 미리 알면 첫 시간부터 맞춤으로 준비해요.',`<a class="mbnb" data-mbn="sv" href="${esc(sv)}" target="_blank" rel="noopener">테스트 시작 →</a>`],
+  const kd=MBN_KTEL.replace(/\D/g,''),vcf='data:text/vcard;charset=utf-8,'+encodeURIComponent('BEGIN:VCARD\nVERSION:3.0\nFN:바른몸연구소\nN:;바른몸연구소;;;\nORG:바른몸연구소\nTEL;TYPE=CELL:'+MBN_KTEL+'\nEND:VCARD');
+  const S=[['kk','💬','바른몸연구소 카톡 친구 추가',`<b>${MBN_KTEL}</b> 를 연락처에 저장하고, 카카오톡으로 <b>아무 글자나(예: ㅇ) 한 번</b> 보내 주세요. 그래야 카톡으로 안내를 받으실 수 있어요.`,`${MBN_KLINK?`<a class="mbnb" data-mbn="kk" href="${esc(MBN_KLINK)}" target="_blank" rel="noopener">💬 카톡 친구 바로 추가</a>`:''}<a class="mbnb" href="${vcf}" download="바른몸연구소.vcf">📇 ① 연락처에 저장</a> <button type="button" class="mbnb" data-mbcp="${MBN_KTEL}">📋 번호 복사</button> <a class="mbnb" data-mbn="kk" href="kakaotalk://launch">💬 ② 카톡 열기</a>`],
+    ['sv','🧠','메타인지 테스트 작성하기','5~7분 · 몸 상태를 미리 알면 첫 시간부터 맞춤으로 준비해요.',`<a class="mbnb" data-mbn="sv" href="${esc(sv)}" target="_blank" rel="noopener">테스트 시작 →</a>`],
     ['map','📍','오시는 길 확인','광주 수완 · '+esc(cen.addr||'지도에서 "바른몸연구소" 검색'),`<a class="mbnb" data-mbn="map" href="${esc(map)}" target="_blank" rel="noopener">지도 열기</a>${cen.tel?` <a class="mbnb" data-mbn="map" href="tel:${esc(String(cen.tel).replace(/[^\d]/g,''))}">📞 전화</a>`:''}`],
     ['prep','📋','첫 방문 준비','편한 운동복 · 10분 일찍 도착 · 병원 검사 자료가 있으면 가져오기 · 예약 변경은 24시간 전까지',`<button type="button" class="mbnb" data-mbn="prep">확인했어요</button>`],
     ['visit','🤝','첫 상담·맞춤 프로그램','테스트 결과로 불편한 곳의 원인과 우리가 할 방법을 설명드리고, 맞는 프로그램을 같이 정해요.',''] ];
   const done=S.filter(x=>st[x[0]]).length,nx=S.findIndex(x=>!st[x[0]]&&x[4]);
-  return `<div class="card" id="mbn" style="border:2px solid #004FEC"><h3 style="margin:0 0 4px">처음 오신 분, 이렇게 해 주세요 (${done}/3)</h3><div class="bar"><i style="width:${Math.round(done/3*100)}%"></i></div>
+  return `<div class="card" id="mbn" style="border:2px solid #004FEC"><h3 style="margin:0 0 4px">처음 오신 분, 이렇게 해 주세요 (${done}/${S.filter(x=>x[4]).length})</h3><div class="bar"><i style="width:${Math.round(done/S.filter(x=>x[4]).length*100)}%"></i></div>
   ${S.map((x,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #eef2f8;${i===nx?'background:#f3f7ff;margin:0 -8px;padding:10px 8px;border-radius:10px':''}"><div style="font-size:22px">${st[x[0]]?'✅':x[1]}</div><div style="flex:1"><b>${i+1}. ${x[2]}</b>${i===nx?' <span style="color:#004FEC;font-weight:800">← 지금 할 일</span>':''}<div class="mt">${x[3]}</div>${x[4]?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${x[4]}</div>`:''}</div></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-mbcp]');if(p){const t=p.dataset.mbcp;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{p.textContent='✓ 복사했어요'},()=>{prompt('번호를 복사해 주세요',t)});return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mbn]');if(!b||!MB.d)return;const k=mbNewK(MB.d.member||{});let st={};try{st=JSON.parse(localStorage.getItem(k)||'{}')}catch(x){}st[b.dataset.mbn]=Date.now();try{localStorage.setItem(k,JSON.stringify(st))}catch(x){}setTimeout(mbRender,b.tagName==='A'?800:0)});
 function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss+mbExCss+mbRefCss+mbNewCss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
   hide();const c=mbCalc(d),m=d.member||{},cen=d.center||{},live=c.ps.filter(p=>['이용중','임박','정지중'].includes(p.st));
@@ -8870,8 +8874,8 @@ const inCfg=()=>{const c=(S.settings||{}).intake||{};return IN_BL.gas&&IN_BL.tok
 const inPh=p=>{let d=digits(p);if(d.startsWith('82'))d='0'+d.slice(2);return d};
 const inFmt=p=>{const d=inPh(p);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):d};
 function inLink(nm,ph){return IN_FORM+'?usp=pp_url&'+IN_E.name+'='+encodeURIComponent(nm)+'&'+IN_E.phone+'='+encodeURIComponent(inFmt(ph))}
-function inText(nm,ph){const c=inCfg();const t=c.msg||'안녕하세요 {이름}님, 바른몸연구소입니다 :)\n{이름}님 회원 등록이 끝났어요.\n아래 링크에서 이름과 휴대폰 번호를 넣으면, 첫 방문 전에 하실 일(메타인지 테스트 5~7분, 오시는 길, 준비물)을 순서대로 안내해 드려요.\n{회원링크}\n\n📱 바른몸연구소 번호 {센터번호} 를 연락처에 저장해 주세요. 카카오톡 친구로 자동 추가돼서 카톡으로 편하게 연락드릴 수 있어요.';
-  const tel=((S.settings||{}).center||{}).tel||'';return t.replace(/\{센터번호\}/g,tel).replace(/\{이름\}/g,nm).replace(/\{회원링크\}/g,IN_PORTAL).replace(/\{링크\}/g,inLink(nm,ph))}
+function inText(nm,ph){const c=inCfg();const t=c.msg||'안녕하세요 {이름}님, 바른몸연구소입니다 :)\n{이름}님 회원 등록이 끝났어요.\n아래 링크에서 이름과 휴대폰 번호를 넣으면, 첫 방문 전에 하실 일(메타인지 테스트 5~7분, 오시는 길, 준비물)을 순서대로 안내해 드려요.\n{회원링크}\n\n💬 꼭 해 주세요: 바른몸연구소 {센터번호} 를 연락처에 저장하고, 카카오톡으로 아무 글자나(예: ㅇ) 한 번 보내 주세요. 그래야 카톡으로 안내를 받으실 수 있어요.';
+  const cc=(S.settings||{}).center||{},tel=cc.kakao||'010-6500-2021';return t.replace(/\{센터번호\}/g,tel).replace(/\{이름\}/g,nm).replace(/\{회원링크\}/g,IN_PORTAL).replace(/\{링크\}/g,inLink(nm,ph))}
 function inSms(ph,txt){return 'sms:'+inPh(ph)+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt)}
 const inList=()=>Object.entries(S.members||{}).filter(([k,m])=>m&&!m.deleted&&m.in);
 const inAgo=t=>{const m=Math.round((Date.now()-t)/60e3);return m<60?m+'분':m<1440?Math.round(m/60)+'시간':Math.round(m/1440)+'일'};
