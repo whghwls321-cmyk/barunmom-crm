@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797664285"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="innew1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -8897,11 +8897,7 @@ function inNew(pre){pre=pre||{};const st=Object.entries(S.staff||{}).filter(([k,
 /* 회원가입(같은 번호 회원이 있으면 그 회원에 붙임) */
 function inSave(nm,ph,mgr,mid0,ref,how){const l8=x=>inPh(x).slice(-8),nk=x=>String(x||'').replace(/\s|\(.*$/g,'');
   let ex=how==='new'?null:Object.entries(S.members||{}).find(([k,m])=>m&&!m.deleted&&inPh(m.phone).length>=10&&l8(m.phone)===l8(ph));
-  if(ex&&!how&&nk(ex[1].name)!==nk(nm)){const en=ex[1].name||'';
-    modal(`<h2>⚠ 이 번호는 이미 다른 회원 번호예요</h2><p style="font-size:16px"><b>${esc(inFmt(ph))}</b> = 기존 회원 <b>${esc(en)}</b>님<br>지금 넣은 이름: <b>${esc(nm)}</b></p>
-    <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="pri" id="inx-fix" style="font-size:16px;padding:12px">✏️ 번호 다시 넣기 (잘못 넣었어요)</button>
-    <button type="button" id="inx-new" style="padding:12px">➕ ${esc(nm)}님을 새 회원으로 따로 만들기</button><button type="button" id="inx-old" style="padding:12px">같은 사람이에요 → 기존 ${esc(en)}님에게 설문 보내기</button></div>`,null,1);
-    $('#inx-fix').onclick=()=>{close();inNew({name:nm,mgr,mid:mid0})};$('#inx-new').onclick=()=>{close();inSave(nm,ph,mgr,mid0,ref,'new')};$('#inx-old').onclick=()=>{close();inSave(nm,ph,mgr,mid0,ref,'same')};return}
+  if(ex&&how!=='same'&&nk(ex[1].name)!==nk(nm))ex=null;/* 대표 결정 12/19: 번호가 같아도 이름이 다르면 기존 회원은 무시하고 넣은 이름으로 새 회원 */
   const id=ex?ex[0]:(mid0&&S.members[mid0]?mid0:uid()),old=ex?ex[1]:(S.members[id]||{});
   const lead=Object.entries(S.leads||{}).find(([k,l])=>l&&inPh(l.phone).length>=10&&l8(l.phone)===l8(ph));
   const o={...old,name:old.name||nm,phone:ph,no:old.no||ph.slice(-4),gender:old.gender||'',birth:old.birth||'',joined:old.joined||today(),staff:old.staff||mgr,source:old.source||(ref?'지인 소개':'')||(lead&&lead[1].source)||'',ref:old.ref||ref||'',memo:old.memo||'',smsOff:!!old.smsOff,at:old.at||Date.now(),
