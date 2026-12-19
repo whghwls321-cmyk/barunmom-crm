@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797661710"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797662058"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -8851,8 +8851,8 @@ const IN_ST=['번호 필요','등록','설문 보냄','설문 도착'];
 /* 막힘 기준(대표 알림): 등록 후 30분 넘게 문자 안 보냄 / 문자 보낸 뒤 48시간 응답 없음 */
 const IN_LATE={send:30*60e3,reply:48*3600e3};
 /* 스크립트 주소·비밀 키는 Claude가 설치하면 botlog/intake_gas에 저장됨 (직원 화면에서도 읽힘) */
-let IN_BL={};async function inBl(){try{if(typeof SB==='undefined')return;const r=await SB.from('docs').select('data').eq('col','botlog').eq('id','intake_gas').maybeSingle();if(r&&r.data&&r.data.data)IN_BL=r.data.data}catch(e){}}
-inBl();setInterval(inBl,5*60e3);
+let IN_BL={};async function inBl(){try{if(typeof famLoad==='function')famLoad();if(typeof SB==='undefined')return;const r=await SB.from('docs').select('data').eq('col','botlog').eq('id','intake_gas').maybeSingle();if(r&&r.data&&r.data.data)IN_BL=r.data.data}catch(e){}}
+inBl();{let n=0;const t=setInterval(()=>{if(IN_BL.gas||++n>30){clearInterval(t);if(IN_BL.gas){if(typeof cur!=='undefined'&&cur==='intake')inGasDraw();inPull()}return}inBl()},10e3)}setInterval(inBl,5*60e3);
 const inCfg=()=>{const c=(S.settings||{}).intake||{};return IN_BL.gas&&IN_BL.tok?{...c,gas:IN_BL.gas,tok:IN_BL.tok}:c};
 const inPh=p=>{let d=digits(p);if(d.startsWith('82'))d='0'+d.slice(2);return d};
 const inFmt=p=>{const d=inPh(p);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):d};
@@ -8911,7 +8911,9 @@ function inAuto(id){const c=inCfg(),m=S.members[id];if(!c.gas||!c.tok||!c.sms||!
 const IN_NOTNAME=/회의|미팅|휴무|휴가|점심|식사|청소|교육|휴식|외근|출장|개인|상담|공휴|병원|마감|오픈|촬영|세미나|강의|업무|예약|블락|block|off/i;
 window.BM_NEW_FROM_GCAL=function(o){try{if(!ready||!o)return;const nm=String(o.name||'').replace(/님$/,'').trim();
   if(!/^[가-힣]{2,4}$/.test(nm)||IN_NOTNAME.test(nm)||IN_NOTNAME.test(o.title||''))return;
-  const ns=x=>String(x||'').replace(/\s|님/g,'');if(Object.values(S.members||{}).some(m=>m&&!m.deleted&&ns(m.name)===nm))return;
+  const ns=x=>String(x||'').replace(/\s|님/g,'');if(Object.values(S.members||{}).some(m=>m&&!m.deleted&&(ns(m.name)===nm||(nm.length>=2&&ns(m.name).length>nm.length&&ns(m.name).endsWith(nm)))))return;
+  try{if(typeof FAMS!=='undefined'&&FAMS.list&&FAMS.list.some(f=>ns(f.name||f.nm)===nm))return}catch(e){}
+  if(Object.values(S.leads||{}).some(l=>l&&ns(l.name)===nm&&inPh(l.phone).length<10))return;
   const lead=Object.entries(S.leads||{}).find(([k,l])=>l&&ns(l.name)===nm&&inPh(l.phone).length>=10);
   const mgr=S.staff[o.staff]?o.staff:'';const ph=lead?inPh(lead[1].phone):'';const id=uid();
   put('members',id,{name:nm,phone:ph,no:ph.slice(-4),gender:'',birth:'',joined:today(),staff:mgr,source:lead?lead[1].source||'':'',memo:'',smsOff:false,at:Date.now(),
