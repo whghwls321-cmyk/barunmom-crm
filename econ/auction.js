@@ -129,7 +129,16 @@ function formT(st,th){const T=THEMES.find(t=>t[0]===th);return`<div class="hkbox
  ${/vila|apt/.test(th)?'':`<div class="hkrow"><b>물건종류</b><div><details class="hkpick"><summary class="hkadd">+ 물건종류 선택하기${st.kinds.length?` (${st.kinds.length})`:''}</summary>${kindRows(st)}</details></div></div>`}
  ${th==='newbie'?'':`<div class="hkrow"><b>특수조건</b><div><details class="hkpick"><summary class="hkadd">+ 특수조건 선택하기${st.spec.length?` (${st.spec.length})`:''}</summary>${specRow(st,SPECA)}</details></div></div>`}
  <div class="hkbtm"><span class="hkthd">${E(T[3])}</span><span class="sp"></span><button type="button" class="hkline" id="af-clr">모두 지우기</button><button type="button" class="hkgo" id="af-go">검색</button></div></div>`}
-function thumb(x){return x.img?`<img src="${E(x.img)}" alt="" loading="lazy">`:`<span class="aucnoimg">${/아파트|빌라|주택|다가구|다세대/.test(x.kind||'')?'🏠':/대지|^전$|^답$|임야|토지|용지|도로|과수원|잡종지/.test(x.kind||'')?'🌾':x.kind?'🏢':'📰'}</span>`}
+/* 사진: 자료 사진이 없으면 그 자리 위성 사진(ESRI)·위치도(CARTO)를 타일로 붙여 '본건' 표시, 거리 사진은 네이버 거리뷰 */
+const TILE={sat:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,map:(z,x,y)=>`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`};
+function tiles(lat,lng,z,w,h,kind,mark){const n=2**z*256,px=(lng+180)/360*n,s=Math.sin(lat*Math.PI/180),py=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n,x0=px-w/2,y0=py-h/2;let o='';for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++)o+=`<img src="${TILE[kind](z,tx,ty)}" style="left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px" alt="" loading="lazy" draggable="false">`;return`<div class="hktile" style="width:${w}px;height:${h}px">${o}${mark?`<b class="hkbon">${mark}</b>`:'<i class="hkdot"></i>'}</div>`}
+const hasPos=x=>x.lat&&x.lng&&(x.kind||D.full);
+function lightbox(html,cap){const b=document.createElement('div');b.className='hklb';b.innerHTML=`<div class="hklbin">${html}</div><div class="hklbc">${cap||''}</div><button type="button" class="hkx" title="닫기(ESC)">✕</button>`;document.body.appendChild(b);const close=()=>b.remove();b.querySelector('.hkx').onclick=close;b.onclick=e=>{if(e.target===b)close()};b._close=close;return b}
+function photos(x){const P=[];(x.imgs||(x.img?[x.img]:[])).slice(0,8).forEach((u,i)=>P.push({k:'img',u,cap:'사진 '+(i+1)}));if(hasPos(x)){P.push({k:'sat',cap:'🛰 위성 사진'});P.push({k:'map',cap:'🗺 위치도'});P.push({k:'pano',cap:'🚶 거리 사진'})}return P}
+function photoHTML(x){const P=photos(x);if(!P.length)return'';return`<div class="hkph">${P.map((p,i)=>`<button type="button" class="hkpht" data-ph="${i}">${p.k==='img'?`<img src="${E(p.u)}" alt="" loading="lazy">`:p.k==='sat'?tiles(x.lat,x.lng,18,200,140,'sat','본건'):p.k==='map'?tiles(x.lat,x.lng,15,200,140,'map','본건'):`<span class="hkpano">🚶<br>거리 사진<br><small>누르면 360° 보기</small></span>`}<em>${p.cap}</em></button>`).join('')}</div>`}
+function photoOpen(x,i){const p=photos(x)[i];if(!p)return;const W=Math.min(innerWidth-40,1100),H=Math.min(innerHeight-120,720);if(p.k==='img')return lightbox(`<img src="${E(p.u)}" style="max-width:${W}px;max-height:${H}px" alt="">`,p.cap);if(p.k==='sat')return lightbox(tiles(x.lat,x.lng,19,W,H,'sat','본건'),'🛰 위성 사진 (ESRI World Imagery) · '+E(x.addr||''));if(p.k==='map')return lightbox(tiles(x.lat,x.lng,16,W,H,'map','본건'),'🗺 위치도 (OpenStreetMap·CARTO) · '+E(x.addr||''));
+ const b=lightbox(`<div id="hkpanoel" style="width:${W}px;height:${H}px"></div>`,`🚶 네이버 거리뷰 · 끌어서 둘러보기 · <a href="https://map.naver.com/p?c=${x.lng},${x.lat},18,0,0,0,dh" target="_blank" rel="noopener">네이버 지도에서 크게 ↗</a>`);const el=b.querySelector('#hkpanoel');try{if(!(window.naver&&naver.maps&&naver.maps.Panorama))throw 0;new naver.maps.Panorama(el,{position:new naver.maps.LatLng(x.lat,x.lng),pov:{pan:0,tilt:0,fov:100},flightSpot:false})}catch(e){el.innerHTML='<div class="t2empty" style="color:#fff">거리뷰를 여기서 못 띄웠어요. 아래 링크로 네이버 지도 거리뷰를 열어 보세요.</div>'}}
+function thumb(x){if(!x.img&&hasPos(x))return tiles(x.lat,x.lng,18,96,72,'sat');return x.img?`<img src="${E(x.img)}" alt="" loading="lazy">`:`<span class="aucnoimg">${/아파트|빌라|주택|다가구|다세대/.test(x.kind||'')?'🏠':/대지|^전$|^답$|임야|토지|용지|도로|과수원|잡종지/.test(x.kind||'')?'🌾':x.kind?'🏢':'📰'}</span>`}
 function row(x){const r=rateOf(x),sp=specOf(x).filter(k=>!/초보자/.test(k)),pp=pyeong(x),seen=LS.g('auc-recent',[]).some(z=>z.id===x.id),lk=liked().find(l=>l.id===x.id),P=x.mode==='공매';
  return`<tr class="aucr ${OPEN===x.id?'on':''}" data-id="${E(x.id)}"><td>${thumb(x)}</td>
  <td><b class="auckd">${E(x.kind||x.mode||'')}</b><div>${x.cs?`<b class="hkcs">${E(x.cs)}</b>`:''}<button type="button" class="hkstar ${lk?'on':''}" data-like="${E(x.id)}" title="관심물건">${lk?'★':'☆'}</button></div><div class="aucad">${E(x.addr||x.t||'')}</div>${x.bld||x.land?`<small>[${x.bld?`건물 ${x.bld}㎡`:''}${x.bld&&x.land?', ':''}${x.land?`${P||!x.bld?'토지':'대지권'} ${x.land}㎡`:''}]</small>`:''}${sp.length?`<div class="hksp">${E(sp.join(', '))}</div>`:''}${lk&&(lk.grp||lk.memo)?`<div class="hkmemo">🗂 ${E(lk.grp||'')} ${E(lk.memo||'')}</div>`:''}</td>
@@ -180,9 +189,9 @@ function detailHTML(x){const P=x.mode==='공매',r=rateOf(x),sp=specOf(x),home=/
  const tenants=x.tenants&&x.tenants.length?`<table class="astb"><tr><th>임차인</th><th>용도</th><th>전입일</th><th>확정일</th><th>보증금</th><th>대항력</th></tr>${x.tenants.map(t=>`<tr>${[0,1,2,3].map(i=>`<td>${E(t[i]||'')}</td>`).join('')}<td>${won(t[4])}</td><td>${E(t[5]||'')}</td></tr>`).join('')}</table>`:`<p class="t2fine">${sp.includes('대항력 있는 임차인')?'⚠️ 대항력 있는 임차인이 있다고 표시된 물건이에요. 보증금을 떠안을 수 있으니 매각물건명세서를 꼭 확인.':'임차인 자료가 아직 없어요. 매각물건명세서·현황조사서로 확인.'}</p>`;
  const regs=x.reg&&x.reg.length?(()=>{const sum=x.reg.reduce((s,g)=>s+(+g[4]||0),0);return`<p class="t2fine">(채권액합계 : ${won(sum)}원)</p><table class="astb hkreg"><tr><th>순위</th><th>접수</th><th>권리종류</th><th>권리자</th><th>채권금액</th><th>비고</th></tr>${x.reg.map(g=>`<tr class="${/말소기준/.test(g[5]||'')?'hkbase':''}"><td>${E(g[0])}</td><td>${E(g[1])}</td><td>${E(g[2])}</td><td>${E(g[3])}</td><td>${won(g[4])}</td><td>${E(g[5]||'')}</td></tr>`).join('')}</table>`})():'<p class="t2fine">등기부 자료가 아직 없어요. 인터넷등기소에서 열람(700원)하거나 관련문서의 등기 링크로 확인.</p>';
  const ref=P?[['토지이용계획','https://www.eum.go.kr/'],['도시계획','https://www.eum.go.kr/'],['공동주택가격','https://www.realtyprice.kr/'],['소상공인상권분석','https://bigdata.sbiz.or.kr/'],['임대차보호법','https://www.law.go.kr/법령/주택임대차보호법']]:[['토지이용계획','https://www.eum.go.kr/'],['도시계획','https://www.eum.go.kr/'],['개별공시지가','https://www.realtyprice.kr/'],['예상배당표','#bae'],['입찰표작성','#bid'],['강제집행예상비용','#evict']];
- return`${head}<div class="hkdb">${info}
+ return`${head}<div class="hkdb">${info}${photoHTML(x)?`<div class="hkphtop">${photoHTML(x)}</div>`:''}
  ${P?'':sec('기일내역',hist(x)||'<p class="t2fine">감정가 자료가 없어요.</p>')}
- ${x.imgs&&x.imgs.length?`<div class="hkimgs">${x.imgs.slice(0,6).map(u=>`<a href="${E(u)}" target="_blank" rel="noopener"><img src="${E(u)}" loading="lazy" alt=""></a>`).join('')}</div>`:''}
+ 
  ${sec('관련문서',`<div class="hklinks">${links(x)}</div>`)}${sec('시세조사',mkt)}
  ${P?sec('입찰 회차',x.hist&&x.hist.length?`<table class="astb"><tr><th>회/차</th><th>입찰시작시간</th><th>최저입찰가</th><th>결과</th></tr>${x.hist.map(h=>`<tr><td>${E(h[3]||'')}</td><td>${E(String(h[0]).replace('T',' '))}</td><td>${won(h[1])}</td><td>${E(h[2]||'')}</td></tr>`).join('')}</table>`:hist(x)):''}
  ${sec('매각목록',list)}${sec('현황',`<table class="astb"><tr><th>위치</th><td>${E(x.loc||a)}</td></tr><tr><th>이용</th><td>${E(x.use||x.kind||'–')}</td></tr><tr><th>${P?'기타사항':'참고사항'}</th><td>${E(x.note||'–')}</td></tr></table>`)}
@@ -219,13 +228,14 @@ function openDetail(id,keepUrl){const x=D.items.find(y=>y.id===id);if(!x)return;
  m.querySelector('#hk-share').onclick=()=>{const u=location.href.split('#')[0]+'#re?s=hank&hk='+enc(x.id);navigator.clipboard&&navigator.clipboard.writeText(u);m.querySelector('#hk-share').textContent='✓ 복사됨'};
  m.querySelector('#hk-pr').onclick=()=>window.print();
  m.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);b.textContent='✓ 복사됨'});
+ m.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>photoOpen(x,+b.dataset.ph));
  m.querySelectorAll('[data-sib]').forEach(a=>a.onclick=()=>openDetail(a.dataset.sib,1));
  m.querySelectorAll('[data-tool]').forEach(a=>a.onclick=()=>tool(a.dataset.tool,x));
  m.querySelectorAll('[data-tab]').forEach(a=>a.onclick=()=>{const L=nearby(x,a.dataset.tab==='same');const b=$('#hk-near');b.innerHTML=L.length?`<table class="astb auct">${L.map(row).join('')}</table>`:'<p class="t2fine">자료 안에 가까운 물건이 없어요.</p>';b.querySelectorAll('.aucr').forEach(r=>r.onclick=e=>{if(!e.target.closest('[data-like]'))openDetail(r.dataset.id,1)})});
  refresh(1)}
 function closeDetail(quiet){const m=document.getElementById('hkmod');if(m){unmap();m.remove();document.body.classList.remove('hknoscroll')}if(!quiet){OPEN=null;refresh(1)}}
 window.addEventListener('popstate',()=>{if(document.getElementById('hkmod'))closeDetail()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('hkmod')){history.state&&history.state.hk?history.back():closeDetail()}});
+document.addEventListener('keydown',e=>{const lb=document.querySelector('.hklb');if(e.key==='Escape'&&lb){lb._close();e.stopImmediatePropagation();return}if(e.key==='Escape'&&document.getElementById('hkmod')){history.state&&history.state.hk?history.back():closeDetail()}});
 /* ───── 화면 ───── */
 let REDRAW=null;function refresh(soft){if(REDRAW)REDRAW(soft)}
 function hdrCount(){const n=alerts().length,l=liked().length,r=LS.g('auc-recent',[]).length;const h=document.getElementById('hkmy');if(h)h.innerHTML=`<a data-nav="recent">최근열람 ${r}</a><a data-nav="liked">관심물건 ${l}</a><a data-nav="alert">알림 <b>${n}</b></a>`;bindNav(h)}
@@ -320,5 +330,5 @@ function mapView(body){body.innerHTML=`<div class="hkmapv"><aside class="hkml"><
  body.querySelector('#hk-fold').onclick=()=>{body.querySelector('.hkmapv').classList.toggle('fold');setTimeout(()=>M&&M.size&&M.size(),80)};
  tabBody();if(M&&M.onIdle){let tm=0;MOFF.push(M.onIdle(()=>{clearTimeout(tm);tm=setTimeout(draw,250)}))}
  const first=D.items.find(x=>x.lat);setTimeout(()=>{if(M&&first&&!mapView._moved){mapView._moved=1;M.go(first.lat,first.lng,11)}draw()},150);REDRAW=()=>draw()}
-window.AUC={page,unmap,open:openDetail};
+window.AUC={page,unmap,open:openDetail,tiles};
 })();

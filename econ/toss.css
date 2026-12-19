@@ -791,3 +791,11 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .hkmapv{width:calc(100vw - 40px);max-width:1900px;position:relative;left:50%;transform:translateX(-50%)}
 @media(max-width:900px){.hkmapv{width:auto;left:0;transform:none}}
 .hknews{background:#f8f9fa;border-radius:8px;padding:8px 10px;font-size:13.5px;margin:6px 0 0;line-height:1.5}.hknews a{color:#1b64da;font-weight:700}
+.hktile{position:relative;overflow:hidden;background:#dee2e6;border-radius:8px;flex:none}.hktile img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+.hkdot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e03131;border:2px solid #fff;box-shadow:0 0 0 2px rgba(224,49,49,.4)}
+.hkbon{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);background:#e03131;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px;white-space:nowrap}.hkbon:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#e03131}
+.aucr .hktile{width:96px!important;height:72px!important}
+.hkphtop{margin-top:12px}.hkph{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.hkpht{border:1px solid #e5e8eb;background:#fff;border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;flex:none}.hkpht img{width:200px;height:140px;object-fit:cover;border-radius:8px}.hkpht em{font-style:normal;font-size:12px;color:#4e5968}.hkpht:hover{border-color:#1b64da}
+.hkpano{width:200px;height:140px;border-radius:8px;background:linear-gradient(135deg,#364fc7,#1b64da);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1.4}.hkpano small{font-weight:500;opacity:.85}
+.hklb{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.hklbin{max-width:calc(100vw - 40px)}.hklbc{color:#fff;font-size:14px}.hklbc a{color:#91a7ff}.hklb .hkx{position:absolute;right:16px;top:16px}
+.aucr .hktile img,.hkpht .hktile img,.hklb .hktile img{width:256px!important;height:256px!important;border-radius:0!important;object-fit:fill!important;max-width:none!important}
