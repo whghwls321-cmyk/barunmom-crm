@@ -2280,6 +2280,11 @@ function gcSync(){
         let ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);
         if(c.length!==1){if(!ex&&(gcLooks(ev.t)||c.length>1)){un.push({d,ev,nm,n:c.length,c});if(!c.length&&/님/.test(ev.t)&&typeof window.BM_NEW_FROM_GCAL==='function'&&!gcNewSent[ev.e]){gcNewSent[ev.e]=1;try{window.BM_NEW_FROM_GCAL({name:nm,title:ev.t,staff:ev.s||'',cal:ev.c||'',date:d,time:ev.a,dur:+ev.d||50,eventId:ev.e})}catch(er){}}}continue}
         mid=c[0];
+        /* 대표 규칙 12/19: 구글 일정 색이 회색(Graphite)이면 취소 */
+        if(ev.x){const it=ex||items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st==='예약')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
+          if(it&&(it.bk||[]).some(b=>b.m===mid&&b.st==='예약')){items=items.map(i=>i===it?{...i,...(i.gid||i.gidl?{}:{gidl:ev.e}),bk:(i.bk||[]).map(b=>b.m===mid&&b.st==='예약'?{...b,st:'취소',gcx:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:ev.e+'_x',d,a:ev.a,m:mid,s:ev.s||it.staff||'',c:ev.c||'',how:'cancel',at:Date.now()})}
+          continue}
+        if(ex&&(ex.bk||[]).some(b=>b.gcx&&b.st==='취소')){items=items.map(i=>i===ex?{...i,bk:i.bk.map(b=>b.gcx&&b.st==='취소'?{...b,st:'예약',gcx:0}:b)}:i);ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);ch=true}
         if(!ex){const dup=items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st!=='취소')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
           if(dup){items=items.map(i=>i===dup?{...i,gidl:ev.e}:i);ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||dup.staff||'',c:ev.c||'',how:'link',at:Date.now()});continue}}
         if(ex&&ex.gidl===ev.e)continue;
@@ -2322,7 +2327,7 @@ function gcPop(){if(!ready||!(S.settings.gcal&&S.settings.gcal.on)||document.que
   const L=((S.settings.gcok&&S.settings.gcok.list)||[]).filter(x=>!sn[x.e]&&Date.now()-x.at<3*864e5&&(own||x.s===meId));
   let html='',keys=[],go='';
   if(L.length){keys=L.map(x=>x.e);const x=L[0];
-    html=`<b>✅ 확인됨: 구글 캘린더 → CRM${L.length>1?` (외 ${L.length-1}건)`:''}</b><p>${esc(md(x.d))} ${esc(x.a)} ${esc(mname(x.m))}님 일정이 ${esc(sname(x.s)||x.c||'')} 선생님 개인레슨 스케줄에 ${x.how==='link'?'이미 있던 예약과 연결됐어요':'들어갔어요'}. Claude가 확인했어요.</p>`;go='sched'}
+    html=`<b>✅ 확인됨: 구글 캘린더 → CRM${L.length>1?` (외 ${L.length-1}건)`:''}</b><p>${esc(md(x.d))} ${esc(x.a)} ${esc(mname(x.m))}님 일정이 ${esc(sname(x.s)||x.c||'')} 선생님 개인레슨 스케줄에 ${x.how==='cancel'?'회색 일정이라 <b>취소</b>로 바꿨어요':x.how==='link'?'이미 있던 예약과 연결됐어요':'들어갔어요'}. Claude가 확인했어요.</p>`;go='sched'}
   else if(own){const I=gcIssues().filter(i=>!sn[i.k]);if(I.length){keys=[I[0].k];html=`<b>⚠ ${esc(I[0].t)}</b><p>${esc(I[0].b)}</p>`;go=I[0].go?'gc':''}}
   if(!html)return;
   const p=document.createElement('div');p.className='fbpop';p.innerHTML=html+`<div><button type="button" data-g1>확인</button>${go?`<button type="button" class="pri" data-g2>${go==='gc'?'연동 창 열기':'스케줄 보기'}</button>`:''}</div>`;
@@ -2344,7 +2349,7 @@ function gcPanel(){
   ${L.length?`<table class="tbl"><thead><tr><th>날짜</th><th>시간</th><th>캘린더</th><th>일정 제목</th><th>이유</th><th>회원 지정</th></tr></thead><tbody>${L.map((u,i)=>`<tr><td>${esc(md(u.d))} (${wd(u.d)})</td><td>${esc(u.ev.a)}</td><td>${esc(u.ev.c||'')}</td><td>${esc(u.ev.t)}</td><td>${u.n?`같은 이름 ${u.n}명`:'회원 없음'}</td><td><select data-gcm="${i}"><option value="">선택</option>${memOpt(u.c)}</select></td></tr>`).join('')}</tbody></table>
   <p class="meta">회원을 지정하면 같은 제목의 다음 일정도 그 회원으로 연결돼요.</p>`:'<p class="meta">모든 일정이 회원과 연결됐어요.</p>'}
   <div class="row"><label class="ck grow"><input type="checkbox" id="gc-on" ${(S.settings.gcal||{}).on?'checked':''}> CRM에 자동 반영 켜기</label><button type="button" data-x>닫기</button></div>
-  <p class="meta">선생님이 자기 구글 캘린더에 "회원이름님"으로 넣으면 1시간마다 읽어 그 선생님 개인레슨 스케줄에 넣어요. 이미 CRM에 손으로 넣은 같은 회원 예약(앞뒤 1시간)은 새로 만들지 않고 연결만 해요. 구글에서 지우면 CRM 예약도 취소돼요(출석·결석 처리된 건 그대로).</p>`};
+  <p class="meta">일정 색이 회색(흑연)이면 취소로 처리해요. 선생님이 자기 구글 캘린더에 "회원이름님"으로 넣으면 1시간마다 읽어 그 선생님 개인레슨 스케줄에 넣어요. 이미 CRM에 손으로 넣은 같은 회원 예약(앞뒤 1시간)은 새로 만들지 않고 연결만 해요. 구글에서 지우면 CRM 예약도 취소돼요(출석·결석 처리된 건 그대로).</p>`};
   modal(draw(),()=>{$('#box').innerHTML=draw()});
   $('#box').addEventListener('change',e=>{if(e.target.id==='gc-share'){const g=S.settings.gcal||{};put('settings','gcal',{...g,share:e.target.value.trim()});toast('저장했어요.');return}
     const cc=e.target.closest('[data-gcc]');if(cc){const g=S.settings.gcal||{};put('settings','gcal',{...g,cals:{...(g.cals||{}),[cc.dataset.gcc]:cc.value}});toast('저장했어요. 다음 확인부터 반영돼요.');return}
@@ -8349,7 +8354,7 @@ const GD_TOPICS=()=>{return [
   {t:'왼쪽 "내 캘린더 설정"에서 내 이름을 눌러요.',b:['맨 위에 있는 <b>내 이름(또는 내 이메일)</b> 캘린더예요.']},
   {t:'"특정 사용자 또는 그룹과 공유"로 내려가요.',b:['<b>+ 사용자 및 그룹 추가</b>를 눌러요.']},
   {t:(()=>{const m=((S.settings||{}).gcal||{}).share||((typeof gcAll==='function'?gcAll():{})._meta||{}).share;return m?`대표님 이메일 <b>${esc(m)}</b>을 넣어요. <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(m)}');this.textContent='복사됨 ✓'" style="font-size:14px;padding:4px 10px;border-radius:8px;border:1px solid #c9d3e6;background:#fff;cursor:pointer">복사</button>`:'대표님 구글 이메일을 넣어요.'})(),b:[(()=>{const m=((S.settings||{}).gcal||{}).share||((typeof gcAll==='function'?gcAll():{})._meta||{}).share;return m?`대표님 이메일: <b>${esc(m)}</b> <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(m)}');this.textContent='복사됨 ✓'">복사</button>`:'대표님 구글 이메일을 넣어요(모르면 대표님께 물어봐요).'})(),'권한은 <b>"모든 일정 세부정보 보기"</b>로 고르고 <b>보내기</b>를 눌러요. 끝이에요.']},
-  {t:'일정 제목은 "회원이름님"으로 써요.',b:['예: <b>홍길동님</b>. 시작·끝 시간도 실제 수업 시간으로요.','이름이 CRM 회원과 같으면 1시간 안에 <b>내 개인레슨 스케줄</b>에 예약으로 들어가요.','같은 이름 회원이 둘이면 대표님 화면에 "확인 필요"로 떠요.']},
+  {t:'일정 제목은 "회원이름님"으로 써요.',b:['수업이 취소되면 일정 색을 <b>회색(흑연)</b>으로 바꿔요. CRM에서도 취소로 바뀌어요.','예: <b>홍길동님</b>. 시작·끝 시간도 실제 수업 시간으로요.','이름이 CRM 회원과 같으면 1시간 안에 <b>내 개인레슨 스케줄</b>에 예약으로 들어가요.','같은 이름 회원이 둘이면 대표님 화면에 "확인 필요"로 떠요.']},
   {t:'구글에서 지우거나 옮기면 CRM도 따라 바뀌어요.',b:['CRM에 이미 손으로 넣은 같은 예약은 두 번 생기지 않아요.','출석·결석 처리된 수업은 구글에서 지워도 CRM에 남아요.']}]},
  {k:'view',ic:'📱',t:'화면 전환·용어 풀이',d:'휴대폰/PC 화면, 영어 약자 풀이',kw:'화면 전환 휴대폰 노트북 PC 모바일 용어 약자 풀이 말풍선',s:[
   {t:'휴대폰·PC 화면',sel:'#vw-tog',b:['<b>🖥 / 📱</b> 버튼으로 PC 화면·휴대폰 화면을 바꿔요. 이 기기에 기억돼요.','전문 용어·영어 약자에 <b>마우스를 올리거나 길게 누르면</b> 풀이 말풍선이 떠요.']}]}]};
