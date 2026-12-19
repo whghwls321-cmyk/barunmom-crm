@@ -1,0 +1,20 @@
+name: 레슨 푸시 알림
+# 레슨 예약 24시간·6시간·3시간 전에 회원 휴대폰으로 알림 (무료 Web Push). 10분마다.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/scripts }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pywebpush requests
+      - run: python .github/scripts/push_send.py
+        env:
+          PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
