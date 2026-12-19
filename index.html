@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="1797660501"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="1797660542"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -2279,7 +2279,9 @@ function gcIssues(){const g=S.settings.gcal||{},meta=gcAll()._meta||{},cals=g.ca
   if(GCU.length)out.push({k:'un'+today()+GCU.length,t:`CRM에 못 넣은 구글 일정이 ${GCU.length}건 있어요.`,b:GCU.slice(0,3).map(u=>`${md(u.d)} ${u.ev.a} ${u.ev.c||''} "${u.ev.t}" (${u.n?'같은 이름 '+u.n+'명':'회원 없음'})`).join(' · '),go:1});
   if(meta.list){const linked=new Set(meta.list.map(c=>{const v=cals[c.id];return v!==undefined?v:c.s}).filter(v=>v&&v!=='-'));
     const miss=staffList().filter(([k,x])=>x.role==='강사'&&!linked.has(k)&&!(g.skip||{})[k]).map(([k,x])=>x.name);
-    if(miss.length)out.push({k:'miss'+today()+miss.join(),t:`아직 구글 캘린더를 공유하지 않은 선생님: ${miss.join(', ')}`,b:'선생님에게 📚 가이드 › "🗓 내 구글 캘린더 → CRM 자동 연결"을 보여 주세요. 공유하면 1시간 안에 저절로 연결돼요.',go:1})}
+    const um=meta.list.filter(c=>{const v=cals[c.id];return (v!==undefined?v:c.s)===''});
+    if(um.length)out.push({k:'um'+today()+um.length,t:`선생님이 정해지지 않은 구글 캘린더 ${um.length}개가 있어요.`,b:'연동 창에서 캘린더마다 선생님을 골라 주세요(안 쓰는 건 "연동 안 함"). 고르기 전까지 그 캘린더 일정은 CRM에 안 들어가요: '+um.map(c=>c.n).join(', '),go:1});
+    if(miss.length)out.push({k:'miss'+today()+miss.join(),t:`구글 캘린더가 CRM에 연결 안 된 선생님: ${miss.join(', ')}`,b:'선생님에게 📚 가이드 › "🗓 내 구글 캘린더 → CRM 자동 연결"을 보여 주세요. 공유하면 1시간 안에 저절로 연결돼요.',go:1})}
   return out}
 function gcPop(){if(!ready||!(S.settings.gcal&&S.settings.gcal.on)||document.querySelector('.fbov,.fbpop,#bmg.on,#tutov'))return;
   const sn=gcSeen(),own=IS_OWN();
