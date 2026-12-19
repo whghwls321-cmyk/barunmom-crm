@@ -509,3 +509,6 @@ body.secx nav.tabs{display:none}
 .aslay{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:4px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.15);flex-wrap:wrap;justify-content:center;max-width:92%}
 .aslay button{border:0;background:#f2f4f6;border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer;color:#4e5968}.aslay button.on{background:#03c75a;color:#fff}
 .aslayinfo{display:none;position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:4;background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;max-width:86%;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.aslaw{background:#f9fafb;border-radius:12px;padding:8px 10px;margin:8px 0}.aslaw summary{font-weight:800;cursor:pointer}
+.aslw{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;padding:6px 0;border-bottom:1px solid #eef1f4;font-size:12.5px}.aslw b{grid-row:span 2}.aslw a{font-size:11px;color:#3182f6}
+.aspano{height:220px;border-radius:12px;overflow:hidden;background:#eef1f4}
