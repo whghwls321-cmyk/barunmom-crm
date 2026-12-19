@@ -168,6 +168,9 @@ async function boundary(g){const p=place(g);const ck='bd:'+p;if(BCACHE[ck])retur
   if(pt)R=R.filter(r=>r.some(([la,ln])=>Math.abs(la-pt[0])<.03&&Math.abs(ln-pt[1])<.03))}catch(e){}
  return BCACHE[ck]={kw:p,R,pt}}
 /* 🏙 3D 예측 모델(홀로그램): 일반 지도 위에 개발 뒤 건물을 반투명 파란 빛으로 세움 */
+/* 지도 알림 칸: ✕ 버튼 + 10초 뒤 자동으로 닫힘 */
+let INFT=0;setInterval(()=>{const b=document.getElementById('aslayinfo');if(!b||b.style.display==='none'||!b.innerHTML)return;if(!b.querySelector('.asx'))b.insertAdjacentHTML('afterbegin','<button class="asx" title="닫기">✕</button>');const k=b.innerHTML.length+'';if(b.dataset.x===k)return;b.dataset.x=k;clearTimeout(INFT);INFT=setTimeout(()=>{b.style.display='none'},10000)},700);
+document.addEventListener('click',e=>{if(e.target.closest('#aslayinfo .asx')){const b=$('#aslayinfo');b.style.display='none'}});
 function fullMap(on){const w=document.querySelector('.asmapw');if(!w)return;on=on==null?!w.classList.contains('asfull'):on;w.classList.toggle('asfull',on);document.body.classList.toggle('asnoscroll',on);const b=$('#asfs');if(b)b.textContent=on?'⤡ 작게':'⛶ 전체 화면';setTimeout(()=>window.dispatchEvent(new Event('resize')),60);setTimeout(()=>window.dispatchEvent(new Event('resize')),400)}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const h=document.querySelector('.asholo');if(h){h.remove();return}if(document.querySelector('.asmapw.asfull'))fullMap(false)});
 document.addEventListener('click',e=>{if(e.target.closest('#asfs'))fullMap();else if(e.target.closest('#asback')){const h=document.querySelector('.asholo');if(h)h.remove();else fullMap(false)}});

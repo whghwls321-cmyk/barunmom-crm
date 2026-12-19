@@ -274,9 +274,16 @@ def main():
     for x, t in zip(need, ko([x["t"] for x in need])):
         x["tk"] = t
 
-    # 4) AI 기업 시가총액(companiesmarketcap 공개 CSV, 하루 한 번)
+    # 4) AI 기업 시가총액(companiesmarketcap 공개 CSV, 하루 한 번 · 목록에 새 회사가 생기면 바로)
+    want = set()
+    try:
+        base = os.path.dirname(os.path.dirname(OUT))
+        js = "".join(open(os.path.join(base, f)).read() for f in ("aico-data.js", "aico-more.js") if os.path.exists(os.path.join(base, f)))
+        want = set(re.findall(r",\d+,'([^']+)'", js))
+    except Exception:
+        pass
     mcap = old.get("mcap") or {}
-    if (old.get("mcap_at") or "")[:10] != stamp[:10] or not mcap:
+    if (old.get("mcap_at") or "")[:10] != stamp[:10] or not mcap or not set(old.get("mc_want") or []) >= want:
         try:
             import csv, io
             txt = fetch("https://companiesmarketcap.com/?download=csv", 40).decode("utf-8", "ignore")
@@ -291,12 +298,6 @@ def main():
                 mcap = m2; old["mcap_at"] = stamp
         except Exception as e:
             print("시가총액 실패", e)
-    want = set()
-    try:
-        js = open(os.path.join(os.path.dirname(os.path.dirname(OUT)), "aico-data.js")).read()
-        want = set(re.findall(r",\d+,'([^']+)'", js))
-    except Exception:
-        pass
     mc_small = {k: v for k, v in mcap.items() if k in want} if want else {}
 
     cut = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
@@ -322,7 +323,7 @@ def main():
     yt.sort(key=lambda x: x.get("d", ""), reverse=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"at": stamp, "ch": chs, "yt": yt, "ai": AL, "tech": TL, "mcap": mc_small, "mcap_at": old.get("mcap_at")}, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"at": stamp, "ch": chs, "yt": yt, "ai": AL, "tech": TL, "mcap": mc_small, "mcap_at": old.get("mcap_at"), "mc_want": sorted(want)}, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print("saved yt", len(yt), "ai", len(AL), "tech", len(TL), "mcap", len(mc_small), "channels ok", sum(1 for c in chs if c["ok"]), "/", len(chs))
 
 
