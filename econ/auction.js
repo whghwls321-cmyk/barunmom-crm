@@ -159,7 +159,7 @@ function detailHTML(x){const P=x.mode==='공매',r=rateOf(x),sp=specOf(x),home=/
  <div class="hkdmeta">최근 열람 : ${dfmt(kst(),1)} · ${P?`공고일자(${E(x.notice||'–')}) · 배분요구종기(${E(x.dist||'–')})${x.mgr?` · 담당자 : ${E(x.mgr)}`:''}`:`경매개시(${E(x.open||'–')})`}</div>
  ${sib.length>1?`<div class="hksib"><b>관련 물건번호</b>${sib.map(y=>`<a data-sib="${E(y.id)}" class="${y.id===x.id?'on':''}">${E((String(y.cs).match(/\((\d+)\)/)||[,'1'])[1])} <small>${E(y.fail?'유찰'+y.fail:'신건')}</small></a>`).join('')}</div>`:''}
  <h3 class="hkdt2"><b class="auckd">${E(x.kind||x.mode||'')}</b> ${E(x.cs||'')} ${x.court?`<small>${E(x.court)} ${E(x.dept||'')}</small>`:''}</h3>${sp.length?`<div class="hksp">${E(sp.join(', '))}</div>`:''}
- ${lk&&lk.memo?`<div class="hkmemo">📝 ${E(lk.memo)}</div>`:''}</div>`;
+ ${lk&&lk.memo?`<div class="hkmemo">📝 ${E(lk.memo)}</div>`:''}${x.t?`<p class="hknews">📰 ${E(x.t)}${x.src?` <small>${E(x.src)} · ${E(x.date||'')}</small>`:''} ${x.u?`<a href="${E(x.u)}" target="_blank" rel="noopener">기사 원문 ↗</a>`:''}<br><small>신문 기사에서 찾은 경매 소식이라 사건번호·감정가가 비어 있을 수 있어요.</small></p>`:''}</div>`;
  const info=P?`<table class="astb hkinfo"><tr><th>소재지</th><td colspan="5">${E(a)} <button type="button" class="hkmini" data-copy="${E(a)}">주소복사</button></td></tr>${x.addr2?`<tr><th>새주소</th><td colspan="5">${E(x.addr2)}</td></tr>`:''}
  <tr>${tb('물건용도',E(x.kind||'–'))}${tb('감정가',won(x.appr)+'원'+(pyeong(x)&&x.appr?`<br><small>전용평당 ${won(x.appr/((x.bld||x.land)/PY))}원</small>`:''))}${tb('자산구분',E(x.asset||'–'))}</tr>
  <tr>${tb('토지면적',x.land?`${x.land}m² (${py(x.land)}평)`:'–')}${tb('최저가',`<b class="aucmin">${r!=null?'('+Math.round(r)+'%) ':''}${won(x.min)}원</b>`+(pyeong(x)?`<br><small>전용평당 ${won(pyeong(x))}원</small>`:''))}${tb('처분방식',E(x.dpsl||'–'))}</tr>

@@ -787,3 +787,7 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 @media print{.hkmod{position:static;display:block}.hkmm,.hkdbtn{display:none!important}}
 .asmapw.hkmapin .asmap>*:not(#asmap){display:none!important}.asmapw.hkmapin #asmap{height:100%!important}.hkmapon .asnumw,.hkmapon .asauc,.hkmapon .asfest,.hkmapon .aspx{display:none!important}
 @media(max-width:900px){.hkdh{padding-right:44px}.hkdbtn .hkx{position:absolute;right:0;top:10px}.hkinfo,.hkreg{display:block;overflow-x:auto}.hkinfo th{width:auto}}
+.hkmapon .aspin,.hkmapon .asstn,.hkmapon .asseglab{display:none!important}
+.hkmapv{width:calc(100vw - 40px);max-width:1900px;position:relative;left:50%;transform:translateX(-50%)}
+@media(max-width:900px){.hkmapv{width:auto;left:0;transform:none}}
+.hknews{background:#f8f9fa;border-radius:8px;padding:8px 10px;font-size:13.5px;margin:6px 0 0;line-height:1.5}.hknews a{color:#1b64da;font-weight:700}
