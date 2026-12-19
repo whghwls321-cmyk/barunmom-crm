@@ -252,7 +252,7 @@ let MAPTOK=0,CURSEL=null,REDRAW=()=>{};async function mapInit(){const el=$('#asm
 function keyBox(){const v=prompt('네이버 클라우드 플랫폼 Maps의 Client ID(키 ID)를 붙여 넣어 주세요.\n(공개용 ID라 이 브라우저에만 저장돼요. 지우려면 비워서 확인)','');if(v===null)return;try{v.trim()?localStorage.setItem('ncp-key',v.trim()):localStorage.removeItem('ncp-key')}catch(e){}location.reload()}
 
 /* ================= 📜 채권 ================= */
-function card(sym,name,unit){const o=q(sym);return`<div class="asmc"><small>${E(name||sym)}</small><b>${o?f(o.p,unit==='%'?3:2)+(unit||''):'–'}</b>${pc(chg(o))}${o?spark(o.s):''}</div>`}
+function card(sym,name,unit){const o=q(sym);return`<div class="asmc asclk" data-big="${E(sym)}" data-nm="${E(name||sym)}" title="누르면 큰 차트"><small>${E(name||sym)}</small><b>${o?f(o.p,unit==='%'?3:2)+(unit||''):'–'}</b>${pc(chg(o))}${o?spark(o.s):''}</div>`}
 function bondPage(m){const br=baseRate();const kr10=fm('IRLTLT01KRM156N'),kr3m=fm('IR3TIB01KRM156N');const k10=kr10.length?kr10[kr10.length-1][1]:null,k3=kr3m.length?kr3m[kr3m.length-1][1]:null;
  const cv=[['3개월','^IRX',0.25],['5년','^FVX',5],['10년','^TNX',10],['30년','^TYX',30]].map(([n,s,t])=>({n,t,v:(q(s)||{}).p}));const sp=cv[2].v!=null&&cv[0].v!=null?cv[2].v-cv[0].v:null;
  m.innerHTML=`<div class="asw">${head('📜 채권','나라·회사에 돈을 빌려주고 이자를 받는 것. 금리가 오르면 이미 가진 채권값은 내려요(시소 관계).')}
@@ -276,7 +276,7 @@ function spotPage(m){m.innerHTML=`<div class="asw">${head('🥇 현물','금·�
   $('#sp-grid').innerHTML=SP.map(([s,n,u])=>{const o=q(s);const kr=o&&k?o.p*k:null;return`<div class="asmc asclk" data-big="${s}" data-nm="${n}" title="누르면 큰 차트"><small>${n} <em>/${u}</em></small><b>$${o?f(o.p,2):'–'}</b>${pc(chg(o))}<span class="askrw">${kr?f(kr,0)+'원':''}</span>${o?spark(o.s):''}</div>`}).join('');
   const n=+$('#sp-n').value||0;$('#sp-o').innerHTML=g?`<dl><dt>국제 시세로</dt><dd>${f(g*3.75*n,0)}원</dd><dt>KRX 금시장 (수수료 0.3%)</dt><dd>${f(g*3.75*n*1.003,0)}원</dd><dt>금은방 (부가세 10% + 공임 약 5%)</dt><dd>${f(g*3.75*n*1.155,0)}원</dd></dl>`:''};
  const hist=()=>{const y=window.ED&&ED.yh,gm=y&&y['GC=F']&&y['GC=F'].mo,km=y&&y['KRW=X']&&y['KRW=X'].mo;if(!gm||!km){$('#sp-hist').innerHTML='<div class="t2empty">자료 없음</div>';return}const K={};km.forEach(([d,v])=>K[d.slice(0,7)]=v);$('#sp-hist').innerHTML=lines([{n:'금 1g (원)',c:'#f59f00',pts:gm.filter(([d])=>K[d.slice(0,7)]).map(([d,v])=>[ym(d.slice(0,7)),v*K[d.slice(0,7)]/OZ])}])};
- $('#sp-n').oninput=draw;draw();hist();$('#sp-grid').onclick=e=>{const c=e.target.closest('[data-big]');if(c)bigChart(c.dataset.big,c.dataset.nm)};
+ $('#sp-n').oninput=draw;draw();hist();
  const live=async()=>{try{const j=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT').then(r=>r.json());if(j&&j.price){GOLD=+j.price;const l=$('#sp-live');if(l)l.textContent='● 실시간';draw()}}catch(e){}};live();TM.push(setInterval(()=>{if(!$('#sp-g')){stop();return}live()},10000));tick(draw)}
 
 /* ---------- 큰 차트(키움식): 현물 종목을 누르면 ---------- */
@@ -294,5 +294,6 @@ function bigChart(sym,name){const KX=window.KC;if(!KX||!KX.mount)return;const ov
  const ld=async tf=>{const my=++tok;const r=await bigRows(sym,tf);if(my!==tok)return;kc.set(r.rows,tf);if(r.note)$('#asmnote').textContent='ℹ️ '+r.note};ld('d')}
 
 async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m),nx:m=>NX.page(m)}[t]||rePage)(m)}
-window.AS={page,stop,q,proChart};
+document.addEventListener('click',e=>{const c=e.target.closest('#m .asclk[data-big]');if(c)bigChart(c.dataset.big,c.dataset.nm)});
+window.AS={page,stop,q,proChart,bigChart};
 })();
