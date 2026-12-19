@@ -8505,5 +8505,114 @@ route();boot();
 </script>
 <script>(function(){var B=document.querySelector('meta[name=bm-build]').content,busy=false;
 function chk(){if(busy||document.hidden)return;busy=true;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="bm-build" content="(\d+)"/);busy=false;if(m&&m[1]!==B){var md=document.getElementById('modal');if(md&&md.classList.contains('on')){window.__bmUpd=1;return}location.reload()}}).catch(function(){busy=false})}
-setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(function(){if(window.__bmUpd){var md=document.getElementById('modal');if(!md||!md.classList.contains('on'))location.reload()}},5000);setTimeout(chk,3000)})();</script></body>
+setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(function(){if(window.__bmUpd){var md=document.getElementById('modal');if(!md||!md.classList.contains('on'))location.reload()}},5000);setTimeout(chk,3000)})();</script><script>/* ---- 🌐 외국인 자동 번역 (무료: 구글 번역 공개 주소, 키 없음) ---- */
+(function(){
+var LANGS=[['ko','한국어','ko-KR'],['en','English','en-US'],['zh-CN','中文','zh-CN'],['ja','日本語','ja-JP'],['vi','Tiếng Việt','vi-VN'],['ru','Русский','ru-RU'],['mn','Монгол','mn-MN'],['uz','Oʻzbek','uz-UZ'],['th','ไทย','th-TH'],['id','Bahasa Indonesia','id-ID'],['tl','Filipino','fil-PH'],['ne','नेपाली','ne-NP'],['hi','हिन्दी','hi-IN'],['es','Español','es-ES'],['fr','Français','fr-FR'],['de','Deutsch','de-DE'],['ar','العربية','ar-SA'],['kk','Қазақ','kk-KZ']];
+/* 짧은 화면 단어는 영어를 거쳐 번역해야 정확해서, 영어 뜻을 정해 둠 */
+var GL={'새로고침':'Refresh','로그아웃':'Log out','로그인':'Log in','대표':'Owner','직원·매니저':'Staff','회원':'Member','이름':'Name','휴대폰 번호':'Mobile number','내 정보 보기':'View my info','확인 중…':'Checking…','불러오는 중…':'Loading…','이용권':'Membership','예약·출석':'Bookings & attendance','결제 내역':'Payments','계약서':'Contracts','공지':'Notices','내 정보':'My info','내 몸 변화':'My body progress','레슨 기록':'Lesson records','레슨일지':'Lesson journal','이벤트':'Events','한눈에 보기':'At a glance','다음 수업':'Next class','이번 달 출석':'Attendance this month','최근 12주 출석':'Attendance, last 12 weeks','이번 주':'This week','예약 없음':'No booking','남은 횟수':'Sessions left','이용 중 이용권':'Active memberships','다가오는 예약':'Upcoming bookings','출석':'Attended','결석':'Absent','취소':'Cancelled','예약':'Booked','담당':'Trainer','생년월일':'Date of birth','가입일':'Join date','포인트':'Points','← 돌아가기':'← Back','인쇄·PDF 저장':'Print / save PDF','더 보기':'Show more','곧 끝나요':'Ending soon','오늘':'Today','없음':'None'};
+var HANGUL=/[가-힣]/,API='https://translate.googleapis.com/translate_a/t?client=gtx&format=text&dt=t';
+function L(k){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===k)return LANGS[i];return null}
+function guess(){var q=(location.search.match(/[?&]lang=([\w-]+)/)||[])[1];if(q&&L(q))return q;try{var s=localStorage.getItem('bm-lang');if(s&&L(s))return s}catch(e){}
+  var n=(navigator.languages||[navigator.language||'ko'])[0]||'ko';n=n.toLowerCase();if(n.indexOf('ko')===0)return 'ko';if(n.indexOf('zh')===0)return 'zh-CN';if(n==='fil'||n.indexOf('fil-')===0)return 'tl';var b=n.split('-')[0];return L(b)?b:'en'}
+var cache={};function ck(t){return 'bm-tr-'+t}
+function loadC(t){if(cache[t])return cache[t];try{cache[t]=JSON.parse(localStorage.getItem(ck(t))||'{}')}catch(e){cache[t]={}}return cache[t]}
+function saveC(t){try{var c=cache[t],k=Object.keys(c);if(k.length>3000){var n={};k.slice(-2000).forEach(function(x){n[x]=c[x]});cache[t]=c=n}localStorage.setItem(ck(t),JSON.stringify(c))}catch(e){}}
+/* 여러 문장을 한 번에 번역: texts 배열 → 같은 순서 결과 배열 */
+async function tr(texts,to,from){from=from||'auto';var out=new Array(texts.length),need=[],C=from==='ko'?loadC(to):null;
+  texts.forEach(function(t,i){if(C&&C[t]!=null)out[i]=C[t];else need.push(i)});
+  for(var s=0;s<need.length;){var body=new URLSearchParams(),len=0,part=[];
+    while(s<need.length&&(len<2500||!part.length)){var t=texts[need[s]];body.append('q',t);len+=t.length;part.push(need[s]);s++}
+    try{var r=await fetch(API+'&sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to),{method:'POST',body:body});var j=await r.json();
+      if(part.length===1&&Array.isArray(j)&&typeof j[0]==='string'&&from!=='auto')j=[j[0]];
+      part.forEach(function(ix,k){var v=j[k];if(Array.isArray(v))v=v[0];out[ix]=typeof v==='string'?v:texts[ix];if(C)C[texts[ix]]=out[ix]})}
+    catch(e){part.forEach(function(ix){out[ix]=texts[ix]})}}
+  if(C)saveC(to);return out}
+async function detect(t){try{var r=await fetch(API+'&sl=auto&tl=ko',{method:'POST',body:new URLSearchParams({q:t})});var j=await r.json();var v=j[0];return Array.isArray(v)?v[1]:(Array.isArray(j)&&typeof j[1]==='string'?j[1]:null)}catch(e){return null}}
+window.BMTR={langs:LANGS,tr:tr,detect:detect,guess:guess};
+
+/* ---- 회원 화면·회원 로그인 화면 자동 번역 ---- */
+var lang=guess(),busy=false,again=false,tm=0;
+function roots(){var a=[];var m=document.getElementById('mbp');if(m)a.push(m);var g=document.getElementById('sbg');if(g&&(g.querySelector('#ml')||g.querySelector('#pm-q')||/[?&]m(=|&|$)/.test(location.search)))a.push(g);return a}
+function memberCtx(){return !!(document.getElementById('mbp')||(document.getElementById('sbg')&&document.getElementById('ml')))}
+function collect(root,list){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName)||p.closest('#bmtr-w,[data-notr]'))return 2;return 1}});var n;
+  while(n=w.nextNode()){var v=n.nodeValue;if(n.__t!=null&&v===n.__t){list.push({n:n,o:n.__o});continue}if(!HANGUL.test(v))continue;n.__o=v;n.__t=null;list.push({n:n,o:v})}
+  root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(e){var v=e.getAttribute('placeholder');if(e.__pt!=null&&v===e.__pt){list.push({a:e,o:e.__po});return}if(!HANGUL.test(v))return;e.__po=v;e.__pt=null;list.push({a:e,o:v})})}
+async function run(){if(busy){again=true;return}busy=true;
+  try{var list=[];roots().forEach(function(r){collect(r,list)});
+    if(lang==='ko'){list.forEach(function(x){if(x.n){if(x.n.__o!=null&&x.n.nodeValue!==x.n.__o){x.n.__t=x.n.__o;x.n.nodeValue=x.n.__o}}else if(x.a.__po!=null){x.a.__pt=x.a.__po;x.a.setAttribute('placeholder',x.a.__po)}})}
+    else if(list.length){var keys=[],idx={};list.forEach(function(x){var t=x.o.trim();if(t&&idx[t]==null){idx[t]=keys.length;keys.push(t)}});
+      var gk=[],ok=[];keys.forEach(function(k){(GL[k]?gk:ok).push(k)});
+      var r1=await tr(ok,lang,'ko'),r2=lang==='en'?gk.map(function(k){return GL[k]}):await tr(gk.map(function(k){return GL[k]}),lang,'en'),mp={};
+      ok.forEach(function(k,i){mp[k]=r1[i]});gk.forEach(function(k,i){mp[k]=r2[i]});var res=keys.map(function(k){return mp[k]});
+      list.forEach(function(x){var t=x.o.trim();if(!t)return;var v=res[idx[t]];var lead=x.o.match(/^\s*/)[0],tail=x.o.match(/\s*$/)[0];v=lead+v+tail;
+        if(x.n){if(x.n.nodeValue!==v){x.n.__t=v;x.n.nodeValue=v}else x.n.__t=v}else{x.a.__pt=v;x.a.setAttribute('placeholder',v)}})}
+    document.documentElement.lang=lang==='zh-CN'?'zh':lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  }catch(e){}busy=false;ui();if(again){again=false;sched()}}
+function sched(){clearTimeout(tm);tm=setTimeout(run,120)}
+function setLang(k){lang=k;try{localStorage.setItem('bm-lang',k)}catch(e){}closeMenu();run()}
+var css='#bmtr-w{position:fixed;top:10px;right:10px;z-index:100000;font-family:inherit}#bmtr-b{font:inherit;font-size:14px;font-weight:800;border:1px solid #c9d6f5;background:#fff;color:#004FEC;border-radius:999px;padding:7px 12px;box-shadow:0 4px 14px rgb(0 40 120/.15);cursor:pointer}'
+ +'#bmtr-m{position:absolute;right:0;top:40px;background:#fff;border:1px solid #d6deeb;border-radius:12px;box-shadow:0 12px 34px rgb(0 40 120/.2);padding:6px;display:none;max-height:70vh;overflow:auto;min-width:190px}#bmtr-m.on{display:block}'
+ +'#bmtr-m button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;color:#1b2333}#bmtr-m button:hover,#bmtr-m button.on{background:#eef3ff;color:#004FEC;font-weight:800}#bmtr-m .nt{font-size:11px;color:#8a93a3;padding:6px 12px 4px;line-height:1.4}'
+ +'#mbp .top{padding-right:120px}';
+function ui(){var on=memberCtx(),w=document.getElementById('bmtr-w');
+  if(!on){if(w)w.style.display='none';return}
+  if(!w){var st=document.createElement('style');st.textContent=css;document.head.append(st);w=document.createElement('div');w.id='bmtr-w';w.setAttribute('data-notr','1');
+    w.innerHTML='<button type="button" id="bmtr-b"></button><div id="bmtr-m"></div>';document.body.append(w);
+    w.querySelector('#bmtr-b').onclick=function(e){e.stopPropagation();var m=document.getElementById('bmtr-m');m.classList.toggle('on')};
+    document.addEventListener('click',function(e){if(!e.target.closest('#bmtr-w'))closeMenu()});
+    w.querySelector('#bmtr-m').onclick=function(e){var b=e.target.closest('[data-lg]');if(b)setLang(b.dataset.lg)}}
+  w.style.display='';var c=L(lang);w.querySelector('#bmtr-b').textContent='🌐 '+(c?c[1]:'Language');
+  w.querySelector('#bmtr-m').innerHTML=LANGS.map(function(x){return '<button type="button" data-lg="'+x[0]+'" class="'+(x[0]===lang?'on':'')+'">'+x[1]+'</button>'}).join('')+'<div class="nt">Machine translation (Google). 자동 번역이라 표현이 어색할 수 있어요.</div>'}
+function closeMenu(){var m=document.getElementById('bmtr-m');if(m)m.classList.remove('on')}
+new MutationObserver(function(ms){var hit=false;for(var i=0;i<ms.length&&!hit;i++){var t=ms[i].target;if(t.id==='bmtr-w'||(t.closest&&t.closest('#bmtr-w')))continue;if(t.nodeType===3)t=t.parentNode;if(t&&t.closest&&(t.closest('#mbp')||t.closest('#sbg')))hit=true;
+    for(var j=0;j<ms[i].addedNodes.length;j++){var a=ms[i].addedNodes[j];if(a.id==='mbp'||a.id==='sbg')hit=true}for(var j2=0;j2<ms[i].removedNodes.length;j2++){var r=ms[i].removedNodes[j2];if(r.id==='mbp'||r.id==='sbg')hit=true}}
+  if(hit){ui();if(lang!=='ko')sched()}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(function(){ui();if(lang!=='ko')run()},300);
+
+/* ---- 직원용 🌐 통역 창: 말하거나 쓰면 서로의 언어로 + 소리로 읽어 주기 ---- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,TL=(function(){try{return localStorage.getItem('bm-itp')||'en'}catch(e){return 'en'}})();
+var icss='#itp{position:fixed;inset:0;z-index:9500;background:rgba(15,25,45,.45);display:none;align-items:center;justify-content:center;padding:12px}#itp.on{display:flex}'
+ +'#itp .bx{background:#fff;border-radius:18px;width:min(760px,100%);max-height:94vh;overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;gap:12px}'
+ +'#itp .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#itp .hd b{font-size:18px}#itp .hd .sp{flex:1}#itp select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #c9d6f5;border-radius:10px}#itp .x{font:inherit;border:0;background:#f1f4fa;border-radius:10px;padding:7px 12px;cursor:pointer}'
+ +'#itp .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){#itp .g{grid-template-columns:1fr}}'
+ +'#itp .pn{border:1px solid #e1e7f2;border-radius:14px;padding:12px;display:grid;gap:8px;align-content:start}#itp .pn.me{border-top:4px solid #004FEC}#itp .pn.th{border-top:4px solid #18a058}'
+ +'#itp .pn h4{margin:0;font-size:14px;color:#4d5262}#itp textarea{font:inherit;font-size:16px;min-height:70px;padding:9px 10px;border:1px solid #d5dbe6;border-radius:10px;resize:vertical}'
+ +'#itp .row{display:flex;gap:6px;flex-wrap:wrap}#itp .row button{font:inherit;font-size:14px;font-weight:700;border:1px solid #d5dbe6;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}#itp .row button.p{background:#004FEC;color:#fff;border-color:#004FEC}#itp .pn.th .row button.p{background:#18a058;border-color:#18a058}#itp .row button.rec{background:#e0322b;color:#fff;border-color:#e0322b}'
+ +'#itp .out{font-size:22px;font-weight:800;line-height:1.4;min-height:1.4em;color:#1b2333;word-break:keep-all;background:#f7f9fd;border-radius:10px;padding:10px 12px}#itp .out:empty:before{content:"번역이 여기 크게 보여요";color:#aab2c0;font-size:14px;font-weight:500}'
+ +'#itp .lg{max-height:170px;overflow:auto;font-size:13px;color:#4d5262;border-top:1px dashed #e1e7f2;padding-top:8px;display:grid;gap:4px}#itp .lg div{display:flex;gap:6px}#itp .lg em{font-style:normal;color:#8a93a3;flex:0 0 auto}'
+ +'#itp .qk{display:flex;gap:6px;flex-wrap:wrap}#itp .qk button{font:inherit;font-size:13px;border:1px solid #d6deeb;background:#f7f9fd;border-radius:999px;padding:5px 10px;cursor:pointer}#itp .nt{font-size:11.5px;color:#8a93a3}';
+var QUICK=['안녕하세요, 바른몸연구소입니다.','어디가 불편하세요?','아프면 바로 말해 주세요.','숨을 천천히 쉬세요.','천천히 따라 해 보세요.','한 번 더 해 볼게요.','오늘 수업은 여기까지예요. 수고하셨어요.','다음 예약은 언제가 좋으세요?','결제는 카드나 계좌이체로 가능해요.','신분증이나 연락처를 알려 주세요.'];
+var LOG=[];
+function itpOpen(){var e=document.getElementById('itp');if(!e){var st=document.createElement('style');st.textContent=icss;document.head.append(st);e=document.createElement('div');e.id='itp';document.body.append(e);
+  e.innerHTML='<div class="bx"><div class="hd"><b>🌐 외국인 회원 통역</b><span>상대 언어</span><select id="itp-l"></select><button type="button" class="x" id="itp-auto" title="상대가 쓴 글로 언어 알아내기">언어 자동 찾기</button><span class="sp"></span><button type="button" class="x" id="itp-c">닫기</button></div>'
+   +'<div class="g"><div class="pn me"><h4>🇰🇷 직원 (한국어로 말하기·쓰기)</h4><textarea id="itp-a" placeholder="한국어로 쓰거나 🎤 눌러 말하기"></textarea><div class="row"><button type="button" data-mic="a">🎤 말하기</button><button type="button" class="p" data-go="a">번역</button></div><div class="out" id="itp-ao"></div><div class="row"><button type="button" data-say="a">🔊 상대 언어로 읽어 주기</button></div><div class="qk" id="itp-q"></div></div>'
+   +'<div class="pn th"><h4 id="itp-bh">🌍 회원 (자기 언어로)</h4><textarea id="itp-b" placeholder=""></textarea><div class="row"><button type="button" data-mic="b">🎤 Speak</button><button type="button" class="p" data-go="b">Translate</button></div><div class="out" id="itp-bo"></div><div class="row"><button type="button" data-say="b">🔊 한국어로 읽기</button></div></div></div>'
+   +'<div class="lg" id="itp-log"></div><div class="nt">무료 구글 자동 번역이에요. 말하기(🎤)는 크롬·사파리에서 돼요. 대화 내용은 이 기기에만 잠깐 남고 서버에 저장하지 않아요. 휴대폰을 회원 쪽으로 돌려 오른쪽 칸을 보여 주면 돼요.</div></div>';
+  var sel=e.querySelector('#itp-l');sel.innerHTML=LANGS.filter(function(x){return x[0]!=='ko'}).map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');sel.value=TL;
+  sel.onchange=function(){TL=sel.value;try{localStorage.setItem('bm-itp',TL)}catch(x){}hdr()};
+  e.querySelector('#itp-c').onclick=function(){e.classList.remove('on');stopMic()};e.onclick=function(ev){if(ev.target===e){e.classList.remove('on');stopMic()}};
+  e.querySelector('#itp-q').innerHTML=QUICK.map(function(q,i){return '<button type="button" data-qk="'+i+'">'+q+'</button>'}).join('');
+  e.querySelector('#itp-q').onclick=function(ev){var b=ev.target.closest('[data-qk]');if(!b)return;e.querySelector('#itp-a').value=QUICK[+b.dataset.qk];go('a',true)};
+  e.querySelector('#itp-auto').onclick=async function(){var t=e.querySelector('#itp-b').value.trim();if(!t){alert('오른쪽 칸에 회원이 자기 말로 한 줄 써 주면 언어를 찾아요.');return}var d=await detect(t);if(d==='zh'||d==='zh-TW')d='zh-CN';if(d==='fil')d='tl';if(d&&L(d)&&d!=='ko'){sel.value=TL=d;try{localStorage.setItem('bm-itp',TL)}catch(x){}hdr();go('b')}else alert('언어를 찾지 못했어요. 목록에서 골라 주세요.')};
+  e.addEventListener('click',function(ev){var b=ev.target.closest('[data-go],[data-mic],[data-say]');if(!b)return;if(b.dataset.go)go(b.dataset.go);else if(b.dataset.mic)mic(b.dataset.mic,b);else say(b.dataset.say)});
+  e.querySelectorAll('textarea').forEach(function(t){t.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();go(t.id==='itp-a'?'a':'b')}})})}
+  hdr();e.classList.add('on');setTimeout(function(){e.querySelector('#itp-a').focus()},50)}
+async function hdr(){var e=document.getElementById('itp'),c=L(TL);e.querySelector('#itp-bh').textContent='🌍 회원 ('+c[1]+')';
+  var r=await tr(['여기에 쓰거나 🎤 눌러 말해 주세요','말하기','번역'],TL,'ko');e.querySelector('#itp-b').placeholder=r[0];e.querySelector('[data-mic="b"]').textContent='🎤 '+r[1];e.querySelector('[data-go="b"]').textContent=r[2]}
+async function go(s,spk){var e=document.getElementById('itp'),t=e.querySelector('#itp-'+s).value.trim();if(!t)return;var o=e.querySelector('#itp-'+s+'o');o.textContent='…';
+  var r=(await tr([t],s==='a'?TL:'ko',s==='a'?'ko':'auto'))[0];o.textContent=r;LOG.push([s,t,r]);if(LOG.length>30)LOG.shift();
+  e.querySelector('#itp-log').innerHTML=LOG.slice().reverse().map(function(x){return '<div><em>'+(x[0]==='a'?'직원':'회원')+'</em><span>'+esc2(x[1])+' → <b>'+esc2(x[2])+'</b></span></div>'}).join('');if(spk)say(s)}
+function esc2(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(s){var e=document.getElementById('itp'),t=e.querySelector('#itp-'+s+'o').textContent;if(!t||t==='…'||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=s==='a'?L(TL)[2]:'ko-KR';u.rate=.95;speechSynthesis.speak(u)}
+var rec=null;function stopMic(){if(rec){try{rec.stop()}catch(x){}rec=null}document.querySelectorAll('#itp [data-mic]').forEach(function(b){b.classList.remove('rec')})}
+function mic(s,btn){if(!SR){alert('이 브라우저는 말하기 인식을 못 해요. 크롬이나 사파리에서 열어 주세요.');return}if(rec){var same=rec.__s===s;stopMic();if(same)return}
+  var e=document.getElementById('itp'),ta=e.querySelector('#itp-'+s);rec=new SR();rec.__s=s;rec.lang=s==='a'?'ko-KR':L(TL)[2];rec.interimResults=true;rec.continuous=false;
+  rec.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=t;if(ev.results[ev.results.length-1].isFinal){stopMic();go(s,true)}};
+  rec.onerror=function(ev){stopMic();if(ev.error==='not-allowed')alert('마이크 사용을 허용해 주세요.')};rec.onend=function(){if(rec&&rec.__s===s)stopMic()};btn.classList.add('rec');try{rec.start()}catch(x){stopMic()}}
+window.BM_ITP=itpOpen;
+(function addBtn(){var b=document.getElementById('tb-brief');if(!b){return setTimeout(addBtn,800)}if(document.getElementById('tb-itp'))return;
+  b.insertAdjacentHTML('beforebegin','<button class="pill" id="tb-itp" title="외국인 회원과 말·글로 바로 통역">🌐 통역</button><span class="sep">|</span>');document.getElementById('tb-itp').onclick=itpOpen})();
+})();
+</script>
+</body>
 </html>
