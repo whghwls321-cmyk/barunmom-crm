@@ -14,10 +14,37 @@ function spark(a,col,w,h){a=(a||[]).filter(x=>x!=null);if(a.length<2)return'';w=
 const NOTE='<p class="t2fine">⚠️ 연습 계좌(진짜 돈 아님)로만 사고팔아요. "과거 5년에 이럴 때 이렇게 됐다"는 통계일 뿐 미래를 보장하지 않아요. 사라는 추천 아님. 시세: 야후 공개 차트 · 3시간마다 새로 계산.</p>';
 const empty='<div class="t2empty">첫 계산 중이에요. GitHub 서버가 5년 자료를 받아 계산하는 데 몇 분 걸려요. 잠시 뒤 새로 고침해 주세요.</div>';
 
+/* ---------- 경로 단어 설명 + 이동 ---------- */
+const GL=[[/리츠/,'리츠 REITs(Real Estate Investment Trusts, 부동산 투자 회사)','건물·물류창고·데이터센터를 사서 임대료를 나눠 주는 주식이에요. 금리가 내리면 빌린 돈 이자가 줄고 건물값이 올라 같이 오르는 편이에요.','re','부동산'],
+ [/집값/,'집값','대출 이자가 내려가면 살 수 있는 사람이 늘어 집값이 힘을 받아요. 부동산 탭에 10년 흐름 그래프가 있어요.','re','부동산'],
+ [/건설/,'건설주','개발이 확정되면 공사 수주가 늘어 건설 회사 이익이 커져요(현대건설·GS건설 등).','re','주식'],
+ [/개발|고시|철도|정비|택지/,'개발 확정 고시','정부·지자체가 철도·재개발·택지를 공식 확정한 문서예요. 부동산 탭 선행 신호에서 원문을 볼 수 있어요.','re',''],
+ [/장기채|채권값|국채|단기채|채권/,'채권','나라·회사에 빌려주고 이자를 받는 것. 금리가 내리면 이미 가진 채권값이 올라요(긴 채권일수록 더 크게). 채권 탭에서 계산기로 확인해요.','bond','채권'],
+ [/금리|대출 이자/,'금리','돈을 빌리는 값. 금리가 내리면 대출 부담이 줄어 집값·주식에 힘이 되고, 오르면 반대예요. 채권 탭에 금리 곡선이 있어요.','bond',''],
+ [/은행/,'은행 이자 마진','금리가 오르면 은행이 받는 대출 이자가 예금 이자보다 더 빨리 올라 은행 이익이 커져요.','ihome','주식'],
+ [/금\b|금·|금 |금이|금보다/,'금','이자가 없는 안전 자산. 불안하거나 달러가 약하면 올라요. 현물 탭에서 큰 차트를 볼 수 있어요.','spot','현물'],
+ [/유가|원유|정유|에너지|원자재|구리/,'원자재','원유·구리 같은 실제 물건 값. 현물 탭에서 종목을 누르면 큰 차트가 떠요.','spot','현물'],
+ [/성장주|반도체|대형주|수출|항공|통신|내수|방어주|철강|산업재|코스피|주식/,'주식','이 경로에서 이득 보는 업종의 주식이에요. 아래 종목을 누르면 차트가 떠요.','ihome','주식'],
+ [/원\/달러|원화|달러/,'환율','1달러가 몇 원인지. 오르면(원화 약세) 수출 기업과 달러 자산이 유리해요.','bond','']];
+function glOf(w){for(const g of GL)if(g[0].test(w))return g;return null}
+function stepPop(btn,r){const old=document.querySelector('.fcpop');if(old){old.remove();if(old.dataset.k===btn.dataset.k)return}const g=glOf(btn.textContent);const pk=(r&&r.picks||[]).filter(p=>!g||!g[4]||p.k===g[4]);
+ const d=document.createElement('div');d.className='fcpop';d.dataset.k=btn.dataset.k;d.innerHTML=`<b>${E(g?g[1]:btn.textContent)}</b><p>${E(g?g[2]:'이 단계가 다음 단계로 이어지는 연결 고리예요.')}</p>${pk.length?`<div class="fcpk">${pk.map(p=>`<span class="fcgo" data-sym="${E(p.c)}">${E(p.n)} 📈</span>`).join('')}</div>`:''}${g?`<a class="asgo" href="#${g[3]}">${{re:'🏠 부동산',bond:'📜 채권',spot:'🥇 현물',ihome:'📈 주식'}[g[3]]} 탭으로 가기 →</a>`:''}`;
+ btn.closest('.fcrule,.fcpred').appendChild(d);d.querySelectorAll('[data-sym]').forEach(x=>x.onclick=()=>chart(x.dataset.sym))}
+function chart(sym){const KX=window.KC;const nm=(M.names||{})[sym]||[sym,''];const h=(M.hist||{})[sym]||[];if(!KX||!KX.mount)return;let p=h.length?h[0][1]:0;const rows=h.map(([t,v])=>{const r={t,o:p,h:Math.max(p,v),l:Math.min(p,v),c:v,v:0};p=v;return r});
+ const R=(M.rules||[]).filter(r=>r.picks.some(x=>x.c===sym));const ov=document.createElement('div');ov.className='asmodal';ov.innerHTML=`<div class="asmbox"><div class="asmhd"><b>${E(nm[0])}</b><span class="fcb off">${E(nm[1])}</span><span>${M.px&&M.px[sym]?f(M.px[sym],0)+'원(원화 환산)':''}</span><button class="asmx">✕</button></div><div id="fckc"></div><p class="fcmx"><span class="k-${E(nm[1])}">${E(KCOL[nm[1]]||nm[1])}</span> 그래서 이 색이에요. ${(()=>{const c=cheap(sym);return c?`지금 값은 ${c.txt}.`:''})()} ${R.filter(r=>r.on&&r.buy).map(r=>'🤖 '+E(BUYW[r.id]||'')).join(' ')}</p><p class="t2fine">이 종목이 들어간 경로: ${R.map(r=>E(r.name)).join(' · ')||'–'} · 2년 일봉 종가(야후 공개 시세, 3시간마다) · ${/^\d+$/.test(sym)?'<a href="#ihome" class="fcgo2">주식 탭에서 자세히 →</a>':''}</p></div>`;document.body.appendChild(ov);
+ const close=()=>{ov.remove();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);ov.onclick=e=>{if(e.target===ov||e.target.closest('.asmx,.fcgo2'))close()};
+ const kc=KX.mount(ov.querySelector('#fckc'),{tf:'d',only:['d','w','m','y'],height:Math.max(360,Math.min(560,innerHeight-200)),onTf:tf=>kc.set(tf==='d'?rows:KX.agg(rows,tf),tf)});kc.set(rows,'d');if(!rows.length)ov.querySelector('#fckc').innerHTML='<div class="t2empty">다음 계산(3시간 안)부터 차트가 보여요</div>'}
+function bindPaths(root){root.querySelectorAll('.fcpath span').forEach((s,i)=>{s.dataset.k=i;s.classList.add('fcstep');s.title='누르면 설명과 이동'});root.onclick=(e=>{const st=e.target.closest('.fcstep');if(st){const id=st.closest('[data-rid]');stepPop(st,(M.rules||[]).find(r=>r.id===(id&&id.dataset.rid)));return}const pk=e.target.closest('.fcpk span[data-sym]');if(pk&&!pk.classList.contains('fcgo'))chart(pk.dataset.sym)})}
+/* 한 줄 이유 + 싼지 비싼지(1년 범위 안 위치) */
+const BUYW={rates_down:'금리가 내려가는 중이라, 금리 내리면 오르는 채권·리츠·성장주를 샀어요',rates_up:'금리가 오르는 중이라, 금리 오르면 돈 버는 은행과 덜 흔들리는 단기채를 샀어요',krw_weak:'원화가 약해지는 중이라, 달러로 버는 수출 기업과 달러 자산을 샀어요',krw_strong:'원화가 강해지는 중이라, 수입 비용이 줄어드는 항공·내수를 샀어요',oil_up:'유가가 뛰는 중이라, 기름값 오르면 돈 버는 정유·에너지를 샀어요',oil_down:'유가가 떨어지는 중이라, 연료비가 줄어드는 항공과 국채를 샀어요',cyc_up:'경기가 살아나는 신호(구리가 금보다 강함)라 철강·산업재를 샀어요',cyc_down:'경기가 식는 신호(금이 구리보다 강함)라 흔들려도 덜 빠지는 방어주·금·국채를 샀어요',credit:'회사채가 불안해지는 신호라 안전한 국채·금을 샀어요',risk_on:'코스피가 상승 추세라 대형주·반도체를 샀어요',re_boom:'철도·재개발·택지 확정 고시가 몰려서 건설주·리츠를 샀어요'};
+function cheap(sym){const h=((M&&M.hist)||{})[sym]||[];const a=h.slice(-250).map(x=>x[1]);if(a.length<60)return null;const lo=Math.min(...a),hi=Math.max(...a),p=a[a.length-1];const pos=(p-lo)/((hi-lo)||1)*100;return{pos,txt:pos<=25?`1년 중 싼 편(하위 ${pos.toFixed(0)}%)`:pos>=75?`1년 중 비싼 편(상위 ${(100-pos).toFixed(0)}%)`:`1년 중간쯤(${pos.toFixed(0)}%)`,c:pos<=25?'cheap':pos>=75?'dear':'mid'}}
+const KCOL={주식:'빨간색 = 주식',채권:'파란색 = 채권',부동산:'보라색 = 부동산(리츠)',현물:'노란색 = 현물(금·원자재)'};
+const LEG='<div class="fcleg">색 = 자산 종류: <span class="k-주식">주식</span><span class="k-채권">채권</span><span class="k-부동산">부동산(리츠)</span><span class="k-현물">현물(금·원자재)</span> · 📈 누르면 차트 · 검은 칸 누르면 설명</div>';
+
 /* ---------- 파급 경로 카드 ---------- */
-function ruleCard(r,full){const b=r.bt||{};return`<div class="fcrule ${r.on?'on':''}"><div class="fcrh"><b>${E(r.name)}</b>${r.on?(r.buy?'<span class="fcb buy">🤖 연습으로 샀어요</span>':'<span class="fcb no">과거엔 잘 안 맞아 안 삼</span>'):'<span class="fcb off">지금 꺼짐</span>'}</div>
+function ruleCard(r,full){const b=r.bt||{};return`<div class="fcrule ${r.on?'on':''}" data-rid="${E(r.id)}"><div class="fcrh"><b>${E(r.name)}</b>${r.on?(r.buy?`<span class="fcb buy">🤖 연습으로 샀어요</span><span class="fcwhy">왜? ${E(BUYW[r.id]||'')}</span>`:'<span class="fcb no">과거엔 잘 안 맞아 안 삼</span>'):'<span class="fcb off">지금 꺼짐</span>'}</div>
  <div class="fcpath">${r.path.map(x=>`<span>${E(x)}</span>`).join('<i>→</i>')}</div>
- <div class="fcpk">${r.picks.map(p=>`<span class="k-${E(p.k)}">${E(p.n)}<small>${E(p.k)}</small></span>`).join('')}</div>
+ <div class="fcpk">${r.picks.map(p=>`<span class="k-${E(p.k)}" data-sym="${E(p.c)}" title="누르면 차트">${E(p.n)}<small>${E(p.k)}</small>${(()=>{const c=cheap(p.c);return c?`<em class="fcch ${c.c}">${c.txt}</em>`:''})()} 📈</span>`).join('')}</div>
  ${b.n?`<div class="fcbt"><div><small>과거 5년에 이 신호가 켜진 ${b.n}번</small><b>20일 뒤 평균 ${pc(b.avg)}</b></div><div><small>오른 비율(승률)</small><b>${f(b.win,1)}%</b></div><div><small>보통 범위 (중간 50%)</small><b>${pc(b.p25,1)} ~ ${pc(b.p75,1)}</b></div><div><small>같은 때 코스피</small><b>${pc(b.bench)}</b></div></div>`:(r.id==='re_boom'?'<div class="fcbt1">부동산 선행 신호(최근 7일 확정·착공·예타 고시)로 판단하는 새 규칙이라 과거 통계가 없어요. 연습으로 쌓아서 검증해요.</div>':'')}
  </div>`}
 const IV=[['t10','미국 10년 금리 한 달 변화','%p',['rates_down','≤ −0.15%p'],['rates_up','≥ +0.15%p']],['kr','원/달러 한 달 변화','%',['krw_weak','≥ +1.5%'],['krw_strong','≤ −1.5%']],['oil','원유 한 달 변화','%',['oil_up','≥ +8%'],['oil_down','≤ −8%']],['cg','구리÷금 한 달 변화','%',['cyc_up','≥ +4%'],['cyc_down','≤ −4%']],['cr','하이일드÷우량채 한 달 변화','%',['credit','≤ −1.5%']],['ma','코스피가 60일선보다','%',['risk_on','위 + 한 달 +2%']]];
@@ -36,10 +63,10 @@ async function today(m){m.innerHTML='<div class="t2empty">불러오는 중…</d
   <section class="t2card"><h3><a href="#re">🏠 부동산</a></h3>${reTop||'<div class="t2empty">선행 신호 불러오는 중</div>'}<p class="t2fine">최근 7일 확정·착공·예타 개발 고시 ${M.re_n||0}건</p></section>
   <section class="t2card"><h3><a href="#spot">🥇 현물</a></h3>${mk('GC=F')}${mk('CL=F')}</section>
  </div>
- <section class="t2card"><h3>🔗 지금 켜진 신호와 파급 경로 <small>왼쪽에서 오른쪽으로 퍼져요</small></h3>${on.length?on.map(r=>ruleCard(r)).join(''):'<div class="t2empty">지금 켜진 신호가 없어요</div>'}</section>
+ <section class="t2card"><h3>🔗 지금 켜진 신호와 파급 경로 <small>왼쪽에서 오른쪽으로 퍼져요</small></h3>${LEG}${on.length?on.map(r=>ruleCard(r)).join(''):'<div class="t2empty">지금 켜진 신호가 없어요</div>'}</section>
  <section class="t2card"><h3>🎛 신호 계기판 <small>선을 넘으면 신호가 켜져요</small></h3><table class="astb fciv"><tr><th>보는 것</th><th>지금</th><th>켜지는 기준</th></tr>${IV.map(([k,n,u,...r])=>{const v=(M.val||{})[k];return`<tr><td>${n}</td><td><b class="${v>0?'up':v<0?'dn':''}">${v==null?'–':(v>0?'+':'')+f(v,2)+u}</b></td><td>${r.map(([id,t])=>{const R=M.rules.find(x=>x.id===id);return`<span class="fcthr ${R&&R.on?'on':''}">${E(R?R.name:id)} ${E(t)}</span>`}).join(' ')}</td></tr>`}).join('')}</table></section>
  <details class="t2card fcoff"><summary>지금 꺼진 신호 ${off.length}개 (켜지면 이렇게 퍼져요)</summary>${off.map(r=>ruleCard(r)).join('')}</details>
- ${NOTE}</div>`}
+${NOTE}</div>`;bindPaths(m)}
 
 /* ================= 🔮 예측 검증 ================= */
 const ME_K='fc-me';const meL=()=>{try{return JSON.parse(localStorage.getItem(ME_K)||'[]')}catch(e){return[]}},meS=a=>{try{localStorage.setItem(ME_K,JSON.stringify(a))}catch(e){}};
@@ -72,12 +99,12 @@ async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</di
  $('#me-d').value=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
  $('#me-add').onclick=()=>{const n=$('#me-n').value.trim(),b=$('#me-b').value;if(!n||!b){$('#me-n').focus();return}const L=meL();L.push({n,d:$('#me-d').value,buy:b,sell:$('#me-s').value,cur:look(n)?Math.round(look(n)):''});meS(L);page(m)};
  m.querySelectorAll('.me-del').forEach(b=>b.onclick=()=>{const L=meL();L.splice(+b.dataset.i,1);meS(L);page(m)});
- m.querySelectorAll('.me-cur').forEach(x=>x.onchange=()=>{const L=meL();L[+x.dataset.i].cur=x.value;meS(L);page(m)})}
+ m.querySelectorAll('.me-cur').forEach(x=>x.onchange=()=>{const L=meL();L[+x.dataset.i].cur=x.value;meS(L);page(m)});bindPaths(m)}
 function predCard(p,N,done){const e=p.exp||{};const r=done?p.ret:p.now_ret;const lo=Math.min(e.p25||0,-5,r||0),hi=Math.max(e.p75||0,5,r||0);const X=v=>((v-lo)/((hi-lo)||1)*100).toFixed(1);
- return`<div class="fcpred ${done?(p.hit?'hit':'miss'):''}"><div class="fcrh"><b>${done?(p.hit?'✅ ':'❌ '):'⏳ '}${E(p.name)}</b><span>${E(p.date)} 삼 → ${E(done?p.done+' 채점':p.end+' 채점 예정')}</span><b class="fcr">${pc(r)}</b></div>
- <div class="fcpath sm">${(p.path||[]).map(x=>`<span>${E(x)}</span>`).join('<i>→</i>')}</div>
+ return`<div class="fcpred ${done?(p.hit?'hit':'miss'):''}" data-rid="${E(p.rule)}"><div class="fcrh"><b>${done?(p.hit?'✅ ':'❌ '):'⏳ '}${E(p.name)}</b><span>${E(p.date)} 삼 → ${E(done?p.done+' 채점':p.end+' 채점 예정')}</span><b class="fcr">${pc(r)}</b></div>
+ <p class="fcwhy2">🤖 왜 샀나: ${E(BUYW[p.rule]||'')}</p><div class="fcpath sm">${(p.path||[]).map(x=>`<span>${E(x)}</span>`).join('<i>→</i>')}</div>
  ${e.n?`<div class="fcbar"><div class="fcbr" style="left:${X(e.p25)}%;width:${(X(e.p75)-X(e.p25)).toFixed(1)}%"></div><div class="fcb0" style="left:${X(0)}%"></div><div class="fcbd ${r>0?'up':'dn'}" style="left:${X(r||0)}%"></div></div><div class="fcbl"><span>예상 범위 ${pc(e.p25,1)} ~ ${pc(e.p75,1)} (과거 평균 ${pc(e.avg)}, ${e.n}번)</span><span>${done&&p.bench!=null?'같은 기간 코스피 '+pc(p.bench):''}</span></div>`:''}
- <div class="fcpk">${(done?p.parts:p.hold).map(h=>{const nm=(N[h.c]||[h.c])[0];const rr=done?h.r:(h.now&&h.px?(h.now/h.px-1)*100:null);return`<span>${E(nm)} ${pc(rr,1)}</span>`}).join('')}</div>
+ <div class="fcpk">${(done?p.parts:p.hold).map(h=>{const nm=(N[h.c]||[h.c])[0];const rr=done?h.r:(h.now&&h.px?(h.now/h.px-1)*100:null);return`<span data-sym="${E(h.c)}" title="누르면 차트">${E(nm)} ${pc(rr,1)}</span>`}).join('')}</div>
  <p class="t2fine">원금 ${won(p.cost)}원${done?'':` · 지금 ${won(p.val)}원`}</p></div>`}
 
 window.FC={today,page};

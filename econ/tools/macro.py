@@ -260,6 +260,7 @@ def main():
                    "buy": bool(on.get(r)) and ((bt.get(r, {}).get("n", 0) >= 8 and bt.get(r, {}).get("avg", 0) > 0.3 and bt.get(r, {}).get("win", 0) >= 50) or r == "re_boom")} for r, nm, path, picks in RULES]
     S["names"] = {c: [U[c][0], U[c][1]] for c in U}
     S["px"] = {c: round(pkrw(c), 2) for c in U if pkrw(c)}
+    S["hist"] = {c: [[d, round(v, 4)] for d, v in list(raw[c].items())[-500:]] for c in U if raw.get(c)}
     S["px_d"] = today
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(S, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))

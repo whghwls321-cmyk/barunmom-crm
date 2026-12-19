@@ -607,3 +607,11 @@ body.secx nav.tabs{display:none}
 .codl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:0 0 10px;font-size:14px}.codl dt{color:#6b7684;font-weight:700}.codl dd{margin:0}
 .cofin{display:grid;grid-template-columns:1fr 1fr 220px;gap:14px;background:#f9fafb;border-radius:14px;padding:10px 12px}.cofin h5{margin:2px 0 6px;font-size:13px}.cofin dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:13px;margin:0}.cofin dt{color:#6b7684}.cofin dd{margin:0;font-weight:700}
 @media(max-width:900px){.cob summary{grid-template-columns:24px 36px 1fr;}.cobw{grid-column:1/-1}.comc{grid-column:1/-1;text-align:left}.codet{grid-template-columns:1fr;padding-left:4px}.cofin{grid-template-columns:1fr}.nxtr{grid-template-columns:1fr 1fr}.nxtop img{width:96px;height:54px}}
+.fcstep{cursor:pointer;transition:.12s}.fcstep:hover{background:#3182f6!important;color:#fff!important;transform:translateY(-1px)}
+.fcpk span[data-sym]{cursor:pointer}.fcpk span[data-sym]:hover{outline:2px solid #3182f6}
+.fcrule,.fcpred{position:relative}.fcpop{margin-top:10px;background:#fff;border:2px solid #3182f6;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(49,130,246,.15)}.fcpop b{font-size:15px}.fcpop p{margin:6px 0 8px;font-size:14px;line-height:1.55;color:#333d4b}.fcpop .fcpk{margin-bottom:8px}.fcgo{cursor:pointer;background:#eef4ff!important}
+.fcwhy{font-size:13px;color:#0a8f4a;font-weight:600}.fcwhy2{margin:6px 0 0;font-size:13.5px;color:#0a8f4a;font-weight:600}
+.fcleg{font-size:13px;color:#4e5968;margin:4px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fcleg span,.fcmx span{border-radius:999px;padding:2px 9px;font-weight:700}
+.fcleg .k-주식,.fcmx .k-주식{background:#fff0f0}.fcleg .k-채권,.fcmx .k-채권{background:#eef4ff}.fcleg .k-부동산,.fcmx .k-부동산{background:#f3ecff}.fcleg .k-현물,.fcmx .k-현물{background:#fff6e0}
+.fcch{font-style:normal;font-size:11px;margin-left:5px;padding:1px 6px;border-radius:6px}.fcch.cheap{background:#e5f8ee;color:#0a8f4a}.fcch.dear{background:#ffe9eb;color:#e0263a}.fcch.mid{background:#f2f4f6;color:#6b7684}
+.fcmx{font-size:14px;margin:8px 0 2px}
