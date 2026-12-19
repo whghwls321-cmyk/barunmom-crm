@@ -668,3 +668,4 @@ nav.subbar>a:hover{color:#4e5968}nav.subbar>a.on{color:#191f28;border-bottom-col
 .aszeasy{background:#f2f8ff;border-radius:12px;padding:12px 14px;line-height:1.7;margin:4px 0 12px}
 .aspxgo{cursor:pointer;color:#3182f6}.asup{color:#f04452;font-weight:700}.asdn{color:#3182f6;font-weight:700}
 .asaucn{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #f2f4f6}.asaucn>span{min-width:58px;font-weight:800}.asaucn a{flex:1;color:#191f28}.asaucn small{color:#8b95a1;white-space:nowrap}
+.aszi{display:inline-block;width:14px;height:10px;border:2px solid;border-radius:3px;vertical-align:-1px;margin-right:2px}
