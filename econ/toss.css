@@ -503,3 +503,6 @@ body.secx nav.tabs{display:none}
 .ascad{position:absolute;left:10px;top:52px;z-index:3;border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:13px}.ascad.on{background:#03c75a;color:#fff;border-color:#03c75a}
 .aschk h4{margin:16px 0 4px;font-size:15px}
 .astabs{overflow-x:auto}.astabs button{white-space:nowrap;font-size:13px}
+.asstn{background:#fff;border:2px solid #191f28;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;white-space:nowrap;color:#191f28}
+.aslegend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:8px 0}.aslegend i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:middle}
+.sgc{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:4px;vertical-align:middle}.asseg td{font-size:12px}.asmk b{font-size:12px;margin-left:4px}
