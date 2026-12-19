@@ -615,3 +615,9 @@ body.secx nav.tabs{display:none}
 .fcleg .k-주식,.fcmx .k-주식{background:#fff0f0}.fcleg .k-채권,.fcmx .k-채권{background:#eef4ff}.fcleg .k-부동산,.fcmx .k-부동산{background:#f3ecff}.fcleg .k-현물,.fcmx .k-현물{background:#fff6e0}
 .fcch{font-style:normal;font-size:11px;margin-left:5px;padding:1px 6px;border-radius:6px}.fcch.cheap{background:#e5f8ee;color:#0a8f4a}.fcch.dear{background:#ffe9eb;color:#e0263a}.fcch.mid{background:#f2f4f6;color:#6b7684}
 .fcmx{font-size:14px;margin:8px 0 2px}
+.asseglab{position:relative;background:#fff;border-radius:10px;padding:5px 9px 6px;box-shadow:0 3px 12px rgba(0,0,0,.25);font:12px/1.35 -apple-system,'Pretendard',sans-serif;white-space:nowrap;border-left:5px solid #8b95a1;margin:8px 0 0 10px}
+.asseglab:before{content:'';position:absolute;left:-15px;top:-8px;width:12px;height:12px;border-left:2px solid #191f28;border-top:2px solid #191f28;transform:rotate(0deg)}
+.asseglab.open{border-left-color:#03c75a}.asseglab.build{border-left-color:#f59f00}.asseglab.plan{border-left-color:#8b95a1}
+.asseglab b{display:block;font-size:12.5px;color:#191f28}.asseglab span{display:block;color:#6b7684;font-size:11px}.asseglab em{display:block;font-style:normal;font-weight:800;color:#e0263a;font-size:12.5px}
+.asfest{position:relative;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:2px solid #ff6b9d}.asfest i{position:absolute;right:-6px;top:-6px;background:#ff6b9d;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:1px 5px}
+.asfe{display:block;padding:6px 0;border-top:1px solid #f2f4f6;color:#191f28;text-decoration:none;font-size:13px}.asfe small{display:block;color:#8b95a1;font-size:11.5px}
