@@ -2478,7 +2478,7 @@ _YC = {}
 
 def yh_sym(code):
     code = str(code).upper()
-    return code + ".KS" if code.isdigit() else code.replace(".", "-") if code not in ("KRW=X",) else code
+    return code + ".KS" if code.isdigit() else code.replace(".", "-") if code not in ("KRW=X",) and not code.endswith(".NYB") else code
 
 
 def yh_get(code, rng="1d", interval="1m", age=20.0):
@@ -2581,6 +2581,28 @@ def cloud_out():
     save(os.path.join(HOME, "perf.json"), v)
 
 
+MKT_SYMS = ["^IRX", "^FVX", "^TNX", "^TYX", "TLT", "IEF", "SHY", "HYG", "LQD", "114260", "148070", "153130",
+            "GC=F", "SI=F", "HG=F", "PL=F", "CL=F", "BZ=F", "NG=F", "ZW=F", "ZC=F", "ZS=F", "KC=F", "132030",
+            "KRW=X", "DX-Y.NYB", "VNQ", "329200", "^KS11", "^GSPC"]
+
+
+def cloud_mkt():
+    """채권·현물·부동산 탭용 시세(야후 공개, 5분마다) → mkt.json"""
+    q = {}
+    for c in MKT_SYMS:
+        try:
+            r = yh_get(c, "1d", "5m", age=60)
+            m = r.get("meta") or {}
+            cl = [x for x in ((((r.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []) if x is not None]
+            q[c] = {"p": m.get("regularMarketPrice"), "pc": m.get("chartPreviousClose") or m.get("previousClose"),
+                    "n": m.get("shortName") or m.get("longName") or c, "cur": m.get("currency"),
+                    "t": m.get("regularMarketTime"), "s": [round(x, 4) for x in cl[-78:]]}
+        except Exception as e:
+            q[c] = {"err": str(e)[:80]}
+        time.sleep(0.3)
+    save(os.path.join(HOME, "mkt.json"), {"t": datetime.datetime.now(KST).isoformat(timespec="seconds"), "q": q})
+
+
 def cloud_run(secs):
     """GitHub에서: 규칙 엔진(hf_loop)·수학(math_loop)을 secs초 돌리고, 5분마다 perf.json 쓰고 동기화 스크립트 실행"""
     import subprocess
@@ -2603,6 +2625,10 @@ def cloud_run(secs):
                 cloud_out()
             except Exception as e:
                 log("error", where="cloud_out", why=str(e)[:300])
+            try:
+                cloud_mkt()
+            except Exception as e:
+                log("error", where="cloud_mkt", why=str(e)[:300])
             if sync:
                 subprocess.run(["bash", sync], timeout=120)
     cloud_out()
