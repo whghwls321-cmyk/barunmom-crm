@@ -655,3 +655,16 @@ body.asnoscroll{overflow:hidden}
 .aspxl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 2px 0 6px;vertical-align:middle}
 .ascost{display:block;font-size:10.5px;font-weight:800;opacity:.95;margin-top:1px}
 .asnumw{position:relative}.asnumc{position:absolute;left:30px;top:4px;white-space:nowrap;background:#fff;border:1px solid #f03e3e;color:#c92a2a;font-size:11px;font-weight:800;padding:1px 5px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+/* 세부 탭 줄 */
+nav.subbar{background:#fff;border-bottom:1px solid #e5e8eb;padding:0 16px;display:flex;gap:2px;position:sticky;top:100px;z-index:19;overflow-x:auto;scrollbar-width:none}
+nav.subbar::-webkit-scrollbar{display:none}
+nav.subbar>a{font-size:16px;font-weight:600;color:#8b95a1;padding:13px 14px 11px;border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none}
+nav.subbar>a:hover{color:#4e5968}nav.subbar>a.on{color:#191f28;border-bottom-color:#191f28}
+@media(max-width:700px){nav.subbar{top:0;position:relative;padding:0 6px}nav.subbar>a{font-size:15px;padding:12px 10px 10px}}
+.asoff{position:absolute!important;left:-99999px!important;width:1200px;visibility:hidden}
+.asln2{padding:10px 0;border-bottom:1px solid #f2f4f6}.asln2n{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:16px}.asln2n i{width:10px;height:10px;border-radius:50%}.asln2>small{display:block;color:#6b7684;margin:2px 0 6px}
+.aspot{display:flex;gap:6px;margin:6px 0 10px}.aspot span{color:#fff;font-weight:700;border-radius:8px;padding:6px 10px;font-size:14px}
+.aszeasy{background:#f2f8ff;border-radius:12px;padding:12px 14px;line-height:1.7;margin:4px 0 12px}
+.aspxgo{cursor:pointer;color:#3182f6}.asup{color:#f04452;font-weight:700}.asdn{color:#3182f6;font-weight:700}
+.asaucn{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #f2f4f6}.asaucn>span{min-width:58px;font-weight:800}.asaucn a{flex:1;color:#191f28}.asaucn small{color:#8b95a1;white-space:nowrap}
