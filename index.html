@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="noindex"><meta name="bm-build" content="ph1219"><title>바른몸 CRM</title>
+<meta name="robots" content="noindex"><meta name="bm-build" content="indel1219"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -8887,13 +8887,18 @@ function inNew(pre){pre=pre||{};const st=Object.entries(S.staff||{}).filter(([k,
     if(!mgr)return toast('담당 선생님을 눌러 주세요.');
     if(!nm||ph.length<10||ph.length>11)return toast('이름과 전화번호(10~11자리)를 확인해 주세요.');inSave(nm,ph,mgr,pre.mid,val('in-r').replace(/님$/,''))}}
 /* 회원가입(같은 번호 회원이 있으면 그 회원에 붙임) */
-function inSave(nm,ph,mgr,mid0,ref){const l8=x=>inPh(x).slice(-8);
-  const ex=Object.entries(S.members||{}).find(([k,m])=>m&&!m.deleted&&inPh(m.phone).length>=10&&l8(m.phone)===l8(ph));
+function inSave(nm,ph,mgr,mid0,ref,how){const l8=x=>inPh(x).slice(-8),nk=x=>String(x||'').replace(/\s|\(.*$/g,'');
+  let ex=how==='new'?null:Object.entries(S.members||{}).find(([k,m])=>m&&!m.deleted&&inPh(m.phone).length>=10&&l8(m.phone)===l8(ph));
+  if(ex&&!how&&nk(ex[1].name)!==nk(nm)){const en=ex[1].name||'';
+    modal(`<h2>⚠ 이 번호는 이미 다른 회원 번호예요</h2><p style="font-size:16px"><b>${esc(inFmt(ph))}</b> = 기존 회원 <b>${esc(en)}</b>님<br>지금 넣은 이름: <b>${esc(nm)}</b></p>
+    <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="pri" id="inx-fix" style="font-size:16px;padding:12px">✏️ 번호 다시 넣기 (잘못 넣었어요)</button>
+    <button type="button" id="inx-new" style="padding:12px">➕ ${esc(nm)}님을 새 회원으로 따로 만들기</button><button type="button" id="inx-old" style="padding:12px">같은 사람이에요 → 기존 ${esc(en)}님에게 설문 보내기</button></div>`,null,1);
+    $('#inx-fix').onclick=()=>{close();inNew({name:nm,mgr,mid:mid0})};$('#inx-new').onclick=()=>{close();inSave(nm,ph,mgr,mid0,ref,'new')};$('#inx-old').onclick=()=>{close();inSave(nm,ph,mgr,mid0,ref,'same')};return}
   const id=ex?ex[0]:(mid0&&S.members[mid0]?mid0:uid()),old=ex?ex[1]:(S.members[id]||{});
   const lead=Object.entries(S.leads||{}).find(([k,l])=>l&&inPh(l.phone).length>=10&&l8(l.phone)===l8(ph));
   const o={...old,name:old.name||nm,phone:ph,no:old.no||ph.slice(-4),gender:old.gender||'',birth:old.birth||'',joined:old.joined||today(),staff:old.staff||mgr,source:old.source||(ref?'지인 소개':'')||(lead&&lead[1].source)||'',ref:old.ref||ref||'',memo:old.memo||'',smsOff:!!old.smsOff,at:old.at||Date.now(),
     consults:[...(old.consults||[]),{d:today(),k:'신규 접수',t:'신규 접수 (이름·전화번호) → 메타인지 설문 준비',by:sname(meId)}],
-    in:{...(old.in||{}),st:'등록',at:(old.in&&old.in.at)||Date.now(),by:meId,mgr,from:(old.in&&old.in.from)||'신규 접수'}};
+    in:{...(old.in||{}),st:'등록',at:(old.in&&old.in.at)||Date.now(),by:meId,mgr,from:(old.in&&old.in.from)||'신규 접수',...(old.in?{}:{made:!ex&&!(mid0&&S.members[mid0])?1:0,ex:ex?1:0})}};
   if(ex&&mid0&&mid0!==ex[0]&&S.members[mid0]&&S.members[mid0].in&&inPh(S.members[mid0].phone).length<10)put('members',mid0,{...S.members[mid0],deleted:true,in:null});
   put('members',id,o);if(lead)put('leads',lead[0],{...lead[1],status:'등록',mid:id});
   toast(ex?`${nm}님은 이미 회원이라 그 회원에 붙였어요.`:`${nm}님 회원가입 완료 (담당 ${sname(mgr)}).`);
@@ -8959,15 +8964,39 @@ SHELL.intake=()=>`<div class="head"><div><h1>신규 접수</h1><div class="sub">
 <div class="tbl"><table class="stack"><thead><tr><th>이름</th><th>전화번호</th><th>담당</th><th>단계</th><th>경과</th><th>할 일</th></tr></thead><tbody id="in-tb"></tbody></table></div>
 <div id="in-gas" style="margin-top:18px"></div>`;
 BIND.intake=()=>{$('#in-new').onclick=()=>inNew();
-  $('#in-tb').onclick=e=>{const b=e.target.closest('[data-ins]');if(b)return inSend(b.dataset.ins);const v=e.target.closest('[data-inv]');if(v)openMember(v.dataset.inv,v.dataset.tab||'home')};
-  $('#in-gas').onclick=inGasClick};
+  $('#in-tb').onclick=e=>{const d=e.target.closest('[data-indel]');if(d)return inDel(d.dataset.indel);const b=e.target.closest('[data-ins]');if(b)return inSend(b.dataset.ins);const v=e.target.closest('[data-inv]');if(v)openMember(v.dataset.inv,v.dataset.tab||'home')};
+  $('#in-gas').onclick=inGasClick;
+  $('#in-flow').onclick=e=>{const b=e.target.closest('[data-inf]');if(!b)return;const i=+b.dataset.inf;if(i===0)return inNew();if(i===1)return inPick();
+    const g=inList().filter(x=>x[1].in.st==='설문 도착').sort((a,b)=>(b[1].in.got||b[1].in.at||0)-(a[1].in.got||a[1].in.at||0));if(!g.length)return toast('아직 도착한 설문이 없어요. 고객이 설문을 내면 1분 안에 여기로 들어와요.');openMember(g[0][0],'survey')}};
+/* 잘못 접수한 고객 지우기: 신규 접수로 새로 만든 회원만 삭제, 기존 회원은 접수 표시만 빼기 */
+function inIsNew(id){const m=S.members[id];if(!m||!m.in)return false;if(m.in.ex)return false;if(m.in.made)return true;
+  const d=new Date(m.in.at||0),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return m.joined===day&&!Object.values(S.passes||{}).some(p=>p&&p.mid===id)&&!Object.values(S.pays||{}).some(p=>p&&p.mid===id)}
+function inDel(id){const m=S.members[id];if(!m)return;const nw=inIsNew(id);
+  ask(nw?`${m.name}님 접수를 정말 삭제할까요? 신규 접수로 만든 회원이라 회원 목록에서도 지워져요.`:`${m.name}님은 기존 회원이에요. 회원은 그대로 두고 신규 접수 목록에서만 뺄까요?`,()=>{const x=S.members[id];if(!x)return;
+    const cs=(x.consults||[]).filter(c=>!(c.k==='신규 접수'));
+    if(nw)put('members',id,{...x,deleted:true,in:null,consults:cs});else put('members',id,{...x,in:null,consults:cs});
+    toast(nw?`${x.name}님 접수를 삭제했어요.`:`${x.name}님을 신규 접수 목록에서 뺐어요(회원 정보는 그대로).`)},nw?'삭제':'목록에서 빼기')}
+/* ② 설문 보낼 고객 고르기: 아직 안 보낸 접수 고객 먼저, 이름·번호로 아무 회원이나 검색 */
+function inPick(){const pend=inList().filter(x=>['등록','번호 필요','설문 보냄'].includes(x[1].in.st)).sort((a,b)=>(b[1].in.at||0)-(a[1].in.at||0));
+  modal(`<h2>📨 누구에게 설문을 보낼까요?</h2><p class="note">새 고객이면 먼저 <b>① 회원가입</b>을 해 주세요. 이미 있는 회원은 이름이나 번호로 찾아요.</p>
+  <input id="inp-q" placeholder="이름 또는 번호 뒤 4자리" autocomplete="off"><div id="inp-l" style="display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:50vh;overflow:auto"></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="pri" id="inp-new">➕ 새 고객 회원가입부터</button><button type="button" data-x>닫기</button></div>`,null,1);
+  const row=([k,m],tag)=>`<button type="button" data-inp="${esc(k)}" style="text-align:left;padding:10px 12px;border:1px solid #d6e2ff;border-radius:10px;background:#fff;font:inherit;cursor:pointer"><b>${esc(m.name||'')}</b> <span class="dim">${esc(inFmt(m.phone||''))}</span>${tag?` <span style="color:#004FEC;font-size:12px">${esc(tag)}</span>`:''}</button>`;
+  const draw=()=>{const q=val('inp-q').trim(),dg=q.replace(/\D/g,'');let L;
+    if(!q)L=pend.slice(0,20).map(x=>row(x,x[1].in.st==='설문 보냄'?'보냄 · 다시 보내기':x[1].in.st));
+    else L=Object.entries(S.members||{}).filter(([,m])=>!m.deleted&&((m.name||'').includes(q)||(dg.length>=3&&inPh(m.phone).includes(dg)))).slice(0,30).map(x=>row(x,x[1].in?x[1].in.st:''));
+    $('#inp-l').innerHTML=L.join('')||`<div class="dim">${q?'맞는 회원이 없어요.':'아직 보낼 접수 고객이 없어요. 아래 <b>새 고객 회원가입부터</b>를 눌러 주세요.'}</div>`};
+  $('#inp-q').oninput=draw;draw();$('#inp-new').onclick=()=>{close();inNew()};
+  $('#inp-l').onclick=e=>{const b=e.target.closest('[data-inp]');if(b){close();setTimeout(()=>inSend(b.dataset.inp),80)}}}
 RENDER.intake=()=>{if(!$('#in-tb'))return;const L=inList().sort((a,b)=>(b[1].in.at||0)-(a[1].in.at||0));
   const cnt=IN_ST.map(s=>L.filter(x=>x[1].in.st===s).length);
-  $('#in-flow').innerHTML=[['👤','회원가입 (사람: 선생님·이름·번호)',cnt[0]+cnt[1]],['📨','설문 문자 (자동)',cnt[2]],['🧠','설문 도착·CRM 저장 (자동)',cnt[3]]].map((x,i)=>`<div style="background:#f3f7ff;border:1px solid #d6e2ff;border-radius:10px;padding:8px 12px"><b style="font-size:18px">${x[0]} ${x[2]}</b> <span class="dim">${x[1]}</span></div>${i<2?'<span style="align-self:center;color:#8aa">→</span>':''}`).join('');
+  const tot=L.length,snt=cnt[2]+cnt[3];
+  $('#in-flow').innerHTML=[['👤','① 회원가입 (선생님·이름·번호)',tot,'누르면 접수 창'],['📨','② 설문 문자 보내기',snt,'누르면 보낼 고객 고르기'],['🧠','③ 설문 도착·CRM 저장',cnt[3],'누르면 도착한 설문 보기']].map((x,i)=>`<button type="button" data-inf="${i}" style="background:#f3f7ff;border:1px solid #b9cdff;border-radius:10px;padding:8px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit"><b style="font-size:18px">${x[0]} ${x[2]}</b> <span>${x[1]}</span><div class="dim" style="font-size:12px">👆 ${x[3]}</div></button>${i<2?'<span style="align-self:center;color:#8aa">→</span>':''}`).join('');
   $('#in-tb').innerHTML=L.length?L.map(([k,l])=>{const i=l.in,late=inLate(l),c=i.st==='번호 필요'?'#b26b00':i.st==='설문 도착'?'#0a7d32':late?'#c0392b':'#004FEC';
     return `<tr${late?' style="background:#fff6f6"':''}><td><b>${esc(l.name)}</b>${i.from==='구글 캘린더'?' <span class="dim">(캘린더)</span>':''}</td><td>${esc(inFmt(l.phone))}</td><td>${esc(sname(i.mgr)||'-')}</td>
     <td><b style="color:${c}">${esc(i.st)}</b>${late?`<div style="color:#c0392b;font-size:12px">⚠ ${esc(late)}</div>`:''}</td><td>${inAgo(i.at)}</td>
-    <td>${i.st==='설문 도착'?`<button class="sm pri" data-inv="${esc(k)}" data-tab="survey">🧠 설문 보기</button>`:`<button class="sm pri" data-ins="${esc(k)}">${i.st==='번호 필요'?'📞 번호 넣기':i.st==='등록'?'📨 설문 보내기':'📨 다시 보내기'}</button> <button class="sm" data-inv="${esc(k)}">상세</button>`}</td></tr>`}).join(''):'<tr><td colspan="6" class="dim" style="text-align:center;padding:24px">아직 접수가 없어요. 위 <b>➕ 신규 고객 접수</b>를 눌러 보세요.</td></tr>';
+    <td>${i.st==='설문 도착'?`<button class="sm pri" data-inv="${esc(k)}" data-tab="survey">🧠 설문 보기</button>`:`<button class="sm pri" data-ins="${esc(k)}">${i.st==='번호 필요'?'📞 번호 넣기':i.st==='등록'?'📨 설문 보내기':'📨 다시 보내기'}</button> <button class="sm" data-inv="${esc(k)}">상세</button>`} <button class="sm dan" data-indel="${esc(k)}">삭제</button></td></tr>`}).join(''):'<tr><td colspan="6" class="dim" style="text-align:center;padding:24px">아직 접수가 없어요. 위 <b>➕ 신규 고객 접수</b>를 눌러 보세요.</td></tr>';
   inGasDraw()};
 
 /* 구글 앱스 스크립트 연동: 응답 시트 → (스크립트 웹 주소) → CRM. 맥·크롬 탭 없이도 동작, 응답 즉시 대표 메일 알림 */
