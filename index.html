@@ -9230,7 +9230,13 @@ async function draw(box){var on=false;if(can()&&Notification.permission==='grant
   if(!can())H+='</div><div class="mt" style="margin-top:6px">'+(ios()?'아이폰은 Safari 아래 공유 버튼 → "홈 화면에 추가" 후, 생긴 아이콘으로 열면 알림을 켤 수 있어요.':'이 브라우저는 알림을 지원하지 않아요. 크롬이나 바른몸 앱에서 열어 주세요.')+'</div>';
   else H+=(on?'<button class="pbtn" data-on="0" style="background:#fff;color:#4e5968;border:1px solid #d1d6db;border-radius:8px;padding:8px 14px">끄기</button>':'<button class="pbtn" data-on="1" style="background:#3182f6;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600">알림 켜기</button>')+'</div>';
   box.innerHTML=H+'<div class="pmsg mt" style="margin-top:4px"></div>';
+  box.style.cssText=on?'border:2px solid #12b76a;background:#ecfdf3':'border:2px dashed #c5cbd3;background:#f9fafb';
+  badge(on,box);
   var b=box.querySelector('.pbtn');if(b)b.onclick=function(){setOn(b.dataset.on==='1',box)}}
+function badge(on,box){var t=document.querySelector('#mbp .w .top');if(!t)return;var x=t.querySelector('#mb-pbadge');if(!x){x=document.createElement('button');x.id='mb-pbadge';var sp=t.querySelector('.sp');sp?sp.after(x):t.append(x)}
+  x.textContent=on?'🔔 알림 켜짐':(can()?'🔕 알림 꺼짐 · 켜기':'🔕 알림 꺼짐');
+  x.style.cssText='border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;margin-right:6px;white-space:nowrap;cursor:pointer;'+(on?'background:#12b76a;color:#fff;border:1px solid #12b76a':'background:#eef0f3;color:#6b7684;border:1px solid #d1d6db');
+  x.onclick=function(){box.scrollIntoView({behavior:'smooth',block:'center'});var b=box.querySelector('.pbtn[data-on="1"]');if(b)b.click()}}
 function card(){if(typeof mbShow==='function'&&!mbShow('push'))return;var w=document.querySelector('#mbp .w');if(!w||w.querySelector('#mb-push'))return;var first=w.querySelector('.card');if(!first)return;
   var box=document.createElement('div');box.className='card';box.id='mb-push';first.after(box);draw(box)}
 var pend=0;new MutationObserver(function(){if(pend)return;pend=1;setTimeout(function(){pend=0;try{card()}catch(e){console.error('push card',e)}},150)}).observe(document.body,{childList:true,subtree:true});
