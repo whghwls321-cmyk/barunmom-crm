@@ -907,7 +907,7 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .auct .aucmin,.auct .hkpct{color:#1b64da}.auct td.num{font-size:15px;line-height:1.7}.auct .aucdd{color:#1b64da;font-weight:700;font-size:13.5px}
 .auchd{margin:18px 0 10px}.auchd>span:first-child{font-size:22px;font-weight:700}.auchd .hktot{font-size:24px}
 @media(max-width:760px){.aucr img,.aucr .aucnoimg,.aucr .hktile{width:110px!important;height:80px!important}.auct th:nth-child(1){width:auto}.auct td{padding:12px 4px}}
-.hkins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hkins>div{border:1px solid #e5e8eb;border-radius:8px;padding:10px 12px;font-size:13.5px}.hkins b{display:block;margin-bottom:4px}.hkins ol{margin:0;padding-left:18px;line-height:1.8}.hkins a[data-sib]{color:#1b64da;cursor:pointer}
+.hkmd .hkins{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;border:0;padding:0}.hkmd .hkins>div{border:1px solid #e5e8eb;border-radius:8px;padding:10px 12px;font-size:13.5px}.hkmd .hkins b{display:block;margin-bottom:4px}.hkmd .hkins ol{margin:0;padding-left:18px;line-height:1.8}.hkmd .hkins a[data-sib]{color:#1b64da;cursor:pointer}
 @media(min-width:1101px){h3.hkh{font-size:28px;font-weight:800;margin:14px 0 12px}h3.hkh small{font-size:13px;font-weight:500}.hkbox .hkf{padding:13px 14px;font-size:14px}.hkbox .hkf>b{font-size:16px;width:80px}.hkbox .hkrow>b{font-size:16px}.hkbox .hkf select,.hkbox .hkf input{padding:7px 6px;font-size:13.5px}}
 /* 2차 비교: 가격·상태·기일 칸은 줄 가운데, 주소는 보통 굵기, 기일은 굵게 */
 .auct td{vertical-align:middle}.auct td:nth-child(2){vertical-align:top}.auct .aucad{font-weight:500}.auct td:nth-child(5){font-weight:700;color:#191f28}.auct td:nth-child(5) small{font-weight:700}.auct td:nth-child(3) .aucmin{font-weight:600}
