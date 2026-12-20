@@ -3,7 +3,7 @@
    자료: econ/news/sod.json (자막 수집·정리는 Claude, 수치는 출처 링크가 있는 공개 자료만). 사라는 추천 아님. */
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,VIEW='both',FIL='전체',SORT='last',Q='',OPEN=null,PX=null,PFIL='all',PSORT='last',POPEN=null,RMORE=false,CH='sod',XP=null,XD=null,CATF='전체';
+let D=null,VIEW='both',FIL='전체',SORT='last',Q='',OPEN=null,PX=null,PFIL='all',PSORT='last',POPEN=null,RMORE=false,CH='sod',XP=null,XD=null,CATF='전체',TF=null;
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 async function load(){if(D)return D;try{D=await fetch('econ/news/sod.json?t='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null)}catch(e){D=null}return D}
 const MK={KS:'한국',KQ:'한국',US:'미국',HK:'중국·홍콩',SZ:'중국',SS:'중국',T:'일본',TW:'대만',DE:'유럽',PA:'유럽',AS:'유럽',X:'비상장'};
@@ -88,18 +88,26 @@ async function ui(el){el.innerHTML='<div class="t2empty">SOD 분석 불러오는
  D.max=Math.max(...D.co.map(o=>o.nv),1);
  const cats=['전체','한국','미국','그 외','비상장','⭐ 관심'];const fav=new Set(LS.g('sod-fav',[]));
  let L=D.co.filter(o=>{const m=mkt(o.tk);if(FIL==='한국')return m==='KS'||m==='KQ';if(FIL==='미국')return m==='US';if(FIL==='비상장')return m==='X';if(FIL==='그 외')return!['KS','KQ','US','X'].includes(m);if(FIL==='⭐ 관심')return fav.has(o.n);return true});
+ if(TF&&TF!=='min'){const T2={긍정:'rec',기대:'rec',중립:'neu',우려:'bad'};L=L.filter(o=>(T2[(o.yt||{}).tone]||'neu')===TF)}if(TF==='min')L=[];
  const q=Q.trim().toLowerCase();if(q)L=L.filter(o=>(o.n+' '+o.tk+' '+o.cat+' '+o.one+' '+((o.yt||{}).why||'')).toLowerCase().includes(q));
  L=L.slice().sort(SORT==='last'?(a,b)=>(b.last||'').localeCompare(a.last||''):(a,b)=>b.nv-a.nv);
  el.innerHTML=`<section class="t2card sodwrap"><h3>📺 SOD(에스오디) 영상에 나온 기업 <small><a href="${E(D.ch.url)}" target="_blank" rel="noopener">${E(D.ch.name)} ↗</a> · 영상 ${D.scan.v}개 + 쇼츠 ${D.scan.s}개 전부 확인 (자막 ${D.scan.tx}개) · ${E(D.at)} 기준</small></h3>
  <p class="sodlead">${E(D.lead||'')}</p>${recentStrip()}
  <div class="whty sodtabs">${[['both','📺+🧠 나란히'],['yt','📺 SOD가 왜 언급했나'],['cl','🧠 Claude가 본 근거'],['px','📈 추천 종목 따라가기 (올랐나?)']].map(([k,n])=>`<button data-vw="${k}" class="${VIEW===k?'on':''}">${n}</button>`).join('')}</div>
+ <div class="pxlay sodlay"><aside class="pxside">${(()=>{const T2={긍정:'rec',기대:'rec',중립:'neu',우려:'bad'};const G=[['rec','👍 좋게 본',D.co.filter(o=>T2[(o.yt||{}).tone]==='rec')],['bad','⚠️ 걱정한',D.co.filter(o=>T2[(o.yt||{}).tone]==='bad')],['neu','😐 중립',D.co.filter(o=>(T2[(o.yt||{}).tone]||'neu')==='neu')],['min','📎 잠깐 언급',D.minor||[]]];
+ const tot=G.reduce((a,g)=>a+g[2].length,0),lst=G.reduce((a,g)=>a+g[2].filter(o=>o.tk&&o.tk!=='비상장').length,0);let no=0;
+ return`<div class="pxtot"><small>SOD 영상에 나온 기업</small><b>${tot}<i>곳</i></b><em>카드 ${D.co.length}곳 · 잠깐 언급 ${(D.minor||[]).length}곳 · 상장 ${lst} · 비상장 ${tot-lst}</em></div>
+ <div class="pxgsum">${G.map(([k,n,LL])=>`<button data-tf="${k}" class="${TF===k?'on':''}"><span>${n}</span><b>${LL.length}</b><small>상장 ${LL.filter(o=>o.tk&&o.tk!=='비상장').length}</small></button>`).join('')}</div>
+ <div class="pxnames">${G.map(([k,n,LL])=>`<details${k!=='min'?' open':''}><summary>${n} <b>${LL.length}</b></summary><ol start="${no+1}">${LL.map(o=>{no++;return`<li><a href="#" class="pxgo sodgo${o.tk&&o.tk!=='비상장'?'':' unl'}${OPEN===o.n?' on':''}" data-go="${E(o.n)}">${E(o.n)}</a>${o.tk==='비상장'?'<i class="na">비상장</i>':`<i class="na">${o.nv}개</i>`}</li>`}).join('')}</ol></details>`).join('')}</div>`})()}</aside><div class="pxmain">
  <div class="whty">${cats.map(k=>`<button data-fl="${E(k)}" class="${FIL===k?'on':''}">${E(k)}</button>`).join('')}<button data-so="${SORT==='n'?'last':'n'}">${SORT==='n'?'정렬: 많이 나온 순 ⇄':'정렬: 최근 언급 순(새 것 위) ⇄'}</button><input class="sodq" placeholder="회사·주제 찾기 (예: HBM, 로봇)" value="${E(Q)}"></div>
  <div class="sodlist">${L.map(card).join('')||'<div class="t2empty">맞는 회사가 없어요</div>'}</div>
- ${(D.minor||[]).length&&FIL==='전체'&&!q?`<details class="sodminor"><summary>그 밖에 잠깐 스친 회사 ${D.minor.length}곳 (지나가며 한두 번 나오거나, 이름이 다른 뜻으로 잡혔을 수 있어 카드는 만들지 않았어요)</summary><p>${D.minor.map(m=>`<a href="#" class="sodnm2" data-c="${E(m.n)}">${E(m.n)} <small>${m.nv}</small></a>`).join(' ')}</p></details>`:''}
+ ${(D.minor||[]).length&&FIL==='전체'&&!q&&(!TF||TF==='min')?`<details class="sodminor"${TF==='min'?' open':''}><summary>그 밖에 잠깐 스친 회사 ${D.minor.length}곳 (지나가며 한두 번 나오거나, 이름이 다른 뜻으로 잡혔을 수 있어 카드는 만들지 않았어요)</summary><p>${D.minor.map(m=>`<a href="#" class="sodnm2" data-c="${E(m.n)}">${E(m.n)} <small>${m.nv}</small></a>`).join(' ')}</p></details>`:''}</div></div>
  <p class="t2fine">${E(D.note||'')} 이 화면은 공부용 정리이고 사라·팔아라 추천이 아니에요. 투자는 본인 판단·책임이에요.</p></section>`;
  el.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.vw;LS.s('sod-view',VIEW);ui(el)});
  el.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{FIL=b.dataset.fl;ui(el)});
  el.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{SORT=b.dataset.so;ui(el)});
+ el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=TF===b.dataset.tf?null:b.dataset.tf;ui(el)});
+ el.querySelectorAll('.sodgo').forEach(a=>a.onclick=e=>{e.preventDefault();const n=a.dataset.go;const o=D.co.find(x=>x.n===n);if(!o){const m=(D.minor||[]).find(x=>x.n===n);if(m)chart(m);return}FIL='전체';Q='';TF=null;OPEN=n;ui(el).then(()=>{const d=el.querySelector(`details.sodco[data-n="${CSS.escape(n)}"]`);if(d)d.scrollIntoView({block:'start',behavior:'smooth'})})});
  el.querySelectorAll('.sodplay').forEach(b=>b.onclick=()=>play(b.dataset.pv,b.dataset.pt));
  el.querySelectorAll('.sodchip').forEach(a=>a.onclick=e=>{e.preventDefault();const n=a.dataset.go;const o=D.co.find(x=>x.n===n);if(!o){const m=(D.minor||[]).find(x=>x.n===n);if(m)chart(m);return}FIL='전체';Q='';OPEN=n;ui(el).then(()=>{const d=el.querySelector(`details.sodco[data-n="${CSS.escape(n)}"]`);if(d)d.scrollIntoView({block:'start',behavior:'smooth'})})});
  const qi=el.querySelector('.sodq');qi.oninput=()=>{Q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{ui(el).then(()=>{const n=el.querySelector('.sodq');n.focus();n.setSelectionRange(n.value.length,n.value.length)})},350)};
@@ -285,7 +293,7 @@ body.mob .sodkpi{grid-template-columns:1fr}
 .sodpbox{width:min(1100px,100%)}.sodpw{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.sodpw iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media(max-width:760px){.sodvg{grid-auto-columns:72%}}
 body.mob .pxkpis{grid-template-columns:1fr}
-.pxlay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pxmain .pxbar{margin-top:0}
+.pxlay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pxmain .pxbar{margin-top:0}.sodlay{margin-top:4px}.sodlay .pxmain>.whty:first-child{margin-top:0}
 .pxside{position:sticky;top:8px;background:#f9fafb;border:1px solid #eef0f3;border-radius:16px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
 .pxtot{background:linear-gradient(135deg,#0a1630,#13284f);color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.pxtot small{color:#aab6cc;font-size:12px}.pxtot b{font-size:36px;font-weight:800;color:#e9c46a;letter-spacing:-1px}.pxtot b i{font-style:normal;font-size:16px;margin-left:2px;color:#fff}.pxtot em{font-style:normal;font-size:12px;color:#aab6cc}
 .pxgsum{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.pxgsum button{all:unset;cursor:pointer;background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.pxgsum button span{font-size:11px;color:#6b7684}.pxgsum button b{font-size:22px;color:#0a1630}.pxgsum button small{font-size:10px;color:#8b95a1}.pxgsum button.on{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.25)}
