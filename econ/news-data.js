@@ -1,22 +1,22 @@
 /* 매일 아침 정리 뉴스 (자동 작업이 매일 06:50 KST에 새로 씀). 형식: {at, head, three[], world[], kr[], mk[]} 각 항목 {e,t,s,src,u} */
-window.NWD={at:'12월 20일 아침',head:'한미 정상회담, 공동성명 없이 끝나… 트럼프는 무역적자·방위비 압박',
-three:['이재명·트럼프 대통령이 마러라고에서 2시간 만났어요. 핵잠수함 협력은 다시 확인했지만 공동성명은 없었어요.','트럼프 대통령은 한국과의 무역적자 900억 달러를 꺼내며 주한미군 비용을 압박했어요.','미국 증시는 금요일까지 사흘 연속 올라 나스닥이 한 주에 5.5% 뛰었고, 비트코인은 주말에 5% 넘게 반등했어요.'],
+window.NWD={at:'12월 21일 아침',head:'산타랠리 시험대… 오늘 수출 발표, 23일 밤 미국 물가',
+three:['오늘(21일) 12월 1~20일 수출 실적이 나와요. 1~10일엔 반도체 수출이 243.8% 늘어 역대 최대였어요.','이번 주 가장 큰 변수는 23일 밤 10시 반(한국 시간) 미국 11월 PCE 물가예요. 시장은 3.7%를 예상해요.','앤트로픽이 오늘부터 나스닥100 지수에 들어가고, 25일 성탄절엔 한국·미국 증시가 모두 쉬어요.'],
 world:[
-{e:'🇯🇵',t:'일본은행, 금리 1.5%로 또 올려',s:'일본 중앙은행이 기준금리를 1.5%로 올렸어요. 21일부터 적용되고, 1995년 이후 가장 높은 수준이에요.',src:'뉴스투데이월드(크립토 데일리)·12월 19일',u:'https://newstodayworld.org/entertainment-news/2026/12/19/daily-crypto-news-december-19-2026/'},
-{e:'🇺🇸',t:'미중 무역휴전 1월 10일 끝, 연장 조건 제시',s:'트럼프 대통령이 휴전 연장 조건을 중국에 내놨어요. AI 안전장치와 반도체 수출규제 완화 이야기도 나왔어요.',src:'라디오코리아 모닝 헤드라인·12월 19일',u:'https://www.radiokorea.com/news/article.php?uid=513159'},
-{e:'🚫',t:'미국, 47곳 반도체 수출통제 명단 추가',s:'미 상무부가 AI 반도체 관련 47개 기업·기관·개인을 명단에 넣었어요. 한국·일본 기업도 들어갔어요.',src:'라디오코리아 모닝 헤드라인·12월 19일',u:'https://www.radiokorea.com/news/article.php?uid=513159'},
-{e:'🇺🇦',t:'헝가리, 우크라이나 EU 가입 반대 거둬',s:'헝가리가 거부권을 풀었어요. 우크라이나는 2028년까지 가입 협상을 끝내는 게 목표예요.',src:'유로뉴스 저녁 뉴스·12월 19일',u:'https://www.euronews.com/video/2026/12/19/latest-news-bulletin-december-19th-2026-evening'},
-{e:'🌊',t:'람페두사 난민선 사고 사망 19명으로',s:'이탈리아 람페두사섬 앞 바위에 배가 부딪혔어요. 서유럽엔 폭풍 디안이 덮쳐 스페인은 12m 파도에 대비해요.',src:'유로뉴스 저녁 뉴스·12월 19일',u:'https://www.euronews.com/video/2026/12/19/latest-news-bulletin-december-19th-2026-evening'}],
+{e:'🇯🇵',t:'일본 방위력 대개편, 미·유럽 지지',s:'일본의 대규모 국방 개편에 미국·유럽은 찬성했고 중국·러시아는 반발했어요.',src:'유로뉴스 저녁 뉴스·12월 20일',u:'https://www.euronews.com/video/2026/12/20/latest-news-bulletin-december-20th-2026-evening'},
+{e:'🇮🇱',t:'이스라엘 반정부 시위 격화, 경찰 29명 다쳐',s:'이스라엘 반정부 시위가 폭력으로 번져 경찰관이 최소 29명 다쳤어요.',src:'유로뉴스 저녁 뉴스·12월 20일',u:'https://www.euronews.com/video/2026/12/20/latest-news-bulletin-december-20th-2026-evening'},
+{e:'🇾🇪',t:'사우디, 예멘 수도 공습… 10명 숨져',s:'후티 반군 측은 사우디 공습으로 사나에서 10명이 숨졌다고 밝혔어요.',src:'유로뉴스 저녁 뉴스·12월 20일',u:'https://www.euronews.com/video/2026/12/20/latest-news-bulletin-december-20th-2026-evening'},
+{e:'🦠',t:'WHO 사무총장, 콩고 에볼라 현장 방문',s:'에볼라가 번진 콩고민주공화국 동부를 찾아 치료를 위한 인도적 휴전을 요청했어요.',src:'유로뉴스 저녁 뉴스·12월 20일',u:'https://www.euronews.com/video/2026/12/20/latest-news-bulletin-december-20th-2026-evening'},
+{e:'🇫🇷',t:'프랑스 시위 뒤 성탄 장사 반토막',s:'경찰 7만 명이 깔린 전국 시위 뒤 도시들이 피해를 치우는 중이에요. 상인들은 성탄 매출이 50% 줄었다고 해요.',src:'유로뉴스 저녁 뉴스·12월 19~20일',u:'https://www.euronews.com/video/2026/12/20/latest-news-bulletin-december-20th-2026-evening'}],
 kr:[
-{e:'🤝',t:'한미 회담 2시간, 공동성명은 없어',s:'핵잠수함·원자력 협력은 다시 확인했지만 건조 장소·일정은 안 나왔어요. 트럼프는 2027년 김정은 위원장과 만날 뜻을 밝혔어요.',src:'르몽드디플로마티크 한국판·12월 19일 21시',u:'https://www.ilemonde.com/news/articleView.html?idxno=31248'},
-{e:'💸',t:'트럼프 "무역적자 900억 달러" 압박',s:'주한미군 철수 가능성까지 꺼냈어요. 이 대통령은 국방비를 길게 보고 GDP의 3.5%까지 늘리겠다고 했어요.',src:'르몽드디플로마티크 한국판·12월 19일',u:'https://www.ilemonde.com/news/articleView.html?idxno=31248'},
-{e:'🧪',t:'중국, 한국산 합성고무 관세 5년 연장',s:'20일부터 5년 더 반덤핑 관세를 매겨요. 금호폴리켐 12.5%, 롯데 21.1%, 그 밖의 한국 회사 24.5%예요.',src:'글로벌이코노믹·12월 20일 06:31',u:'https://g-enews.com/article/World/2026/12/2026122006251184972bd56fbc3c_1'},
-{e:'🔥',t:'대전 모텔 화재로 32명 다쳐',s:'대전 대덕구 모텔에서 불이 나 32명이 다쳤고 1명은 의식이 없어요. 용인 양돈농장 불로 돼지 6,780마리가 죽었어요.',src:'데일리25 사건·사고 브리핑·12월 19일',u:'https://www.daily25news.com/news/articleView.html?idxno=10459'}],
+{e:'✈️',t:'이 대통령 오늘 귀국, 숙제 산더미',s:'G20·한미 회담을 마치고 21일 돌아와요. 국정 지지율은 29.8%로 한 달 새 5.3%p 내렸어요(한길리서치, ±3.1%p).',src:'쿠키뉴스·12월 20일',u:'https://www.kukinews.com/article/view/kuk202612200012'},
+{e:'🏦',t:'한국은행 세종 이전 놓고 갈등',s:'23일 2차 공공기관 지방 이전 계획 발표를 앞두고 한은 직원과 국민의힘이 반발하고 있어요.',src:'쿠키뉴스·12월 20일',u:'https://www.kukinews.com/article/view/kuk202612200012'},
+{e:'🔥',t:'광진문화예술회관 불, 6명 다쳐',s:'1층 천장에서 불이 시작돼 2명이 크게 다쳤어요. 중앙대 약대 실험실에선 황산이 새어 31명이 대피했어요.',src:'데일리25 사건·사고 브리핑·12월 20일',u:'https://www.daily25news.com/news/articleView.html?idxno=10512'},
+{e:'⚖️',t:'대법원장 탄핵안 국회 통과 후 대치',s:'조희대 대법원장 탄핵소추안이 통과됐고 국민의힘은 장외투쟁 중이에요. 교육부 장관 후보는 아직 안 정해졌어요.',src:'쿠키뉴스·12월 20일',u:'https://www.kukinews.com/article/view/kuk202612200012'}],
 mk:[
-{e:'📈',t:'미국 증시 사흘 연속 올라 한 주 마감',s:'18일(금) S&P500 7,301(+1.46%), 다우 49,575(+1.23%), 나스닥 24,888(+1.92%). 한 주 동안 나스닥 +5.5%, S&P500 +3.3%예요.',src:'KTWB(로이터)·12월 18일 마감',u:'https://ktwb.com/2026/12/18/equities-climb-in-broad-rally-but-micron-warning-weighs-on-semis/'},
-{e:'📉',t:'마이크론 6% 하락, 나이키 6.7% 급락',s:'마이크론은 실적은 좋았지만 수출규제·중국 걱정을 말해 6.2% 내렸어요. 나이키는 매출이 기대에 못 미쳤어요.',src:'KTWB(로이터)·12월 18일',u:'https://ktwb.com/2026/12/18/equities-climb-in-broad-rally-but-micron-warning-weighs-on-semis/'},
-{e:'🇰🇷',t:'코스피 5,150 보합, 외국인 11일째 팔아',s:'18일 코스피는 5,150.48(-0.06%), 코스닥 746.92로 끝났어요. 외국인은 11거래일 연속 약 11조 원어치를 팔았어요.',src:'파이낸셜뉴스·12월 18일',u:'https://fnnews.com/news/202612182035207389'},
-{e:'💱',t:'원/달러 1,338.1원, 6.7원 내려',s:'18일 오후 3시 반 기준 환율이 1,338.1원으로 6.7원 떨어졌어요(원화 강세).',src:'아시아경제·12월 18일 15:30',u:'https://view.asiae.co.kr/article/2026121815354201003'},
-{e:'🛢️',t:'유가·금값 내리고 공포지수 뚝',s:'브렌트유 88.23달러(-1.59%), 금 3,675달러(-1.59%), 공포지수 VIX 17.39(-14.7%), 미국 10년 국채 4.98%예요.',src:'리오타임스 경제 브리핑·12월 18일 마감',u:'https://www.riotimesonline.com/global-economy-briefing-december-19-2026/'},
-{e:'₿',t:'비트코인 4만 7천 달러, 5% 반등',s:'19일 47,289달러로 하루 새 5.48% 올랐어요. 이더리움도 6.6% 오른 1,563달러, 비트코인 ETF엔 7일 만에 돈이 들어왔어요.',src:'뉴스투데이월드(코인게코)·12월 19일',u:'https://newstodayworld.org/entertainment-news/2026/12/19/daily-crypto-news-december-19-2026/'}]
+{e:'🎅',t:'코스피 산타랠리 올까… 4,800~5,800',s:'지난주 코스피는 1.70% 올라 5,150.48로 끝났어요. 외국인은 한 주에 5조 3,703억 원을 팔았고, NH투자증권은 이번 주 범위를 4,800~5,800으로 봤어요.',src:'파이낸셜뉴스·12월 20일',u:'https://www.fnnews.com/news/202612201825345775'},
+{e:'🚢',t:'오늘 수출 발표, 반도체 기세 이어질까',s:'12월 1~10일 수출은 377억 달러(+83.4%), 반도체는 181억 달러(+243.8%)였어요. 오늘 1~20일 숫자가 나와요.',src:'파이낸셜뉴스·12월 20일',u:'https://www.fnnews.com/news/202612201825345775'},
+{e:'🇺🇸',t:'23일 미국 PCE 물가, 3.7% 예상',s:'예상보다 높으면 연준 추가 금리 인상 걱정이 커져요. 연준은 9일 금리를 4.00~4.25%로 올렸어요. 같은 날 3분기 GDP 확정치(4.3% 예상)도 나와요.',src:'코인센트럴·12월 20일',u:'https://coincentral.com/the-week-ahead-us-inflation-anthropics-nasdaq-100-debut-and-santa-claus-rally-in-focus/'},
+{e:'🤖',t:'앤트로픽, 오늘 나스닥100 입성',s:'21일 개장 전 앤트로픽·GM·힐튼 등 5곳이 들어가고 코어위브 등 5곳이 빠져요. S&P500엔 셰니에르 에너지가 들어가요.',src:'트레이딩키·12월 20일',u:'https://www.tradingkey.com/analysis/stocks/us-stocks/262355375-week-ahead-nov-pce-nasdaq-100-reconstitution-christmas-early-closes-tradingkey'},
+{e:'📈',t:'나스닥 한 주 5.5%↑, 이번 주는 짧게',s:'지난주 나스닥 +5.51%, S&P500 +3.33%, 다우 +1.19%. 24일은 미국 오후 1시에 일찍 닫고 25일은 쉬어요.',src:'코인센트럴·12월 20일',u:'https://coincentral.com/the-week-ahead-us-inflation-anthropics-nasdaq-100-debut-and-santa-claus-rally-in-focus/'},
+{e:'₿',t:'비트코인 4만 6천 달러대',s:'20일 오후(한국) 46,379달러예요. 지난주 한때 40,832달러까지 빠졌다 회복했지만 12월에만 20% 넘게 내렸어요.',src:'선데이가디언·12월 20일 15:09',u:'https://sundayguardianlive.com/business/bitcoin-price-today-december-20-2026-btc-trades-at-46379-4285-lakh-check-latest-bitcoin-price-in-usd-and-inr-market-trends-price-snapshot-more-338693/'}]
 };

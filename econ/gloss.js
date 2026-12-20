@@ -93,3 +93,7 @@ GLA.push(
 GLA.push(['CNN','Cable News Network','미국 케이블 뉴스 방송사','미국 24시간 뉴스 방송. 주식 시장 분위기를 0~100으로 보여 주는 "공포·탐욕 지수"를 매일 발표해요.']);
 GLA.push(['ICC','International Criminal Court','국제형사재판소','네덜란드 헤이그에 있는 국제 재판소. 전쟁 범죄·반인도 범죄를 저지른 개인을 재판해요.']);
 GLA.push(['ECB','European Central Bank','유럽중앙은행','유로를 쓰는 나라들의 중앙은행. 유로 지역 기준금리를 정해요.']);
+GLA.push(['PCE','Personal Consumption Expenditures (Price Index)','개인소비지출 물가지수','미국 사람들이 쓰는 돈으로 잰 물가. 미국 중앙은행(연준)이 금리를 정할 때 가장 중요하게 보는 물가 숫자예요.']);
+GLA.push(['WHO','World Health Organization','세계보건기구','유엔 소속 국제기구. 전염병 대응과 세계 사람들의 건강을 맡아요.']);
+GLA.push(['EU','European Union','유럽연합','유럽 27개 나라가 하나의 시장·규칙으로 묶인 연합. 많은 나라가 유로 돈을 같이 써요.']);
+GLA.push(['G20','Group of Twenty','주요 20개국','세계 경제 큰 나라 19곳과 EU·아프리카연합이 모여 경제 문제를 의논하는 회의.']);
