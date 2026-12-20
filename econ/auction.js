@@ -189,7 +189,7 @@ function detailHTML(x){const P=x.mode==='공매',r=rateOf(x),sp=specOf(x),home=/
  const tenants=x.tenants&&x.tenants.length?`<table class="astb"><tr><th>임차인</th><th>용도</th><th>전입일</th><th>확정일</th><th>보증금</th><th>대항력</th></tr>${x.tenants.map(t=>`<tr>${[0,1,2,3].map(i=>`<td>${E(t[i]||'')}</td>`).join('')}<td>${won(t[4])}</td><td>${E(t[5]||'')}</td></tr>`).join('')}</table>`:`<p class="t2fine">${sp.includes('대항력 있는 임차인')?'⚠️ 대항력 있는 임차인이 있다고 표시된 물건이에요. 보증금을 떠안을 수 있으니 매각물건명세서를 꼭 확인.':'임차인 자료가 아직 없어요. 매각물건명세서·현황조사서로 확인.'}</p>`;
  const regs=x.reg&&x.reg.length?(()=>{const sum=x.reg.reduce((s,g)=>s+(+g[4]||0),0);return`<p class="t2fine">(채권액합계 : ${won(sum)}원)</p><table class="astb hkreg"><tr><th>순위</th><th>접수</th><th>권리종류</th><th>권리자</th><th>채권금액</th><th>비고</th></tr>${x.reg.map(g=>`<tr class="${/말소기준/.test(g[5]||'')?'hkbase':''}"><td>${E(g[0])}</td><td>${E(g[1])}</td><td>${E(g[2])}</td><td>${E(g[3])}</td><td>${won(g[4])}</td><td>${E(g[5]||'')}</td></tr>`).join('')}</table>`})():'<p class="t2fine">등기부 자료가 아직 없어요. 인터넷등기소에서 열람(700원)하거나 관련문서의 등기 링크로 확인.</p>';
  const ref=P?[['토지이용계획','https://www.eum.go.kr/'],['도시계획','https://www.eum.go.kr/'],['공동주택가격','https://www.realtyprice.kr/'],['소상공인상권분석','https://bigdata.sbiz.or.kr/'],['임대차보호법','https://www.law.go.kr/법령/주택임대차보호법']]:[['토지이용계획','https://www.eum.go.kr/'],['도시계획','https://www.eum.go.kr/'],['개별공시지가','https://www.realtyprice.kr/'],['예상배당표','#bae'],['입찰표작성','#bid'],['강제집행예상비용','#evict']];
- return`${head}<div class="hkdb">${info}${photoHTML(x)?`<div class="hkphtop">${photoHTML(x)}</div>`:''}
+ const J=x.kind&&x.min?judge(x):null;const jud=J&&J.m?`<section class="hkds hkjud"><h5>• 💡 시세 판단 <small>사라는 추천 아님</small></h5><div class="hkjrow"><span>추정 시세<b>${eok(J.m.v)}</b></span><span>최저가<b class="aucmin">${eok(x.min)}</b></span><span>시세보다<b class="hkpct">${J.disc!=null?Math.round(J.disc)+'% '+(J.disc>=0?'싸요':'비싸요'):'–'}</b></span><span>점수<b>${Math.round(J.sc)}</b></span></div><ul>${J.R.map(r=>`<li>✅ ${r}</li>`).join('')}${J.W.map(w=>`<li class="w">⚠️ ${E(w)}</li>`).join('')}</ul><small class="hkbhow">시세 근거: ${E(J.m.how)}</small></section>`:'';return`${head}<div class="hkdb">${info}${jud}${x.kind&&x.min?cashBox(x,1)+solveHTML(x):''}${photoHTML(x)?`<div class="hkphtop">${photoHTML(x)}</div>`:''}
  ${P?'':sec('기일내역',hist(x)||'<p class="t2fine">감정가 자료가 없어요.</p>')}
  
  ${sec('관련문서',`<div class="hklinks">${links(x)}</div>`)}${sec('시세조사',mkt)}
@@ -230,27 +230,160 @@ function openDetail(id,keepUrl){const x=D.items.find(y=>y.id===id);if(!x)return;
  m.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);b.textContent='✓ 복사됨'});
  m.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>photoOpen(x,+b.dataset.ph));
  m.querySelectorAll('[data-sib]').forEach(a=>a.onclick=()=>openDetail(a.dataset.sib,1));
- m.querySelectorAll('[data-tool]').forEach(a=>a.onclick=()=>tool(a.dataset.tool,x));
+ m.querySelectorAll('[data-tool]').forEach(a=>a.onclick=()=>tool(a.dataset.tool,x));bindGot(m);addXP(1,x.id,'seen');
  m.querySelectorAll('[data-tab]').forEach(a=>a.onclick=()=>{const L=nearby(x,a.dataset.tab==='same');const b=$('#hk-near');b.innerHTML=L.length?`<table class="astb auct">${L.map(row).join('')}</table>`:'<p class="t2fine">자료 안에 가까운 물건이 없어요.</p>';b.querySelectorAll('.aucr').forEach(r=>r.onclick=e=>{if(!e.target.closest('[data-like]'))openDetail(r.dataset.id,1)})});
  refresh(1)}
 function closeDetail(quiet){const m=document.getElementById('hkmod');if(m){unmap();m.remove();document.body.classList.remove('hknoscroll')}if(!quiet){OPEN=null;refresh(1)}}
 window.addEventListener('popstate',()=>{if(document.getElementById('hkmod'))closeDetail()});
 document.addEventListener('keydown',e=>{const lb=document.querySelector('.hklb');if(e.key==='Escape'&&lb){lb._close();e.stopImmediatePropagation();return}if(e.key==='Escape'&&document.getElementById('hkmod')){history.state&&history.state.hk?history.back():closeDetail()}});
+
+/* ───── 오늘의 베스트 10: 모든 물건을 시세와 비교해 싼 정도·위험·입지로 점수 ───── */
+const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null};
+function mktOf(x){if(x._m!==undefined)return x._m;let r=null;
+ if(x.mkt)r={v:+x.mkt,how:x.mktHow||'수집한 시세 자료',src:x.mktSrc||''};
+ if(!r&&x.lat&&(x.bld||x.land)&&D.px&&D.px.length){const a=x.bld||x.land;const near=D.px.filter(p=>p.lat&&p.a&&p.p&&dist(p,x)<1200&&(!/아파트/.test(x.kind||'')||/아파트|자이|래미안|푸르지오|힐스|아이파크|더샵|캐슬|e편한|단지/.test((p.t||'')+(p.nm||''))));if(near.length){const ppa=med(near.map(p=>p.p*1e8/p.a));r={v:ppa*a,how:`근처 실거래 ${near.length}건(1.2km 안) ㎡당 ${eok(ppa)} × ${a}㎡`,src:'기사 속 실거래'}}}
+ if(!r&&x.appr){let v=+x.appr,how='감정가 기준';if(x.apprDate){const mo=Math.max(0,(new Date(kst())-new Date(x.apprDate))/2629746e3);if(mo>12){how+=` (감정 ${Math.round(mo)}개월 전 값이라 지금 시세와 다를 수 있음)`}}r={v,how,src:'법원·캠코 감정가'}}
+ x._m=r;return r}
+const DANGER={'유치권':25,'선순위가등기':25,'선순위가처분':25,'선순위전세권':20,'대항력 있는 임차인':20,'법정지상권':20,'지상권/지역권':15,'지분경매':20,'지분매각':20,'맹지':15,'분묘기지권':15,'대지권미등기':10,'위반건축물':8,'토지별도등기':5,'재매각':8,'건물만입찰':12,'토지만입찰':12};
+function devNear(x){const A=(window.ASD&&ASD.dev)||[];let b=null;A.forEach(g=>{if(!g.lat||!x.lat)return;const d=dist(g,x);if(d<3000&&(!b||d<b.d))b={d,n:g.n||g.name||g.t||'개발 사업'}});return b}
+function judge(x){if(x._j)return x._j;const m=mktOf(x),sp=specOf(x),R=[],W=[];let sc=0;
+ const disc=m&&m.v&&x.min?(1-x.min/m.v)*100:null;if(disc!=null){sc+=disc;R.push(`시세(${eok(m.v)})보다 <b>${Math.round(disc)}%</b> 싸게 시작 — ${eok(m.v-x.min)} 차이`)}
+ const r=rateOf(x);if(r!=null&&r<=60)R.push(`감정가의 ${Math.round(r)}%까지 내려옴(유찰 ${x.fail||0}번)`);
+ sp.forEach(k=>{if(DANGER[k]){sc-=DANGER[k];W.push(`${k} — ${MEAN[k]||''}`)}});
+ if(sp.includes('HUG 대항력 포기')){sc+=6;R.push('HUG가 보증금을 안 받겠다고 해서 세입자 걱정이 줄어듦')}
+ if(!W.length&&x.kind){sc+=5;R.push('등기·권리에 걸리는 특수조건이 안 보임(초보자도 볼 만함)')}
+ const st=(x.stns||[]).filter(s=>s.d==null||s.d<=600);if(st.length){sc+=5;R.push(`역세권: ${st.slice(0,2).map(s=>`${s.line||''} ${s.n}역 ${s.d?s.d+'m':''}`).join(', ')}`)}
+ if(x.sch!=null&&x.sch<=500){sc+=3;R.push(`초등학교 ${x.sch}m`)}
+ const dv=devNear(x);if(dv){sc+=6;R.push(`개발 호재 근처: ${dv.n} (${(dv.d/1000).toFixed(1)}km)`)}
+ if(/아파트/.test(x.kind||'')){sc+=4;R.push('아파트라 나중에 팔기 쉬움')}else if(/임야|^전$|^답$|묘지|하천|제방|유지|도로|공원/.test(x.kind||'')){sc-=8;W.push('땅 종류상 쓰거나 팔기 어려울 수 있음')}
+ const dd=Math.round((new Date(String(x.date||'').slice(0,10))-new Date(kst()))/864e5);if(dd>=0&&dd<=7)R.push(`입찰까지 ${dd}일 — 서둘러 확인`);
+ x._j={sc,disc,m,R,W,dd};return x._j}
+function bestPool(){const t=kst();return D.items.filter(x=>x.min&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')).map(x=>{const j=judge(x);if(!j.cadj){j.cadj=1;const c=cashPlan(x);if(c&&j.m&&j.m.v){j.sc-=c.fix/j.m.v*100;if(c.pass){j.sc-=10;j.W.push('지금 최저가로는 여유가 적음 — 한 번 더 유찰되길 기다리는 게 나을 수 있음')}}}return x}).filter(x=>x._j.disc!=null&&x._j.disc>0)}
+function bestList(){const L=myLv();return bestPool().filter(x=>diffOf(x)<=L).sort((a,b)=>b._j.sc-a._j.sc).slice(0,10)}
+/* ───── 돈 계획(필요한 현금·추천 입찰가·언제 얼마) · 법 근거 ───── */
+const LAW={
+ dep:'민사집행규칙 제63조(보증금 = 최저매각가격의 10분의 1, 법원이 달리 정할 수 있음 → 재매각은 보통 20%)',
+ depP:'국세징수법 공매보증 조항 + 온비드 공고문(보통 입찰가의 10%)',
+ dec:'민사집행법 제109조(매각결정기일 = 매각기일부터 1주 안)',
+ fin:'민사집행법 제129조·제15조(즉시항고(불복 신청) 1주 지나면 확정)',
+ pay:'민사집행법 제142조, 민사집행규칙 제78조(대금지급기한 = 허가 확정일부터 1개월 안, 법원이 날짜 통지)',
+ decP:'국세징수법 제84조(개찰 뒤 최고가 매수신청인에게 매각결정)',
+ payP:'국세징수법 대금 납부 조항(매각결정일부터 7일 안이 원칙, 필요하면 30일 범위로 늘림 — 공고문 확인)',
+ tax:'지방세법 제11조(취득세 주택 1~3%, 그 밖 4%) + 지방교육세·농어촌특별세 → 주택 1.1~3.3%, 그 밖 4.6% · 제20조(취득일부터 60일 안 신고·납부)',
+ own:'민사집행법 제135조(대금을 다 내면 그때 소유권 취득) · 등기는 법원이 촉탁(대신 신청)',
+ evict:'민사집행법 제136조(인도명령(법원이 빨리 집 비우라고 하는 명령) = 대금 낸 뒤 6개월 안 신청)',
+ evictP:'공매는 인도명령 제도가 없음 → 협의(이사비) 또는 명도소송(집 비우라는 재판)',
+ mgmt:'대법원 2001.9.20. 선고 2001다8677 전원합의체(밀린 관리비 중 공용부분만 낙찰자가 떠안음, 연체료는 안 냄)',
+ loan:'법 조항 아님: 은행 경락잔금대출(낙찰 잔금 대출) 심사 기준 — 주택 보통 낙찰가 80%·감정가 70% 중 낮은 값, 규제지역·다주택이면 줄어듦'};
+function cashPlan(x){if(x._c!==undefined)return x._c;const j=judge(x),m=j.m&&j.m.v;if(!m||!x.min){x._c=null;return null}
+ const P=x.mode==='공매',k=x.kind||'',sp=specOf(x);const house=/아파트|다세대|빌라|연립|단독|주택|다가구|도시형/.test(k)&&!/근린/.test(k);const land=!x.bld&&(/대지|^전$|^답$|임야|잡종지|과수원|토지|목장|용지|도로|묘지/.test(k)||!!x.land);
+ const pyg=(x.bld||0)/PY;const taxR=b=>house?(b<=6e8?.011:b<=9e8?.022:.033):.046;const legal=b=>Math.round(b*.004+6e5);
+ const ev=land||!pyg?0:Math.round(pyg*1.15e5+1.6e6),rep=land||!pyg?0:Math.round(pyg*(house?2e5:1.5e5)),mg=/아파트|오피스텔|상가|근린|다세대|빌라|집합|업무/.test(k)?(+x.mgmt||3e6):0,fix=ev+rep+mg;
+ const keep=/아파트/.test(k)?.12:house?.15:.2;const tr=taxR(m*.8);const maxB=(m*(1-keep)-fix-6e5)/(1+tr+.004);
+ const lo=Math.ceil(x.min/1e5)*1e5,hi=Math.max(0,Math.floor(maxB/1e5)*1e5),pass=hi<lo;const bid=pass?lo:Math.round((lo+(hi-lo)*.45)/1e5)*1e5;
+ const depR=P?.1:(sp.includes('재매각')?.2:.1),dep=Math.round((P?bid:x.min)*depR);
+ const ap=+x.appr||m;const loan=Math.round(Math.max(0,land?Math.min(bid*.6,ap*.5):house?Math.min(bid*.8,ap*.7):Math.min(bid*.7,ap*.6))/1e5)*1e5;
+ const tax=Math.round(bid*taxR(bid)),lg=legal(bid);const cash=bid-loan+tax+lg+fix,cashNo=bid+tax+lg+fix,intr=Math.round(loan*.045/12);
+ const d0=String(x.date||'').slice(0,10);const S=[];
+ S.push({w:'입찰하는 날',d:d0,a:dep,t:`입찰보증금(입찰할 때 맡기는 돈) ${Math.round(depR*100)}%`+(P?' — 온비드 가상계좌로 이체':' — 은행 수표 1장으로 준비'),law:P?LAW.depP:LAW.dep,note:'떨어지면 그 자리에서(공매는 며칠 안에) 돌려받음. 낙찰되고 잔금 안 내면 몰수(못 돌려받음)'});
+ if(P){S.push({w:'매각결정',d:d0&&addD(d0,3),a:0,t:'매각결정(팔기로 확정) — 돈 안 듦',law:LAW.decP})}else{S.push({w:'매각허가결정',d:d0&&addD(d0,7),a:0,t:'매각허가결정(법원이 팔아도 된다고 허락) — 돈 안 듦',law:LAW.dec});S.push({w:'허가 확정',d:d0&&addD(d0,14),a:0,t:'확정(아무도 불복 안 하면 굳어짐) — 이때부터 대출 서류 내기',law:LAW.fin})}
+ S.push({w:'잔금 내는 날',d:d0&&addD(d0,P?(bid<3e7?10:33):44),a:bid-dep-loan+tax+lg,t:`잔금(낙찰가 − 보증금) ${eok(bid-dep)} 중 대출 ${eok(loan)} 빼고 내 돈 ${eok(bid-dep-loan)} + 취득세(산 사람이 내는 세금) ${eok(tax)} + 법무사·등기 ${eok(lg)}`,law:(P?LAW.payP:LAW.pay)+' · '+LAW.tax+' · '+LAW.own,note:'날짜는 대략. 실제 기한은 법원(공매는 온비드) 통지서 날짜'});
+ if(fix)S.push({w:'잔금 뒤 1~3개월',d:d0&&addD(d0,P?90:120),a:fix,t:[ev?`명도(사는 사람 내보내기) 이사비·집행비 약 ${eok(ev)}`:'',rep?`수리비 약 ${eok(rep)}`:'',mg?`밀린 관리비(공용부분) 약 ${eok(mg)} — 관리사무소에 꼭 물어보기`:''].filter(Boolean).join(' + '),law:[ev?(P?LAW.evictP:LAW.evict):'',mg?LAW.mgmt:''].filter(Boolean).join(' · ')});
+ if(loan)S.push({w:'잔금 뒤 매달',d:'',a:intr,t:`대출 이자 약 ${eok(intr)}/월 (연 4.5% 가정) — 팔거나 세 놓기 전까지`,law:LAW.loan});
+ x._c={P,house,land,lo,hi,bid,pass,dep,depR,loan,tax,lg,ev,rep,mg,fix,cash,cashNo,intr,S,keep};return x._c}
+function cashBox(x,full){const c=cashPlan(x);if(!c)return'';
+ const top=`<div class="hkcash"><span>💵 필요한 내 현금 <b>${eok(c.cash)}</b><small>대출 ${eok(c.loan)} 가정 · 대출 없으면 ${eok(c.cashNo)}</small></span><span>🎯 추천 입찰가 ${c.pass?`<b class="hkwarn">이번엔 쉬어 가기</b><small>최저가(${eok(c.lo)})로 사도 시세보다 ${Math.round(c.keep*100)}% 여유가 안 남아요 → 한 번 더 유찰(아무도 안 사서 값 내려감)되길 기다리기</small>`:`<b>${eok(c.lo)} ~ ${eok(c.hi)}</b><small>${eok(c.hi)} 넘게 쓰면 시세보다 ${Math.round(c.keep*100)}%(세금·수리비 빼고) 싸게 사는 의미가 줄어요</small>`}</span></div>`;
+ if(!full)return top+`<div class="hkcsteps">${c.S.filter(s=>s.a).slice(0,3).map(s=>`<i>${E(s.w)}${s.d?' '+dfmt(s.d).replace(/\(.\)/,''):''} <b>${eok(s.a)}</b></i>`).join('')}</div>`;
+ return`<section class="hkds hkmoney"><h5>• 💵 돈 계획 — 얼마나, 언제 필요한가 <small>가운데 값 ${eok(c.bid)}에 낙찰된다고 보고 거꾸로 계산 · 사라는 추천 아님</small></h5>${top}
+ <table class="astb hkctb"><tr><th>언제</th><th>날짜(대략)</th><th>얼마</th><th>무엇</th></tr>${c.S.map(s=>`<tr><td><b>${E(s.w)}</b></td><td>${s.d?dfmt(s.d):'-'}</td><td class="r"><b>${s.a?eok(s.a):'-'}</b></td><td>${s.t}${s.note?`<br><small>${E(s.note)}</small>`:''}<br><small class="hklaw">⚖️ ${E(s.law)}</small></td></tr>`).join('')}
+ <tr class="sum"><td colspan="2"><b>합계(내 돈)</b></td><td class="r"><b>${eok(c.cash)}</b></td><td>대출 없이 다 내 돈이면 ${eok(c.cashNo)}</td></tr></table>
+ <details class="hkhow"><summary>추천 입찰가는 이렇게 거꾸로 계산했어요</summary><ol><li>추정 시세 ${eok(judge(x).m.v)} (${E(judge(x).m.how)})</li><li>여유 ${Math.round(c.keep*100)}% 남기기 → 시세 × ${(1-c.keep).toFixed(2)} (아파트 12%, 다른 집 15%, 상가·땅 20% — 팔기 어려울수록 여유를 크게)</li><li>들어갈 돈 빼기: 명도 ${eok(c.ev)} + 수리 ${eok(c.rep)} + 관리비 ${eok(c.mg)} + 법무비</li><li>취득세·법무비 비율로 나누기 → 쓸 수 있는 최고 입찰가 ${eok(c.hi)}</li><li>최저가 ${eok(c.lo)}보다 낮으면 "이번엔 쉬어 가기"</li></ol><small>대출은 ${E(LAW.loan)}. 내 상황(집 몇 채·소득)에 따라 크게 달라지니 은행에 꼭 물어보세요.</small></details></section>`}
+
+/* ───── 어려운 물건 문제풀이 (전문 용어 옆엔 항상 쉬운 말) ───── */
+const SOLVE={
+ '대항력 있는 임차인':{lv:3,q:'세입자가 말소기준권리(이 날짜보다 늦은 권리는 낙찰되면 다 지워지는 기준)보다 먼저 전입(주소 옮김)했어요. 보증금을 누가 돌려주나요?',s:['등기부에서 말소기준권리(보통 가장 먼저 잡힌 근저당·가압류) 날짜를 찾기','세입자 전입일이 그 날짜보다 빠르면 대항력(새 주인에게도 "보증금 내놔"라고 할 힘) 있음','세입자가 배당요구(법원에 "내 보증금 먼저 주세요" 신청)를 했는지 매각물건명세서에서 확인','배당요구했고 낙찰금으로 다 받으면 → 낙찰자 부담 0, 못 받은 만큼은 → 낙찰자가 떠안음','그래서 입찰가 = 내가 생각한 값 − 떠안을 보증금'],law:'주택임대차보호법 제3조(대항력)·제3조의2(우선변제) · 민사집행법 제91조(인수·소멸)'},
+ '선순위전세권':{lv:3,q:'전세권(등기한 전세)이 말소기준권리보다 먼저예요. 사라지나요?',s:['전세권자가 배당요구(법원에 돈 달라고 신청)를 했으면 → 낙찰로 지워짐','안 했으면 → 낙찰자가 전세금을 떠안음','매각물건명세서에 "인수(떠안음)" 글자가 있는지 확인'],law:'민사집행법 제91조 제4항'},
+ '유치권':{lv:5,q:'"공사비 못 받았다"며 누가 건물을 붙잡고 있어요. 진짜일까요?',s:['유치권(돈 받을 때까지 물건을 붙잡고 있을 권리)은 등기부에 안 나옴 → 현장·법원 기록으로만 확인','경매 시작(압류) 뒤에 점유(차지)했으면 인정 안 됨(대법원 2005다22688)','공사 계약서·실제 점유·공사 금액이 진짜인지 따져 봄 — 가짜도 많음','진짜면 그 돈을 낙찰자가 갚아야 함 → 초보는 피하기'],law:'민법 제320조 · 대법원 2005.8.19. 선고 2005다22688'},
+ '법정지상권':{lv:4,q:'땅만 파는데 남의 건물이 서 있어요. 건물을 철거할 수 있나요?',s:['땅과 건물 주인이 같았다가 경매로 달라졌으면 법정지상권(건물을 그대로 둘 권리) 생길 수 있음','생기면 철거 못 하고 땅 사용료(지료)만 받음','안 생기면 철거 소송 → 건물주와 싸게 사고팔기 협상 카드','등기부·건축물대장으로 언제 누가 주인이었는지 확인'],law:'민법 제366조 · 관습법상 법정지상권(판례)'},
+ '지분경매':{lv:4,q:'집 전체가 아니라 2분의 1만 팔아요. 어떻게 돈을 버나요?',s:['다른 공유자(같이 가진 사람)가 우선매수(같은 값에 먼저 사는 것)할 수 있음','낙찰받으면 공유자에게 내 지분을 사라고 하거나, 공유물분할(나눠 달라는) 소송','시간이 오래 걸림 → 싸게 사는 대신 기다릴 돈과 시간 필요'],law:'민사집행법 제140조(공유자 우선매수) · 민법 제269조(공유물 분할)'},
+ '지분매각':{lv:4,q:'공매로 지분만 팔아요. 경매 지분과 같은가요?',s:['공유자 우선매수 비슷하게 있음(국세징수법)','나머지는 지분경매와 같은 방법'],law:'국세징수법 공유자·배우자 우선매수 조항'},
+ '맹지':{lv:4,q:'길이 안 닿는 땅이에요. 쓸모가 있나요?',s:['건축허가는 보통 도로에 2m 이상 닿아야 함','옆 땅 주인에게 길 쓸 허락(토지사용승낙)을 받거나 그 땅 일부를 사면 값이 크게 오름','못 받으면 그냥 농사·보유용 → 팔기 어려움'],law:'건축법 제44조(대지와 도로의 관계, 2m 이상 접도)'},
+ '대지권미등기':{lv:2,q:'아파트인데 땅 지분 등기가 아직 없어요. 땅은 내 것이 되나요?',s:['신축 단지는 서류 정리가 늦어서 그런 경우가 많음 → 감정가에 땅값이 들어 있으면 보통 같이 따라옴','매각물건명세서에 "대지권 포함 감정" 글자 확인','분양대금 미납이면 문제 → 관리사무소·시행사에 물어보기'],law:'집합건물법 제20조(전유부분과 대지사용권 일체성)'},
+ '위반건축물':{lv:2,q:'불법으로 고친 부분(베란다 확장 등)이 있어요.',s:['건축물대장 맨 위에 "위반건축물" 표시 확인','원상복구(원래대로) 전까지 이행강제금(벌금 같은 돈)이 매년 나올 수 있음','복구 비용을 입찰가에서 빼기'],law:'건축법 제79조(위반 건축물 조치)·제80조(이행강제금)'},
+ '토지별도등기':{lv:2,q:'땅에 따로 빚이 걸려 있어요.',s:['그 빚 주인이 배당받으면 지워짐 → 매각물건명세서 "인수" 여부 확인','인수 조건이면 그 금액만큼 입찰가에서 빼기'],law:'민사집행법 제91조'},
+ '재매각':{lv:2,q:'앞 사람이 낙찰받고 돈을 안 냈어요. 왜일까요?',s:['권리 문제(떠안을 돈)를 몰랐거나, 너무 비싸게 썼거나, 대출이 안 나왔기 때문','보증금이 20%로 커짐 → 현금 더 준비','앞 사람이 왜 포기했는지 꼭 찾아보기'],law:'민사집행법 제138조(재매각) · 민사집행규칙 제63조'},
+ '선순위가등기':{lv:5,q:'먼저 잡아 둔 가등기(나중에 소유권 가져가겠다는 예약 등기)가 있어요.',s:['소유권이전청구권 가등기면 → 나중에 그 사람이 본등기하면 내 소유권 사라짐','담보가등기(돈 빌려준 담보)면 → 배당받고 지워짐','어느 쪽인지 판단 어려움 → 초보는 피하기'],law:'민사집행법 제91조 · 가등기담보법'},
+ '선순위가처분':{lv:5,q:'먼저 걸린 가처분(소유권 다툼 중이니 팔지 말라는 표시)이 있어요.',s:['그 다툼에서 가처분 건 사람이 이기면 내 소유권을 잃을 수 있음','소송 결과·내용을 알아야 함 → 초보는 피하기'],law:'민사집행법 제91조 · 제300조(가처분)'},
+ '분묘기지권':{lv:4,q:'땅에 남의 묘가 있어요.',s:['20년 넘게 평온하게 있었으면 분묘기지권(묘를 둘 권리) 생길 수 있음','이장(묘 옮기기)은 후손 동의 또는 절차 필요 → 비용·시간','묘 자리만큼 못 쓴다고 보고 값 계산'],law:'장사법 제27조 · 대법원 2017다228007 전원합의체'},
+ '건물만입찰':{lv:4,q:'건물만 팔고 땅은 남의 것이에요.',s:['땅 주인에게 땅 사용료(지료)를 내야 함','법정지상권 없으면 철거당할 수도 있음 → 위험 큼'],law:'민법 제366조'},
+ '토지만입찰':{lv:4,q:'땅만 팔고 건물은 남의 것이에요.',s:['법정지상권 생기는지 먼저 확인(위 "법정지상권" 풀이)','없으면 건물주와 협상 카드가 생김'],law:'민법 제366조'}};
+const DIFFK={'HUG 대항력 포기':2};
+function diffOf(x){let d=1;const k=x.kind||'';if(/근린|상가|업무|공장|창고|숙박/.test(k))d=2;if(/임야|^전$|^답$|잡종지|과수원|묘지/.test(k))d=3;specOf(x).forEach(s=>{const v=(SOLVE[s]&&SOLVE[s].lv)||DIFFK[s];if(v&&v>d)d=v});return d}
+function solveHTML(x){const L=specOf(x).filter(s=>SOLVE[s]);if(!L.length)return`<section class="hkds hksolve"><h5>• 📚 문제풀이 <small>난이도 Lv.${diffOf(x)} ${LVN[diffOf(x)]}</small></h5><p>권리 문제(떠안을 돈이 생기는 조건)가 안 보이는 물건이에요. 그래도 입찰 전 <b>매각물건명세서</b>(법원이 정리한 "이 물건의 문제점" 종이)와 <b>등기부</b>(누가 주인이고 빚이 얼마인지 적힌 기록)를 꼭 직접 보세요.</p></section>`;
+ return`<section class="hkds hksolve"><h5>• 📚 문제풀이 — 이 물건을 어떻게 풀까 <small>난이도 Lv.${diffOf(x)} ${LVN[diffOf(x)]}</small></h5>${L.map(s=>{const v=SOLVE[s];const k='s:'+s;return`<div class="hkprob"><b>문제 (Lv.${v.lv}) ${E(s)}</b><p>${E(v.q)}</p><details><summary>풀이 보기</summary><ol>${v.s.map(t=>`<li>${E(t)}</li>`).join('')}</ol><small class="hklaw">⚖️ ${E(v.law)}</small><button type="button" class="hkgot ${XP().sol[k]?'on':''}" data-got="${E(k)}">${XP().sol[k]?'✓ 이해했어요':'이해했어요 +5점'}</button></details></div>`}).join('')}</section>`}
+
+/* ───── 내 수준(레벨): 공부·입찰할수록 올라가고, 수준에 맞는 물건만 베스트 10에 ───── */
+const LVN=['','왕초보','초보','중급','상급','고수'],LVX=[0,0,40,120,250,450];
+const XP=()=>Object.assign({xp:0,seen:{},sol:{},les:{},bid:0,win:0,lv:0},LS.g('auc-xp',{}));
+function addXP(n,key,kind){const s=XP();if(key){const b=s[kind||'seen'];if(b[key])return;b[key]=1}s.xp+=n;LS.s('auc-xp',s);const t=document.getElementById('hklvb');if(t)t.outerHTML=lvBar()}
+function autoLv(s){let l=1;for(let i=2;i<=5;i++)if(s.xp>=LVX[i])l=i;return l}
+function myLv(){const s=XP();return s.lv||autoLv(s)}
+function lvBar(){const s=XP(),a=autoLv(s),l=s.lv||a,nx=LVX[a+1];return`<div class="hklvb" id="hklvb"><b>🎓 내 수준 Lv.${l} ${LVN[l]}</b><span class="hklvg"><i style="width:${nx?Math.min(100,(s.xp-LVX[a])/(nx-LVX[a])*100):100}%"></i></span><small>${s.xp}점${nx?` · 다음 Lv.${a+1}까지 ${nx-s.xp}점`:' · 최고 단계'}${s.lv?' · 직접 고름':''}</small><a data-nav="study">📚 공부하러 가기</a></div>`}
+const LES=[
+ [1,'경매·공매가 뭐예요?','경매 = 빚 못 갚은 사람의 집을 법원이 파는 것. 공매 = 세금 못 낸 사람 재산이나 나라·기관 재산을 캠코(한국자산관리공사)가 온비드(인터넷)로 파는 것.','공매는 어디서 입찰하나요?',['법원에 가서','온비드 인터넷으로','부동산 중개소에서'],1],
+ [1,'감정가·최저가·유찰','감정가(전문가가 매긴 값) → 아무도 안 사면 유찰(다음으로 넘어감) → 최저가(받을 수 있는 가장 낮은 값)가 20~30%씩 내려가요.','유찰이 2번 되면 최저가는 보통?',['그대로','감정가의 약 49~64%','두 배'],1],
+ [1,'보증금 10%','입찰할 때 최저가의 10%(공매는 입찰가의 10%)를 맡겨요. 떨어지면 돌려받고, 낙찰 뒤 잔금을 안 내면 몰수(못 돌려받음)돼요.','최저가 2억이면 경매 보증금은?',['200만 원','2,000만 원','2억 원'],1],
+ [2,'등기부 읽기와 말소기준권리','등기부(집의 이력서)에서 가장 먼저 잡힌 근저당·가압류가 말소기준권리(지우개 기준)예요. 이보다 늦은 권리는 낙찰되면 대부분 지워져요.','말소기준권리보다 늦게 잡힌 가압류는?',['낙찰자가 떠안음','낙찰되면 지워짐','집값이 두 배'],1],
+ [2,'매각물건명세서','법원이 "이 물건의 문제점"을 정리한 종이. "인수(떠안음)" 글자가 있으면 그 돈을 낙찰자가 내요.','명세서에 "인수"라고 적힌 권리는?',['낙찰자가 떠안음','법원이 갚아 줌','무시해도 됨'],0],
+ [2,'돈 계획 거꾸로 세우기','시세 − 남길 여유 − 수리·명도·관리비 − 세금 = 쓸 수 있는 최고 입찰가. 이보다 비싸게 쓰면 안 사는 게 이익이에요.','시세 3억, 여유 15%, 기타 비용 1천만이면 최고 입찰가 대략?',['2억 4,500만','3억','3억 5천'],0],
+ [3,'대항력과 배당요구','세입자가 말소기준권리보다 먼저 전입(주소 옮김)하면 대항력(새 주인에게도 보증금 요구)이 있어요. 배당요구(법원에 돈 달라 신청)를 했으면 낙찰금에서 먼저 받아요.','대항력 있는 세입자가 배당요구를 안 했으면?',['보증금을 낙찰자가 떠안음','보증금이 사라짐','법원이 대신 줌'],0],
+ [3,'명도(집 비우기)','경매는 대금 낸 뒤 6개월 안에 인도명령(법원의 빠른 "집 비우세요" 명령) 신청. 보통은 이사비를 주고 합의가 더 빨라요. 공매는 인도명령이 없어서 합의나 소송.','경매 인도명령 신청 기한은?',['대금 낸 뒤 6개월 안','10년 안','입찰 전에만'],0],
+ [4,'지분·법정지상권','지분(몇 분의 1)이나 땅·건물 따로 파는 물건은 싸지만 소송·협상이 필요해요. 대신 협상하면 크게 벌 수 있어요.','지분경매에서 다른 공유자가 할 수 있는 것은?',['우선매수(같은 값에 먼저 사기)','입찰 금지','값 두 배로 올리기'],0],
+ [5,'유치권·선순위 가등기','등기부에 안 나오는 유치권, 소유권을 잃을 수 있는 가등기·가처분. 진짜인지 가려내는 실력이 필요해요. 가짜를 가려내면 큰 수익.','경매 압류 뒤에 점유한 사람의 유치권은?',['인정 안 됨','무조건 인정','두 배 인정'],0]];
+function studyView(body){const s=XP(),L=myLv();const lvSel=+(body.dataset.lv||L);
+ const items=D.items.filter(x=>x.kind&&x.min).map(x=>(judge(x),x));const byLv=n=>items.filter(x=>diffOf(x)===n).sort((a,b)=>b._j.sc-a._j.sc);
+ body.innerHTML=`<h3 class="hkh">📚 경매 공부 <small>쉬운 것부터 하나씩 · 풀수록 점수가 올라 내 수준에 맞는 물건이 베스트 10에 나와요</small></h3>${lvBar()}
+ <div class="hkseg hkstl">${[1,2,3,4,5].map(n=>`<button type="button" data-slv="${n}" class="${n===lvSel?'on':''}">Lv.${n} ${LVN[n]} <small>${byLv(n).length}건</small></button>`).join('')}</div>
+ <div class="hkstudy"><section><h4>① 개념 익히기</h4>${LES.filter(l=>l[0]===lvSel).map((l,i)=>{const k=lvSel+'-'+i;const done=s.les[k];return`<div class="hkles ${done?'done':''}"><b>${E(l[1])}</b><p>${E(l[2])}</p><div class="hkq"><span>❓ ${E(l[3])}</span>${l[4].map((o,j)=>`<button type="button" data-q="${k}" data-a="${j}" data-ok="${l[5]}">${E(o)}</button>`).join('')}<em></em></div>${done?'<small>✓ 맞혔어요</small>':''}</div>`}).join('')}</section>
+ <section><h4>② 이 단계 공부용 실제 물건 <small>Claude가 "이 정도면 공부해 볼 만하다"고 고른 것</small></h4>${byLv(lvSel).slice(0,8).map(x=>`<div class="hkstit" data-op="${E(x.id)}"><b>${E(x.mode||'경매')} · ${E(x.kind)}</b> ${E(x.addr||'')}<br><small>${specOf(x).filter(k=>SOLVE[k]).map(k=>'📌 '+k).join(' ')||'권리 문제 없는 연습용'} · 최저가 ${eok(x.min)}</small></div>`).join('')||`<div class="t2empty">이 단계 실제 물건이 아직 없어요(전국 물건 자료 들어오면 매일 채워져요). 아래 예시 문제로 먼저 연습하세요.</div>`}
+ <h4>③ 예시 문제</h4>${Object.entries(SOLVE).filter(([k,v])=>v.lv===lvSel).map(([k,v])=>`<div class="hkprob"><b>문제 · ${E(k)}</b> <small>(${E(MEAN[k]||'')})</small><p>${E(v.q)}</p><details><summary>풀이 보기</summary><ol>${v.s.map(t=>`<li>${E(t)}</li>`).join('')}</ol><small class="hklaw">⚖️ ${E(v.law)}</small><button type="button" class="hkgot ${s.sol['s:'+k]?'on':''}" data-got="s:${E(k)}">${s.sol['s:'+k]?'✓ 이해했어요':'이해했어요 +5점'}</button></details></div>`).join('')||'<p class="t2fine">이 단계는 위 개념과 쉬운 물건(권리 문제 없음)으로 연습해요. 상세 화면의 "💵 돈 계획"을 직접 따라 계산해 보세요.</p>'}</section></div>
+ <div class="hkexp"><b>실전 기록</b> <button type="button" data-ex="bid">🧾 모의 입찰해 봤어요 +20 (${s.bid})</button><button type="button" data-ex="win">🏆 낙찰받았어요 +50 (${s.win})</button><label>수준 직접 고르기 ${sel('hk-lvset',[['0','자동(점수대로)'],...[1,2,3,4,5].map(n=>[String(n),'Lv.'+n+' '+LVN[n]])],String(s.lv||0))}</label></div>
+ <p class="t2fine">점수: 상세 화면 열기 1점(물건당 한 번) · 개념 문제 맞히기 10점 · 문제풀이 "이해했어요" 5점 · 모의 입찰 20점 · 낙찰 50점. Lv.2 40점 · Lv.3 120점 · Lv.4 250점 · Lv.5 450점.</p>`;
+ body.querySelectorAll('[data-slv]').forEach(b=>b.onclick=()=>{body.dataset.lv=b.dataset.slv;studyView(body)});
+ body.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const ok=b.dataset.a===b.dataset.ok;const em=b.parentNode.querySelector('em');em.textContent=ok?'✅ 맞아요! +10점':'❌ 다시 생각해 보세요';b.classList.add(ok?'ok':'no');if(ok){addXP(10,b.dataset.q,'les');setTimeout(()=>studyView(body),900)}});
+ bindGot(body,()=>studyView(body));body.querySelectorAll('[data-op]').forEach(d=>d.onclick=()=>openDetail(d.dataset.op));
+ body.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const t=XP();t[b.dataset.ex]++;t.xp+=b.dataset.ex==='win'?50:20;LS.s('auc-xp',t);studyView(body)});
+ const ls=body.querySelector('#hk-lvset');if(ls)ls.onchange=()=>{const t=XP();t.lv=+ls.value;LS.s('auc-xp',t);studyView(body)};bindNav(body.querySelector('.hklvb'));REDRAW=()=>studyView(body)}
+function bindGot(root,re){root.querySelectorAll('[data-got]').forEach(b=>b.onclick=()=>{addXP(5,b.dataset.got,'sol');b.classList.add('on');b.textContent='✓ 이해했어요';if(re)setTimeout(re,500)})}
+function countBar(){const t=kst(),w=addD(t,7);const c=m=>{const L=D.items.filter(x=>(x.mode||'경매')===m&&(D.full?x.kind:1));return{all:L.length,live:L.filter(x=>!/낙찰|취하|취소|기각/.test(x.st||'')).length,nw:L.filter(x=>String(x.first||'').slice(0,10)===t).length,wk:L.filter(x=>{const d=String(x.date||'').slice(0,10);return d>=t&&d<=w}).length,half:L.filter(x=>{const r=rateOf(x);return r!=null&&r<=50}).length}};const A=c('경매'),P=c('공매');const tot=D.cnt||{};
+ const box=(n,o,k)=>`<div class="hkcnt"><b>${n}</b><strong>${(tot[n]||o.all).toLocaleString()}<small>건</small></strong><span>진행 ${o.live.toLocaleString()} · 오늘 신건 <a data-quick="new" data-m="${n}">${o.nw}</a> · 7일 안 입찰 <a data-quick="soon" data-m="${n}">${o.wk}</a> · 반값 <a data-quick="half" data-m="${n}">${o.half}</a></span></div>`;
+ return`<div class="hkcnts">${box('경매',A)}${box('공매',P)}<div class="hkcnt hkcnt3"><b>전체</b><strong>${((tot['경매']||A.all)+(tot['공매']||P.all)).toLocaleString()}<small>건</small></strong><span>${D.at?E(D.at)+' 기준':''} · ${E(D.src||'')}${D.full?'':' · <em>전국 목록 자료 연결 전이라 기사 속 물건만 세었어요</em>'}</span></div></div>`}
+function bestHTML(){const L=bestList();const today=kst();
+ if(!L.length&&bestPool().length)return`<section class="hkbest"><div class="hkbh"><h3>🏆 오늘의 베스트 10</h3></div>${lvBar()}<div class="hkbempty"><b>내 수준(Lv.${myLv()})에 맞는 물건이 오늘은 없어요.</b> 더 어려운 물건 ${bestPool().length}개는 <a data-nav="study">📚 경매 공부</a>에서 문제풀이로 먼저 연습해 보세요.</div></section>`;
+ if(!L.length)return`<section class="hkbest"><div class="hkbh"><h3>🏆 오늘의 베스트 10 <small>${dfmt(today,1)} · 모든 경매·공매 물건을 시세와 비교해 가장 싸고 좋은 10개</small></h3></div><div class="hkbempty"><b>아직 고를 물건 자료가 없어요.</b><br>법원 경매 사이트는 자동 접속을 막고 있어서, 전국 공매 물건은 온비드 공식 키(ONBID_KEY)가 들어오면 매일 아침 6시 10분에 모여요. 그때부터 이 칸이 매일 자동으로 10개를 골라 줘요.<br><small>고르는 방법: 시세 대비 싼 정도(%) − 권리 위험(유치권·대항력 임차인 등) + 역세권·초등학교·개발 호재·팔기 쉬움. 사라는 추천 아님.</small></div></section>`;
+ return`<section class="hkbest"><div class="hkbh"><h3>🏆 오늘의 베스트 10 <small>${dfmt(today,1)} · 물건 ${D.items.length.toLocaleString()}개를 모두 시세와 비교해 고름 · 매일 아침 자동</small></h3><span class="sp"></span><small class="hkbnote">점수 = 시세보다 싼 % − 권리 위험 − 명도·수리·관리비 + 입지(역·학교·개발) · 사라는 추천 아님</small></div>${lvBar()}${(()=>{const h=bestPool().filter(x=>diffOf(x)>myLv()).length;return h?`<p class="hkbhide">내 수준(Lv.${myLv()})보다 어려운 물건 ${h}개는 뺐어요 → <a data-nav="study">📚 경매 공부</a>에서 문제풀이로 연습하면 점점 열려요.</p>`:''})()}
+ <div class="hkbrow">${L.map((x,i)=>{const j=x._j,P=photos(x);return`<article class="hkbc" data-id="${E(x.id)}"><div class="hkbimg" data-n="0">${P.length?P.map((p,k)=>`<div class="hkbs ${k?'':'on'}">${p.k==='img'?`<img src="${E(p.u)}" loading="lazy" alt="">`:p.k==='sat'?tiles(x.lat,x.lng,18,300,200,'sat','본건'):p.k==='map'?tiles(x.lat,x.lng,15,300,200,'map','본건'):`<span class="hkpano hkpano2">🚶 거리 사진<small>누르면 360°</small></span>`}<em>${p.cap}</em></div>`).join('')+(P.length>1?`<button type="button" class="hkbp" data-d="-1">‹</button><button type="button" class="hkbp hkbn" data-d="1">›</button><i class="hkbdots">${P.map((p,k)=>`<u class="${k?'':'on'}"></u>`).join('')}</i>`:''):`<span class="aucnoimg">${thumb(x)}</span>`}<b class="hkbrank">${i+1}</b>${j.disc!=null?`<b class="hkbdisc">시세보다 ${Math.round(j.disc)}%↓</b>`:''}</div>
+  <div class="hkbt"><b class="auckd">${E(x.mode==='공매'?'공매':'경매')} · ${E(x.kind||'')}</b> <small>${E(x.cs||'')}</small><div class="aucad">${E(x.addr||'')}</div>
+  <div class="hkbp2"><span>시세 <b>${eok(j.m.v)}</b></span><span>최저가 <b class="aucmin">${eok(x.min)}</b></span><span>${x.mode==='공매'?dfmtP(x.date):dfmt(x.date)} <small class="aucdd">${dday(x.date)}</small></span></div>
+  ${cashBox(x)}<ul>${j.R.slice(0,4).map(r=>`<li>✅ ${r}</li>`).join('')}${j.W.slice(0,2).map(w=>`<li class="w">⚠️ ${E(w)}</li>`).join('')}</ul><small class="hkbhow">시세 근거: ${E(j.m.how)} · 난이도 Lv.${diffOf(x)} ${LVN[diffOf(x)]}</small></div></article>`}).join('')}</div></section>`}
+function bindBest(root){root.querySelectorAll('.hkbc').forEach(c=>{c.onclick=e=>{if(e.target.closest('.hkbp'))return;const s=e.target.closest('.hkbs');const x=D.items.find(y=>y.id===c.dataset.id);if(s&&x&&!s.querySelector('img[loading]')){const k=[...c.querySelectorAll('.hkbs')].indexOf(s);openDetail(x.id);setTimeout(()=>photoOpen(x,k),200);return}openDetail(c.dataset.id)};
+ c.querySelectorAll('.hkbp').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=c.querySelector('.hkbimg'),S=w.querySelectorAll('.hkbs'),U=w.querySelectorAll('.hkbdots u');let n=(+w.dataset.n+ +b.dataset.d+S.length)%S.length;w.dataset.n=n;S.forEach((z,k)=>z.classList.toggle('on',k===n));U.forEach((z,k)=>z.classList.toggle('on',k===n))})});
+ root.querySelectorAll('.hkcnts [data-quick]').forEach(a=>a.onclick=()=>{MODE=a.dataset.m;VIEW='list';const st=STS[MODE];Object.assign(st,clone(BA),{n:st.n});const k=a.dataset.quick;if(k==='half')st.spec=['반값물건'];if(k==='new')st.spec=['오늘신건'];if(k==='soon'){st.d1=kst();st.d2=addD(kst(),7)}save();page(EL).then(()=>document.getElementById('aucres')&&document.getElementById('aucres').scrollIntoView({behavior:'smooth'}))})}
 /* ───── 화면 ───── */
 let REDRAW=null;function refresh(soft){if(REDRAW)REDRAW(soft)}
 function hdrCount(){const n=alerts().length,l=liked().length,r=LS.g('auc-recent',[]).length;const h=document.getElementById('hkmy');if(h)h.innerHTML=`<a data-nav="recent">최근열람 ${r}</a><a data-nav="liked">관심물건 ${l}</a><a data-nav="alert">알림 <b>${n}</b></a>`;bindNav(h)}
 function alerts(){const out=[];const t=kst();liked().forEach(l=>{const x=D&&D.items.find(y=>y.id===l.id);const s=l.s||{};if(!x){if(D&&D.full)out.push({id:l.id,t:'목록에서 빠짐(낙찰·취하·변경 가능성)',s});return}const dd=String(x.date||'').slice(0,10);if(dd&&dd>=t&&dd<=addD(t,3))out.push({id:x.id,t:`매각기일 ${dday(x.date)} (${dfmt(x.date)})`,s:snap(x),hot:1});if(s.min&&x.min&&x.min<s.min)out.push({id:x.id,t:`최저가 내려감 ${eok(s.min)} → ${eok(x.min)}`,s:snap(x),hot:1});if(s.date&&x.date&&String(s.date).slice(0,10)!==dd)out.push({id:x.id,t:`기일 바뀜 ${dfmt(s.date)} → ${dfmt(x.date)}`,s:snap(x)});if(s.st&&x.st&&s.st!==x.st)out.push({id:x.id,t:`진행상태 ${s.st} → ${x.st}`,s:snap(x)})});return out}
 function bindNav(root){root.querySelectorAll('[data-nav]').forEach(a=>a.onclick=()=>{const k=a.dataset.nav;unmap();if(k==='경매'||k==='공매'){MODE=k;VIEW='list'}else VIEW=k;page(EL)})}
 async function page(el){EL=el;el.innerHTML='<div class="t2empty">경매 물건 불러오는 중…</div>';await load();if(!page._deep){page._deep=1;const m=location.hash.match(/[?&]hk=([^&]+)/);if(m)setTimeout(()=>openDetail(decodeURIComponent(m[1]),1),300)}
- const nav=[['경매','경매검색'],['공매','공매검색'],['map','부동산지도'],['pop','인기검색']];const cur=VIEW==='list'?MODE:VIEW;
+ const nav=[['경매','경매검색'],['공매','공매검색'],['map','부동산지도'],['pop','인기검색'],['study','📚 경매공부']];const cur=VIEW==='list'?MODE:VIEW;
  el.innerHTML=`<div class="hktop"><div class="hknav">${nav.map(([k,n])=>`<a data-nav="${k}" class="${k===cur?'on':''}">${n}</a>`).join('')}</div>
  <div class="hkqs">${['경매','공매','주소'].map(k=>`<button type="button" data-qm="${k}" class="${QM===k?'on':''}">${k}</button>`).join('')}${QM==='경매'?sel('af-qy',yrs(),'','hkqy')+'<span class="hkqt">타경</span>':''}<input id="af-qs" placeholder="${QM==='주소'?'주소 입력 (예: 광산구 수완동)':QM==='공매'?'- 포함 물건번호 입력':'경매 사건번호 입력'}"><button type="button" id="af-qgo">🔍</button></div>
  <div class="hkmy" id="hkmy"></div></div><div id="hkbody"></div>
  <p class="t2fine">감정가 = 법원(공매는 캠코)이 감정평가사에게 맡겨 매긴 값 · 최저가 = 이번 입찰에서 받을 수 있는 가장 낮은 값 · 유찰 = 아무도 안 사서 다음 회차로 넘어감 · 저감율 = 감정가에서 깎인 비율. 사라는 추천 아님. 입찰 전 매각물건명세서·등기부·현장은 꼭 직접 확인.</p>`;
  bindNav(el.querySelector('.hknav'));hdrCount();
  el.querySelectorAll('[data-qm]').forEach(b=>b.onclick=()=>{QM=b.dataset.qm;page(el)});const qgo=()=>{const q=$('#af-qs').value.trim();if(!q)return;const m=QM==='공매'?'공매':'경매';MODE=m;VIEW='list';const st=STS[m];Object.assign(st,clone(BA),{n:st.n,sort:st.sort});if(QM==='주소')st.jb=q;else if(m==='공매')st.no=q;else{const y=$('#af-qy')&&$('#af-qy').value;const mm=q.match(/(\d{4})\D+(\d+)/);if(mm){st.yr=mm[1];st.cs=mm[2]}else{st.yr=y||'';st.cs=q}}st.st='전체';save();page(el)};$('#af-qgo').onclick=qgo;$('#af-qs').onkeydown=e=>{if(e.key==='Enter')qgo()};
- const body=el.querySelector('#hkbody');
- if(VIEW==='map')return mapView(body);if(VIEW==='pop')return popView(body);if(VIEW==='liked'||VIEW==='recent'||VIEW==='alert')return myView(body,VIEW);
+ const body=el.querySelector('#hkbody');if(VIEW==='list'){body.insertAdjacentHTML('beforebegin',`<div id="hktopb">${countBar()}${bestHTML()}</div>`);bindBest(el.querySelector('#hktopb'));bindNav(el.querySelector('#hktopb'))}
+ if(VIEW==='study')return studyView(body);if(VIEW==='map')return mapView(body);if(VIEW==='pop')return popView(body);if(VIEW==='liked'||VIEW==='recent'||VIEW==='alert')return myView(body,VIEW);
  searchView(body)}
 function searchView(body){const st=STS[MODE];body.innerHTML=`<h3 class="hkh">${MODE==='공매'?'공매검색':'종합검색'} <small>${D.at?E(D.at)+' 기준 · ':''}매일 아침 자동 갱신 · 전국</small></h3>${MODE==='공매'?formP(st):formA(st)}<div id="aucres"></div>`;
  const res=body.querySelector('#aucres');const draw=()=>{res.innerHTML=listHTML(filt(st,MODE),st,MODE);bindList(res,st,draw)};REDRAW=s=>{draw();if(!s)hdrCount()};bindForm(body,st,()=>searchView(body),draw);draw()}
