@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-1"
+VER = "cloud-2-score"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2314,7 +2314,7 @@ def lab_guard():
         ss = sc_load()
         ch = False
         for sc in ss:
-            if not (sc.get("practice_only") or str(sc.get("id", "")).startswith(("lab-", "math-"))):
+            if not (sc.get("practice_only") or str(sc.get("id", "")).startswith(("lab-", "math-", "keep-"))):
                 continue
             rid = rule_save(sc)
             a = [float(r.get("net") or 0) for r in rows if r.get("rid") == rid]
@@ -2340,6 +2340,34 @@ def lab_guard():
                         if r.get("rid") == rid:
                             r.setdefault("verdicts", []).append({"t": now().isoformat(), "v": verdict, "n": st["n"], "ev": round(st["ev"], 3)})
                     save(RULES, R)
+        # 💯 점수 올리기: 확실히 이긴 규칙(30번↑, 95% 아래쪽 > 0)은 수학 순위가 바뀌어 자리를 뺏겨도 'keep-' 규칙으로 계속 돌림
+        have = {rule_save(sc) for sc in ss if sc.get("on")}
+        by = {}
+        for r in rows:
+            if r.get("rid"):
+                by.setdefault(r["rid"], []).append(float(r.get("net") or 0))
+        R = load(RULES, [])
+        for rid, a in by.items():
+            st = m_stat(a)
+            if not st or st["n"] < 30 or st["lo"] <= 0 or rid in have:
+                continue
+            ru = next((x for x in R if x.get("rid") == rid), None)
+            if not ru or not ru.get("params"):
+                continue
+            kid = "keep-" + rid
+            if any(sc.get("id") == kid and sc.get("guard_off") for sc in ss):
+                continue
+            new = dict(ru["params"], cond=ru.get("cond") or {}, id=kid, name="🏅 이긴 규칙 유지 · " + str(ru.get("name") or "").replace("🏅 이긴 규칙 유지 · ", ""),
+                       on=True, practice_only=True, budget=1000000, pool=1000000.0, maxn=0, hf=1, keep_from=rid)
+            old = next((sc for sc in ss if sc.get("id") == kid), None)
+            if old:
+                if old.get("on"):
+                    continue
+                old.update(on=True)
+            else:
+                ss.append(new)
+            ch = True
+            log("lab_guard", id=kid, why="이긴 규칙 다시 켬: %d번, 1번당 %+.2f%%, 95%% %+.2f~%+.2f%%" % (st["n"], st["ev"], st["lo"], st["hi"]))
         if ch:
             save(SCREENERS, ss)
 
@@ -2573,10 +2601,44 @@ def cloud_seed():
         save(SCREENERS, ss)
 
 
+def score_calc(L):
+    """💯 연습 매매 점수(100점): 1번 평균 수익 35 + 확실히 이기는 규칙 25 + 승률−필요 승률 20 + 손실 관리 20. 화면 perf.js score()와 같은 식"""
+    cl = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
+    n = sum(r.get("n", 0) for r in L)
+    if not n:
+        return None
+    ev = sum(r.get("ev", 0) * r.get("n", 0) for r in L) / n
+    wr = sum(r.get("wr", 0) * r.get("n", 0) for r in L) / n
+    need = sum((r.get("need") or 50) * r.get("n", 0) for r in L) / n
+    wins = [r for r in L if r.get("n", 0) >= 30 and (r.get("lo") or -1) > 0]
+    ver = [r for r in wins if r["n"] >= 100]
+    lose = [r for r in L if r.get("n", 0) >= 30 and (r.get("hi") or 0) < 0]
+    lose_on = [r for r in lose if r.get("st") == "on"]
+    cut = (now() - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H")
+    day = sum(x[1] for r in L for x in (r.get("ser") or []) if x[0] >= cut)
+    p1 = round(35 * cl(ev, -.3, .3)); p2 = round(min(25, len(wins) * 8 + len(ver) * 4)); p3 = round(20 * cl(wr - need, -20, 20))
+    p4 = round(10 * ((1 - len(lose_on) / len(lose)) if lose else 1) + 10 * cl(day, -50000, 50000))
+    return {"tot": p1 + p2 + p3 + p4, "P1": p1, "P2": p2, "P3": p3, "P4": p4, "ev": ev, "wins": len(wins), "ver": len(ver), "lose": len(lose), "loseOn": len(lose_on), "day": day, "n": n}
+
+
 def cloud_out():
     """화면(🏆 성과표)이 읽을 파일: perf.json"""
     c = cfg()
     v = perf_view(c)
+    try:
+        sc = score_calc(v.get("rules") or [])
+        old = load(os.path.join(HOME, "perf.json"), {}) or {}
+        hist = ((old.get("score") or {}).get("hist") or [])
+        if sc:
+            k = now().strftime("%Y-%m-%dT%H")
+            if hist and hist[-1][0] == k:
+                hist[-1][1] = sc["tot"]
+            else:
+                hist.append([k, sc["tot"]])
+            sc["hist"] = hist[-720:]
+            v["score"] = sc
+    except Exception as e:
+        log("score", err=str(e))
     v["cloud"] = {"t": now().isoformat(), "ver": VER, "run": os.environ.get("GITHUB_RUN_ID"), "until": os.environ.get("_BM_UNTIL")}
     save(os.path.join(HOME, "perf.json"), v)
 

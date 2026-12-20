@@ -1,4 +1,4 @@
-name: econ-trader (연습 자동 매매 24시간)
+name: econ-trader (시뮬레이션 자동 매매 24시간)
 on:
   workflow_dispatch:
   schedule:
