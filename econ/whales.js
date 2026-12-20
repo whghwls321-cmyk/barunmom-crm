@@ -32,10 +32,10 @@ function radar(){const F=WHD.f;const ks=[...RORD.filter(k=>F[k]),...Object.keys(
  const pe=(F.brk||Object.values(F)[0]).pe;
  return `<section class="whrad"><div class="whrh"><div><b>📡 투자 고수 레이더</b><small>유명 투자자들이 요즘 어디에 투자하나 · 공시 기준 ${E(qn(pe))} 말(${E(pd(pe))}) · 온라인 자료 ${INT?E(INT.at)+' 갱신(매시간)':'불러오는 중'}</small></div><span class="whlg">🟢 산 것 · 🔴 판 것 · 📈 차트 · 이름 누르면 자세히</span></div>
   <div class="whrt">${show.map(k=>{const f=F[k],m=moves(f),it=INT&&INT.f&&INT.f[k]||[],last=it[0],a=last?AI[last.a]||AI.info:null,old=f.pe!==pe;
-   return `<div class="whrr${S.f===k?' on':''}"><button class="whrn" data-wf="${k}"><b>${E(k==='nps'?'국민연금':f.who)}</b><small>${E(k==='nps'?'대한민국 연기금':f.ko)}${old?` · <i class="whold">${E(qn(f.pe))} 자료</i>`:''}</small></button>
-    <div class="whrc"><span class="whrl rb">산 것</span>${m.buy.slice(0,3).map(h=>chip(h,'b')).join('')||'<span class="whnone">없음</span>'}${k==='sbg'&&SON?`<button class="whchip son" data-wf="sbg">➕ 미국 공시에 안 나오는 투자 ${SON.hold.length}곳 보기 (오픈AI·Arm 등)</button>`:''}</div>
+   return `<div class="whrr${S.open===k?' on':''}" data-wr="${k}"><button class="whrn" data-wr="${k}"><span class="whtg">${S.open===k?'▾':'▸'}</span><b>${E(k==='nps'?'국민연금':f.who)}</b><small>${E(k==='nps'?'대한민국 연기금':f.ko)}${old?` · <i class="whold">${E(qn(f.pe))} 자료</i>`:''}</small></button>
+    <div class="whrc"><span class="whrl rb">산 것</span>${m.buy.slice(0,3).map(h=>chip(h,'b')).join('')||'<span class="whnone">없음</span>'}${k==='sbg'&&SON?`<button class="whchip son" data-wr="sbg">➕ 미국 공시에 안 나오는 투자 ${SON.hold.length}곳 보기 (오픈AI·Arm 등)</button>`:''}</div>
     <div class="whrc"><span class="whrl rs">판 것</span>${m.sell.slice(0,3).map(h=>chip(h,'s')).join('')||'<span class="whnone">없음</span>'}</div>
-    ${last?`<a class="whrw" href="${E(last.u)}" target="_blank" rel="noopener" title="${E(last.o||last.t)}">${a[0]} <b>${E(String(last.d).slice(5,10).replace('-','/'))}</b> ${E(last.t)}</a>`:'<span class="whrw whnone">온라인 자료 모으는 중</span>'}</div>`}).join('')}</div>
+    ${last?`<a class="whrw" href="${E(last.u)}" target="_blank" rel="noopener" title="${E(last.o||last.t)}">${a[0]} <b>${E(String(last.d).slice(5,10).replace('-','/'))}</b> ${E(last.t)}</a>`:'<span class="whrw whnone">온라인 자료 모으는 중</span>'}</div>${S.open===k?`<div class="whrx" id="whrx">${fundP(k)}</div>`:''}`}).join('')}</div>
   ${ks.length>12?`<button class="whrmore" data-wall="1">${RALL?'접기':'투자자 '+ks.length+'명 모두 보기'}</button>`:''}
   <p class="whrf">13F = 미국 증권거래위원회(SEC, Securities and Exchange Commission)에 석 달마다 내는 "보유 주식 목록" 공시예요. 분기 끝나고 45일 안에 나와서 늦은 자료예요. 그래서 기사·대량 보유 공시(13D/13G)·임원 거래 신고(Form 4)까지 매시간 모아 맨 오른쪽 칸에 붙였어요. 사라는 추천이 아니에요.</p></section>`}
 function sonSec(){if(!SON)return'';return `<section class="t2card"><h3>➕ 손정의의 미국 공시 밖 투자처 <small>${E(SON.at)} 기준 · 실적 발표·기사</small></h3><p class="t2fine" style="margin:0 0 8px">${E(SON.note)}</p>
@@ -47,10 +47,11 @@ function boot(){const m=$('#m');if(!INT)more();if(!window.WHD){m.innerHTML='<div
       if(a.dataset.wmap){const cu=a.dataset.wmap;if(!(window.CB&&CB.go({cu,name:a.dataset.wnm,d:DS(cu),q:qName(a.dataset.wnm)})))alert('위치 정보가 아직 없어요.');return}
       if(a.dataset.wfmap){const f=WHD.f[a.dataset.wfmap];window.CB&&CB.go({fk:a.dataset.wfmap,name:f.ko,d:f.d,q:f.ko,en:FEN[a.dataset.wfmap]||''});return}
       if(a.dataset.wnews){S.stock=a.dataset.wnews;S.f=null;S.nw=1}else{S.f=a.dataset.wfnews;S.stock=null;S.nw=1}draw();setTimeout(()=>{const n=$('#whnw');n&&n.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
-    const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx]');if(!t)return;
+    const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx],[data-wr],a[href]');if(!t||t.matches('a[href]'))return;
+    if(t.dataset.wr){S.open=S.open===t.dataset.wr?null:t.dataset.wr;S.f=null;S.stock=null;draw();if(S.open){const r=document.querySelector('.whrr.on');r&&scrollTo({top:r.getBoundingClientRect().top+scrollY-170,behavior:'smooth'})}return}
     if(t.dataset.wt){S.ty=t.dataset.wt;draw();return}
-    if(t.dataset.wx){S.f=null;S.stock=null;draw();return}
-    if(t.dataset.wf){S.f=t.dataset.wf;S.stock=null}else{S.stock=t.dataset.ws;S.f=null}
+    if(t.dataset.wx){S.f=null;S.stock=null;S.open=null;draw();return}
+    if(t.dataset.wf){S.f=t.dataset.wf;S.stock=null;S.open=null}else{S.stock=t.dataset.ws;S.f=null}
     draw();const p=$('#whp');if(p&&innerWidth<900)p.scrollIntoView({behavior:'smooth'})}}
 function draw(){const b=$('#wh');if(!b)return;const F=WHD.f;
   const types=['전체',...[...new Set(Object.values(F).map(f=>f.ty))]];
