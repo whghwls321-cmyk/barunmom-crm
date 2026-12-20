@@ -279,7 +279,7 @@ function judge(x){if(x._j)return x._j;const m=mktOf(x),sp=specOf(x),R=[],W=[];le
  x._j={sc,disc,m,R,W,dd};return x._j}
 function bestPool(){const t=kst();return D.items.filter(x=>x.min&&x.min<=3e9&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')&&!(rateOf(x)!=null&&rateOf(x)<20)&&!(x.date&&x.date.slice(0,10)>addD(t,60))).map(x=>{const j=judge(x);if(!j.cadj){j.cadj=1;const c=cashPlan(x);if(c&&j.m&&j.m.v){j.sc-=c.fix/j.m.v*100;if(c.pass){j.sc-=10;j.W.push('지금 최저가로는 여유가 적음 — 한 번 더 유찰되길 기다리는 게 나을 수 있음')}}const r=rateOf(x);if(r!=null&&r<45){j.sc-=(45-r)*.8;j.W.push(`감정가의 ${Math.round(r)}%까지 내려옴 — 여러 번 안 팔린 데는 이유(위치·권리·쓸모)가 있을 수 있음`)}if(/^(임야|전|답|과수원|잡종지|대지|묘지|도로|하천|구거|유지)$/.test(x.kind||'')&&/[군면리]\s/.test((x.area||x.addr||'')+' ')){j.sc-=15;j.W.push('시골 땅 — 되팔기 어렵고 값 확인이 어려움')}}return x}).filter(x=>x._j.disc!=null&&x._j.disc>0)}
 const TIER={초보:[1,2],중수:[3,3],고수:[4,5]};const tierOf=l=>l<=2?'초보':l===3?'중수':'고수';
-function bestList(t){const[a,b]=TIER[t||'초보'];return bestPool().filter(x=>{const d=diffOf(x);return d>=a&&d<=b}).sort((p,q)=>q._j.sc-p._j.sc).slice(0,10)}
+function bestList(t){const[a,b]=TIER[t||'초보'];const L=bestPool().filter(x=>{const d=diffOf(x);return d>=a&&d<=b}).sort((p,q)=>q._j.sc-p._j.sc);/* 같은 단지 여러 호수는 1개만, 같은 동네는 2개까지 → 10개가 골고루 */const K={},A={},out=[];for(const x of L){const k=String(x.addr||'').replace(/\s*(제?\d+동|제?\d+층|제?\d+호|\(.*?\)).*$/,'').trim(),ar=x.area||k.split(' ').slice(0,3).join(' ');if(K[k]||(A[ar]||0)>=2)continue;K[k]=1;A[ar]=(A[ar]||0)+1;out.push(x);if(out.length>=10)break}return out}
 /* ───── 돈 계획(필요한 현금·추천 입찰가·언제 얼마) · 법 근거 ───── */
 const LAW={
  dep:'민사집행규칙 제63조(보증금 = 최저매각가격의 10분의 1, 법원이 달리 정할 수 있음 → 재매각은 보통 20%)',
