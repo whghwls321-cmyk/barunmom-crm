@@ -50,7 +50,7 @@ Q = {
 }
 BUY = re.compile(r"\b(buy|buys|bought|buying|acquir\w*|adds?|added|stake in|invests?|invested|investment in|boost\w*|raises? stake|new position|backs?|funding|leads? round)\b|매수|사들|인수|투자[하한해]|지분 (확대|늘|취득)|신규 편입|담았|베팅", re.I)
 SELL = re.compile(r"\b(sell|sells|sold|selling|dump\w*|exit\w*|trim\w*|cuts?|cutting|unload\w*|offload\w*|divest\w*|slash\w*|reduc\w*|pares?)\b|매도|매각|처분|팔았|팔아|정리|축소|줄였|청산|털었", re.I)
-JUNK = re.compile(r"stock price|quote|주가, 뉴스|price target|\(NASDAQ:|\(NYSE:|stock forecast|horoscope|obituary", re.I)
+JUNK = re.compile(r"stock price|quote|seasonal|\bETFs?\b|unsponsored ADR|주가, 뉴스|price target|\(NASDAQ:|\(NYSE:|stock forecast|horoscope|obituary", re.I)
 FORMS = {'13F-HR': '13F 보유 종목 공시(석 달마다)', 'SC 13D': '13D 5% 넘게 산 대량 보유 공시(경영 관여)', 'SC 13D/A': '13D 대량 보유 변경 공시',
          'SC 13G': '13G 5% 넘게 산 대량 보유 공시(단순 투자)', 'SC 13G/A': '13G 대량 보유 변경 공시', 'SCHEDULE 13D': '13D 5% 넘게 산 대량 보유 공시(경영 관여)',
          'SCHEDULE 13D/A': '13D 대량 보유 변경 공시', 'SCHEDULE 13G': '13G 5% 넘게 산 대량 보유 공시', 'SCHEDULE 13G/A': '13G 대량 보유 변경 공시',
