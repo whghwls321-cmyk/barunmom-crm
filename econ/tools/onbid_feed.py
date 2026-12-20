@@ -108,38 +108,44 @@ def area(s, word):
     return num(m.group(1)) if m else None
 
 def norm(d):
-    cs = pick(d, "cltrMngNo", "CLTR_MNMT_NO", "cltrMnmtNo", "pbctCltrNo", "CLTR_NO")
+    cs = pick(d, "cltrMngNo", "CLTR_MNMT_NO", "cltrMnmtNo")
     if not cs:
         return None
-    name = pick(d, "cltrNm", "CLTR_NM", "goodsNm", "GOODS_NM") or ""
-    addr = pick(d, "ldnmAdrs", "LDNM_ADRS", "lctnAdrs", "adrs", "cltrAdrs") or name
-    cat = pick(d, "ctgrFullNm", "CTGR_FULL_NM", "prptDivNm", "ctgrNm")
-    appr = num(pick(d, "apzAmt", "APZ_AMT", "apslAsesAvgAmt", "apprAmt"))
-    mn = num(pick(d, "minBidPrc", "MIN_BID_PRC", "lowstBidPrc", "minBidAmt"))
-    goods = pick(d, "goodsNm", "GOODS_NM") or ""
+    name = pick(d, "onbidCltrNm", "cltrNm", "CLTR_NM") or ""
+    sd, sgg, emd = pick(d, "lctnSdnm") or "", pick(d, "lctnSggnm") or "", pick(d, "lctnEmdNm") or ""
+    area_txt = " ".join(x for x in [sd, sgg, emd] if x)
+    addr = name if re.match(r"^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|전남광주|경상|경북|경남|제주)", name) else (area_txt + (" " + name if name else "")).strip()
+    cat = ">".join(x for x in [pick(d, "cltrUsgLclsCtgrNm"), pick(d, "cltrUsgMclsCtgrNm"), pick(d, "cltrUsgSclsCtgrNm")] if x)
+    img = pick(d, "thnlImgUrlAdr")
+    spec = []
+    if (pick(d, "alcYn") or "").upper() == "Y":
+        spec.append("지분매각")
+    evc = pick(d, "evcRsbyTrgtCont")
     x = {
-        "id": "p" + re.sub(r"\W", "", str(cs)) + "_" + str(pick(d, "pbctCdtnNo", "PBCT_CDTN_NO", "pbctNo", "PBCT_NO") or ""),
-        "mode": "공매", "cs": str(cs), "kind": kind_of(cat, name), "addr": addr,
-        "addr2": pick(d, "nmrdAdrs", "NMRD_ADRS", "rdnmAdrs"), "sd": sd_of(addr),
-        "bld": num(pick(d, "bldSqms", "BLD_SQMS")) or area(goods, "건물"), "land": num(pick(d, "landSqms", "LAND_SQMS")) or area(goods, "토지|대지"),
-        "appr": appr, "min": mn, "fail": int(num(pick(d, "uscbdCnt", "USCBD_CNT", "fallCnt")) or 0),
-        "date": dtm(pick(d, "pbctBegnDtm", "PBCT_BEGN_DTM", "bidBgngDt", "bidStrtDtm")), "end": dtm(pick(d, "pbctClsDtm", "PBCT_CLS_DTM", "bidEndDt", "bidClsDtm")),
-        "st": pick(d, "pbctCltrStatNm", "PBCT_CLTR_STAT_NM", "cltrSttsNm", "statNm") or "", "dpsl": pick(d, "dpslMtdNm", "DPSL_MTD_NM"),
-        "asset": pick(d, "prptDivNm", "PRPT_DIV_NM", "astDivNm"), "org": pick(d, "rqstOrgNm", "RQST_ORG_NM", "orgNm"), "exec": pick(d, "exctOrgNm", "EXCT_ORG_NM"),
-        "bidm": pick(d, "bidMtdNm", "BID_MTD_NM"), "views": int(num(pick(d, "iqryCnt", "IQRY_CNT")) or 0),
-        "note": goods[:200] if goods else None,
+        "id": "p" + re.sub(r"\W", "", str(cs)) + "_" + str(pick(d, "pbctCdtnNo") or ""),
+        "mode": "공매", "cs": str(cs), "kind": kind_of(cat, name), "cat": cat, "addr": addr, "area": area_txt, "sd": sd_of(sd or addr),
+        "bld": num(pick(d, "bldSqms")), "land": num(pick(d, "landSqms")),
+        "appr": num(pick(d, "apslEvlAmt")), "min": num(pick(d, "lowstBidPrcIndctCont", "lowstBidPrc")),
+        "rate": num(pick(d, "apslPrcCtrsLowstBidRto")), "fail": int(num(pick(d, "usbdNft")) or 0), "round": pick(d, "pbctNsq"),
+        "date": dtm(pick(d, "cltrBidBgngDt")), "end": dtm(pick(d, "cltrBidEndDt")),
+        "st": pick(d, "pbctStatNm") or "", "dpsl": pick(d, "dspsMthodNm"), "asset": pick(d, "prptDivNm"),
+        "org": pick(d, "orgNm"), "exec": pick(d, "rqstOrgNm"), "bidm": " · ".join(x for x in [pick(d, "cptnMthodNm"), pick(d, "bidMthodNm"), pick(d, "totalamtUnpcDivNm")] if x),
+        "bidDiv": pick(d, "bidDivNm"), "dtbt": pick(d, "dtbtRqrEdtmCont"), "rent": " ".join(x for x in [pick(d, "rentMthodNm"), pick(d, "rentPerdCont")] if x),
+        "flags": [n for k, n in [("eltrGrprUseYn", "전자보증서가능"), ("collbBidPsblYn", "공동입찰가능"), ("twtmGthrBidPsblYn", "2회 이상 입찰가능"), ("subtBidPsblYn", "대리입찰가능"), ("batcBidYn", "일괄입찰")] if (pick(d, k) or "").upper() == "Y"],
+        "spec": spec, "evict": evc, "pnu": pick(d, "ltnoPnu"), "onbidNo": pick(d, "onbidCltrno"),
+        "imgs": [img] if img and str(img).startswith("http") else None,
         "u": "https://www.onbid.co.kr/",
     }
-    if x["appr"] and x["min"] and not x["fail"]:
-        pass
-    return {k: v for k, v in x.items() if v not in (None, "")}
+    if x["min"] and x["appr"] and not x.get("rate"):
+        x["rate"] = round(x["min"] / x["appr"] * 100, 1)
+    return {k: v for k, v in x.items() if v not in (None, "", [])}
 
 def collect():
     got, src = [], ""
     # 1) 새 서비스
     base = "https://apis.data.go.kr/B010003/OnbidRlstListSrvc2"
-    for op in ["getRlstCltrList", "getRlstCltrList2", "getOnbidRlstCltrList", "getRlstList"]:
-        for prpt in ["0007", "0010", ""]:  # 재산유형코드 후보(압류·국유 등). 빈값=전체 시도
+    for op in ["getRlstCltrList2"]:
+        for prpt in ["0007", "0010", "0005", "0002", "0003", "0006", "0008", "0011", "0013"]:  # 압류·국유·기타일반·공유·금융권담보·유입·수탁·공공개발·파산
             q = {"serviceKey": KEY, "pageNo": 1, "numOfRows": 100, "resultType": "json", "pvctTrgtYn": "N"}
             if prpt:
                 q["prptDivCd"] = prpt
@@ -147,7 +153,7 @@ def collect():
             LOG.append(f"new {op} {prpt}: {len(items)}/{tot} {msg[:80]}")
             if items:
                 src = f"공공데이터포털 온비드 부동산 물건목록({op})"
-                pages = min(60, (tot + 99) // 100)
+                pages = min(90, (tot + 99) // 100)
                 got += items
                 for pg in range(2, pages + 1):
                     q["pageNo"] = pg
@@ -156,8 +162,6 @@ def collect():
                         break
                     got += it
                     time.sleep(.3)
-            if items and not prpt:
-                break
         if got:
             break
     if got:
@@ -185,12 +189,12 @@ def geocode(items):
         cache = {}
     n = 0
     for x in items:
-        a = re.sub(r"\s*(외\s*\d+\s*필지|제?\d+층.*|\(.*\)).*$", "", x.get("addr", "")).strip()
+        a = x.get("area") or re.sub(r"\s*(외\s*\d+\s*필지|제?\d+층.*|\(.*\)).*$", "", x.get("addr", "")).strip()
         a = a.replace("전남광주통합특별시", "광주광역시")
         if not a:
             continue
         if a not in cache:
-            if n >= 600:
+            if n >= 900:
                 continue
             j = fetch("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": a, "format": "json", "limit": 1, "countrycodes": "kr"}), 1)
             try:
@@ -201,7 +205,9 @@ def geocode(items):
             n += 1
             time.sleep(1.1)
         if cache.get(a):
-            x["lat"], x["lng"] = cache[a]
+            h = sum(ord(c) for c in x["id"])  # 같은 동네 물건이 한 점에 겹치지 않게 살짝 흩기(동네 중심 근처 표시)
+            x["lat"], x["lng"] = round(cache[a][0] + ((h % 37) - 18) * 0.00012, 6), round(cache[a][1] + ((h // 37 % 37) - 18) * 0.00015, 6)
+            x["approx"] = 1
     json.dump(cache, open(GEO, "w"), ensure_ascii=False)
     LOG.append(f"geocode new {n}")
 
