@@ -1071,3 +1071,20 @@ body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6
 .bt .t2big{font-variant-numeric:tabular-nums}
 .bt .t2act .t2buy{background:#e5484d}.bt .t2act .t2sell{background:#1b64da;color:#fff}
 @media(max-width:900px){.t2w.bt{grid-template-columns:1fr}}
+/* 📰 뉴스 = 포털 뉴스 느낌(헤드라인 + 오른쪽 많이 다룬 뉴스·언론사별) — newsx.js topUI */
+.nvbrief{background:#fff;border:1px solid #e5e8eb;border-left:4px solid #19b35b;border-radius:10px;padding:12px 16px;margin-bottom:12px}.nvbrief b{font-size:14px}.nvbrief p{margin:4px 0;font-size:16px;font-weight:600;color:#191f28}.nvbrief small{color:#8b95a1;font-size:12px}
+.nvw{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.nvsec{background:#fff;border:1px solid #e5e8eb;border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.nvh{font-size:17px;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid #191f28}.nvh small{font-size:12px;color:#8b95a1;font-weight:400;margin-left:6px}
+.nvrow{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #f2f4f6;color:inherit;text-decoration:none}
+.nvrow.noimg{grid-template-columns:1fr}.nvrow img{width:140px;height:79px;object-fit:cover;border-radius:6px;background:#f2f4f6}
+.nvrow p{margin:0;font-size:15px;font-weight:600;color:#191f28;line-height:1.45}.nvrow:hover p{text-decoration:underline}
+.nvrow em{display:block;font-style:normal;font-size:12px;color:#8b95a1;margin-top:2px}.nvrow i{display:block;font-style:normal;font-size:13px;color:#19803f;margin-top:4px}
+.nvrow small{display:block;font-size:12px;color:#8b95a1;margin-top:5px}
+.nvrow.big{grid-template-columns:300px 1fr;padding-top:4px}.nvrow.big img{width:300px;height:169px;border-radius:8px}.nvrow.big p{font-size:21px;line-height:1.4}
+.nvrank{margin:0;padding:0;list-style:none;counter-reset:r}.nvrank li{counter-increment:r;display:grid;grid-template-columns:22px 1fr;column-gap:6px;padding:7px 0;border-bottom:1px solid #f2f4f6}
+.nvrank li::before{content:counter(r);grid-row:1/3;font-weight:800;color:#19b35b;font-size:15px}.nvrank a{font-size:14px;color:#191f28;text-decoration:none;line-height:1.4}.nvrank a:hover{text-decoration:underline}.nvrank small{font-size:11px;color:#8b95a1}
+.nvsrc{display:flex;flex-wrap:wrap;gap:6px}.nvsrc span{font-size:12px;background:#f2f4f6;border-radius:999px;padding:4px 9px;color:#4e5968}.nvsrc b{color:#19803f}
+.nvlink{border:0;background:none;color:#19803f;cursor:pointer;font-size:12px;text-decoration:underline;padding:0}
+@media(max-width:900px){.nvw{grid-template-columns:1fr}.nvrow{grid-template-columns:110px 1fr}.nvrow img{width:110px;height:62px}}
+@media(max-width:900px){.nvrow.big{grid-template-columns:1fr}.nvrow.big img{width:100%;height:auto;aspect-ratio:16/9}}

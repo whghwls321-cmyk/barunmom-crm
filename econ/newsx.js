@@ -67,9 +67,16 @@ async function myUI(el){if(!SB){el.innerHTML='<div class="t2empty">구독 채널
  el.querySelectorAll('[data-myk]').forEach(b=>b.onclick=()=>{MYK=b.dataset.myk;MYN=60;myUI(el)});const qi=$('#myq');let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{MYQ=qi.value;MYN=60;myUI(el);const x=$('#myq');x.focus();x.setSelectionRange(x.value.length,x.value.length)},350)};
  $('#mysh').onchange=e=>{MYSH=e.target.checked?1:0;myUI(el)};const mm=$('#mymore');if(mm)mm.onclick=()=>{MYN+=60;myUI(el)};
  el.querySelectorAll('a.myv').forEach(a=>a.addEventListener('click',()=>{mark(a.dataset.u);a.classList.add('seen')}))}
-function topUI(el){const L=topList();el.innerHTML=`${BR&&BR.headline?`<section class="t2card nxbrief"><h3>☀️ 오늘 아침 한 줄 <small>${E(BR.at||'')} · Claude 판단</small></h3><p>${E(BR.headline)}</p></section>`:''}
- <section class="t2card"><h3>🔟 대표님이 아직 안 본 중요한 것 <small>유튜버 새 영상 + 전 세계 AI·경제 소식, 중요한 순서</small></h3>${L.map(card).join('')||'<div class="t2empty">다 보셨어요 👍</div>'}
- <p class="t2fine">순서 = 조회수가 붙는 속도·공식 발표 여부·여러 곳이 같이 다룬 정도·새로움${BR?' + Claude가 매일 아침 고른 것':''}. 누르면 "본 것"으로 빠지고 다음 것이 올라와요.</p><button class="asmore" id="nxreset">본 것 다시 보이기</button></section>`;
+function nvRow(it,i){const y=it.type==='yt',big=i===0;const img=y&&it.v?`<img loading="lazy" src="https://i.ytimg.com/vi/${E(it.v)}/${big?'hqdefault':'mqdefault'}.jpg" alt="">`:'';
+ return`<a class="nvrow${big?' big':''}${img?'':' noimg'}" href="${E(it.u)}" target="_blank" rel="noopener" data-u="${E(it.u)}">${img}<div><p>${E(it.tk||it.t)}</p>${big&&it.tk&&it.tk!==it.t?`<em>${E(it.t)}</em>`:''}${it.cwhy?`<i>💡 ${E(it.cwhy)}</i>`:''}<small>${y?'📺 '+E(it.ch):(it.p?'🏛 공식 · ':'')+E(it.src||'')} · ${ago(H(it.d))}${!y&&it.n>1?` · ${it.n}곳 보도`:''}${y?` · 조회 ${vw(it.views)}`:''}</small></div></a>`}
+function topUI(el){const L=topList();const A=[...(F.ai||[]),...(F.tech||[])].filter(x=>H(x.d)<24&&!JK.test(x.t));
+ const rank=A.slice().sort((a,b)=>aiScore(b)-aiScore(a)).filter((x,i,a)=>a.findIndex(y=>(y.tk||y.t).slice(0,16)===(x.tk||x.t).slice(0,16))===i).slice(0,10);
+ const src={};A.forEach(x=>{if(x.src)src[x.src]=(src[x.src]||0)+1});const srcs=Object.entries(src).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ el.innerHTML=`${BR&&BR.headline?`<section class="nvbrief"><b>☀️ 오늘 아침 한 줄</b><p>${E(BR.headline)}</p><small>${E(BR.at||'')} · Claude 판단</small></section>`:''}
+ <div class="nvw"><div class="nvl"><section class="nvsec"><h3 class="nvh">헤드라인 <small>대표님이 아직 안 본 중요한 것 ${L.length}개 · 중요한 순서</small></h3>${L.map(nvRow).join('')||'<div class="t2empty">다 보셨어요 👍</div>'}
+ <p class="t2fine">순서 = 조회수가 붙는 속도·공식 발표 여부·여러 곳이 같이 다룬 정도·새로움${BR?' + Claude가 매일 아침 고른 것':''}. 누르면 "본 것"으로 빠지고 다음 것이 올라와요. <button class="nvlink" id="nxreset">본 것 다시 보이기</button></p></section></div>
+ <aside class="nvr"><section class="nvsec"><h3 class="nvh">많이 다룬 뉴스 <small>24시간</small></h3><ol class="nvrank">${rank.map(x=>`<li><a href="${E(x.u)}" target="_blank" rel="noopener" data-u="${E(x.u)}">${E(x.tk||x.t)}</a><small>${E(x.src||'')}${x.n>1?` · ${x.n}곳`:''}</small></li>`).join('')||'<li>모으는 중</li>'}</ol></section>
+ <section class="nvsec"><h3 class="nvh">언론사별 <small>24시간 기사 수</small></h3><div class="nvsrc">${srcs.map(([k,n])=>`<span>${E(k)} <b>${n}</b></span>`).join('')}</div></section></aside></div>`;
  $('#nxreset').onclick=()=>{LS.s('nx-seen',[]);topUI(el)}}
 let YG='전체';
 function ytUI(el,m){const hd=hide(),S=seen();const last={},cnt={};(F.yt||[]).forEach(v=>{if(!last[v.ch]||v.d>last[v.ch])last[v.ch]=v.d;if(H(v.d)<168)cnt[v.ch]=(cnt[v.ch]||0)+1});
