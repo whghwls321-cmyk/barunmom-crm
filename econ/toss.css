@@ -831,3 +831,20 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .hkbhow{color:#8b95a1;font-size:11px}
 .hkjud{border:1px solid #ffe066;background:#fff9db;border-radius:12px;padding:12px;margin:8px 0}.hkjrow{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;margin-bottom:6px}.hkjrow b{font-size:15px}
 @media(max-width:900px){.hkcnts{grid-template-columns:1fr}.hkbrow{grid-template-columns:1fr}.hkbimg{height:220px}}
+/* 돈 계획 · 문제풀이 · 내 수준 · 경매 공부 */
+.hkcash{display:flex;flex-direction:column;gap:6px;background:#f2f6ff;border-radius:10px;padding:8px 10px;font-size:12.5px}.hkcash b{font-size:14px;color:#1b64da;margin-left:4px}.hkcash small{display:block;color:#6b7684;font-size:11px;line-height:1.45}.hkcash .hkwarn{color:#e8590c}
+.hkcsteps{display:flex;flex-wrap:wrap;gap:4px}.hkcsteps i{font-style:normal;font-size:11px;background:#f2f4f6;border-radius:6px;padding:2px 6px;color:#4e5968}.hkcsteps b{color:#191f28}
+.hkmoney .hkcash{margin-bottom:8px}.hkctb td{vertical-align:top;font-size:12.5px;line-height:1.5}.hkctb td.r{text-align:right;white-space:nowrap}.hkctb tr.sum td{background:#fff9db}.hklaw{color:#7048e8;font-size:11px}
+.hkhow{margin-top:8px;font-size:12.5px}.hkhow summary{cursor:pointer;color:#1b64da;font-weight:700}.hkhow ol{margin:6px 0;padding-left:20px;line-height:1.6}
+.hksolve p{font-size:13px;line-height:1.6;margin:4px 0}.hkprob{border:1px solid #e5e8eb;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}.hkprob summary{cursor:pointer;color:#1b64da;font-weight:700;font-size:13px}.hkprob ol{margin:6px 0;padding-left:20px;font-size:13px;line-height:1.65}
+.hkgot{display:block;margin-top:8px;border:1px solid #1b64da;background:#fff;color:#1b64da;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}.hkgot.on{background:#1b64da;color:#fff}
+.hklvb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f8f9fa;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}.hklvg{flex:1;min-width:120px;height:8px;background:#e5e8eb;border-radius:4px;overflow:hidden}.hklvg i{display:block;height:100%;background:linear-gradient(90deg,#40c057,#1b64da)}.hklvb small{color:#6b7684}.hklvb a{color:#1b64da;font-weight:800;cursor:pointer}
+.hkbhide{font-size:12.5px;color:#6b7684;margin:0 0 10px}.hkbhide a,.hkbempty a{color:#1b64da;font-weight:800;cursor:pointer}
+.hkstl{flex-wrap:wrap;margin-bottom:12px}.hkstl small{color:#8b95a1;margin-left:4px}
+.hkstudy{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hkstudy h4{margin:6px 0 8px}.hkstudy h4 small{color:#8b95a1;font-weight:500;font-size:12px}
+.hkles{border:1px solid #e5e8eb;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}.hkles.done{border-color:#b2f2bb;background:#f4fce3}.hkles p{font-size:13px;line-height:1.65;margin:6px 0}
+.hkq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.hkq span{width:100%;font-weight:700}.hkq button{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}.hkq button.ok{background:#40c057;color:#fff;border-color:#40c057}.hkq button.no{background:#ffe3e3;border-color:#ffa8a8}.hkq em{font-style:normal;font-weight:700}
+.hkstit{border:1px solid #e5e8eb;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;cursor:pointer}.hkstit:hover{background:#f2f6ff}.hkstit small{color:#6b7684}
+.hkexp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px;font-size:13px}.hkexp button{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+@media(max-width:900px){.hkstudy{grid-template-columns:1fr}}
+.hkctb td:first-child{white-space:nowrap}
