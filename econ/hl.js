@@ -25,8 +25,12 @@ async function coin(){const C=window.TRX&&TRX.C;for(let i=0;i<40&&!(C&&C.mkts&&C
  return CS.headline(await CS.scan(L,m=>C.names[m]||m.slice(4)))}
 const F={perf:sim,screen:sim,kiwoom:sim,botpro:sim,bot:sim,coin,coinpro:coin,bond,spot};
 function paint(){const m=document.getElementById('m');if(!m||!HTML||SKIP.has(CUR))return;let el=m.querySelector(':scope>.hlx');if(!el){el=document.createElement('div');el.className='hlx';m.prepend(el)}if(el.dataset.h!==HTML){el.innerHTML=HTML;el.dataset.h=HTML}}
-async function run(tab,keep){CUR=tab;const n=++SEQ;if(!keep)HTML='';const m=document.getElementById('m');if(!m)return;const old=m.querySelector(':scope>.hlx');if(old&&!keep)old.remove();if(SKIP.has(tab))return;
- if(!OBS){OBS=new MutationObserver(()=>{if(HTML&&!SKIP.has(CUR))paint()});OBS.observe(m,{childList:true})}
+const XT=new Set(['ihome','today']);
+function extra(){const m=document.getElementById('m');if(!m||!XT.has(CUR)||!window.FM)return;if(m.querySelector(':scope>.fmx'))return;if(m.textContent.trim()==='불러오는 중…')return;const d=document.createElement('div');d.className='fmx';const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d);FM.mount(d)}
+async function run(tab,keep){CUR=tab;const n=++SEQ;if(!keep)HTML='';const m=document.getElementById('m');if(!m)return;const old=m.querySelector(':scope>.hlx');if(old&&!keep)old.remove();
+ if(!OBS){OBS=new MutationObserver(()=>{if(HTML&&!SKIP.has(CUR))paint();extra()});OBS.observe(m,{childList:true})}
+ if(!keep&&XT.has(tab)){const f=m.querySelector(':scope>.fmx');if(f)f.remove();setTimeout(extra,50)}
+ if(SKIP.has(tab))return;
  let r=null;try{r=await (F[tab]||market)()}catch(e){r=null}if(n!==SEQ)return;if(!r){try{r=await market()}catch(e){}}if(!r||n!==SEQ)return;
  HTML=`<div class="hlb hl-${r.t||'mid'}"${r.go?` data-hlgo="${E(r.go)}"`:''}><b>${r.b}</b><small>${r.s||''}</small></div>`;paint()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-hlgo]');if(!a)return;const b=document.querySelector(`[data-cs="${a.dataset.hlgo}"]`);if(b)b.click()});
