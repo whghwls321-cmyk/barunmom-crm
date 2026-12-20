@@ -133,7 +133,7 @@ def main():
         for fn in (lambda: gnews(kq, 'ko'), lambda: gnews(en, 'en'), lambda: sec(v[4])):
             try: items += fn()
             except Exception as e: print('fail', k, e, file=sys.stderr)
-            time.sleep(0.3)
+            time.sleep(1.2)
         if not items:
             if k in old: F[k] = old[k]
             continue
