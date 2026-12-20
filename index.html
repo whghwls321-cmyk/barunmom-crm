@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="ev2x1219c"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="cert1220"><title>바른몸 CRM</title>
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -1278,13 +1278,24 @@ function mbNew(d,c,paid){const m=d.member||{},cen=d.center||{};if(paid.length||c
   ${S.map((x,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #eef2f8;${i===nx?'background:#f3f7ff;margin:0 -8px;padding:10px 8px;border-radius:10px':''}"><div style="font-size:22px">${st[x[0]]?'✅':x[1]}</div><div style="flex:1"><b>${i+1}. ${x[2]}</b>${i===nx?' <span style="color:#004FEC;font-weight:800">← 지금 할 일</span>':''}<div class="mt">${x[3]}</div>${x[4]?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${x[4]}</div>`:''}</div></div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-mbcp]');if(p){const t=p.dataset.mbcp;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{p.textContent='✓ 복사했어요'},()=>{prompt('번호를 복사해 주세요',t)});return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mbn]');if(!b||!MB.d)return;const k=mbNewK(MB.d.member||{});let st={};try{st=JSON.parse(localStorage.getItem(k)||'{}')}catch(x){}st[b.dataset.mbn]=Date.now();try{localStorage.setItem(k,JSON.stringify(st))}catch(x){}setTimeout(mbRender,b.tagName==='A'?800:0)});
+/* 🎓 회원 화면: 담당 선생님·다른 선생님 자격사항 (notices kind:'cert') */
+function mbTcList(d){const m=d.member||{},t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),tr=new Set(Object.values(d.passes||{}).filter(p=>p.trainer&&(!p.end||p.end>=t)&&!p.refund).map(p=>p.trainer));
+  return (d.notices||[]).filter(n=>n&&n.kind==='cert'&&!n.hid&&(n.items||[]).some(x=>!x.hid&&x.img)).map(n=>({...n,mine:n.sid===m.staff?2:tr.has(n.sid)?1:0,items:(n.items||[]).filter(x=>!x.hid&&x.img)})).sort((a,b)=>b.mine-a.mine||(a.name||'').localeCompare(b.name||'','ko'))}
+function mbTcMini(L,d){const a=L.find(x=>x.mine);if(!a)return'';return `<div class="card mbtcm" data-tb="tc" role="button" style="display:flex;align-items:center;gap:10px;cursor:pointer"><span class="mbtca" style="background:${esc(a.color||'#004FEC')}">${esc((a.name||'?')[0])}</span><div style="flex:1"><b>내 담당 ${esc(a.name)} 선생님</b><div class="mt">🎓 자격 ${a.items.length}개 · ${esc(a.items.slice(0,2).map(x=>x.t).join(', '))}${a.items.length>2?' 외':''}</div></div><b style="color:#004FEC">보기 ›</b></div>`}
+function mbTc(L,d){return `<p class="mt" style="margin:0 0 8px">사진을 누르면 크게 보여요.</p>`+L.map(n=>`<div class="ps mbtc"><div class="n" style="display:flex;align-items:center;gap:8px"><span class="mbtca" style="background:${esc(n.color||'#004FEC')}">${esc((n.name||'?')[0])}</span>${esc(n.name||'')} 선생님 ${n.mine===2?'<span class="chip">내 담당</span>':n.mine?'<span class="chip g">수업 선생님</span>':''}</div>${n.word?`<div class="nt" style="margin-top:6px">"${esc(n.word)}"</div>`:''}
+  <div class="mbtcg">${n.items.map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.t||'자격증')}" data-mbtcz="1" loading="lazy"><figcaption><b>${esc(x.t||'자격증')}</b>${x.org||x.d?`<span>${esc([x.org,x.d].filter(Boolean).join(' · '))}</span>`:''}</figcaption></figure>`).join('')}</div></div>`).join('')}
+document.addEventListener('click',e=>{const i=e.target.closest('[data-mbtcz]');if(!i)return;let o=document.getElementById('mbtcz');if(o)o.remove();o=document.createElement('div');o.id='mbtcz';o.innerHTML=`<img src="${esc(i.getAttribute('src'))}" alt=""><button type="button">✕ 닫기</button>`;document.body.append(o);
+  const off=()=>{o.remove();document.removeEventListener('keydown',k,true)},k=ev=>{if(ev.key==='Escape')off()};o.onclick=off;document.addEventListener('keydown',k,true)});
+(function(){const s=document.createElement('style');s.textContent=`.mbtca{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;flex:none}
+.mbtcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.mbtcg figure{margin:0;border:1px solid #e5e8ee;border-radius:10px;overflow:hidden;background:#fff}.mbtcg img{width:100%;height:110px;object-fit:cover;display:block;cursor:zoom-in}.mbtcg figcaption{padding:6px 8px;font-size:13px;line-height:1.35}.mbtcg figcaption span{display:block;color:#8a93a3;font-size:12px}
+#mbtcz{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center}#mbtcz img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff}#mbtcz button{position:absolute;top:12px;right:12px;background:#fff;border:0;border-radius:20px;padding:8px 14px;font-weight:700}`;document.head.append(s)})();
 function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=document.createElement('style');st.textContent=mcss+mbExCss+mbRefCss+mbNewCss+mbEvCss;document.head.append(st);g=document.createElement('div');g.id='mbp';document.body.append(g)}
   hide();const c=mbCalc(d),m=d.member||{},cen=d.center||{},live=c.ps.filter(p=>['이용중','임박','정지중'].includes(p.st));
   const pays=Object.values(d.pays||{}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),paid=pays.filter(p=>(+p.amount||0)>0),tot=pays.reduce((a,p)=>a+(+p.amount||0),0);
   const att=c.rows.filter(r=>r.st==='출석'),up=c.rows.filter(r=>r.st==='예약'&&r.day>=c.t);
   const remSum=live.filter(p=>p.rem!==null).reduce((a,p)=>a+Math.max(0,p.rem),0);
   const LRs=(d.lrec||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')),EVs=(d.events||[]).filter(e=>(!e.e||e.e>=c.t));
-  const tabs=[['body','내 몸 변화',mbShow('body')&&LRs.length>0],['lr','레슨 기록',mbShow('lrec')&&LRs.length>0],['pass','이용권',mbShow('passes')],['evp','이벤트 가격',mbShow('evprice')&&ev2xOn(c.t)],['res','예약·출석',mbShow('sched')],['ev','이벤트',mbShow('events')&&EVs.length>0],['nj','레슨일지',mbShow('nj')&&!!(d.nj&&d.nj.ses&&d.nj.ses.length)],['pay','결제 내역',mbShow('pays')],['ct','계약서',mbShow('contracts')],['nt','공지',mbShow('notices')],['me','내 정보',true]].filter(x=>x[2]);
+  const TCs=mbTcList(d);const tabs=[['body','내 몸 변화',mbShow('body')&&LRs.length>0],['lr','레슨 기록',mbShow('lrec')&&LRs.length>0],['pass','이용권',mbShow('passes')],['tc','🎓 선생님',mbShow('certs')&&TCs.length>0],['evp','이벤트 가격',mbShow('evprice')&&ev2xOn(c.t)],['res','예약·출석',mbShow('sched')],['ev','이벤트',mbShow('events')&&EVs.length>0],['nj','레슨일지',mbShow('nj')&&!!(d.nj&&d.nj.ses&&d.nj.ses.length)],['pay','결제 내역',mbShow('pays')],['ct','계약서',mbShow('contracts')],['nt','공지',mbShow('notices')],['me','내 정보',true]].filter(x=>x[2]);
   if(!tabs.some(x=>x[0]===MB.tab))MB.tab=tabs[0][0];
   const chip=st=>`<span class="chip ${st==='이용중'?'':st==='임박'?'o':st==='정지중'||st==='예정'?'':st==='환불'?'r':'g'}">${esc(st)}</span>`;
   let body='';
@@ -1294,6 +1305,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="mt">${p.kind==='count'?`전체 <b>${esc(p.total)}회</b> · 사용 <b>${p.u}회</b>${p.r?` · 예약 <b>${p.r}회</b>`:''} · 남은 횟수 <b style="color:#004FEC">${Math.max(0,p.rem)}회</b>`:'기간제 이용권'}${hold.length?` · 정지 ${hold.map(h=>esc(h.s)+'~'+esc(h.e)).join(', ')}`:''}</div>${mbEvPass(p)}</div>`}).join(''):'<div class="em">이용권이 없어요.</div>'}
   else if(MB.tab==='evp')body=mbEvp();
+  else if(MB.tab==='tc')body=mbTc(TCs,d);
   else if(MB.tab==='body')body=mbBody(LRs,d);
   else if(MB.tab==='lr')body=mbLr(LRs,d);
   else if(MB.tab==='ev')body=EVs.map(e=>`<div class="ps" style="border-left:4px solid ${esc(e.color||'#004FEC')}"><div class="n">${esc(e.name||'')}</div><div class="mt">${esc(e.s||'')}${e.e?' ~ '+esc(e.e):''}</div>${e.desc?`<div class="nt" style="margin-top:6px">${esc(e.desc)}</div>`:''}</div>`).join('')||'<div class="em">진행 중인 이벤트가 없어요.</div>';
@@ -1305,11 +1317,12 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   else if(MB.tab==='pay'){body=`<div class="mt" style="margin-bottom:8px">결제 ${paid.length}회 · 합계 <b style="color:#004FEC">${mwon(tot)}</b>${pays.some(p=>(+p.amount||0)<0)?' (환불 차감)':''}</div>${pays.length?`<table><tr><th>날짜</th><th>내용</th><th>수단</th><th class="r">금액</th></tr>${pays.map(p=>`<tr><td>${esc(p.date||'')}</td><td>${esc(p.item||'')}${p.type?`<div class="mt">${esc(p.type)}</div>`:''}</td><td>${esc(p.method||'')}</td><td class="r" style="${(+p.amount||0)<0?'color:#d02b2b':''}">${mwon(p.amount)}</td></tr>`).join('')}</table>`:'<div class="em">결제 내역이 없어요.</div>'}`}
   else if(MB.tab==='ct'){const L=Object.entries(d.contracts||{}).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''));
     body=L.length?L.map(([k,x])=>`<div class="ctw"><div class="g"><b>${esc(x.title||'계약서')}</b><div class="mt">${esc(x.date||'')} 서명${x.kind==='bodycodi'?' · 이전 프로그램에서 작성':''}</div></div>${x.kind==='bodycodi'?'<span class="mt">원본은 센터에 요청해 주세요</span>':`<button data-ct="${esc(k)}">보기</button>`}</div>`).join(''):'<div class="em">서명한 계약서가 없어요.</div>'}
-  else if(MB.tab==='nt'){const nw=new Date(Date.now()+9*3600e3).toISOString().slice(0,16),hasLive=live.length>0;const L=(d.notices||[]).filter(n=>(!n.s||n.s<=nw)&&(!n.e||n.e>=nw)&&(!n.tg||n.tg==='all'||(n.tg==='valid'?hasLive:!hasLive))).sort((a,b)=>(!!b.pin-!!a.pin));body=L.length?L.map(n=>`<div class="ps"><div class="n">${esc(n.title||'')}</div><div class="mt">${esc(n.d||'')}</div><div class="nt" style="margin-top:6px">${esc(n.body||'')}</div></div>`).join(''):'<div class="em">공지가 없어요.</div>'}
+  else if(MB.tab==='nt'){const nw=new Date(Date.now()+9*3600e3).toISOString().slice(0,16),hasLive=live.length>0;const L=(d.notices||[]).filter(n=>n.kind!=='cert').filter(n=>(!n.s||n.s<=nw)&&(!n.e||n.e>=nw)&&(!n.tg||n.tg==='all'||(n.tg==='valid'?hasLive:!hasLive))).sort((a,b)=>(!!b.pin-!!a.pin));body=L.length?L.map(n=>`<div class="ps"><div class="n">${esc(n.title||'')}</div><div class="mt">${esc(n.d||'')}</div><div class="nt" style="margin-top:6px">${esc(n.body||'')}</div></div>`).join(''):'<div class="em">공지가 없어요.</div>'}
   else {body=`<table><tr><th>이름</th><td>${esc(m.name)}</td></tr><tr><th>휴대폰</th><td>${esc(mph(m.phone))}</td></tr>${m.birth?`<tr><th>생년월일</th><td>${esc(m.birth)}</td></tr>`:''}${m.joined?`<tr><th>가입일</th><td>${esc(m.joined)}</td></tr>`:''}${(d.staff||{})[m.staff]?`<tr><th>담당</th><td>${esc(d.staff[m.staff])}</td></tr>`:''}${m.points?`<tr><th>포인트</th><td>${esc(m.points)}P</td></tr>`:''}</table><p class="mt" style="margin-top:10px">정보가 바뀌었으면 센터에 알려 주세요.${cen.tel?` 센터 전화 <a href="tel:${esc(mdig(cen.tel))}">${esc(cen.tel)}</a>`:''}${cen.addr?`<br>${esc(cen.addr)}`:''}</p>`}
   g.innerHTML=`<div class="w"><div class="top"><b class="l">b</b>${esc(cen.name||'바른몸 연구소')}<span class="sp"></span><button id="mb-rf">새로고침</button><button id="mb-out">로그아웃</button></div>
   <div class="card"><h2>${esc(m.name)} 회원님</h2><div class="mt">${esc(mph(m.phone))} · 오늘 ${esc(c.t)}</div></div>
   ${mbNjCard(d)}
+  ${mbShow('certs')?mbTcMini(TCs,d):''}
   ${mbNew(d,c,paid)}
   ${d.cfg&&d.cfg.notice?`<div class="card" style="border-left:4px solid #004FEC"><div class="nt">${esc(d.cfg.notice)}</div></div>`:''}
   <div class="card"><div class="sum"><div><b>${live.length}개</b><span>이용 중 이용권</span></div><div><b>${remSum}회</b><span>남은 횟수</span></div><div><b>${up.length}건</b><span>다가오는 예약</span></div>${mbShow('pays')?`<div><b>${paid.length}회</b><span>결제 · ${mwon(tot)}</span></div>`:`<div><b>${att.length}회</b><span>출석</span></div>`}</div></div>
@@ -1998,7 +2011,7 @@ function taskForm(id){const t=id?S.tasks[id]:{s:hDay||today(),e:hDay||today(),st
 SHELL.notice=()=>`<div class="head"><div><h1>커뮤니티 관리</h1><div class="sub">센터 공지사항을 등록하고 관리해요. 회원 앱이 없어서 회원에게 자동으로 보이지는 않아요.</div></div><button class="pri" id="nt-new">공지 등록</button></div>
 <div class="tbl"><table class="stack"><thead><tr><th style="width:70px">번호</th><th>제목</th><th style="width:120px">작성자</th><th style="width:120px">작성일</th></tr></thead><tbody id="nt-tb"></tbody></table></div>`;
 BIND.notice=()=>{$('#nt-new').onclick=()=>noticeForm();$('#nt-tb').onclick=e=>{const r=e.target.closest('[data-nt]');if(r)noticeForm(r.dataset.nt)}};
-RENDER.notice=()=>{const L=Object.entries(S.notices).sort((a,b)=>(!!b[1].pin-!!a[1].pin)||(b[1].at||0)-(a[1].at||0));
+RENDER.notice=()=>{const L=Object.entries(S.notices).filter(([,n])=>n&&n.kind!=='cert').sort((a,b)=>(!!b[1].pin-!!a[1].pin)||(b[1].at||0)-(a[1].at||0));
   $('#nt-tb').innerHTML=L.length?L.map(([k,n],i)=>`<tr class="click" data-nt="${esc(k)}"><td data-l="번호">${n.pin?'<b class="chip">공지</b>':L.length-i}</td><td data-l="제목"><b>${esc(n.title)}</b>${n.member?' <span class="chip">회원 공개</span>':''}</td><td data-l="작성자">${esc(sname(n.by))}</td><td data-l="작성일">${esc(n.d)}</td></tr>`).join(''):`<tr><td colspan="4" class="empty">${ready?'등록된 공지가 없어요.':'불러오는 중…'}</td></tr>`};
 function noticeForm(id){const n=id?S.notices[id]:{title:'',body:'',pin:false};
   modal(`<form id="ntf"><h2>${id?'공지 수정':'공지 등록'}</h2><label>제목<input id="nt-t" maxlength="80" value="${esc(n.title)}" required></label><label>내용<textarea id="nt-b" style="min-height:200px" maxlength="3000">${esc(n.body)}</textarea></label><label class="ck"><input type="checkbox" id="nt-p" ${n.pin?'checked':''}> 맨 위에 고정</label><label class="ck"><input type="checkbox" id="nt-m" ${n.member?'checked':''}> 회원 화면에도 보이기</label>
@@ -3619,7 +3632,7 @@ function staffDetail(id,tab){const s=S.staff[id];if(!s)return;if(!IS_OWN()&&id!=
   const sch=[...schItems(t,'pt'),...schItems(t,'group')].filter(i=>i.staff===id&&!i.cx).sort((a,b)=>a.time.localeCompare(b.time));
   const card=(t2,n,body)=>`<div class="panel" style="margin:0"><h2>${t2} <span class="meta">${n}</span></h2><div style="max-height:360px;overflow:auto">${body}</div></div>`;
   const mc=k=>{const m=S.members[k]||{};const ps=(D.byM[k]||[]).filter(p=>live(p.info.st));return`<div class="click" data-sdm="${esc(k)}" style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(m.name||'')}</b> <span class="meta">${m.birth?age(m.birth)+'세 / ':''}${esc(m.gender||'-')} / ${esc(phone(m.phone))}</span>${m.group?`<div class="meta">소속그룹 ${esc(m.group)}</div>`:''}<div class="meta">${ps.map(p=>esc(p.name)).join(', ')||'이용 중인 이용권 없음'}</div></div>`};
-  const tabs=[['info','임직원 정보'],['hours','개인레슨 수업 시간 설정'],['hol','휴일 설정'],['resv','예약 설정']];
+  const tabs=[['info','임직원 정보'],['cert','🎓 자격사항'],['hours','개인레슨 수업 시간 설정'],['hol','휴일 설정'],['resv','예약 설정']];
   const adm=BOSS()||role()==='매니저',ed=adm||id===meId;
   let body='';
   if(tab==='info')body=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
@@ -3627,6 +3640,7 @@ function staffDetail(id,tab){const s=S.staff[id];if(!s)return;if(!IS_OWN()&&id!=
   ${card('개인레슨 이용권 회원 목록',pl.length+'명',pl.map(mc).join('')||'<p class="meta">없어요.</p>')}
   ${card('오늘 스케줄',sch.length+'건',sch.map(i=>`<div style="padding:6px 8px;border-left:3px solid #7a52d6;margin-bottom:6px"><b>${esc(i.time)}</b> ${esc((i.bk||[]).filter(b=>b.st!=='취소').map(b=>mname(b.m)).join(', ')||i.name||'빈 시간')}<div class="meta">${i.dur||''}분 ${esc(((i.bk||[])[0]&&S.passes[(i.bk||[])[0].p]||{}).name||i.name||'')}</div></div>`).join('')||'<p class="meta">없어요.</p>')}
   </div>`;
+  if(tab==='cert')body=certTab(id);
   if(tab==='hours'){const H=JSON.parse(JSON.stringify(s.hours||{}));sdDetail.H=H;
     const hh=[...Array(24).keys()].map(pad),mm=['00','05','10','15','20','25','30','35','40','45','50','55'];
     body=`<div class="sdh"><div class="panel" style="margin:0"><h2>수업 시간 설정 <span class="chip">필수</span></h2>
@@ -4116,7 +4130,7 @@ SHELL.center=()=>`<div class="head"><div><h1>센터 설정</h1></div></div>${(ca
 <p class="note">장소·운영 시간·휴일은 아래 「운영 관리」에서, 예약 규칙은 센터관리 › 예약정책에서 정해요.</p><div class="row"><button class="pri">저장</button></div></form>${opsHtml()}
 ${window.BM_WEB&&BOSS()?'<div class="panel"><h2>자동 백업 연결 키</h2><p>매일 밤 구글 시트 백업과 구글 폼 설문 가져오기를 Claude가 대신 하려면 이 키가 필요해요. 키 원문은 서버에 저장되지 않아요(지문만 저장).</p><p class="note" id="bot-st">확인 중…</p><button class="pri" id="bot-new">새 키 만들기</button></div>':''}${window.BM_WEB&&BOSS()?`<div class="panel" id="mbx"><h2>회원용 화면</h2><p>회원이 같은 주소에서 <b>회원</b>을 고르고 이름+휴대폰 번호를 넣으면 자기 정보만 봐요. 다른 회원 정보는 서버에서 막혀요.</p>
 <label class="ck"><input type="checkbox" id="mb-on"> 회원 조회 켜기</label><label class="ck"><input type="checkbox" id="mb-pin"> 비밀번호(PIN) 추가로 받기 <span class="meta">(처음 들어올 때 회원이 직접 정함)</span></label>
-<h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지'],['body','내 몸 변화(통증·가동범위·근력·학습 단계)'],['lrec','레슨 기록·한 운동'],['plan','다음 수업 계획'],['events','이벤트'],['evprice','이벤트 가격·병원비 비교'],['refer','친구 소개 적립금'],['sns','센터 유튜브·인스타'],['lrnote','선생님 레슨 메모(기본 꺼짐)'],['nj','노션 레슨일지 보기 버튼'],['njpub','노션 페이지를 웹에 공개했음(회원이 노션 원본을 바로 열기)']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
+<h3 style="margin-top:10px">회원에게 보일 항목</h3><div class="seg" style="flex-wrap:wrap;gap:10px">${[['passes','이용권·남은 횟수'],['sched','예약·출석'],['pays','결제 내역·금액'],['contracts','계약서'],['notices','공지'],['certs','🎓 선생님 자격사항(자격증 사진)'],['body','내 몸 변화(통증·가동범위·근력·학습 단계)'],['lrec','레슨 기록·한 운동'],['plan','다음 수업 계획'],['events','이벤트'],['evprice','이벤트 가격·병원비 비교'],['refer','친구 소개 적립금'],['sns','센터 유튜브·인스타'],['lrnote','선생님 레슨 메모(기본 꺼짐)'],['nj','노션 레슨일지 보기 버튼'],['njpub','노션 페이지를 웹에 공개했음(회원이 노션 원본을 바로 열기)']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-mbs="${k}"> ${l}</label>`).join('')}</div>
 <label style="margin-top:8px">회원 화면 맨 위 안내 문구<textarea id="mb-nt" maxlength="500" placeholder="예: 예약 변경은 하루 전까지 카톡으로 알려 주세요."></textarea></label>
 <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="pri" type="button" id="mb-sv">저장</button><button type="button" id="mb-ln">회원용 링크 복사</button><button type="button" id="mb-lg">접속 기록</button><button type="button" id="mb-pl">PIN 초기화</button></div><p class="note">회원용 링크: 로그인 화면이 <b>회원</b> 탭으로 열려요. 공지를 회원에게 보이려면 공지 등록 때 "회원 화면에도 보이기"를 체크하세요.</p></div>`:''}<div class="panel"><h2>데이터와 백업</h2><p>모든 기록은 클라우드에 저장되고, 매일 밤 구글 시트 <a href="https://docs.google.com/spreadsheets/d/1iMGEmTGB8DC66JnYkrWax7VMzXowTutt1X5vT0Bv17M/edit" target="_blank" rel="noopener">바른몸 CRM 백업</a>에도 복사돼요.</p><div class="seg"><button id="ce-json">전체 데이터 복사 (JSON)</button></div><p class="note" id="ce-cnt"></p></div>
 <div class="panel"><h2>이 버전에서 할 수 없는 것</h2><ul><li>문자·알림톡 직접 발송 (문자 대상 메뉴에서 번호와 문구를 복사해 보내요)</li><li>네이버 예약 연동, 온라인 결제, 카드 단말 연동</li><li>얼굴인식·QR 출입기, 출입문 제어</li><li>회원이 직접 예약·홀딩 신청 (회원 화면은 조회만)</li></ul></div></div>`;
@@ -4781,7 +4795,7 @@ BIND.notice=()=>{$('#nt-new').onclick=()=>noticeForm();$('#nt-sort').value=NTQ.s
   $('#nt-pg').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){NTQ.pg=+b.dataset.pg;render()}};
   $('#nt-tb').onclick=e=>{const o=e.target.closest('[data-nto]');if(o){const n=S.notices[o.dataset.nto];put('notices',o.dataset.nto,{...n,member:o.checked});toast(o.checked?'공개로 바꿨어요.':'비공개로 바꿨어요.');return}const r=e.target.closest('[data-nt]');if(r)noticeForm(r.dataset.nt)}};
 RENDER.notice=()=>{if(!$('#nt-tb'))return;const q=NTQ.q.trim().toLowerCase();
-  let L=Object.entries(S.notices).filter(([k,n])=>!q||(NTQ.f==='by'?sname(n.by):n.title||'').toLowerCase().includes(q));
+  let L=Object.entries(S.notices).filter(([k,n])=>n&&n.kind!=='cert').filter(([k,n])=>!q||(NTQ.f==='by'?sname(n.by):n.title||'').toLowerCase().includes(q));
   const key={at:n=>-(n.at||0),title:n=>n.title||'',s:n=>n.s||'',e:n=>n.e||''}[NTQ.sort];
   L.sort((a,b)=>(!!b[1].pin-!!a[1].pin)||(key(a[1])<key(b[1])?-1:key(a[1])>key(b[1])?1:0));
   const P=10,pages=Math.max(1,Math.ceil(L.length/P));if(NTQ.pg>pages)NTQ.pg=pages;const V=L.slice((NTQ.pg-1)*P,NTQ.pg*P);
@@ -8407,6 +8421,9 @@ function khCfgForm(){const c=khCfg();modal(`<h2>점수·레벨 기준</h2><form 
 
 /* ===== 직원 가이드: 첫 안내(로그인마다 7번까지) + 주제별 가이드 + 궁금한 거 물어보기(무료, 가이드 내용 검색) ===== */
 const GD_TOPICS=()=>{return [
+ {k:'cert',ic:'🎓',t:'내 자격증 올리기',d:'사진 찍어 올리면 회원이 봐요',kw:'자격증 자격 자격사항 수료증 사진 경력 이력 프로필 소개 선생님',s:[
+  {t:'화면 맨 위 "🎓 내 자격증"을 눌러요.',sel:'#tb-cert',ck:1,b:['임직원 관리 › 내 이름 › 상세 › 🎓 자격사항에서도 돼요.']},
+  {t:'"📷 자격증 사진 올리기"를 누르고, 자격명을 적고 저장해요.',sel:'#modal.on #box',b:['휴대폰 카메라로 찍어도 돼요. 여러 장 한 번에 올릴 수 있어요.','저장하면 회원 화면 "🎓 선생님" 탭에 바로 보여요.','대표님이 숨기면 회원에게 안 보여요.']}]},
  {k:'tour',ic:'🧭',t:'기본 가이드',d:'스케줄러 → 고객관리 → 이용권 판매',kw:'전체 흐름 과정 기본 처음 스케줄러 고객관리 이용권 판매 순서',s:GD_TOUR().slice(1)},
  {k:'intake',ic:'➕',t:'신규 고객 접수',d:'내 이름·고객 이름·번호 → 회원가입 → 설문',kw:'신규 접수 새 고객 문의 이름 전화번호 메타인지 설문 문자 응답 구글폼 등록',s:[
   {t:'"신규 접수"를 눌러요.',sel:'#tb-in',ck:1,b:['화면 맨 위 줄에 있어요. 고객관리 › 신규 접수에서도 돼요.']},
@@ -9157,6 +9174,74 @@ inHbtn();setInterval(()=>{const b=document.getElementById('h-in'),cg=document.ge
 
 /* 직원 가이드에 "신규 고객 접수" 넣기 */
 
+
+/* ===== 🎓 선생님 자격사항 (12/20): 직원·매니저가 자격증 사진을 올리면 회원 화면 "선생님" 탭에 보여요.
+   저장: notices/cert_<직원id> {kind:'cert',sid,name,role,color,word,items:[{id,t,org,d,img,hid}],hid,member:!hid}
+   회원 화면은 서버 함수 member_view가 member:true 공지를 돌려주는 길을 그대로 써요(새 SQL 필요 없음). 사진은 Supabase DB에만, 공개 저장소엔 없음. ===== */
+const CERT_ID=sid=>'cert_'+sid;
+function certDoc(sid){return (S.notices||{})[CERT_ID(sid)]||null}
+function certCan(sid){return IS_OWN()||sid===meId}
+function certImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('img'));im.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.78,u=c.toDataURL('image/jpeg',q);while(u.length>240000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}ok(u)};im.src=r.result};r.readAsDataURL(file)})}
+let CE=null;
+function certOpen(sid,back){sid=sid||meId;const st=S.staff[sid];if(!st){toast('직원 정보를 찾지 못했어요.');return}if(!certCan(sid)){toast('본인 자격사항만 올릴 수 있어요.');return}
+  const d=certDoc(sid)||{};CE={sid,back:back||'',items:JSON.parse(JSON.stringify(d.items||[])),word:d.word!=null?d.word:(st.word||''),hid:!!d.hid};certDraw()}
+function certDraw(){if(!CE)return;const st=S.staff[CE.sid]||{},own=IS_OWN();
+  modal(`<div class="certm"><h2>🎓 ${esc(st.name||'')} 선생님 자격사항</h2>
+  <p class="meta" style="margin:6px 0 10px">자격증·수료증 사진을 올리면 <b>회원 화면 "선생님" 탭</b>에 보여요. 휴대폰으로 찍어서 올려도 돼요.</p>
+  <label class="certadd"><input type="file" id="ce-f" accept="image/*" multiple hidden>📷 자격증 사진 올리기 <span class="meta">(여러 장 가능)</span></label>
+  <div id="ce-l">${CE.items.length?CE.items.map((x,i)=>`<div class="certrow${x.hid?' off':''}"><img src="${esc(x.img)}" alt="" data-cez="${i}"><div class="certf">
+    <input data-cek="t" data-cei="${i}" value="${esc(x.t||'')}" placeholder="자격명 (예: 생활스포츠지도사 2급)">
+    <div style="display:flex;gap:6px"><input data-cek="org" data-cei="${i}" value="${esc(x.org||'')}" placeholder="발급 기관" style="flex:1"><input data-cek="d" data-cei="${i}" value="${esc(x.d||'')}" placeholder="취득 연월 (예: 2023.05)" style="width:150px"></div>
+    <div class="meta" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${i>0?`<a class="lnk" data-ceup="${i}">▲ 위로</a>`:''}<label style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:0"><input type="checkbox" data-cehid="${i}" ${x.hid?'checked':''} style="width:auto;margin:0"> 회원에게 숨기기</label><a class="lnk" data-cedel="${i}" style="color:#d33">삭제</a></div></div></div>`).join(''):'<p class="empty" style="padding:18px">아직 올린 자격증이 없어요. 위 버튼을 눌러 사진을 올려 주세요.</p>'}</div>
+  <h3 style="margin-top:12px">회원에게 보일 한마디</h3><textarea id="ce-w" rows="2" placeholder="예: 통증의 원인부터 같이 찾아요.">${esc(CE.word||'')}</textarea>
+  ${own?`<label style="margin-top:10px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ce-hid" style="width:auto;margin:0" ${CE.hid?'checked':''}> <b>이 선생님 자격사항 전체를 회원에게 숨기기</b> <span class="meta">(대표만 바꿀 수 있어요)</span></label>`:CE.hid?'<p class="meta" style="color:#d33">대표님이 지금 회원에게 숨겨 둔 상태예요.</p>':''}
+  <div class="row" style="margin-top:14px"><button type="button" data-x>닫기</button><button type="button" class="pri" id="ce-save">저장</button></div></div>`);
+  const sync=()=>{document.querySelectorAll('#box [data-cek]').forEach(o=>{const x=CE.items[+o.dataset.cei];if(x)x[o.dataset.cek]=o.value.trim()});const w=document.getElementById('ce-w');if(w)CE.word=w.value.trim();const h=document.getElementById('ce-hid');if(h)CE.hid=h.checked};
+  document.getElementById('ce-f').onchange=async e=>{sync();const fs=[...e.target.files];let bad=0;for(const f of fs){if(!/^image\//.test(f.type)){bad++;continue}try{CE.items.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'',org:'',d:'',img:await certImg(f)})}catch(x){bad++}}if(bad)toast('사진(JPG·PNG)만 올릴 수 있어요. PDF는 휴대폰으로 화면을 찍어서 올려 주세요.');certDraw();setTimeout(()=>{const l=document.querySelectorAll('#box [data-cek="t"]');const o=[...l].find(i=>!i.value)||l[l.length-1];if(o)o.focus()},50)};
+  const box=document.getElementById('box');
+  box.onclick=e=>{const t=e.target;let o;
+    if(o=t.closest('[data-cedel]')){sync();const i=+o.dataset.cedel;ask('이 자격증 사진을 지울까요?',()=>{CE.items.splice(i,1);certDraw()});return}
+    if(o=t.closest('[data-ceup]')){sync();const i=+o.dataset.ceup;[CE.items[i-1],CE.items[i]]=[CE.items[i],CE.items[i-1]];certDraw();return}
+    if(o=t.closest('[data-cehid]')){const x=CE.items[+o.dataset.cehid];if(x){x.hid=o.checked;o.closest('.certrow').classList.toggle('off',o.checked)}return}
+    if(o=t.closest('[data-cez]')){certZoom(CE.items[+o.dataset.cez].img);return}};
+  document.getElementById('ce-save').onclick=()=>{sync();const st2=S.staff[CE.sid]||{},old=certDoc(CE.sid)||{};
+    const items=CE.items.map(x=>({...x,t:x.t||'자격증'}));
+    const hid=IS_OWN()?CE.hid:!!old.hid;
+    put('notices',CERT_ID(CE.sid),{kind:'cert',sid:CE.sid,name:st2.name||'',role:st2.role||'',color:st2.color||'#004FEC',intro:st2.intro||'',word:CE.word||'',items,hid,member:!hid&&items.some(x=>!x.hid),title:'',by:old.by||meId,d:today(),at:Date.now()});
+    try{localStorage.setItem('bm-certask-'+CE.sid,'done')}catch(x){}
+    const b=CE.back,sid=CE.sid;CE=null;close();toast(items.length?'저장했어요. 회원 화면 "선생님" 탭에 보여요.':'저장했어요.');
+    if(b==='det')setTimeout(()=>staffDetail(sid,'cert'),80);else if(b==='adm')setTimeout(certAdmin,80)}}
+function certZoom(src){let o=document.getElementById('certzoom');if(o)o.remove();o=document.createElement('div');o.id='certzoom';o.innerHTML=`<img src="${esc(src)}" alt="자격증"><button type="button" aria-label="닫기">✕ 닫기 (ESC)</button>`;document.body.append(o);
+  const off=()=>{o.remove();document.removeEventListener('keydown',k,true)},k=e=>{if(e.key==='Escape'){e.stopPropagation();off()}};o.onclick=off;document.addEventListener('keydown',k,true)}
+function certTab(id){const d=certDoc(id)||{},L=d.items||[];
+  return `<div class="panel" style="margin:0"><h2>🎓 자격사항 <span class="meta">${L.length}개${d.hid?' · 회원에게 숨김':' · 회원 화면에 보임'}</span> ${certCan(id)?`<button class="pri sm" data-certed="${esc(id)}" data-certbk="det">${L.length?'수정·추가':'자격증 올리기'}</button>`:''}</h2>
+  ${d.word?`<p>"${esc(d.word)}"</p>`:''}<div class="certg">${L.map(x=>`<figure class="${x.hid?'off':''}"><img src="${esc(x.img)}" alt="" data-certz="1"><figcaption><b>${esc(x.t||'')}</b>${x.org||x.d?`<span>${esc([x.org,x.d].filter(Boolean).join(' · '))}</span>`:''}${x.hid?'<span style="color:#d33">숨김</span>':''}</figcaption></figure>`).join('')||'<p class="meta">아직 올린 자격증이 없어요.</p>'}</div></div>`}
+function certAdmin(){if(!IS_OWN())return certOpen(meId);const L=staffList(true).filter(([,s])=>s.active!==false);
+  modal(`<h2>🎓 선생님 자격사항 관리</h2><p class="meta" style="margin:6px 0 10px">회원 화면 "선생님" 탭에 보이는 내용이에요. 숨기면 회원에게 안 보여요. 직원은 화면 위 "🎓 내 자격증"에서 직접 올려요.</p>
+  <table class="tbl"><tr><th>선생님</th><th>자격증</th><th>회원에게</th><th></th></tr>${L.map(([k,s])=>{const d=certDoc(k)||{},n=(d.items||[]).length;return `<tr><td><b>${esc(s.name)}</b> <span class="meta">${esc(s.role||'')}</span></td><td>${n?n+'개':'<span class="meta">아직 없음</span>'}</td><td>${n?`<label style="display:inline-flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" data-certvis="${esc(k)}" ${d.hid?'':'checked'} style="width:auto;margin:0"> 보이기</label>`:'-'}</td><td><button class="sm" data-certed="${esc(k)}" data-certbk="adm">${n?'보기·수정':'올리기'}</button></td></tr>`}).join('')}</table>
+  <p class="meta" style="margin-top:8px">회원 화면 탭 전체를 끄려면: 센터 설정 › 회원용 화면 › "선생님 자격사항" 체크 해제.</p><div class="row"><button type="button" data-x>닫기</button></div>`)}
+document.addEventListener('click',e=>{const t=e.target;let o;
+  if(o=t.closest('[data-certed]')){e.preventDefault();e.stopPropagation();certOpen(o.dataset.certed,o.dataset.certbk||'');return}
+  if(o=t.closest('[data-certz]')){certZoom(o.getAttribute('src'));return}
+  if(o=t.closest('[data-certvis]')){const k=o.dataset.certvis,d=certDoc(k);if(d&&IS_OWN()){const hid=!o.checked;put('notices',CERT_ID(k),{...d,hid,member:!hid&&(d.items||[]).some(x=>!x.hid),at:Date.now()});toast(hid?'회원에게 숨겼어요.':'회원에게 보여요.')}return}},true);
+(function certTop(){const a=document.getElementById('tb-in')||document.getElementById('tb-lead');if(!a){setTimeout(certTop,600);return}if(document.getElementById('tb-cert'))return;
+  a.insertAdjacentHTML('beforebegin','<a href="#" id="tb-cert" style="font-weight:700">🎓 내 자격증</a><span class="sep">|</span>');
+  document.getElementById('tb-cert').onclick=e=>{e.preventDefault();if(IS_OWN())certAdmin();else certOpen(meId)};
+  const fix=()=>{const b=document.getElementById('tb-cert');if(b&&typeof IS_OWN==='function')b.textContent=IS_OWN()?'🎓 선생님 자격':'🎓 내 자격증'};setInterval(fix,3000);fix()})();
+/* 처음 가입한 직원: 가이드 시작 전에 한 번 "자격증 올리기" 안내 (안 올렸으면 하루 1번, 최대 3일) */
+let certAskT0=0;
+setInterval(()=>{try{if(!ready||!meId||IS_OWN()||!S.staff[meId]||document.querySelector('#modal.on')||(window.BMG&&BMG.on))return;
+  if(window.BM_STAFF_CT_PENDING&&window.BM_STAFF_CT_PENDING())return;if(document.querySelector('[data-staffct],#staffct,.staffct'))return;const g=document.getElementById('gate');if(g&&g.offsetParent!==null)return;
+  if(!certAskT0){certAskT0=Date.now();return}if(Date.now()-certAskT0<2500)return;
+  const d=certDoc(meId);if(d&&(d.items||[]).length)return;const k='bm-certask-'+meId,ss='bm-certss-'+meId;
+  if(sessionStorage.getItem(ss))return;sessionStorage.setItem(ss,'1');let r={};try{r=JSON.parse(localStorage.getItem(k)||'{}')}catch(x){r={}}if(typeof r!=='object'||!r)return;const td=today();if(r.d===td||(r.n||0)>=3)return;localStorage.setItem(k,JSON.stringify({n:(r.n||0)+1,d:td}));
+  modal(`<div style="text-align:center"><div style="font-size:44px">🎓</div><h2>자격증 사진을 올려 주세요</h2><p style="font-size:16px;line-height:1.6">회원님들이 <b>담당 선생님의 자격</b>을 회원 화면에서 볼 수 있어요.<br>휴대폰으로 찍어서 바로 올리면 돼요.</p>
+  <div class="row" style="justify-content:center"><button type="button" data-x>나중에</button><button type="button" class="pri" data-certed="${esc(meId)}">📷 지금 올리기</button></div></div>`,null,1)}catch(e){}},1500);
+(function(){const s=document.createElement('style');s.textContent=`.certadd{display:block;border:2px dashed #004FEC;border-radius:12px;padding:14px;text-align:center;color:#004FEC;font-weight:800;cursor:pointer;background:#f3f7ff}
+.certrow{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e5e8ee)}.certrow img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #dde;cursor:zoom-in;flex:none}.certrow.off img{opacity:.35}
+.certf{flex:1;display:flex;flex-direction:column;gap:6px}.certf input:not([type=checkbox]){width:100%}
+.certg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.certg figure{margin:0;border:1px solid #e5e8ee;border-radius:10px;overflow:hidden;background:#fff}.certg figure.off{opacity:.45}.certg img{width:100%;height:120px;object-fit:cover;cursor:zoom-in;display:block}.certg figcaption{padding:6px 8px;font-size:13px}.certg figcaption span{display:block;color:#8a93a3;font-size:12px}
+#certzoom{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out}#certzoom img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff}#certzoom button{position:absolute;top:12px;right:12px;background:#fff;border:0;border-radius:20px;padding:8px 14px;font-weight:700}`;document.head.append(s)})();
 
 route();boot();
 }
