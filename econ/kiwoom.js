@@ -74,10 +74,18 @@ async function bots(el,cur){el=typeof el==='string'?document.querySelector(el):e
   el.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{const bt=B.find(x=>x.id===b.dataset.bdel);if(bt.pos&&!confirm('이 자동 매매는 아직 산 것을 갖고 있어요. 지워도 산 주식은 계좌에 그대로 남아요. 지울까요?'))return;
     try{await j('/bots/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:bt.id})})}catch(e){}re()});
   clearTimeout(bots._t);bots._t=setTimeout(()=>{if(document.body.contains(el))re()},30000)}
+/* 맥북이 꺼져 있어도 서버(GitHub)에서 도는 시뮬레이션을 보여 줌 */
+async function cloudBox(el){if(!el)return;try{const d=await fetch('https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/trader-data/perf.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json());
+ const R=(d.run||[]),on=R.filter(r=>r.st==='run'),sc=d.score&&d.score.tot!=null?d.score.tot:d.score;const pr={};(d.rules||[]).forEach(r=>{pr[r.sid]=r});
+ const row=r=>{const x=pr[r.id]||{};return`<tr><td><a href="#fc">${E(r.name)}</a></td><td>${r.st==='run'?'<b>🟢 도는 중</b>':'쉬는 중'}</td><td>${x.n||0}번</td><td class="${(x.ev||0)>0?'up':(x.ev||0)<0?'dn':''}">${x.n?((x.ev>0?'+':'')+(+x.ev).toFixed(3)+'%'):'–'}</td><td><small>${E(r.why||'')}</small></td></tr>`};
+ el.innerHTML=`<section class="t2card"><h3>☁️ 그래도 서버에서는 계속 돌고 있어요 <small>맥북 없이 · 진짜 돈 아님 · ${E((d.cloud&&d.cloud.t||'').slice(11,16))} 기준</small></h3>
+ <p class="kwf">시뮬레이션 점수 <b>${sc!=null?(+sc).toFixed(4):'–'}점</b> · 지금 도는 규칙 <b>${on.length}개</b> / 전체 ${R.length}개 · <a href="#fc">🎮 시뮬레이션 점수표 보기 →</a></p>
+ <table class="astb"><tr><th>규칙</th><th>상태</th><th>끝난 거래</th><th>1번 평균</th><th>지금</th></tr>${R.slice().sort((a,b)=>(b.st==='run')-(a.st==='run')).map(row).join('')}</table>
+ <p class="t2fine">1번 평균 = 수수료 뗀 뒤 한 번 사고팔 때 평균 수익률. 빨강 = 오름(+), 파랑 = 내림(−). 사라는 추천 아님.</p></section>`}catch(e){el.innerHTML=''}}
 async function page(m){m=m||document.getElementById('m');const tok=(page.k=(page.k||0)+1);
   if(!m.querySelector('#kwpg'))m.innerHTML='<div class="kwpg" id="kwpg"><div class="t2empty">키움 계좌를 불러오는 중…</div></div>';const W=m.querySelector('#kwpg');
   const st=await status();if(tok!==page.k)return;
-  if(!st){W.innerHTML=`<section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>맥북이 켜져 있고 연결 프로그램이 돌고 있어야 키움 계좌가 보여요. 맥북을 다시 켰다면 연결 프로그램을 다시 켜야 해요.</p></section>`;return}
+  if(!st){W.innerHTML=`<section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>맥북이 켜져 있고 연결 프로그램이 돌고 있어야 키움 계좌가 보여요. 맥북을 다시 켰다면 연결 프로그램을 다시 켜야 해요.</p></section><div id="kwcl"></div>`;cloudBox(W.querySelector('#kwcl'));return}
   if(!st.key){W.innerHTML=`<section class="t2card kwhero off"><h2>🔑 키움 키가 아직 없어요</h2></section>`;return}
   const md=mode(st);let a;try{a=await j('/account')}catch(e){a={ok:false,err:'연결 끊김'}}if(tok!==page.k)return;
   if(!a.ok){const st2=await status();W.innerHTML=ipBan(st2)+`<section class="t2card kwhero off"><h2>계좌를 못 불러왔어요</h2><p>${E(a.err)}</p><button class="kwrun" onclick="KW.page()">다시 불러오기</button></section>`;return}
@@ -161,7 +169,7 @@ function pnlPane(S,B){const all=[...S.map(x=>({k:'s',x})),...B.map(x=>({k:'b',x}
    <div class="pnlt">거래 기록</div><div class="pnlev">${ev.length?ev.slice(0,40).map(e=>`<div class="pev"><span class="pt">${e.t?new Date(e.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''}</span><span class="pm"><small>${E(e.src||'')}</small>${E(e.m)}</span>${e.pl!=null?`<b class="${C(e.pl)}">${S2(e.pl)}${e.sv?`<small>🔒${N(e.sv)}</small>`:''}</b>`:''}</div>`).join(''):'<div class="t2empty">아직 거래가 없어요</div>'}</div>
    <div class="pnlt">어떻게 하면 좋을까</div>${S.length?S.map(sc=>`<div class="padv"><b>${E(sc.name)}</b>${scAdvice(sc).map(t=>`<p>${E(t)}</p>`).join('')}</div>`).join(''):'<p class="kwf">검색기를 만들면 여기 결과 분석이 나와요.</p>'}</div>`}
 async function scPage(m){m=m||document.getElementById('m');const tok=(scPage.k=(scPage.k||0)+1);const st=await status();if(tok!==scPage.k)return;
-  if(!st||!st.key){m.innerHTML=`<div class="kwpg"><section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>검색기는 맥북의 키움 연결로 전체 종목(코스피·코스닥)을 확인해요.</p></section></div>`;return}
+  if(!st||!st.key){m.innerHTML=`<div class="kwpg"><section class="t2card kwhero off"><h2>🔌 맥북 연결 프로그램이 꺼져 있어요</h2><p>검색기는 맥북의 키움 연결로 전체 종목(코스피·코스닥)을 확인해요.</p></section><div id="kwcl"></div></div>`;cloudBox(m.querySelector('#kwcl'));return}
   const F=scGet();let S=[],B=[],open=false;try{const a=await j('/screeners');S=a.list||[];open=a.open;_scc.meta=a;B=((await j('/bots')).bots)||[]}catch(e){}
   const md=mode(st),first=!m.querySelector('#scw');
   if(first)m.innerHTML=`<div class="scw2" id="scw"><div class="scsum" id="scsum"></div><div class="sctop"><section class="t2card scch" id="scch"></section><aside class="scr" id="scr"></aside></div><section class="t2card scfeed" id="scfeed"></section><section class="t2card scq2" id="scquick"></section><section class="t2card scrun" id="scrun"></section><section class="t2card screp" id="scmath"></section><section class="t2card screp" id="screp"></section><div class="scl" id="scl"></div></div>`;
