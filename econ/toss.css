@@ -848,3 +848,15 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .hkexp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px;font-size:13px}.hkexp button{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
 @media(max-width:900px){.hkstudy{grid-template-columns:1fr}}
 .hkctb td:first-child{white-space:nowrap}
+/* 베스트 10 v2: 초보·중수·고수, 사진 크게 + 가격·싼 정도만 크게 */
+.hkbh .hklvb{margin:0;flex:0 1 420px}
+.hkbtabs{display:flex;gap:8px;margin:0 0 12px}.hkbtabs button{flex:1;border:2px solid #e5e8eb;background:#fff;border-radius:12px;padding:10px 8px;font-size:16px;font-weight:800;cursor:pointer;color:#4e5968;position:relative}.hkbtabs button small{font-size:12px;color:#8b95a1;margin-left:4px}.hkbtabs button.on{border-color:#1b64da;background:#1b64da;color:#fff}.hkbtabs button.on small{color:#dbe7ff}.hkbtabs em{position:absolute;top:-9px;right:8px;background:#ffd43b;color:#191f28;font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:6px}
+.hkbrow2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.hkbrow2 .hkbc{display:grid;grid-template-columns:1.45fr 1fr;min-height:240px}
+.hkbrow2 .hkbimg{height:100%;min-height:240px}
+.hkbbig{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px}
+.hkbdisc2{color:#f03e3e;font-size:15px;font-weight:800;line-height:1.1}.hkbdisc2 b{display:block;font-size:46px;font-weight:900;letter-spacing:-1px}
+.hkbprice{font-size:28px;font-weight:900;color:#191f28;letter-spacing:-.5px}
+.hkbsub{color:#8b95a1;font-size:11.5px;line-height:1.5}
+@media(max-width:1100px){.hkbrow2{grid-template-columns:1fr}}
+@media(max-width:600px){.hkbrow2 .hkbc{grid-template-columns:1fr}.hkbrow2 .hkbimg{min-height:220px}.hkbdisc2 b{font-size:38px}}
