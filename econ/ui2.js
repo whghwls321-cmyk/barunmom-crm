@@ -97,23 +97,28 @@ let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{f
 const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',dash:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',mkt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',pf:'<path d="M12 3v9l7 4"/><circle cx="12" cy="12" r="9"/>',ind:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',stk:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ai:'<path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z"/>',old:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||''}</svg>`;
 const PAGES=[['x-home','홈 (지구본)','home'],['x-dash','경제 대시보드','dash'],['x-mkt','글로벌 시장 동향','mkt'],['x-pf','내 자산·포트폴리오','pf'],['x-ind','경제 지표','ind'],['x-stk','주식·ETF 분석','stk'],['x-news','경제 뉴스','news'],['x-cal','경제 캘린더','cal'],['x-ai','AI 경제 전략가','ai']];
-const OLD=[['거래·계좌',[['kiwoom','내 계좌 (키움)'],['screen','자동 매매'],['perf','🏆 성과표'],['kstock','주식 매매'],['coin','코인 거래소'],['bot','자동 투자'],['ihome','투자 홈']]],
- ['자산 시장',[['today','🧭 오늘의 판단'],['re','🏠 부동산·경매'],['bond','📜 채권'],['spot','🥇 현물'],['nx','📰 뉴스·유튜브·AI 기업'],['fc','🔮 예측 검증']]],
- ['경제 분석',[['globe','3D 지구본 (전체 기능)'],['home','경제 지표 타일'],['budget','나라 살림'],['stocks','증권 지수'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['net','연결망'],['world','나라 비교'],['month','월별 최근 흐름'],['whale','큰손 (13F)'],['news','세계 뉴스 지도']]],
- ['전문가 화면',[['hts','HTS 화면'],['coinpro','코인 호가창'],['stockpro','주식 봉 차트'],['botpro','자동 매매 실험실']]],
- ['기타',[['center','우리 센터와 연결'],['gloss','용어 사전'],['src','출처'],['log','📝 요청 기록']]]];
+const CAT=[['today','🧭','오늘의 판단',[['today','오늘의 판단 보드']]],
+ ['stock','📈','주식·코인',[['kiwoom','내 계좌 (키움)'],['screen','자동 매매'],['perf','🏆 성과표'],['kstock','주식 매매'],['coin','코인 거래소'],['bot','자동 투자'],['ihome','투자 홈'],['whale','큰손 (13F)'],['stocks','증권 지수'],['hts','HTS 화면 (전문가)'],['stockpro','주식 봉 차트 (전문가)'],['coinpro','코인 호가창 (전문가)'],['botpro','자동 매매 실험실 (전문가)']]],
+ ['re','🏠','부동산',[['re?s=all','부동산 한눈에'],['re?s=hank','행크옥션식 경매']]],
+ ['bond','📜','채권',[['bond?s=ov','한눈에'],['bond?s=curve','금리 곡선'],['bond?s=calc','채권값 계산기'],['bond?s=etf','채권 ETF'],['bond?s=kr','한국 금리 흐름'],['bond?s=basic','채권 기초']]],
+ ['spot','🥇','현물',[['spot?s=gold','금'],['spot?s=metal','은·백금·구리'],['spot?s=energy','원유·가스'],['spot?s=grain','곡물·커피'],['spot?s=all','전체 시세']]],
+ ['nx','📰','뉴스·유튜브',[['nx?s=top','놓친 것 10'],['nx?s=my','내 구독 전체'],['nx?s=yt','경제 유튜버'],['nx?s=ai','AI 뉴스'],['nx?s=co','AI 기업'],['nx?s=tech','기술'],['nx?s=eco','경제 뉴스'],['news','세계 뉴스 지도']]],
+ ['fc','🔮','예측 검증',[['fc?s=tl','시간순 기록'],['fc?s=cls','자산별'],['fc?s=eq','누적 흐름'],['fc?s=vs','대표 vs Claude'],['fc?s=det','예측마다 자세히']]],
+ ['ana','🌏','경제 분석',[['globe','3D 지구본 (전체 기능)'],['home','경제 지표 타일'],['budget','나라 살림'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['net','연결망'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결']]],
+ ['etc','📝','기타',[['log','요청 기록'],['gloss','용어 사전'],['src','출처']]]];
+const OLD=CAT.map(c=>[c[2],c[3].map(([h,n])=>[h.split('?')[0],n])]);
+const catOf=t=>CAT.find(c=>c[3].some(([h])=>h.split('?')[0]===t));
 const has=t=>PAGES.some(p=>p[0]===t);
 function shell(){if($('#u2side'))return;document.body.classList.add('ui2');
   const sd=document.createElement('aside');sd.id='u2side';const st=staleDays();
   sd.innerHTML=`<a class="lg" href="#x-home"><i>🌐</i><span><b>경제 프로그램</b><small>Global Economy Lab</small></span></a>
    <nav>${PAGES.map(p=>`<a class="it" data-p="${p[0]}" href="#${p[0]}">${svg(p[2])}<span>${p[1]}</span></a>`).join('')}</nav>
-   <div class="grp" id="u2og"><span>원래 화면 전체 (32개)</span><span id="u2oa">▾</span></div>
-   <div class="old cl" id="u2old">${OLD.map(([g,l])=>`<div class="sub">${g}</div>`+l.map(([k,n])=>`<a data-p="${k}" href="#${k}">${E(n)}</a>`).join('')).join('')}</div>
+   <div class="grp2">카테고리</div>
+   <nav id="u2cat">${CAT.map(c=>c[3].length===1?`<a class="it u2ct" data-c="${c[0]}" data-p="${c[3][0][0]}" href="#${c[3][0][0]}"><span class="u2ce">${c[1]}</span><span>${c[2]}</span></a>`:`<div class="u2cg" data-c="${c[0]}"><a class="it u2ct" data-c="${c[0]}" href="#${c[3][0][0]}"><span class="u2ce">${c[1]}</span><span>${c[2]}</span><i class="u2cv">›</i></a><div class="u2cs">${c[3].map(([h,n])=>`<a data-p="${h.split('?')[0]}" data-s="${(h.split('?s=')[1])||''}" href="#${h}">${E(n)}</a>`).join('')}</div></div>`).join('')}</nav>
    <div class="ft2"><span class="dot ${st>2?'st':''}"></span>${st>2?`자료가 ${st}일 지났어요`:'자료 정상 (매일 06:00 갱신)'}<br>시세 종가 ${E(lastClose())}<br><a href="./hub/">내 프로그램 모음</a> · <a href="#src">출처</a></div>`;
   document.body.prepend(sd);const dim=document.createElement('div');dim.id='u2dim';document.body.appendChild(dim);dim.onclick=()=>document.body.classList.remove('u2open');
   sd.addEventListener('click',e=>{if(e.target.closest('a'))document.body.classList.remove('u2open')});
-  $('#u2og').onclick=()=>{const o=$('#u2old');o.classList.toggle('cl');$('#u2oa').textContent=o.classList.contains('cl')?'▾':'▴';LS.set('u2-old',!o.classList.contains('cl'))};
-  if(LS.get('u2-old',false)){$('#u2old').classList.remove('cl');$('#u2oa').textContent='▴'}
+  sd.querySelectorAll('.u2cg>.u2ct').forEach(x=>x.addEventListener('click',e=>{const g=x.parentNode;if(g.classList.contains('u2op')&&g.classList.contains('u2cur')){e.preventDefault();g.classList.remove('u2op')}else g.classList.add('u2op')}));
   const bar=document.createElement('div');bar.id='u2bar';
   bar.innerHTML=`<button class="mb" aria-label="메뉴 열기">☰</button><div class="sr"><input id="u2q" placeholder="지표·종목·화면 찾기 (예: 금리, 삼성전자, 부동산)" autocomplete="off"><div id="u2sr"></div></div><div class="sp"></div>
    <div class="vm" title="화면 모양 고르기"><button data-v="a" title="자동">자동</button><button data-v="m" title="모바일 화면">📱<span> 모바일</span></button><button data-v="d" title="데스크톱 화면">🖥<span> 데스크톱</span></button></div>
@@ -122,8 +127,11 @@ function shell(){if($('#u2side'))return;document.body.classList.add('ui2');
   bar.querySelector('.mb').onclick=()=>document.body.classList.toggle('u2open');
   const vm=localStorage.getItem('vmode')||'a';bar.querySelectorAll('.vm button').forEach(b=>{b.classList.toggle('on',b.dataset.v===vm);b.onclick=()=>{const o=document.querySelector(`#vmsw button[data-v="${b.dataset.v}"]`);if(o)o.click();else{localStorage.setItem('vmode',b.dataset.v);location.reload()}bar.querySelectorAll('.vm button').forEach(x=>x.classList.toggle('on',x===b))}});
   searchInit();bellInit()}
-function markNav(t){$$('#u2side [data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===t));document.body.classList.toggle('u2x',has(t));
-  if(!has(t)){const o=$('#u2old');if(o&&o.classList.contains('cl')&&OLD.some(g=>g[1].some(x=>x[0]===t))){o.classList.remove('cl');$('#u2oa').textContent='▴'}}}
+function markNav(t){const sv=params().get('s')||'';const c=catOf(t);
+  $$('#u2side nav:first-of-type [data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===t));document.body.classList.toggle('u2x',has(t));
+  $$('#u2cat .u2cs a').forEach(a=>{const ok=a.dataset.p===t&&(!a.dataset.s||!sv||a.dataset.s===sv);a.classList.toggle('on',ok)});
+  $$('#u2cat .u2cs').forEach(cs=>{const on=[...cs.querySelectorAll('a.on')];if(on.length>1)on.slice(1).forEach(x=>x.classList.remove('on'))});
+  $$('#u2cat [data-c]').forEach(x=>{if(x.classList.contains('u2cg')){x.classList.toggle('u2cur',!!c&&x.dataset.c===c[0]);if(c&&x.dataset.c===c[0])x.classList.add('u2op')}else if(x.classList.contains('u2ct')&&!x.closest('.u2cg'))x.classList.toggle('on',!!c&&x.dataset.c===c[0])})}
 /* ───────── 검색 ───────── */
 const IND=[['rate','한국 기준금리'],['cpi','물가 (소비자물가)'],['job','실업률·고용'],['fx','환율'],['gdp','GDP 성장률'],['bond','국채 금리']];
 function searchInit(){const inp=$('#u2q'),box=$('#u2sr');let sel=0,items=[];
@@ -172,13 +180,50 @@ function pgHome(m){const k=q('^KS11'),f=q('KRW=X'),g=q('GC=F');
     <div class="gtl"><button data-gm="idx" class="on">증시 하루 등락</button><button data-gm="gdp">2026 성장률</button><button data-gm="cpi">2026 물가</button></div>
     <button class="u2fsb" id="u2gfs" title="전체 화면 (ESC로 닫기)">⛶ 전체 화면</button></div></section>
    <div class="u2ctr" id="u2ctr">${CTR.map(c=>{const x=q(c[0]);return`<button data-ci="${c[0]}">${c[1]} · ${E(nmOf(c[0]))} <b class="${cl(x&&x.pct)}">${x?sg(x.pct)+'%':'—'}</b></button>`}).join('')}</div>
-   <div class="u2g g3" style="margin-top:16px" id="u2hm"></div>`;
+   <div id="u2hm" style="margin-top:16px"></div>`;
   m.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>location.hash=x.dataset.h);
   m.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{gMode=b.dataset.gm;m.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x===b));if(G)globePts()});
   m.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const c=CTR.find(x=>x[0]===b.dataset.ci);ctrPanel(c);if(G){G.controls().autoRotate=false;G.pointOfView({lat:c[3],lng:c[4],altitude:1.7},900)}$('#u2hero').scrollIntoView({behavior:'smooth',block:'start'})});
   $('#u2gfs').onclick=()=>fsToggle($('#u2hero'));
-  const hm=$('#u2hm');hm.innerHTML=PAGES.slice(1).map(p=>`<a class="u2c u2k" href="#${p[0]}" style="text-decoration:none;color:inherit;display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:#eaf1ff;color:#1f5eff;display:grid;place-items:center;flex:none">${svg(p[2])}</span><span><b style="font-size:15px">${p[1]}</b><br><small style="color:#5b6782">${E(DESC[p[0]])}</small></span></a>`).join('');
+  homeBoard($('#u2hm'));
   globeInit()}
+
+/* 홈 한눈에: 프로그램의 모든 기능을 칸마다 요약, 누르면 그 화면으로 */
+function homeBoard(el){if(!el)return;const my=TOK;const N=window.NWD||{};
+  const mini=(t,dp)=>{const x=q(t);return x?`<div class="u2hr" data-h="${isStock(t)||ETF.includes(t)?'#x-stk?c=':'#x-mkt?c='}${encodeURIComponent(t)}"><span>${E(nmOf(t))}</span><b>${nf(x.p,dp==null?dpOf(t):dp)}</b><em class="${cl(x.pct)}">${x.pct==null?'—':sg(x.pct)+'%'}</em></div>`:''};
+  const box=(h,ic,ti,body,foot,cls)=>`<div class="u2c u2k u2hb ${cls||''}" data-h="${h}"><h3><span>${ic} ${ti}</span><span class="lk">›</span></h3>${body}${foot?`<div class="u2src">${foot}</div>`:''}</div>`;
+  /* 연결 고리 */
+  const t10=q('^TNX'),dx=q('DX-Y.NYB'),fx=q('KRW=X'),ks=q('^KS11'),rt=q('329200.KS'),gd=q('GC=F'),bk=bokNow();
+  const node=(h,lab,v,ch,u)=>`<a class="u2cn" href="${h}"><span>${lab}</span><b>${v}</b><em class="${cl(ch)}">1달 ${ch==null?'—':sg(ch)+(u||'%')}</em></a>`;
+  const t10c=t10?t10.p-((cut(t10.s,30)[0]||[0,t10.p])[1]):null;
+  const chain=`<div class="u2c u2hchain"><h3><span>🔗 지금 경제 연결 고리 <small style="font-weight:400;color:#8a94a9;font-size:12px">금리가 움직이면 → 환율 → 주식 → 부동산·금 순서로 번져요 · 누르면 그 화면</small></span></h3><div class="u2cr">
+    ${node('#x-ind?k=rate','🇰🇷 기준금리',bk?nf(bk.v,2)+'%':'—',null)}<i>→</i>${node('#x-mkt?c=%5ETNX','🇺🇸 10년 금리',t10?nf(t10.p,2)+'%':'—',t10c,'%p')}<i>→</i>${node('#x-mkt?c=DX-Y.NYB','달러 힘',dx?nf(dx.p,1):'—',dx&&chgOver(dx.s,30))}<i>→</i>${node('#x-mkt?c=KRW%3DX','원/달러',fx?nf(fx.p,0)+'원':'—',fx&&chgOver(fx.s,30))}<i>→</i>${node('#x-mkt?c=%5EKS11','코스피',ks?nf(ks.p,0):'—',ks&&chgOver(ks.s,30))}<i>→</i>${node('#re','리츠(부동산)',rt?nf(rt.p,0)+'원':'—',rt&&chgOver(rt.s,30))}<i>→</i>${node('#spot?s=gold','금',gd?'$'+nf(gd.p,0):'—',gd&&chgOver(gd.s,30))}
+    </div><div class="u2src">값은 마지막 종가(실시간 아님) · 화살표는 경제 교과서의 일반적인 전달 순서이고, 오늘 실제로 그렇게 움직였다는 뜻은 아니에요</div></div>`;
+  const ev=events().filter(e=>e.d>=today()).slice(0,3);const W=LS.get('u2-watch',['005930.KS','000660.KS','035420.KS']).slice(0,4);
+  const A=window.ASD||{},dev=(A.dev||[]).slice(0,3),WH=window.WHD||{},wf=Object.values(WH.f||{});const brk=(WH.f||{}).brk;
+  el.innerHTML=chain+`<div class="u2g g4 u2hgrid">
+   ${box('#today','🧭','오늘의 판단','<div id="hbai" class="u2hs">불러오는 중…</div>','AI 아침 브리핑','u2hai')}
+   ${box('#x-dash','📊','시장 한눈에',mini('^KS11',2)+mini('^KQ11',2)+mini('^GSPC',2)+mini('^IXIC',2),'종가 · Yahoo Finance')}
+   ${box('#x-mkt?c=KRW%3DX','💱','환율·금리',mini('KRW=X',1)+mini('JPYKRW=X',3)+mini('^TNX',3)+`<div class="u2hr" data-h="#x-ind?k=rate"><span>한국 기준금리</span><b>${bk?nf(bk.v,2)+'%':'—'}</b><em>${E(bk&&bk.d||'')}</em></div>`,'종가 · 한국은행')}
+   ${box('#x-pf','💼','내 연습 투자','<div id="hbpf" class="u2hs">불러오는 중…</div>','연습 · 진짜 돈 아님')}
+   ${box('#kiwoom','📈','주식·코인 매매',`<div class="u2hs">키움 계좌 · 자동 매매 · 성과표 · 코인 거래소 · HTS</div>`+mini('005930.KS')+mini('000660.KS'),'키움은 맥북 프로그램이 켜져 있을 때 연결')}
+   ${box('#re','🏠','부동산·경매',dev.map(d=>`<div class="u2hr"><span>${E(d.n)}</span><em style="color:#5b6782">${E(d.s||d.k||'')}</em></div>`).join('')+mini('329200.KS')+mini('VNQ'),'개발 소식 · 경매 검색 · 리츠')}
+   ${box('#bond','📜','채권',mini('148070.KS')+mini('114260.KS')+mini('TLT')+mini('^TYX',3),'금리 곡선 · 채권값 계산기')}
+   ${box('#spot','🥇','현물 (금·원자재)',mini('GC=F',1)+mini('SI=F',2)+mini('CL=F',2)+mini('HG=F',2),'국제 시세 종가')}
+   ${box('#x-cal','📅','다가오는 일정',ev.map(e=>`<div class="u2hr" data-h="#x-cal?d=${e.d}"><span>${flag(e.c)} ${E(e.n)}</span><em style="color:#1f5eff">${md(e.d)}</em></div>`).join('')||'<div class="u2hs">일정 없음</div>','한국 시간 · 공식 일정')}
+   ${box('#x-news','📰','오늘 뉴스',(N.three||[]).slice(0,3).map(t=>`<div class="u2hs" style="margin:4px 0">• ${E(t)}</div>`).join('')||'<div class="u2hs">없음</div>',E(N.at||'')+' 아침 정리')}
+   ${box('#x-ai','🤖','AI 전략 신호','<div id="hbsig" class="u2hs">불러오는 중…</div>','과거 되돌려 보기 기준 · 추론')}
+   ${box('#whale','🐋','큰손 (13F)',brk?`<div class="u2hs">${wf.length}곳 · ${E(WH.at||'')} 기준</div>`+(brk.h||[]).slice(0,3).map(h=>`<div class="u2hr"><span>버핏 · ${E(h[0])}</span><b>${won(h[4]*(fx?fx.p:1350))}원</b></div>`).join(''):'<div class="u2hs">자료 없음</div>','미국 SEC 공시 (분기마다)')}
+   ${box('#x-stk','⭐','관심 종목',W.map(t=>mini(t)).join('')||'<div class="u2hs">없음</div>','이 기기에 저장')}
+   ${box('#budget','🏛','나라 살림','<div class="u2hs">2027 정부 예산 · 분야별 쓴 돈 · 번 돈 · 해마다 흐름</div>','기획재정부 열린재정')}
+   ${box('#x-ind','📉','경제 지표',`<div class="u2hr" data-h="#x-ind?k=gdp"><span>한국 성장률 2026</span><b>${(v=>v==null?'—':nf(v,1)+'%')(imfV('NGDP_RPCH','KOR',2026))}</b></div><div class="u2hr" data-h="#x-ind?k=cpi"><span>한국 물가 2026</span><b>${(v=>v==null?'—':nf(v,1)+'%')(imfV('PCPIPCH','KOR',2026))}</b></div><div class="u2hr" data-h="#x-ind?k=job"><span>한국 실업률</span><b>${(s=>s.length?nf(s[s.length-1][1],1)+'%':'—')(fmS('LRHUTTTTKRM156S'))}</b></div>`,'IMF 추정 · OECD')}
+   ${box('#fc','🔮','예측 검증','<div class="u2hs">Claude와 대표님 예측이 실제로 맞았는지 시간순 기록</div>','기록 자동 채점')}
+  </div>`;
+  bindH(el);
+  getJSON('econ/news/brief.json',30).then(b=>{if(my!==TOK)return;const x=$('#hbai');if(x)x.textContent=b&&b.headline?b.headline:'오늘 브리핑을 못 불러왔어요'});
+  getJSON('econ/fc/macro.json',10).then(M=>{if(my!==TOK)return;const x=$('#hbpf'),y=$('#hbsig');if(!M||!M.stats){if(x)x.textContent='자료를 못 불러왔어요';if(y)y.textContent='자료를 못 불러왔어요';return}const s=M.stats;
+    if(x)x.innerHTML=`<div style="font-size:20px;font-weight:800;color:#0f1b33">${nf(s.equity)}원</div><div class="${cl(s.ret)}" style="font-weight:700">${sg(s.ret)}% · 종목 ${(M.open||[]).reduce((n,o)=>n+(o.hold||[]).length,0)}개 · 현금 ${won(M.cash)}원</div>`;
+    const on=(M.rules||[]).filter(r=>r.on);if(y)y.innerHTML=on.length?on.slice(0,3).map(r=>`<div class="u2hr"><span>${E(r.name)}</span>${r.bt&&r.bt.n?`<em>이긴 비율 ${nf(r.bt.win,0)}%</em>`:''}</div>`).join(''):'지금 켜진 신호 없음'})}
 const DESC={'x-dash':'오늘 시장 요약·주요 지표·일정·뉴스·AI 요약','x-mkt':'나라별 증시·환율·원자재·금리 비교','x-pf':'연습 계좌·키움 계좌 자산과 수익률','x-ind':'기준금리·물가·고용·환율·GDP 추이','x-stk':'종목 검색·봉 차트·재무·ETF·관심 종목','x-news':'국내외 경제 뉴스·중요도·관련 자산','x-cal':'금리 결정·물가·고용 발표 일정','x-ai':'사실과 추론을 나눈 시장 분석·시나리오'};
 function fsToggle(el){const on=!el.classList.contains('u2fs');el.classList.toggle('u2fs',on);document.body.style.overflow=on?'hidden':'';if(on){history.pushState({u2fs:1},'',location.href)}setTimeout(()=>{dispatchEvent(new Event('resize'));if(G){const w=$('#u2globe');G.width(w.clientWidth).height(w.clientHeight)}},60)}
 addEventListener('keydown',e=>{if(e.key==='Escape'){const f=$('.u2fs');if(f){fsToggle(f)}}});
@@ -235,7 +280,7 @@ function pgDash(m){const ev=events().filter(e=>e.d>=today()).slice(0,6);const bk
   getJSON('econ/fc/macro.json',30).then(M=>{if(my!==TOK)return;const el=$('#dspf');if(!el)return;if(!M||!M.stats){el.innerHTML='<h3>내 연습 투자</h3><div class="u2err">연습 계좌 자료를 못 불러왔어요.</div>';return}const s=M.stats;
     el.innerHTML=`<h3><span>내 연습 투자 <span class="u2pill prac">연습 · 진짜 돈 아님</span></span><a href="#x-pf">자세히 →</a></h3><div class="u2stk"><span class="p">${nf(s.equity)}<small style="font-size:15px">원</small></span><span class="${cl(s.ret)}" style="font-weight:700">${ar(s.ret)}${sg(s.ret)}%</span></div><div id="dspfc" style="margin-top:8px"></div><div class="u2src">거시 연습 투자 엔진 · ${E(M.at)} 기준 · 시작 ${E(M.start)} · 1억 원으로 시작</div>`;
     lineChart($('#dspfc'),[{n:'연습 계좌 평가액',pts:(M.eq||[]).map(x=>[x[0].slice(0,10)+(x[0].length>10?'T'+x[0].slice(11)+':00':''),x[1]])}],{h:130,area:true,won:1,tfmt:v=>nf(v)+'원'})})}
-function bindH(r){(r||document).querySelectorAll('[data-h]').forEach(x=>{if(x._b)return;x._b=1;x.addEventListener('click',e=>{if(e.target.closest('a'))return;location.hash=x.dataset.h})})}
+function bindH(r){(r||document).querySelectorAll('[data-h]').forEach(x=>{if(x._b)return;x._b=1;x.addEventListener('click',e=>{if(e.target.closest('a'))return;e.stopPropagation();location.hash=x.dataset.h})})}
 /* ═════════ 화면 3. 글로벌 시장 동향 ═════════ */
 const MK={idx:{n:'주가지수',l:[['^KS11','아시아'],['^KQ11','아시아'],['^N225','아시아'],['^HSI','아시아'],['000001.SS','아시아'],['^TWII','아시아'],['^GSPC','미국'],['^IXIC','미국'],['^DJI','미국'],['^SOX','미국'],['^FTSE','유럽'],['^GDAXI','유럽']]},
  fx:{n:'환율',l:[['KRW=X','원화'],['EURKRW=X','원화'],['JPYKRW=X','원화'],['CNYKRW=X','원화'],['DX-Y.NYB','달러']]},
