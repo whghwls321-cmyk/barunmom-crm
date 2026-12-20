@@ -997,3 +997,21 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .pfmt th{color:#8b95a1;font-weight:600}.pfmt tr.on td{background:#f2f6ff}
 @media(max-width:700px){.pfmk{grid-template-columns:repeat(2,1fr)}.pfmt{font-size:12px}}
 .sodkc{min-height:340px}.sodtvb{margin-left:auto;border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer}
+/* 레이더 v2: 표형(투자 고수 추적 사이트 느낌) */
+.whtls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:4px 0 12px}.whtl{background:#f9fafb;border:1px solid #f2f4f6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.whtl[role=button]{cursor:pointer}.whtl[role=button]:hover{border-color:#3182f6}
+.whtl span{font-size:11px;color:#6b7684}.whtl b{font-size:17px;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whtl small{font-size:11px;color:#8b95a1}
+.whcons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.whcons>div{border:1px solid #f2f4f6;border-radius:14px;padding:10px 12px}.whcons h4{margin:0 0 6px;font-size:14px}.whcons h4 small{font-weight:400;color:#8b95a1;font-size:11px}
+.whcr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:18px minmax(0,1.3fr) minmax(0,1fr) 38px;grid-template-areas:"i n b c" ". s s s";gap:0 8px;align-items:center;width:100%;padding:5px 2px;border-top:1px solid #f9fafb}.whcr:hover{background:#f9fafb}
+.whcr>i{grid-area:i;font-style:normal;font-size:11px;color:#8b95a1}.whcn2{grid-area:n;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whcn2 em{font-style:normal;font-weight:400;font-size:10px;color:#8b95a1;margin-left:4px}
+.whcb{grid-area:b;height:6px;background:#f2f4f6;border-radius:3px;overflow:hidden}.whcb i{display:block;height:100%}.whcb i.rb{background:#03b26c}.whcb i.rs{background:#f04452}.whcr>b{grid-area:c;font-size:12px;text-align:right}.whcr>b.rb{color:#03b26c}.whcr>b.rs{color:#f04452}.whcr small{grid-area:s;font-size:10px;color:#8b95a1}
+.whsorts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.whsorts>span{font-size:12px;color:#6b7684}.whsorts button{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:999px;background:#f2f4f6;color:#4e5968}.whsorts button.on{background:#191f28;color:#fff}.whsorts .whlg{margin-left:auto;font-style:normal}
+.whth,.whrr{display:grid;grid-template-columns:170px 120px 110px minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:10px;align-items:center}
+.whth{font-size:11px;color:#8b95a1;padding:8px 4px;border-bottom:2px solid #191f28;font-weight:700;position:sticky;top:110px;background:#fff;z-index:2}
+.whrr:nth-child(even){background:#fcfcfd}.whmo b{font-size:15px;display:block}.whmo small{font-size:11px;color:#8b95a1}.whmo em{font-style:normal}.whmo .up{color:#f04452}.whmo .dn{color:#3182f6}
+.whhc .whhit{margin:0}.whstk{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#f2f4f6;margin-bottom:5px}.whstk i{display:block;height:100%;background:#3182f6;border-right:1px solid #fff}
+.whtn{display:flex;flex-wrap:wrap;gap:3px}.whtk{all:unset;cursor:pointer;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#eef4ff;color:#1b64da}.whtk em{font-style:normal;font-weight:400;color:#6b7684;margin-left:3px}.whtk:hover{background:#dbe8ff}
+.whmv{display:flex;flex-direction:column;gap:3px}
+.whtm{grid-column:1/-1}.whtmb{position:relative;height:280px;border-radius:12px;overflow:hidden;background:#f2f4f6}.whtc{all:unset;cursor:pointer;position:absolute;box-sizing:border-box;border:2px solid #fff;color:#fff;padding:4px 6px;display:flex;flex-direction:column;overflow:hidden}.whtc b{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whtc i{font-style:normal;font-size:11px;opacity:.9}.whtc:hover{filter:brightness(1.1)}
+.whsub{grid-column:1/-1;margin:8px 4px 0;font-size:16px;color:#191f28}
+@media(max-width:1100px){.whth{display:none}.whrr{grid-template-columns:1fr 1fr;gap:6px}.whrn{grid-column:1/-1}.whtop,.whmv,.whrw{grid-column:1/-1}.whcons{grid-template-columns:1fr}}
+body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6px}body.vmob .whrn,body.vmob .whtop,body.vmob .whmv,body.vmob .whrw{grid-column:1/-1}body.vmob .whcons{grid-template-columns:1fr}
