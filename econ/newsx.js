@@ -44,10 +44,10 @@ let ASUB='ai';async function page(m,mode){const isAI=mode==='ai';m.innerHTML='<d
  const S=seen(),hd=hide();const newV=(F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.first||v.d)<24&&H(v.d)<36&&!S.has(v.u)).length;
  m.innerHTML=`<div class="asw"><div class="ashd"><h2>${isAI?'🤖 AI':'📰 뉴스'}</h2><span class="asupd">${E(F.at)} 수집 · 매시간</span><p>${isAI?'AI(Artificial Intelligence, 인공지능) 소식·모델 순위·AI 기업을 한곳에. 사라는 추천 아님.':'대표님이 놓치면 안 되는 것만 먼저. 본 것은 목록에서 빠져요.'}</p></div>
  <div id="nxb"></div></div>`;
- if(isAI){const IT=[['ai','📅 AI 뉴스'],['sod','📺 SOD 언급 기업'],['rank','🏆 AI 모델 순위'],['co','🏢 AI 기업']];if(!page._a){page._a=1;ASUB=SUBBAR.get('ai',ASUB,IT.map(x=>x[0]))}SUBBAR.set('ai',IT,ASUB,k=>{ASUB=k;page(m,'ai')})}
+ if(isAI){const IT=[['ai','📅 AI 뉴스'],['sod','📺 SOD 언급 기업'],['pai','🦾 피지컬 AI 숨은 강자'],['rank','🏆 AI 모델 순위'],['co','🏢 AI 기업']];if(!page._a){page._a=1;ASUB=SUBBAR.get('ai',ASUB,IT.map(x=>x[0]))}SUBBAR.set('ai',IT,ASUB,k=>{ASUB=k;page(m,'ai')})}
  else{const IT=[['top','🔟 놓친 것 10'],['my','📺 내 구독 전체'],['yt',`⭐ 경제 유튜버${newV?` <i>${newV}</i>`:''}`],['tech','💻 기술'],['eco','📰 경제 뉴스']];if(!page._i){page._i=1;SUB=SUBBAR.get('nx',SUB,IT.map(x=>x[0]))}if(SUB==='eco'||SUB==='ai'||SUB==='co')SUB='top';SUBBAR.set('nx',IT,SUB,k=>{if(k==='eco'){location.hash='#news';return}SUB=k;page(m)})}
  const el=$('#nxb');el.onclick=e=>{const a=e.target.closest('a[data-u]');if(a)mark(a.dataset.u);const h=e.target.closest('[data-hide]');if(h){e.preventDefault();const s=LS.g('nx-hide',[]);const i=s.indexOf(h.dataset.hide);i>=0?s.splice(i,1):s.push(h.dataset.hide);LS.s('nx-hide',s);page(m)}};
- if(isAI){if(ASUB==='sod'){if(window.SOD)SOD.ui(el);else el.innerHTML='<div class="t2empty">불러오는 중…</div>'}else if(ASUB==='co')coUI(el);else if(ASUB==='rank')el.innerHTML=arenaUI()||'<div class="t2empty">순위 자료를 불러오지 못했어요</div>';else aiUI(el,m);return}
+ if(isAI){if(ASUB==='pai'){if(window.PAI)PAI.ui(el);else el.innerHTML='<div class="t2empty">불러오는 중…</div>';return}if(ASUB==='sod'){if(window.SOD)SOD.ui(el);else el.innerHTML='<div class="t2empty">불러오는 중…</div>'}else if(ASUB==='co')coUI(el);else if(ASUB==='rank')el.innerHTML=arenaUI()||'<div class="t2empty">순위 자료를 불러오지 못했어요</div>';else aiUI(el,m);return}
  if(SUB==='my')myUI(el);else if(SUB==='top')topUI(el);else if(SUB==='yt')ytUI(el,m);else if(SUB==='co')coUI(el);else if(SUB==='tech')techUI(el);else aiUI(el,m)}
 /* 📺 내 구독 전체: 대표 구독 채널 530개 새 영상을 한 화면에 · 최신 순 */
 let SB=null,MYK='전체',MYQ='',MYN=60,MYSH=1;
