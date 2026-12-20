@@ -1,0 +1,18 @@
+name: econ-court
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 22 * * *"   # 매일 07:40 KST (뉴스레터는 보통 월요일에 새 글)
+permissions:
+  contents: write
+concurrency: econ-realestate
+jobs:
+  court:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 법원 경매 물건(공개 뉴스레터 글에서)
+        run: python3 econ/tools/court_news.py econ/re/courtnews.json || echo "court fail"
+      - name: 저장
+        run: bash econ/tools/re_push.sh "법원 경매 물건(공개 글) 갱신"
