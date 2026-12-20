@@ -7794,9 +7794,9 @@ window.BM_STAFF_CT_PENDING=()=>{try{return !!document.getElementById('scgate')||
 function scPad(cv){const cx=cv.getContext('2d');cx.lineWidth=2.6;cx.lineCap='round';cx.strokeStyle='#111';let dn=false;cv._ink=0;const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);const[x,y]=P(e);cx.beginPath();cx.moveTo(x,y)});cv.addEventListener('pointermove',e=>{if(!dn)return;const[x,y]=P(e);cx.lineTo(x,y);cx.stroke();cv._ink++;cv.dispatchEvent(new Event('ink'))});cv.addEventListener('pointerup',()=>{dn=false});
   cv._clr=()=>{cx.clearRect(0,0,cv.width,cv.height);cv._ink=0;cv.dispatchEvent(new Event('ink'))}}
-function scGate(){const rm=()=>{const g=document.getElementById('scgate');if(g)g.remove()};if(typeof mode==='undefined'||mode!=='db')return;const sid=scSid();
-  if(!scNeed(sid))return rm();if(document.getElementById('scgate'))return;const c=SC(),p=scPer(sid)||{};
-  const pv=(()=>{try{return BM_PV()}catch(e){return false}})(),me=S.staff[sid]||{},v=scVals(sid),imp=SC_IMP(),secs=scSecs(c.body);
+function scGate(demo){const rm=()=>{const g=document.getElementById('scgate');if(g)g.remove()};if(!demo&&(typeof mode==='undefined'||mode!=='db'))return;const sid=demo||scSid();
+  if(!demo&&!scNeed(sid))return rm();if(document.getElementById('scgate'))return;const c=SC(),p=scPer(sid)||{};
+  const pv=demo?true:(()=>{try{return BM_PV()}catch(e){return false}})(),me=S.staff[sid]||{},v=scVals(sid),imp=SC_IMP(),secs=scSecs(c.body);
   const d=document.createElement('div');d.id='scgate';d.setAttribute('data-staffct','');
   d.innerHTML=`<div class="scwrap" id="staffct"><div class="schead">📄 일을 시작하기 전에 <b>${esc(me.name||'')}</b> 선생님의 계약서 확인이 필요해요${pv?' <span class="scpv">대표 미리보기 · 저장 안 됨</span>':''}<div class="scprog" id="sc-prog"></div></div>
    <div class="scfill"><b>① "을" 정보 (본인이 입력)</b>${SC_U.map(([k,l])=>`<label>${l}<input data-scin="${k}" value="${esc(k==='을_성명'?me.name||'':k==='을_연락처'?me.phone||'':'')}"></label>`).join('')}<p class="scnote">주민등록번호는 여기에 적지 않아요. 세금 신고에 필요하면 대표님께 따로 내 주세요.</p></div>
@@ -7823,13 +7823,17 @@ function scGate(){const rm=()=>{const g=document.getElementById('scgate');if(g)g
     put('staffct',scKey(sid,c),doc);d.remove();toast('서명했어요. 이제 일을 시작할 수 있어요.')}}
 setInterval(()=>{if(scSigOn&&(()=>{try{return BM_PV()}catch(e){return false}})())return;try{scGate()}catch(e){}},1500);
 /* ---- 대표: 임직원 관리 위 계약서 칸 ---- */
+/* 바로가기: ?ctpv=staff → 직원에게 뜨는 계약서 작성 화면 미리보기, ?ctpv=member → 회원 가입 계약서 작성 화면 (둘 다 대표 화면에서, 미리보기는 저장 안 됨) */
+(function(){let k='';try{k=new URLSearchParams(location.search).get('ctpv')||''}catch(e){}if(!k)return;let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);try{if(!ready||!S.staff||!Object.keys(S.staff).length)return;let own=false;try{own=IS_OWN()}catch(e){}if(!own)return;
+  if(k==='staff'){const st=Object.entries(S.staff).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표');const o=st.find(([id])=>(scPer(id)||{}).ok)||st[0];if(!o)return;scGate(o[0])}
+  else{if(location.hash!=='#contracts'){location.hash='#contracts';return}ctWrite()}clearInterval(t)}catch(e){}},500)})();
 let scOpen=false;
 function scAdm(force){let own=false;try{own=IS_OWN()}catch(e){}const main=document.getElementById('main');const old=document.getElementById('scadm');if(!own||!main||location.hash!=='#staff'){return}
   if(old&&!force)return;const c=SC(),st=Object.entries(S.staff||{}).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표'&&!/^st?zz/.test(''));
   const okN=st.filter(([id])=>(scPer(id)||{}).ok).length,sgN=st.filter(([id])=>(scPer(id)||{}).ok&&scSigned(id)).length;
   const b=document.createElement('details');b.id='scadm';b.className='scadm';b.open=scOpen;b.ontoggle=()=>{scOpen=b.open};
   b.innerHTML=`<summary><b>📄 직원 업무위탁계약서</b> ${c.on?`<span class="scon">서명해야 일할 수 있음 켜짐</span>`:'<span class="scoff">꺼짐</span>'} · 조건 확정 ${okN}/${st.length}명 · 서명 완료 ${sgN}명</summary>
-   <div class="scadmb"><div class="scrow"><label><input type="checkbox" id="sca-on" ${c.on?'checked':''}> 켜기: 새로 수락한 직원은 첫 로그인 때 바로 계약서가 떠요(기본 조건). 기존 직원은 "조건 확정"을 누른 사람부터 떠요</label></div>
+   <div class="scadmb"><div class="scrow"><button type="button" class="sm pri" id="sca-pv">👀 직원에게 뜨는 계약서 작성 화면 미리보기 (저장 안 됨)</button></div><div class="scrow"><label><input type="checkbox" id="sca-on" ${c.on?'checked':''}> 켜기: 새로 수락한 직원은 첫 로그인 때 바로 계약서가 떠요(기본 조건). 기존 직원은 "조건 확정"을 누른 사람부터 떠요</label></div>
    <p class="meta">직원마다 계약일·기간·정률·사용료·보증금을 정하고 <b>조건 확정</b>을 누르면 그 직원에게 서명 화면이 떠요. 확정한 뒤 조건을 바꾸면 다시 서명해야 해요.</p>
    <table class="sctab"><tr><th>직원</th><th>조건</th><th>서명</th><th></th></tr>${st.map(([id,s])=>{const p=scPer(id)||{},g=p.ok&&scSigned(id),v=scVals(id);return `<tr><td>${esc(s.name||id)}</td><td>${!p.ok&&!(c.old||[]).includes(id)&&c.on?'<span class="meta">새 직원 · 기본 조건</span>':''}${p.ok?`✔ 확정 · 정률 ${esc(v.정률)}% · ${esc(v.갑비율)}:${esc(v.을비율)} · 보증금 ${esc(v.보증금)}원`:'<span class="meta">아직</span>'}</td><td>${g?'✔ '+esc(g.at.slice(0,10)):p.ok?'✖ 대기':'-'}</td><td><button type="button" class="sm" data-sced="${esc(id)}">조건 정하기</button>${g?` <button type="button" class="sm" data-scv="${esc(id)}">서명본 보기</button>`:''}</td></tr><tr class="scedr" data-scfor="${esc(id)}" hidden><td colspan="4"><div class="scedg">${SC_F.map(([k,l])=>`<label>${l}<input data-sck="${k}" value="${esc(v[k])}"></label>`).join('')}</div><div class="scrow"><button type="button" class="pri" data-scok="${esc(id)}">조건 확정(서명 받기)</button>${p.ok?`<button type="button" class="sm" data-scoff="${esc(id)}">확정 취소</button>`:''}</div></td></tr>`}).join('')}</table>
    <details><summary>계약서 본문 편집 (지금 버전 ${c.ver||0})</summary><input id="sca-t" placeholder="제목" value="${esc(c.title||'')}"><textarea id="sca-b" rows="14">${esc(c.body||'')}</textarea>
@@ -7837,6 +7841,7 @@ function scAdm(force){let own=false;try{own=IS_OWN()}catch(e){}const main=docume
    <div class="scrow"><label class="sm scup">📷 사진 붙이기<input type="file" accept="image/*" multiple id="sca-f" hidden></label><span class="meta" id="sca-n">${(c.imgs||[]).length}장</span><label><input type="checkbox" id="sca-nv"> 새 버전(모든 직원 다시 서명)</label><button type="button" class="pri" id="sca-s">본문 저장</button></div></details></div>`;
   if(old)old.replaceWith(b);else main.prepend(b);let imgs=[...(c.imgs||[])];
   const save=o=>put('settings','staffct',{...SC(),...o});
+  b.querySelector('#sca-pv').onclick=()=>{const o=st.find(([id])=>(scPer(id)||{}).ok)||st[0];if(!o)return toast('직원이 없어요.');scGate(o[0])};
   b.querySelector('#sca-on').onchange=e=>{if(e.target.checked&&!(c.body||'').trim()){e.target.checked=false;return toast('계약서 본문이 먼저 있어야 해요.')}save({on:e.target.checked,ver:c.ver||1,old:e.target.checked?(c.old&&c.old.length?c.old:st.map(([id])=>id)):c.old});toast(e.target.checked?'켰어요. 조건 확정한 직원부터 서명 화면이 떠요.':'껐어요.');setTimeout(()=>scAdm(true),200)};
   b.querySelector('#sca-f').onchange=async e=>{for(const f of [...e.target.files]){try{toast('올리는 중…');const blob=f.size>1.5e6&&typeof lrShrink==='function'?await lrShrink(f):f;const path=`staffct/${Date.now()}_${imgs.length}.jpg`;const{error}=await window.SB.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;imgs.push(path)}catch(er){toast('올리지 못했어요: '+((er&&er.message)||''))}}b.querySelector('#sca-n').textContent=imgs.length+'장 (저장을 눌러야 반영)'};
   b.querySelector('#sca-s').onclick=()=>{const nv=b.querySelector('#sca-nv').checked||!c.ver;save({title:b.querySelector('#sca-t').value.trim()||'업무위탁계약서',body:b.querySelector('#sca-b').value,imgs,ver:nv?(c.ver||0)+1:c.ver,at:new Date().toISOString()});toast(nv?'새 버전으로 저장했어요. 확정된 직원은 다시 서명해야 해요.':'저장했어요.');setTimeout(()=>scAdm(true),200)};
