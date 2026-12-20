@@ -63,9 +63,9 @@ for e in EN:
             c = byname[n]; c['nv'] += 1; c['last'] = max(c.get('last', ''), day)
             if not any(v['v'] == vid for v in c['vids']): c['vids'].insert(0, dict(v=vid, d=day, t=title, new=1))
         elif n in minor:
-            minor[n]['nv'] += 1
+            minor[n]['nv'] += 1; minor[n]['last'] = max(minor[n].get('last', ''), day); minor[n].setdefault('first', day)
         else:
-            minor[n] = dict(n=n, tk=tk, nv=1); D.setdefault('minor', []).append(minor[n])
+            minor[n] = dict(n=n, tk=tk, nv=1, first=day, last=day); D.setdefault('minor', []).append(minor[n])
     D['scan']['v' if not recent[vid]['sh'] else 's'] += 1
 D['recent'] = sorted(recent.values(), key=lambda r: r.get('p') or r['d'], reverse=True)[:30]
 D['seen'] = sorted(seen)[-500:]
