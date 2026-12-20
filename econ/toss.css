@@ -911,3 +911,23 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 @media(min-width:1101px){h3.hkh{font-size:28px;font-weight:800;margin:14px 0 12px}h3.hkh small{font-size:13px;font-weight:500}.hkbox .hkf{padding:13px 14px;font-size:14px}.hkbox .hkf>b{font-size:16px;width:80px}.hkbox .hkrow>b{font-size:16px}.hkbox .hkf select,.hkbox .hkf input{padding:7px 6px;font-size:13.5px}}
 /* 2차 비교: 가격·상태·기일 칸은 줄 가운데, 주소는 보통 굵기, 기일은 굵게 */
 .auct td{vertical-align:middle}.auct td:nth-child(2){vertical-align:top}.auct .aucad{font-weight:500}.auct td:nth-child(5){font-weight:700;color:#191f28}.auct td:nth-child(5) small{font-weight:700}.auct td:nth-child(3) .aucmin{font-weight:600}
+/* 🎬 낙찰까지 시뮬레이션 */
+.hksim{position:absolute;inset:0;z-index:30;background:#f9fafb;overflow:auto;padding:16px 20px 40px}
+.hksimh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hksimh b{font-size:19px;display:block}.hksimh small{color:#6b7684}
+.hksx,.hksimo{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.hksimo{position:absolute;top:12px;right:12px;z-index:31;background:#1b64da;color:#fff;border:0}
+.hksimbtn{background:#1b64da!important;color:#fff!important;border-color:#1b64da!important}
+.hksimk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.hksimk span{background:#fff;border:1px solid #e5e8eb;border-radius:10px;padding:9px 10px;font-size:12.5px;color:#6b7684}.hksimk b{display:block;font-size:18px;color:#191f28;margin-top:2px}.hksimk .hkpct{color:#1b64da}
+.hksimw{background:#fff4e6;border-radius:8px;padding:8px 10px;color:#b25e09;font-size:13.5px}
+.hksimc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:-16px;background:#f9fafb;padding:8px 0;z-index:2}.hksimc button{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:7px 11px;cursor:pointer;font-weight:600}.hksimc button:first-child{background:#1b64da;color:#fff;border-color:#1b64da}
+.hksimbar{flex:1;min-width:80px;height:6px;background:#e5e8eb;border-radius:3px;overflow:hidden}.hksimbar i{display:block;height:100%;background:#1b64da;transition:width .5s}
+.hksimL{list-style:none;padding:0;margin:8px 0;position:relative}.hksimL:before{content:'';position:absolute;left:31px;top:0;bottom:0;width:2px;background:#e5e8eb}
+.hksims{display:grid;grid-template-columns:64px 1fr;gap:10px;margin-bottom:10px;opacity:.28;transform:translateY(6px);transition:opacity .45s,transform .45s;cursor:pointer;position:relative}
+.hksims.on{opacity:1;transform:none}.hksims.cur .hksimb{border-color:#1b64da;box-shadow:0 4px 14px rgba(27,100,218,.15)}
+.hksimd{text-align:center;z-index:1}.hksimd b{display:inline-flex;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #d1d6db;align-items:center;justify-content:center;font-size:20px}.hksims.on .hksimd b{border-color:#1b64da}.hksimd small{display:block;font-size:11.5px;color:#4e5968;margin-top:3px}.hksimd em{font-style:normal;font-size:11px;color:#1b64da;font-weight:700}
+.hksimb{background:#fff;border:1px solid #e5e8eb;border-radius:12px;padding:11px 13px}.hksimb h6{margin:0 0 4px;font-size:16px}.hksimb p{margin:0 0 6px;font-weight:600;color:#191f28}.hksimb ul{margin:0 0 6px;padding-left:18px;color:#4e5968;font-size:13.5px;line-height:1.55}
+.hksimm{font-size:13px;color:#4e5968;background:#f2f4f6;border-radius:6px;padding:5px 8px;display:inline-block}.hksimm b{color:#191f28}
+.hksims.own .hksimb{background:#e8f3ff;border-color:#1b64da}.hkown{background:#1b64da;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.hkform{display:flex;flex-wrap:wrap;gap:6px;border:2px dashed #1b64da;border-radius:8px;padding:8px;margin:4px 0 8px;background:#fafcff}.hkform span{font-size:12px;color:#6b7684;border:1px solid #c9d7f0;border-radius:4px;padding:4px 8px;background:#fff}.hkform b{display:block;font-size:15px;color:#191f28;letter-spacing:1px}.hkform small{width:100%;color:#6b7684}
+.hksimf{color:#6b7684;font-size:12.5px}
+@media(max-width:900px){.hksim{position:static;max-height:none}.hksimk{grid-template-columns:repeat(2,1fr)}}
