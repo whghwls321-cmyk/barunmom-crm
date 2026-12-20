@@ -997,6 +997,7 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .pfmt th{color:#8b95a1;font-weight:600}.pfmt tr.on td{background:#f2f6ff}
 @media(max-width:700px){.pfmk{grid-template-columns:repeat(2,1fr)}.pfmt{font-size:12px}}
 .sodkc{min-height:340px}.sodtvb{margin-left:auto;border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer}
+<<<<<<< HEAD
 /* 레이더 v2: 표형(투자 고수 추적 사이트 느낌) */
 .whtls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:4px 0 12px}.whtl{background:#f9fafb;border:1px solid #f2f4f6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.whtl[role=button]{cursor:pointer}.whtl[role=button]:hover{border-color:#3182f6}
 .whtl span{font-size:11px;color:#6b7684}.whtl b{font-size:17px;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whtl small{font-size:11px;color:#8b95a1}
@@ -1015,3 +1016,19 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .whsub{grid-column:1/-1;margin:8px 4px 0;font-size:16px;color:#191f28}
 @media(max-width:1100px){.whth{display:none}.whrr{grid-template-columns:1fr 1fr;gap:6px}.whrn{grid-column:1/-1}.whtop,.whmv,.whrw{grid-column:1/-1}.whcons{grid-template-columns:1fr}}
 body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6px}body.vmob .whrn,body.vmob .whtop,body.vmob .whmv,body.vmob .whrw{grid-column:1/-1}body.vmob .whcons{grid-template-columns:1fr}
+=======
+/* 🗺 평평한 세계 지도 (flatmap.js) */
+.fmx{margin:0 0 14px}.fm{background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:16px 18px}
+.fmhd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.fmhd h3{margin:0;font-size:18px}.fmhd h3 small{font-size:12px;color:#8b95a1;font-weight:400;margin-left:6px}
+.fmseg{display:flex;flex-wrap:wrap;gap:4px}.fmseg button{border:0;background:#f2f4f6;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;color:#4e5968}.fmseg button.on{background:#191f28;color:#fff}
+.fmone{margin:10px 0 6px;font-size:14px;color:#4e5968}.fmone b{color:#191f28}
+.fmw{position:relative;width:100%;background:#f7fbff;border-radius:12px;overflow:hidden}.fmsvg{display:block;width:100%;height:auto}
+.fmsvg path{stroke:#fff;stroke-width:.6}.fmsvg path.fmc{cursor:pointer}.fmsvg path.fmc:hover{stroke:#191f28;stroke-width:1.2}.fmsvg path.sel{stroke:#191f28;stroke-width:2}
+.fmlb{font-size:10px;fill:#191f28;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px;cursor:pointer}
+.fmleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6b7684;margin:8px 0}.fmleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.fmrank{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}.fmrank button{border:1px solid #eef0f3;background:#fff;border-radius:10px;padding:7px 9px;text-align:left;font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.fmrank button em{font-style:normal;color:#8b95a1;font-size:11px;width:16px}.fmrank button b{margin-left:auto}.fmrank button.on{border-color:#1b64da;background:#f2f6ff}
+.fm .up{color:#e5484d}.fm .dn{color:#1b64da}
+.fmdt{margin:8px 0;padding:12px 14px;background:#f9fafb;border-radius:12px}.fmdt>b{font-size:17px}.fmdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}.fmdg span{background:#fff;border-radius:8px;padding:7px 9px}.fmdg small{display:block;font-size:11px;color:#8b95a1}.fmdg b{font-size:15px}
+@media(max-width:700px){.fmlb{font-size:14px}.fm{padding:12px}}
+>>>>>>> origin/main
