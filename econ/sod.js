@@ -3,7 +3,7 @@
    자료: econ/news/sod.json (자막 수집·정리는 Claude, 수치는 출처 링크가 있는 공개 자료만). 사라는 추천 아님. */
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,VIEW='both',FIL='전체',SORT='last',Q='',OPEN=null,PX=null,PFIL='all',PSORT='last',POPEN=null,RMORE=false,CH='sod',XP=null,XD=null,CATF='전체',TF=null;
+let SO=null,FT=null;let D=null,VIEW='both',FIL='전체',SORT='last',Q='',OPEN=null,PX=null,PFIL='all',PSORT='last',POPEN=null,RMORE=false,CH='sod',XP=null,XD=null,CATF='전체',TF=null;
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 async function load(){if(D)return D;try{D=await fetch('econ/news/sod.json?t='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null)}catch(e){D=null}return D}
 const MK={KS:'한국',KQ:'한국',US:'미국',HK:'중국·홍콩',SZ:'중국',SS:'중국',T:'일본',TW:'대만',DE:'유럽',PA:'유럽',AS:'유럽',X:'비상장'};
@@ -86,11 +86,15 @@ function play(v,t){const ov=document.createElement('div');ov.className='asmodal 
 async function ui(el){el.innerHTML='<div class="t2empty">SOD 분석 불러오는 중…</div>';await load();if(VIEW==='px'){return pxUI(el,true)}
  if(!D||!D.co){el.innerHTML='<div class="t2empty">분석 자료를 아직 만드는 중이에요.</div>';return}
  D.max=Math.max(...D.co.map(o=>o.nv),1);
- const cats=['전체','한국','미국','그 외','비상장','⭐ 관심'];const fav=new Set(LS.g('sod-fav',[]));
- let L=D.co.filter(o=>{const m=mkt(o.tk);if(FIL==='한국')return m==='KS'||m==='KQ';if(FIL==='미국')return m==='US';if(FIL==='비상장')return m==='X';if(FIL==='그 외')return!['KS','KQ','US','X'].includes(m);if(FIL==='⭐ 관심')return fav.has(o.n);return true});
+ const fav=new Set(LS.g('sod-fav',[]));if(!SO)SO=LS.g('sod-sort',{k:'last',d:-1});if(!FT)FT=LS.g('sod-flt',{mk:[],tone:[],min:0,rec:0,fav:false,open:false});
+ const MKG=o=>{const m=mkt(o.tk);return m==='KS'||m==='KQ'?'한국':m==='US'?'미국':m==='X'?'비상장':'그 외'};const TG=o=>({긍정:'rec',기대:'rec',중립:'neu',우려:'bad'}[(o.yt||{}).tone]||'neu');
+ const ago=d=>{const t=new Date();t.setDate(t.getDate()-d);return t.toISOString().slice(0,10)};
+ let L=D.co.filter(o=>(!FT.mk.length||FT.mk.includes(MKG(o)))&&(!FT.tone.length||FT.tone.includes(TG(o)))&&(o.nv>=FT.min)&&(!FT.rec||(o.last||'')>=ago(FT.rec))&&(!FT.fav||fav.has(o.n)));
  if(TF&&TF!=='min'){const T2={긍정:'rec',기대:'rec',중립:'neu',우려:'bad'};L=L.filter(o=>(T2[(o.yt||{}).tone]||'neu')===TF)}if(TF==='min')L=[];
  const q=Q.trim().toLowerCase();if(q)L=L.filter(o=>(o.n+' '+o.tk+' '+o.cat+' '+o.one+' '+((o.yt||{}).why||'')).toLowerCase().includes(q));
- L=L.slice().sort(SORT==='last'?(a,b)=>(b.last||'').localeCompare(a.last||''):(a,b)=>b.nv-a.nv);
+ {const K={last:o=>o.last||'',n:o=>o.nv,first:o=>o.first||'',name:o=>o.n}[SO.k]||(o=>o.last||'');L=L.slice().sort((a,b)=>{const x=K(a),y=K(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko'))*SO.d})}
+ if(OPEN&&!L.some(o=>o.n===OPEN)){const o=D.co.find(x=>x.n===OPEN);if(o)L.unshift(o)}
+ const nCond=FT.mk.length+FT.tone.length+(FT.min?1:0)+(FT.rec?1:0)+(FT.fav?1:0);
  el.innerHTML=`<section class="t2card sodwrap"><h3>📺 SOD(에스오디) 영상에 나온 기업 <small><a href="${E(D.ch.url)}" target="_blank" rel="noopener">${E(D.ch.name)} ↗</a> · 영상 ${D.scan.v}개 + 쇼츠 ${D.scan.s}개 전부 확인 (자막 ${D.scan.tx}개) · ${E(D.at)} 기준</small></h3>
  <p class="sodlead">${E(D.lead||'')}</p>${recentStrip()}
  <div class="whty sodtabs">${[['both','📺+🧠 나란히'],['yt','📺 SOD가 왜 언급했나'],['cl','🧠 Claude가 본 근거'],['px','📈 추천 종목 따라가기 (올랐나?)']].map(([k,n])=>`<button data-vw="${k}" class="${VIEW===k?'on':''}">${n}</button>`).join('')}</div>
@@ -99,13 +103,27 @@ async function ui(el){el.innerHTML='<div class="t2empty">SOD 분석 불러오는
  return`<div class="pxtot"><small>SOD 영상에 나온 기업</small><b>${tot}<i>곳</i></b><em>카드 ${D.co.length}곳 · 잠깐 언급 ${(D.minor||[]).length}곳 · 상장 ${lst} · 비상장 ${tot-lst}</em></div>
  <div class="pxgsum">${G.map(([k,n,LL])=>`<button data-tf="${k}" class="${TF===k?'on':''}"><span>${n}</span><b>${LL.length}</b><small>상장 ${LL.filter(o=>o.tk&&o.tk!=='비상장').length}</small></button>`).join('')}</div>
  <div class="pxnames">${G.map(([k,n,LL])=>`<details${k!=='min'?' open':''}><summary>${n} <b>${LL.length}</b></summary><ol start="${no+1}">${LL.map(o=>{no++;return`<li><a href="#" class="pxgo sodgo${o.tk&&o.tk!=='비상장'?'':' unl'}${OPEN===o.n?' on':''}" data-go="${E(o.n)}">${E(o.n)}</a>${o.tk==='비상장'?'<i class="na">비상장</i>':`<i class="na">${o.nv}개</i>`}</li>`}).join('')}</ol></details>`).join('')}</div>`})()}</aside><div class="pxmain">
- <div class="whty">${cats.map(k=>`<button data-fl="${E(k)}" class="${FIL===k?'on':''}">${E(k)}</button>`).join('')}<button data-so="${SORT==='n'?'last':'n'}">${SORT==='n'?'정렬: 많이 나온 순 ⇄':'정렬: 최근 언급 순(새 것 위) ⇄'}</button><input class="sodq" placeholder="회사·주제 찾기 (예: HBM, 로봇)" value="${E(Q)}"></div>
+ <div class="sfbar"><span class="sflab">정렬</span>${[['last','최근 언급'],['n','많이 나온'],['first','처음 언급'],['name','가나다']].map(([k,n])=>`<button data-sk="${k}" class="${SO.k===k?'on':''}" title="${SO.k===k?'한 번 더 누르면 순서 뒤집기':''}">${n} 순${SO.k===k?`<i>${SO.d<0?'▼':'▲'}</i>`:''}</button>`).join('')}<input class="sodq" placeholder="회사·주제 찾기 (예: HBM, 로봇)" value="${E(Q)}"></div>
+ <details class="sfpanel"${FT.open?' open':''}><summary>☑ 세부 조건 골라 보기${nCond?` <b>${nCond}개 켜짐</b>`:''} <em>조건에 맞는 곳 <b>${L.length}</b> / 카드 ${D.co.length}곳</em></summary>
+ <div class="sfgrid"><div><h6>시장</h6>${['한국','미국','그 외','비상장'].map(k=>`<label><input type="checkbox" data-fmk="${k}"${FT.mk.includes(k)?' checked':''}> ${k} <small>${D.co.filter(o=>MKG(o)===k).length}</small></label>`).join('')}</div>
+ <div><h6>SOD 말투</h6>${[['rec','👍 좋게 봄'],['neu','😐 중립'],['bad','⚠️ 걱정함']].map(([k,n])=>`<label><input type="checkbox" data-ftn="${k}"${FT.tone.includes(k)?' checked':''}> ${n} <small>${D.co.filter(o=>TG(o)===k).length}</small></label>`).join('')}</div>
+ <div><h6>나온 영상 수</h6>${[[0,'상관없음'],[10,'10개 이상'],[30,'30개 이상'],[100,'100개 이상']].map(([v,n])=>`<label><input type="radio" name="sfmin" data-fmin="${v}"${FT.min===v?' checked':''}> ${n} <small>${D.co.filter(o=>o.nv>=v).length}</small></label>`).join('')}</div>
+ <div><h6>최근 언급</h6>${[[0,'상관없음'],[30,'1개월 안'],[90,'3개월 안'],[365,'1년 안']].map(([v,n])=>`<label><input type="radio" name="sfrec" data-frec="${v}"${FT.rec===v?' checked':''}> ${n} <small>${v?D.co.filter(o=>(o.last||'')>=ago(v)).length:D.co.length}</small></label>`).join('')}</div>
+ <div><h6>그 밖에</h6><label><input type="checkbox" data-ffav="1"${FT.fav?' checked':''}> ⭐ 관심 표시한 회사만 <small>${fav.size}</small></label><button class="sfreset" data-freset="1">조건 모두 끄기</button></div></div></details>
  <div class="sodlist">${L.map(card).join('')||'<div class="t2empty">맞는 회사가 없어요</div>'}</div>
  ${(D.minor||[]).length&&FIL==='전체'&&!q&&(!TF||TF==='min')?`<details class="sodminor"${TF==='min'?' open':''}><summary>그 밖에 잠깐 스친 회사 ${D.minor.length}곳 (지나가며 한두 번 나오거나, 이름이 다른 뜻으로 잡혔을 수 있어 카드는 만들지 않았어요)</summary><p>${D.minor.map(m=>`<a href="#" class="sodnm2" data-c="${E(m.n)}">${E(m.n)} <small>${m.nv}</small></a>`).join(' ')}</p></details>`:''}</div></div>
  <p class="t2fine">${E(D.note||'')} 이 화면은 공부용 정리이고 사라·팔아라 추천이 아니에요. 투자는 본인 판단·책임이에요.</p></section>`;
  el.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.vw;LS.s('sod-view',VIEW);ui(el)});
  el.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{FIL=b.dataset.fl;ui(el)});
- el.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{SORT=b.dataset.so;ui(el)});
+ el.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk;SO=SO.k===k?{k,d:-SO.d}:{k,d:k==='name'?1:-1};LS.s('sod-sort',SO);ui(el)});
+ const svF=()=>{LS.s('sod-flt',FT);OPEN=null;ui(el)};
+ el.querySelectorAll('.sfpanel').forEach(d=>d.ontoggle=()=>{FT.open=d.open;LS.s('sod-flt',FT)});
+ el.querySelectorAll('[data-fmk]').forEach(c=>c.onchange=()=>{const k=c.dataset.fmk;FT.mk=c.checked?[...FT.mk,k]:FT.mk.filter(x=>x!==k);svF()});
+ el.querySelectorAll('[data-ftn]').forEach(c=>c.onchange=()=>{const k=c.dataset.ftn;FT.tone=c.checked?[...FT.tone,k]:FT.tone.filter(x=>x!==k);svF()});
+ el.querySelectorAll('[data-fmin]').forEach(c=>c.onchange=()=>{FT.min=+c.dataset.fmin;svF()});
+ el.querySelectorAll('[data-frec]').forEach(c=>c.onchange=()=>{FT.rec=+c.dataset.frec;svF()});
+ el.querySelectorAll('[data-ffav]').forEach(c=>c.onchange=()=>{FT.fav=c.checked;svF()});
+ el.querySelectorAll('[data-freset]').forEach(b=>b.onclick=e=>{e.preventDefault();FT={mk:[],tone:[],min:0,rec:0,fav:false,open:true};svF()});
  el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{TF=TF===b.dataset.tf?null:b.dataset.tf;ui(el)});
  el.querySelectorAll('.sodgo').forEach(a=>a.onclick=e=>{e.preventDefault();const n=a.dataset.go;const o=D.co.find(x=>x.n===n);if(!o){const m=(D.minor||[]).find(x=>x.n===n);if(m)chart(m);return}FIL='전체';Q='';TF=null;OPEN=n;ui(el).then(()=>{const d=el.querySelector(`details.sodco[data-n="${CSS.escape(n)}"]`);if(d)d.scrollIntoView({block:'start',behavior:'smooth'})})});
  el.querySelectorAll('.sodplay').forEach(b=>b.onclick=()=>play(b.dataset.pv,b.dataset.pt));
@@ -234,7 +252,11 @@ async function pxUI(el,inAI){if(!el.firstChild)el.innerHTML='<div class="t2empty
 function viewTabs(){return`<div class="whty sodtabs">${[['both','📺+🧠 나란히'],['yt','📺 SOD가 왜 언급했나'],['cl','🧠 Claude가 본 근거'],['px','📈 추천 종목 따라가기 (올랐나?)']].map(([k,n])=>`<button data-vw="${k}" class="${VIEW===k?'on':''}">${n}</button>`).join('')}</div>`}
 function bindTabs(el){el.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.vw;LS.s('sod-view',VIEW);ui(el)})}
 VIEW=LS.g('sod-view','both');if(VIEW==='px')VIEW='both';
-{const st=document.createElement('style');st.textContent=`.sodwrap h3{display:block!important}.sodwrap h3 small{display:block;font-weight:400;color:#8b95a1;font-size:13px;margin-top:4px}.sodlead{color:#333d4b;font-size:15px;line-height:1.6;margin:6px 0 10px}
+{const st=document.createElement('style');st.textContent=`.sfbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.sflab{font-size:12px;color:#8b95a1;margin-right:2px}.sfbar button{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid #e5e8eb;color:#4e5968}.sfbar button.on{background:#191f28;border-color:#191f28;color:#fff}.sfbar button i{font-style:normal;margin-left:4px}
+.sfpanel{background:#f9fafb;border-radius:14px;padding:8px 12px;margin:6px 0 10px}.sfpanel summary{cursor:pointer;font-weight:700;font-size:14px;color:#333d4b}.sfpanel summary b{color:#3182f6}.sfpanel summary em{font-style:normal;font-weight:400;color:#6b7684;font-size:13px;margin-left:8px}.sfpanel summary em b{color:#191f28}
+.sfgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:8px}.sfgrid h6{margin:0 0 4px;font-size:12px;color:#6b7684}.sfgrid label{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;cursor:pointer}.sfgrid label small{color:#b0b8c1;margin-left:auto}.sfreset{all:unset;cursor:pointer;margin-top:6px;font-size:12px;color:#f04452;font-weight:700}
+@media(max-width:760px){.sfgrid{grid-template-columns:1fr 1fr}}body.mob .sfgrid{grid-template-columns:1fr 1fr}
+.sodwrap h3{display:block!important}.sodwrap h3 small{display:block;font-weight:400;color:#8b95a1;font-size:13px;margin-top:4px}.sodlead{color:#333d4b;font-size:15px;line-height:1.6;margin:6px 0 10px}
 .sodtabs button{font-weight:700}.sodq{all:unset;border:1px solid #e5e8eb;border-radius:999px;padding:6px 12px;font-size:14px;min-width:200px;flex:1}
 .sodco{border-top:1px solid #f2f4f6}.sodco>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 4px;cursor:pointer}.sodco>summary::-webkit-details-marker{display:none}
 .sodr{width:26px;text-align:center;color:#8b95a1}.sodfav{all:unset;cursor:pointer;font-size:16px}.sodn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}

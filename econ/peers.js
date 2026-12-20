@@ -4,7 +4,7 @@
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let D=null,PX=null,V=LS.g('peer-v','ov'),PER=LS.g('peer-per','365'),HZ=LS.g('peer-hz',1),OPEN=null,COPEN=null,LIM=50,ONLY=LS.g('peer-only','all'),MINCH=2,PICK=new Set(LS.g('peer-pick',[]));
+let D=null,PX=null,V=LS.g('peer-v','ov'),PER=LS.g('peer-per','365'),HZ=LS.g('peer-hz',1),OPEN=null,COPEN=null,LIM=50,OSO=LS.g('peer-sort',{k:'nc',d:-1}),ONLY=LS.g('peer-only','all'),MINCH=2,PICK=new Set(LS.g('peer-pick',[]));
 const okCh=k=>ONLY==='kr'?CH(k).kr:ONLY==='gl'?!CH(k).kr:ONLY==='pick'?(PICK.size?PICK.has(k):true):true;
 const TN={rec:'👍 좋게',neu:'😐 중립',bad:'⚠️ 걱정'};
 const HZN=['1개월','3개월','6개월','1년','오늘까지'];
@@ -24,7 +24,7 @@ function overlap(){const s=since(),L=[];
   if(ONLY==='sod'&&!chs.sod)continue;
   let rs=[];for(const vs of Object.values(chs))for(const v of vs){const r=ret(n,v[0]);if(r&&r.r!=null)rs.push(r.r)}
   L.push({n,tk:c.tk,cat:c.cat,chs,nc,nv,tone,avg:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,nr:rs.length,last:Object.values(chs).flat().map(v=>v[1]).sort().pop()})}
- L.sort((a,b)=>b.nc-a.nc||b.nv-a.nv);return L}
+ {const K={nc:o=>o.nc*1e5+o.nv,nv:o=>o.nv,last:o=>o.last||'',avg:o=>o.avg==null?-1e9*OSO.d:o.avg,name:o=>o.n}[OSO.k];L.sort((a,b)=>{const x=K(a),y=K(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko'))*OSO.d})}return L}
 function chips(o){return Object.keys(o.chs).sort((a,b)=>o.chs[b].length-o.chs[a].length).map(k=>`<span class="prchip${k==='sod'?' prsod':''}${CH(k).kr?'':' prgl'}" title="${E(CH(k).name)} · ${o.chs[k].length}개 영상">${E(chName(k))} <i>${o.chs[k].length}</i></span>`).join('')}
 function toneBar(t){const n=t.rec+t.neu+t.bad||1;return`<span class="prtone" title="영상 제목 말투: 좋게 ${t.rec} · 중립 ${t.neu} · 걱정 ${t.bad}"><i class="r" style="width:${t.rec/n*100}%"></i><i class="n" style="width:${t.neu/n*100}%"></i><i class="b" style="width:${t.bad/n*100}%"></i></span>`}
 function vidLi(co,v,k){const r=ret(co,v[0]);return`<li><a href="https://www.youtube.com/watch?v=${E(v[0])}" target="_blank" rel="noopener"><b>${E(v[1])}${v[4]?'<sup title="올린 날짜는 유튜브의 \'N개월 전\' 표시로 추정(±2주~1개월)">≈</sup>':''}</b> ${E(v[2])}</a> <em class="t-${v[3]}">${TN[v[3]]}</em>${r?` <span class="prr">${HZN[HZ]} 뒤 ${pc(r.r)}<small> 시장 ${r.b==null?'—':(r.b>=0?'+':'')+r.b.toFixed(1)+'%'}</small></span>`:''}${k?` <small class="prwho">${E(chName(k))}</small>`:''}</li>`}
@@ -32,6 +32,7 @@ function ovUI(){const L=overlap();const top=L.filter(o=>o.nc>=MINCH);const mx=Ma
  const nCh=D.chs.length;
  return`<div class="whty">${[['90','최근 3개월'],['180','6개월'],['365','1년'],['all','전체']].map(([k,n])=>`<button data-per="${k}" class="${PER===k?'on':''}">${n}</button>`).join('')}
  <span class="prsep"></span>${[['all','전체 채널'],['pick',`📌 내가 고른 채널${PICK.size?' '+PICK.size+'개':''}`],['sod','SOD도 꼽은 것만'],['kr','한국 채널'],['gl','해외 채널']].map(([k,n])=>`<button data-only="${k}" class="${ONLY===k?'on':''}">${n}</button>`).join('')}</div>
+ <div class="sfbar"><span class="sflab">정렬</span>${[['nc','꼽은 채널 많은'],['nv','영상 많은'],['last','최근 언급'],['avg',HZN[HZ]+' 뒤 수익'],['name','가나다']].map(([k,n])=>`<button data-osk="${k}" class="${OSO.k===k?'on':''}">${n} 순${OSO.k===k?`<i>${OSO.d<0?'▼':'▲'}</i>`:''}</button>`).join('')}</div>
  <div class="prcount"><b>총 ${L.length}곳</b><span>채널 ${MINCH}개 이상이 같이 꼽음 <b>${top.length}곳</b></span><span>1개 채널만 <b>${L.length-top.length}곳</b></span><span>지금 보이는 것 <b>1~${Math.min(LIM,L.length)}위</b></span></div>
  <p class="prlead">막대 = 몇 개 채널이 꼽았나(최대 ${nCh}개 채널). 줄을 누르면 채널별 영상과 그 뒤 주가가 열리고, 회사 이름을 누르면 차트가 떠요.</p>
  <div class="prlist">${L.slice(0,LIM).map((o,i)=>`<details class="prco" data-n="${E(o.n)}"${OPEN===o.n?' open':''}><summary><b class="prrk">${i+1}</b>
@@ -86,6 +87,7 @@ async function ui(el){await load();if(!D){el.innerHTML='<div class="t2empty">자
  ${V==='hit'?hitUI():V==='ch'?chUI():ovUI()}
  ${V==='ov'?`<p class="t2fine">찾는 법: 각 채널 영상 제목에서 회사 이름(한국어·영어, 227곳 사전)을 찾았어요. 출연자 소속(예: "○○증권 센터장")은 빼고 셌어요. 영상 설명·자막은 아직 안 읽었어요(유튜브가 서버 접속을 막아서) — SOD만 자막까지 읽은 결과예요. ≈ 표시 날짜는 추정이에요.</p>`:''}</section>`;
  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V=b.dataset.v;LS.s('peer-v',V);ui(el)});
+ el.querySelectorAll('[data-osk]').forEach(b=>b.onclick=()=>{const k=b.dataset.osk;OSO=OSO.k===k?{k,d:-OSO.d}:{k,d:k==='name'?1:-1};LS.s('peer-sort',OSO);LIM=50;ui(el)});
  el.querySelectorAll('[data-lim]').forEach(b=>b.onclick=()=>{LIM=+b.dataset.lim;ui(el)});
  el.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{LIM=50;PER=b.dataset.per;LS.s('peer-per',PER);ui(el)});
  el.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{LIM=50;ONLY=b.dataset.only;LS.s('peer-only',ONLY);ui(el)});
@@ -115,7 +117,7 @@ async function ui(el){await load();if(!D){el.innerHTML='<div class="t2empty">자
 .prd li a{color:#191f28;text-decoration:none}.prd li a:hover{color:#3182f6}.prd li b{color:#8b95a1;font-weight:500;margin-right:4px}.prd li em{font-style:normal;font-size:11px;margin-left:4px}
 .t-rec{color:#f04452}.t-bad{color:#3182f6}.t-neu{color:#8b95a1}.prr{font-size:12px;margin-left:4px}.prr small{color:#8b95a1}.prwho{color:#6b7684}.prmore summary{cursor:pointer;color:#3182f6;font-size:12px;margin-top:4px}
 .prchr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 4px;border-top:1px solid #f2f4f6}.prchr.sub{background:#fffbe6}.prchr .prn a{color:#191f28;text-decoration:none}.prchr .prn a:hover{color:#3182f6}.prwhy{font-size:14px;color:#4e5968}
-.prh{margin:16px 0 4px;font-size:16px}
+.prh{margin:16px 0 4px;font-size:16px}.sfbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.sflab{font-size:12px;color:#8b95a1;margin-right:2px}.sfbar button{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid #e5e8eb;color:#4e5968}.sfbar button.on{background:#191f28;border-color:#191f28;color:#fff}.sfbar button i{font-style:normal;margin-left:4px}
 .prcopy{font-size:22px;font-weight:800;color:#191f28;margin:6px 0 10px;line-height:1.35}.prcopy b{color:#3182f6}
 .prkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 12px}.prkpi button{all:unset;cursor:pointer;background:#f9fafb;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border:1px solid transparent}.prkpi button:hover{border-color:#3182f6}.prkpi small{color:#6b7684;font-size:12px}.prkpi b{font-size:24px;color:#191f28}.prkpi em{font-style:normal;color:#8b95a1;font-size:12px;line-height:1.4}
 .prcount{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#f2f8ff;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:13px;color:#4e5968}.prcount>b{font-size:16px;color:#191f28;margin-right:4px}.prcount span b{color:#1b64da}
