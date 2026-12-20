@@ -23,6 +23,8 @@ def fetch(url, tries=3):
             time.sleep(2 + i * 3)
     return None
 
+T0 = time.time()
+
 def parse(raw):
     """JSON 이든 XML 이든 item 목록과 totalCount 를 돌려줌"""
     if not raw:
@@ -156,6 +158,9 @@ def collect():
                 pages = min(90, (tot + 99) // 100)
                 got += items
                 for pg in range(2, pages + 1):
+                    if time.time() - T0 > 1800:
+                        LOG.append(f"time limit at {prpt} page {pg}")
+                        break
                     q["pageNo"] = pg
                     it, _, _ = parse(fetch(f"{base}/{op}?" + urllib.parse.urlencode(q, safe="%")))
                     if not it:
@@ -190,11 +195,13 @@ def geocode(items):
     n = 0
     for x in items:
         a = x.get("area") or re.sub(r"\s*(외\s*\d+\s*필지|제?\d+층.*|\(.*\)).*$", "", x.get("addr", "")).strip()
-        a = a.replace("전남광주통합특별시", "광주광역시")
+        if a.startswith("전남광주통합특별시"):
+            g = a.split()[1] if len(a.split()) > 1 else ""
+            a = a.replace("전남광주통합특별시", "광주광역시" if g in ("동구", "서구", "남구", "북구", "광산구") else "전라남도", 1)
         if not a:
             continue
         if a not in cache:
-            if n >= 900:
+            if n >= 900 or time.time() - T0 > 1500:  # 25분 넘으면 다음 날 이어서(캐시에 남음)
                 continue
             j = fetch("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": a, "format": "json", "limit": 1, "countrycodes": "kr"}), 1)
             try:

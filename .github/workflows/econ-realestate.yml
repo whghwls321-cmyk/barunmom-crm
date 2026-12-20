@@ -9,7 +9,7 @@ concurrency: econ-realestate
 jobs:
   re:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - name: 경매 물건 모으기
