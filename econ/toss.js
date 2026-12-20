@@ -61,8 +61,8 @@ function cMore(){const m=T.cs,t=C.tk[m]||{},bn=C.bn&&C.bn.mk===m?C.bn.p:null,up=
 async function cChart(force){const k=T.cs+'|'+T.cper;const box=$('#t2ch');if(!box)return;if(force||T.cdk!==k||!T.cd){const[iv,n]=CPER[T.cper];try{T.cd=await loadCandles(T.cs,iv,n);T.cdk=k}catch(e){box.innerHTML='<div class="t2empty">그래프를 못 불러왔어요</div>';return}}
   const pts=T.cd.map(r=>({c:r.c,lab:r.full}));const t=C.tk[T.cs];if(t&&t.trade_price&&pts.length)pts[pts.length-1].c=t.trade_price;if(!$('#t2ch'))return;box.innerHTML=line(pts,box.clientWidth,240);bindLine(box,pts);
   const f=pts[0].c,l=pts[pts.length-1].c,pe=$('#t2pchg');if(pe)pe.innerHTML=`${CPER[T.cper][2]} 전보다 <b class="${UP(l-f)}">${pc((l/f-1)*100)}</b>`}
-function cDetail(){const d=$('#t2d');if(!d)return;d.innerHTML=`<div id="t2h">${cHead()}</div><div class="t2per">${Object.entries(CPER).map(([k,v])=>`<button data-cp="${k}" class="${T.cper===k?'on':''}">${v[2]}</button>`).join('')}<span id="t2pchg"></span></div><div id="t2ch" class="t2ch"></div>${cMore()}
-  <div id="ubbox"></div><div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;cChart();if(window.KW)KW.coin('#ubbox',T.cs,cName(T.cs))}
+function cDetail(){const d=$('#t2d');if(!d)return;d.innerHTML=`<div id="t2h">${cHead()}</div><div id="cssig"></div><div class="t2per">${Object.entries(CPER).map(([k,v])=>`<button data-cp="${k}" class="${T.cper===k?'on':''}">${v[2]}</button>`).join('')}<span id="t2pchg"></span></div><div id="t2ch" class="t2ch"></div>${cMore()}
+  <div id="ubbox"></div><div class="t2act"><button class="t2sell" data-ord="sell">판매하기</button><button class="t2buy" data-ord="buy">구매하기</button></div>`;cChart();if(window.CS)CS.card('#cssig',T.cs,cName(T.cs));if(window.KW)KW.coin('#ubbox',T.cs,cName(T.cs))}
 function cOrder(side){const m=T.cs,a=CA(),t=C.tk[m]||{},px=t.trade_price;if(!px){toast('가격을 불러오는 중이에요');return}const p=a.pos[m],nm=cName(m);
   if(side==='buy')sheet({cls:'b',title:`${E(nm)} 얼마나 살까요?`,sub:`지금 1개 ${PX(px)}원 · 살 수 있는 돈 ${won(a.cash)}`,unit:'원',step:1000,btn:'구매하기',
     chips:[['+1만',v=>v+1e4],['+10만',v=>v+1e5],['+100만',v=>v+1e6],['최대',()=>Math.floor(a.cash/(1+FEE_C))]],
@@ -76,7 +76,7 @@ async function coin(){T.cs=LS.get('t2-cs',T.cs);stopT();coinStop();const m=$('#m
   try{await coinInit()}catch(e){$('#t2ls').innerHTML='<div class="t2empty">시세 서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>';return}
   if(!C.mkts.includes(T.cs))T.cs='KRW-BTC';C.mk=T.cs;$('#t2ls').innerHTML=cRowsHtml();cDetail();coinWs();
   T.tm.push(setInterval(()=>{if(!$('#t2ls')){stopT();return}if(!C.dirty)return;C.dirty=0;const ls=$('#t2ls');if(!ls.matches(':hover'))ls.innerHTML=cRowsHtml();const h=$('#t2h');if(h){const o=$('#t2px') ? $('#t2px').textContent:'';h.innerHTML=cHead();const n=$('#t2px');if(n&&o&&o!==n.textContent){n.classList.add('flash');setTimeout(()=>n.classList.remove('flash'),400)}}},800));
-  T.tm.push(setInterval(()=>{if($('#t2ch')&&!$('#t2ch').matches(':hover'))cChart(1)},20000));
+  T.tm.push(setInterval(()=>{if($('#t2ch')&&!$('#t2ch').matches(':hover'))cChart(1)},20000));T.tm.push(setInterval(()=>{if($('#cssig')&&window.CS)CS.card('#cssig',T.cs,cName(T.cs))},30000));
   m.oninput=e=>{if(e.target.id==='t2q'){T.cq=e.target.value.trim();$('#t2ls').innerHTML=cRowsHtml()}};
   m.onclick=e=>{const t=e.target.closest('[data-cs],[data-cl],[data-cp],[data-ord],[data-fav]');if(!t)return;
     if(t.dataset.cs){T.cs=t.dataset.cs;C.mk=T.cs;LS.set('t2-cs',T.cs);LS.set('tr-mk',T.cs);T.cd=null;$('#t2ls').innerHTML=cRowsHtml();cDetail();coinWs();window.scrollTo({top:0,behavior:'smooth'});return}

@@ -960,6 +960,7 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .whtv{width:100%;border:0;border-radius:14px;margin:6px 0;background:#f9fafb}
 @media(max-width:900px){.whrr{grid-template-columns:1fr;gap:5px}}
 body.vmob .whrr{grid-template-columns:1fr;gap:5px}
+<<<<<<< Updated upstream
 .whrr{cursor:pointer}.whtg{display:inline-block;width:14px;color:#3182f6;font-size:12px}
 .whrx{padding:6px 0 14px;border-top:1px dashed #d1d6db;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}.whrx .t2card{margin:0;background:#f9fafb}
 @media(max-width:900px){.whrx{grid-template-columns:1fr}}body.vmob .whrx{grid-template-columns:1fr}
@@ -971,3 +972,23 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .whevd summary{cursor:pointer;font-size:13px;color:#3182f6;margin:6px 0}
 .whev{display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #f2f4f6}.whok{font-size:15px}.whevn{font-size:13px;line-height:1.4}.whevn small{display:block;color:#8b95a1;font-size:11px}.whevn .rb{color:#03b26c}.whevn .rs{color:#f04452}
 .whevr{text-align:right;display:flex;flex-direction:column}.whevr b{font-size:14px}.whevr small{font-size:11px;color:#8b95a1}.whsrc{display:block;font-size:11px;color:#8b95a1;margin:-4px 0 4px 30px}
+=======
+/* 맨 위 큰 한 줄 카피 (hl.js) */
+.hlx{margin:0 0 14px}
+.hlb{border-radius:16px;padding:16px 20px;background:#f2f6ff;border:1px solid #dbe6ff}
+.hlb[data-hlgo]{cursor:pointer}
+.hlb b{display:block;font-size:26px;line-height:1.3;font-weight:800;color:#191f28;letter-spacing:-.5px}
+.hlb small{display:block;margin-top:6px;font-size:14px;color:#6b7684}
+.hl-up{background:#fff4f4;border-color:#ffd8d8}.hl-dn{background:#f0f5ff;border-color:#d3e2ff}
+@media(max-width:700px){.hlb b{font-size:21px}}
+/* 코인 지금 살까? (coinsig.js) */
+.cssig{margin:12px 0;border-radius:14px;padding:14px 16px;background:#f7f8fa;border:1px solid #e5e8eb}
+.cs-b{background:#effaf3;border-color:#bfe9cf}.cs-n{background:#fff3f3;border-color:#ffd0d0}.cs-w{background:#fffaeb;border-color:#ffe7a3}
+.csbig{display:flex;gap:8px;align-items:center}.csbig span{font-size:26px}.csbig b{font-size:22px;font-weight:800;color:#191f28}
+.cswhy{margin:8px 0 0;padding-left:0;list-style:none}.cswhy li{font-size:14px;color:#333d4b;margin:4px 0;line-height:1.5}
+.cspl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.cspl div{background:#fff;border-radius:10px;padding:8px 10px}
+.cspl span{display:block;font-size:12px;color:#8b95a1}.cspl b{font-size:16px}.cspl small{display:block;font-size:12px;color:#8b95a1}
+.cspl .up,.csev .up{color:#e5484d}.cspl .dn,.csev .dn{color:#1b64da}
+.csev{margin:10px 0 0;font-size:14px;color:#333d4b}.csmore{margin-top:8px;font-size:13px;color:#6b7684}.csmore summary{cursor:pointer}
+@media(max-width:700px){.cspl{grid-template-columns:repeat(2,1fr)}}
+>>>>>>> Stashed changes
