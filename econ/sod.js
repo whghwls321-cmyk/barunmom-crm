@@ -3,7 +3,7 @@
    자료: econ/news/sod.json (자막 수집·정리는 Claude, 수치는 출처 링크가 있는 공개 자료만). 사라는 추천 아님. */
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,VIEW='both',FIL='전체',SORT='last',Q='',OPEN=null,PX=null,PFIL='rec',PSORT='last',POPEN=null,RMORE=false;
+let D=null,VIEW='both',FIL='전체',SORT='last',Q='',OPEN=null,PX=null,PFIL='all',PSORT='last',POPEN=null,RMORE=false;
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 async function load(){if(D)return D;try{D=await fetch('econ/news/sod.json?t='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null)}catch(e){D=null}return D}
 const MK={KS:'한국',KQ:'한국',US:'미국',HK:'중국·홍콩',SZ:'중국',SS:'중국',T:'일본',TW:'대만',DE:'유럽',PA:'유럽',AS:'유럽',X:'비상장'};
@@ -65,7 +65,7 @@ async function ui(el){el.innerHTML='<div class="t2empty">SOD 분석 불러오는
 }
 
 /* 📈 SOD 추천 종목 따라가기: 영상이 올라온 날 샀다면 그 뒤 올랐나? (자료 econ/news/sod-px.json, 매일 자동) */
-const TONE={긍정:'rec',기대:'rec',중립:'neu',우려:'bad'};const GN={rec:'👍 좋게 본 종목(긍정·기대)',neu:'😐 중립으로 다룬 종목',bad:'⚠️ 걱정한 종목(우려)'};
+const TONE={긍정:'rec',기대:'rec',중립:'neu',우려:'bad','잠깐 언급':'min'};const GN={rec:'👍 좋게 본 종목(긍정·기대)',neu:'😐 중립으로 다룬 종목',bad:'⚠️ 걱정한 종목(우려)'};
 const HZN=[['r1','1개월 뒤','b1'],['r3','3개월 뒤','b3'],['r6','6개월 뒤','b6'],['r12','1년 뒤','b12'],['rn','오늘까지','bn']];
 const pc=v=>v==null?'<span class="sodna">—</span>':`<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(1)}%</b>`;
 function stats(g){const E2=[];Object.entries(PX.co).forEach(([n,c])=>{if((TONE[c.tone]||'neu')===g)(c.ev||[]).forEach(e=>E2.push(e))});
@@ -80,39 +80,53 @@ function spark(c,bw){const w=c.w||[];if(w.length<2)return'';const W=150,H=34;con
 function evRows(c){return`<table class="sodev"><thead><tr><th>영상(날짜·제목)</th><th>산 날·값</th>${HZN.map(h=>`<th>${h[1]}</th>`).join('')}<th>시장보다?</th></tr></thead><tbody>${(c.ev||[]).map(e=>{const hit3=e.r3==null?null:e.r3>0;const beat=e.rn!=null&&e.bn!=null?e.rn>e.bn:null;
  return`<tr><td><a href="https://www.youtube.com/watch?v=${E(e.v)}" target="_blank" rel="noopener"><b>${E(e.d)}</b> ${E(e.t)}</a></td><td><small>${E(e.d0)}</small><br>${fmtP(e.p0,c.cur)}</td>${HZN.map(([k,lab,b])=>`<td title="같은 기간 시장 ${e[b]==null?'—':(e[b]>=0?'+':'')+(e[b]||0).toFixed(1)+'%'}">${pc(e[k])}${k==='r3'&&hit3!=null?(hit3?' ✅':' ❌'):''}</td>`).join('')}<td>${beat==null?'—':beat?'🟢 앞섬':'🔴 뒤짐'}<br><small>시장 ${e.bn==null?'—':(e.bn>=0?'+':'')+e.bn.toFixed(1)+'%'}</small></td></tr>`}).join('')}</tbody></table>`}
 function fmtP(p,cur){if(p==null)return'';const k=cur==='KRW';return(k?Math.round(p).toLocaleString('ko-KR')+'원':p.toLocaleString('en-US',{maximumFractionDigits:2})+(cur?' '+cur:''))}
+let PBASE='avg',PSK='rn',PSD=-1;
+const COLS=[['r1','1개월'],['r3','3개월'],['r6','6개월'],['r12','1년'],['rn','오늘까지']];
+function valOf(c,k){if(PBASE==='first')return c.first?c.first[k]:null;if(PBASE==='last'){const e=(c.ev||[])[0];return e?e[k]:null}
+ if(!(c.ev||[]).length)return c.last?c.last[k]:null;const L=(c.ev||[]).map(e=>e[k]).filter(v=>v!=null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:null}
+function bmOf(c,k){const b='b'+k.slice(1);if(PBASE==='first')return c.first?c.first[b]:null;if(PBASE==='last'){const e=(c.ev||[])[0];return e?e[b]:null}
+ if(!(c.ev||[]).length)return c.last?c.last[b]:null;const L=(c.ev||[]).map(e=>e[b]).filter(v=>v!=null);return L.length?L.reduce((a,x)=>a+x,0)/L.length:null}
+function heat(v,x){x=x||'';if(v==null)return`<td class="pxn${x}"><span class="pxna">—</span></td>`;const a=Math.min(1,Math.abs(v)/60)*.16+.04;const bg=v>=0?`rgba(240,68,82,${a.toFixed(3)})`:`rgba(49,130,246,${a.toFixed(3)})`;
+ return`<td class="pxn${x}"><span class="pxv ${v>=0?'up':'dn'}" style="background:${bg}">${v>=0?'+':''}${Math.abs(v)>=1000?Math.round(v).toLocaleString():v.toFixed(1)}%</span></td>`}
 async function pxUI(el,inAI){el.innerHTML='<div class="t2empty">SOD 추천 종목 주가 불러오는 중…</div>';await Promise.all([load(),loadPx()]);
- if(!PX||!PX.co){el.innerHTML=`<section class="t2card sodwrap"><h3>📈 SOD 추천 종목 따라가기</h3>${inAI?viewTabs():''}<div class="t2empty">주가 자료를 처음 모으는 중이에요(1시간 안에 자동으로 채워져요).</div></section>`;bindTabs(el);return}
+ if(!PX||!PX.co){el.innerHTML=`<section class="t2card sodwrap"><h3>📈 SOD 추천 종목 성적표</h3>${inAI?viewTabs():''}<div class="t2empty">주가 자료를 처음 모으는 중이에요(1시간 안에 자동으로 채워져요).</div></section>`;bindTabs(el);return}
  const fav=new Set(LS.g('sod-fav',[]));
- const S={rec:stats('rec'),neu:stats('neu'),bad:stats('bad')};const r3=S.rec.find(x=>x.k==='r3'),b3=S.bad.find(x=>x.k==='r3'),rn=S.rec.find(x=>x.k==='rn');
- let L=Object.entries(PX.co).map(([n,c])=>Object.assign({n},c,{g:TONE[c.tone]||'neu',o:D.co.find(x=>x.n===n)}));
- if(PFIL==='fav')L=L.filter(c=>fav.has(c.n));else if(PFIL!=='all')L=L.filter(c=>c.g===PFIL);
- const lastEv=c=>(c.ev&&c.ev[0]&&c.ev[0].d)||'';
- L.sort(PSORT==='last'?(a,b)=>lastEv(b).localeCompare(lastEv(a)):PSORT==='up'?(a,b)=>((b.first||{}).rn||0)-((a.first||{}).rn||0):(a,b)=>((a.first||{}).rn||0)-((b.first||{}).rn||0));
- const hit=c=>{const L3=(c.ev||[]).filter(e=>e.r3!=null);return L3.length?`${L3.filter(e=>e.r3>0).length}/${L3.length}`:'—'};
- const cell=(st)=>st.n?`<td><b class="${st.upr>=50?'up':'dn'}">${st.upr.toFixed(0)}%</b> <small>${st.up}/${st.n}건</small><br><small>가운데값 ${(st.med>=0?'+':'')+st.med.toFixed(1)}% · 평균 ${(st.avg>=0?'+':'')+st.avg.toFixed(1)}% · 시장 ${st.bavg==null?'—':(st.bavg>=0?'+':'')+st.bavg.toFixed(1)+'%'}</small><br><small>시장보다 나음 ${st.beatr==null?'—':st.beatr.toFixed(0)+'%'}</small></td>`:'<td><span class="sodna">아직 기간이 안 됨</span></td>';
- el.innerHTML=`<section class="t2card sodwrap sodpx"><h3>📈 SOD 추천 종목 따라가기 <small>SOD 영상이 올라온 날 샀다면 그 뒤 올랐나? · 주가 ${E(PX.at)} 기준(${E(PX.src)}) · 매일 자동, 새 영상 나오면 그 종목 바로 추가</small></h3>
- ${inAI?viewTabs():`<p class="sodlead"><a href="#ai?s=sod" class="sodback">← 📺 SOD 언급 기업 카드(왜 언급했나·Claude 근거)로</a></p>`}
- <div class="sodkpi"><div><small>👍 SOD가 좋게 본 종목, 영상 3개월 뒤 오른 비율</small><b class="${r3&&r3.upr>=50?'up':'dn'}">${r3&&r3.n?r3.upr.toFixed(0)+'%':'—'}</b><em>${r3&&r3.n?`${r3.up}/${r3.n}건 · 평균 ${(r3.avg>=0?'+':'')+r3.avg.toFixed(1)}% · 가운데값 ${(r3.med>=0?'+':'')+r3.med.toFixed(1)}% (같은 기간 시장 ${r3.bavg==null?'—':(r3.bavg>=0?'+':'')+r3.bavg.toFixed(1)+'%'})`:''}</em></div>
- <div><small>👍 좋게 본 종목, 영상 날 → 오늘까지 오른 비율</small><b class="${rn&&rn.upr>=50?'up':'dn'}">${rn&&rn.n?rn.upr.toFixed(0)+'%':'—'}</b><em>${rn&&rn.n?`${rn.up}/${rn.n}건 · 가운데값 ${(rn.med>=0?'+':'')+rn.med.toFixed(1)}% · 시장보다 더 오른 비율 ${rn.beatr==null?'—':rn.beatr.toFixed(0)+'%'}`:''}</em></div>
- <div><small>⚠️ SOD가 걱정한 종목, 3개월 뒤 오른 비율</small><b class="${b3&&b3.upr>=50?'up':'dn'}">${b3&&b3.n?b3.upr.toFixed(0)+'%':'—'}</b><em>${b3&&b3.n?`${b3.up}/${b3.n}건 · 낮을수록 SOD 경고가 맞았다는 뜻`:''}</em></div></div>
- <details class="sodtbl"><summary>기간별 성적표 펼치기 (1개월·3개월·6개월·1년·오늘까지)</summary><table class="sodev"><thead><tr><th>영상 뒤</th>${['rec','neu','bad'].map(g=>`<th>${GN[g]}</th>`).join('')}</tr></thead><tbody>${HZN.map((h,i)=>`<tr><th>${h[1]}</th>${['rec','neu','bad'].map(g=>cell(S[g][i])).join('')}</tr>`).join('')}</tbody></table>
- <p class="t2fine">한 줄 = SOD가 그 회사를 중심으로 다룬 핵심 영상 1개. "오른 비율"은 영상 다음 거래일 종가에 샀다고 치고 그 기간 뒤 주가가 산 값보다 높았던 비율, "시장보다 나음"은 같은 기간 ${Object.values(PX.bm||{}).map(b=>E(b.n)).join(' · ')} 보다 더 오른 비율이에요(수수료·환율·배당 제외).</p></details>
- <div class="whty">${[['rec','👍 좋게 본 종목'],['bad','⚠️ 걱정한 종목'],['neu','😐 중립'],['all','전체'],['fav','⭐ 팔로우']].map(([k,n])=>`<button data-pf="${k}" class="${PFIL===k?'on':''}">${n}</button>`).join('')}<button data-ps="${PSORT==='last'?'up':PSORT==='up'?'dn':'last'}">${PSORT==='last'?'정렬: 최근 영상 순(새 것 위) ⇄':PSORT==='up'?'정렬: 많이 오른 순 ⇄':'정렬: 많이 내린 순 ⇄'}</button></div>
- <div class="sodpl">${L.map(c=>{const f=c.first||{},l=c.last||{};return`<details class="sodpr" data-n="${E(c.n)}"${POPEN===c.n?' open':''}><summary><button class="sodfav" data-fv="${E(c.n)}" title="팔로우(⭐ 관심)">${fav.has(c.n)?'⭐':'☆'}</button>
- <div class="sodn"><a href="#" class="sodnm" data-c="${E(c.n)}" title="누르면 차트">${E(c.n)}</a><small>${E(c.tk)} · 말투 <b class="t-${E(c.tone)}">${E(c.tone)}</b> · 지금 ${fmtP(c.px,c.cur)} (${E(c.pxd)})</small></div>
- <div class="sodm"><small>처음 언급(${E((c.o||{}).first||f.d0||'')}) 뒤</small>${pc(f.rn)}<small>시장 ${f.bn==null?'—':(f.bn>=0?'+':'')+f.bn.toFixed(1)+'%'}</small></div>
- <div class="sodm"><small>최근 영상(${E(lastEv(c))}) 뒤</small>${pc(c.ev&&c.ev[0]?c.ev[0].rn:null)}${c.ev&&c.ev[0]&&c.ev[0].new?'<i class="sodnb">NEW</i>':''}</div>
- <div class="sodm"><small>3개월 뒤 오름</small><b>${hit(c)}</b></div>${spark(c,(PX.bm||{})[c.bm])}</summary>
- <div class="sodpd"><p class="t2fine">빨간 점 = SOD 핵심 영상이 나온 때 · 회색 점선 = 같은 기간 ${E(((PX.bm||{})[c.bm]||{}).n||'시장')} · 처음 언급 뒤 값: ${fmtP(f.p0,c.cur)}(${E(f.d0||'')}) → ${fmtP(c.px,c.cur)}(${E(c.pxd)})${f.pre?' · 처음 언급 때는 상장 전이라 상장 첫날 값 기준':''}</p>${evRows(c)}
- ${c.o&&c.o.yt?`<p class="sodwhy">📺 SOD: ${E(c.o.yt.why||'')}</p>`:''}<p><a href="#" class="sodcard" data-c="${E(c.n)}">카드에서 SOD 이유·Claude 근거 보기 →</a> · <a href="#" class="sodnm" data-c="${E(c.n)}">큰 차트 →</a></p></div></details>`}).join('')||'<div class="t2empty">맞는 종목이 없어요 (⭐ 팔로우는 ☆를 눌러 추가)</div>'}</div>
- <p class="t2fine">"좋게 본 종목" = SOD 영상 전체를 읽고 Claude가 말투를 긍정·기대로 판단한 상장 회사(영상마다 말투가 다를 수 있음). 핵심 영상 수가 적어 표본이 작아요 — 새 영상이 쌓일수록 정확해져요. 과거 결과가 앞으로의 수익을 보장하지 않으며, 공부용이지 사라·팔아라 추천이 아니에요.</p></section>`;
+ const S={rec:stats('rec'),neu:stats('neu'),bad:stats('bad')};const r3=S.rec.find(x=>x.k==='r3'),b3=S.bad.find(x=>x.k==='r3'),rn=S.rec.find(x=>x.k==='rn'),bn=S.bad.find(x=>x.k==='rn');
+ const ALL=Object.entries(PX.co).map(([n,c])=>{const mi=(D.minor||[]).find(x=>x.n===n);return Object.assign({n},c,{g:TONE[c.tone]||'neu',o:D.co.find(x=>x.n===n),mlast:mi&&mi.last})});
+ const cnt=g=>g==='all'?ALL.length:g==='fav'?ALL.filter(c=>fav.has(c.n)).length:ALL.filter(c=>c.g===g).length;
+ let L=PFIL==='fav'?ALL.filter(c=>fav.has(c.n)):PFIL==='all'?ALL:ALL.filter(c=>c.g===PFIL);
+ const lastEv=c=>(c.ev&&c.ev[0]&&c.ev[0].d)||(c.o?'':(c.mlast||''));
+ const key=c=>PSK==='last'?lastEv(c):PSK==='vs'?(valOf(c,'rn')==null||bmOf(c,'rn')==null?null:valOf(c,'rn')-bmOf(c,'rn')):PSK==='hit'?(()=>{const a=(c.ev||[]).filter(e=>e.r3!=null);return a.length?a.filter(e=>e.r3>0).length/a.length:null})():valOf(c,PSK);
+ L=L.slice().sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(x<y?-1:x>y?1:0)*PSD});
+ const hit=c=>{const a=(c.ev||[]).filter(e=>e.r3!=null);if(!a.length)return'<span class="pxna">—</span>';const u=a.filter(e=>e.r3>0).length;return`<span class="pxhit"><i style="width:${(u/a.length*100).toFixed(0)}%"></i></span><small>${u}/${a.length}</small>`};
+ const SEL=['r1','r3','r6','r12','rn','vs'].includes(PSK)?PSK:'rn';const pc2=k=>' pxc'+(k===SEL?' sel':'');
+ const th=(k,lab,cls)=>`<th class="pxs ${cls||''}${['r1','r3','r6','r12','rn','vs'].includes(k)?pc2(k):''}${PSK===k?' on':''}" data-sk="${k}">${lab}<i>${PSK===k?(PSD<0?'▼':'▲'):'↕'}</i></th>`;
+ const sg=(v,d=0)=>v==null?'—':(v>=0?'+':'')+v.toFixed(d)+'%';
+ const kpi=(lab,big,sub,good)=>`<div class="pxk"><small>${lab}</small><b class="${good?'g':''}">${big}</b><em>${sub}</em></div>`;
+ el.innerHTML=`<section class="sodwrap pxw">
+ <div class="pxhero"><div class="pxhd"><span class="pxbadge">SOD TRACK RECORD</span><h3>SOD 추천 종목 성적표</h3><p>SOD 영상이 나온 다음 날 샀다면 — 그 뒤 실제로 올랐을까요? · 주가 ${E(PX.at)} 기준 · 매일 자동, 새 영상 나오면 바로 추가</p></div>
+ <div class="pxkpis">${kpi('👍 좋게 본 종목 · 3개월 뒤 오른 비율',r3&&r3.n?r3.upr.toFixed(0)+'%':'—',r3&&r3.n?`${r3.up}/${r3.n}건 · 가운데값 ${sg(r3.med,1)} · 시장 평균 ${sg(r3.bavg,1)}`:'',r3&&r3.upr>=50)}
+ ${kpi('👍 좋게 본 종목 · 오늘까지 오른 비율',rn&&rn.n?rn.upr.toFixed(0)+'%':'—',rn&&rn.n?`${rn.up}/${rn.n}건 · 시장보다 더 오른 비율 ${rn.beatr==null?'—':rn.beatr.toFixed(0)+'%'}`:'',rn&&rn.upr>=50)}
+ ${kpi('⚠️ 걱정한 종목 · 오늘까지 오른 비율',bn&&bn.n?bn.upr.toFixed(0)+'%':'—',bn&&bn.n?`${bn.up}/${bn.n}건 · 낮을수록 SOD 경고가 맞음 (3개월 ${b3&&b3.n?b3.upr.toFixed(0)+'%':'—'})`:'',false)}</div></div>
+ ${inAI?viewTabs():`<p class="pxback"><a href="#ai?s=sod" class="sodback">← 📺 SOD 언급 기업 카드(왜 언급했나·Claude 근거)</a></p>`}
+ <div class="pxbar"><div class="pxseg">${[['all','전체'],['rec','👍 좋게 본 종목'],['bad','⚠️ 걱정한 종목'],['neu','😐 중립'],['min','📎 잠깐 언급'],['fav','⭐ 팔로우']].map(([k,n])=>`<button data-pf="${k}" class="${PFIL===k?'on':''}">${n}<small>${cnt(k)}</small></button>`).join('')}</div>
+ <div class="pxseg pxseg2"><span>수익률 기준</span>${[['avg','영상마다 평균'],['first','처음 언급부터'],['last','최근 영상부터']].map(([k,n])=>`<button data-pb="${k}" class="${PBASE===k?'on':''}">${n}</button>`).join('')}</div></div>
+ <div class="pxmsort"><span>정렬</span>${[['rn','오늘까지'],['r1','1개월'],['r3','3개월'],['r6','6개월'],['r12','1년'],['vs','시장 대비'],['hit','적중'],['last','최근 영상']].map(([k,n])=>`<button data-sk="${k}" class="${PSK===k?'on':''}">${n}${PSK===k?(PSD<0?' ▼':' ▲'):''}</button>`).join('')}</div>
+ <div class="pxtw"><table class="pxt"><thead><tr><th class="pxst">종목</th>${th('last','최근 영상','pxdt')}${COLS.map(([k,n])=>th(k,n)).join('')}${th('vs','시장 대비')}${th('hit','3개월 적중',PSK==='hit'?'':'pxh')}<th class="pxsp">흐름</th></tr></thead><tbody>
+ ${L.map(c=>{const vs=valOf(c,'rn')!=null&&bmOf(c,'rn')!=null?valOf(c,'rn')-bmOf(c,'rn'):null;return`<tr class="pxr${POPEN===c.n?' open':''}" data-n="${E(c.n)}"><td class="pxst"><button class="sodfav" data-fv="${E(c.n)}" title="팔로우">${fav.has(c.n)?'⭐':'☆'}</button><div><a href="#" class="sodnm" data-c="${E(c.n)}" title="누르면 차트">${E(c.n)}</a><small><b class="pxtone t-${E(c.tone)}">${E(c.tone)}</b> ${E(c.tk)} · ${fmtP(c.px,c.cur)}</small></div></td>
+ <td class="pxdt">${E(lastEv(c))}${c.ev&&c.ev[0]&&c.ev[0].new?' <i class="sodnb">NEW</i>':''}</td>${COLS.map(([k])=>heat(valOf(c,k),pc2(k))).join('')}${heat(vs,pc2('vs'))}<td class="pxn${PSK==='hit'?'':' pxh'}">${hit(c)}</td><td class="pxsp">${spark(c,(PX.bm||{})[c.bm])}</td></tr>
+ ${POPEN===c.n?`<tr class="pxdet"><td colspan="${COLS.length+5}"><div class="pxdd"><p class="t2fine">빨간 점 = SOD 핵심 영상이 나온 때 · 회색 점선 = 같은 기간 ${E(((PX.bm||{})[c.bm]||{}).n||'시장')} · 처음 언급(${E((c.first||{}).d0||'')}) ${fmtP((c.first||{}).p0,c.cur)} → 지금 ${fmtP(c.px,c.cur)}(${E(c.pxd)})${(c.first||{}).pre?' · 처음 언급 때는 상장 전이라 상장 첫날 값 기준':''}</p>${(c.ev||[]).length?evRows(c):`<p class="sodwhy">📎 SOD가 지나가며 ${((D.minor||[]).find(x=>x.n===c.n)||{}).nv||''}번 언급한 회사예요(핵심 영상 없음). 표의 숫자는 마지막 언급(${E(c.mlast||'')}) 다음 거래일 ${fmtP((c.last||{}).p0,c.cur)}에 샀다고 친 값이에요.</p>`}${c.o&&c.o.yt?`<p class="sodwhy">📺 SOD: ${E(c.o.yt.why||'')}</p>`:''}<p>${c.o?`<a href="#" class="sodcard" data-c="${E(c.n)}">SOD 이유·Claude 근거 카드 →</a> · `:''}<a href="#" class="sodnm" data-c="${E(c.n)}">큰 차트 →</a></p></div></td></tr>`:''}`}).join('')||`<tr><td colspan="${COLS.length+5}"><div class="t2empty">맞는 종목이 없어요 (⭐ 팔로우는 ☆를 눌러 추가)</div></td></tr>`}</tbody></table></div>
+ <details class="sodtbl"><summary>그룹별 기간 성적표 (좋게 본 · 중립 · 걱정한)</summary><table class="sodev pxmx"><thead><tr><th>영상 뒤</th>${['rec','neu','bad'].map(g=>`<th>${GN[g]}</th>`).join('')}</tr></thead><tbody>${HZN.map((h,i)=>`<tr><th>${h[1]}</th>${['rec','neu','bad'].map(g=>{const st=S[g][i];return st.n?`<td><b class="${st.upr>=50?'up':'dn'}">${st.upr.toFixed(0)}%</b> 오름 <small>${st.up}/${st.n}건</small><br><small>가운데값 ${sg(st.med,1)} · 시장보다 나음 ${st.beatr==null?'—':st.beatr.toFixed(0)+'%'}</small></td>`:'<td><span class="pxna">아직 기간이 안 됨</span></td>'}).join('')}</tr>`).join('')}</tbody></table></details>
+ <p class="t2fine">열 제목(▲▼)을 누르면 그 기간으로 정렬, 한 번 더 누르면 반대로. "영상마다 평균" = 그 회사를 다룬 핵심 영상 각각에서 다음 거래일 종가에 샀다고 치고 낸 수익률의 평균. "시장 대비" = 오늘까지 수익률 − 같은 기간 ${Object.values(PX.bm||{}).map(b=>E(b.n)).join(' · ')}. "3개월 적중" = 3개월 뒤 오른 영상 수/3개월 지난 영상 수. 빨강 = 오름, 파랑 = 내림(진할수록 큼). "좋게 본 종목" = Claude가 영상 말투를 긍정·기대로 판단한 상장 회사. 표본이 작고, 과거 결과가 앞으로를 보장하지 않아요. 공부용이지 투자 권유가 아니에요. 가격: ${E(PX.src)}.</p></section>`;
  bindTabs(el);
  el.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PFIL=b.dataset.pf;pxUI(el,inAI)});
- el.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{PSORT=b.dataset.ps;pxUI(el,inAI)});
- el.querySelectorAll('.sodnm').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const o=D.co.find(x=>x.n===a.dataset.c);if(o)chart(o)});
+ el.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{PBASE=b.dataset.pb;pxUI(el,inAI)});
+ el.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk;if(PSK===k)PSD=-PSD;else{PSK=k;PSD=-1}pxUI(el,inAI)});
+ const fo=n=>D.co.find(x=>x.n===n)||(D.minor||[]).find(x=>x.n===n);
+ el.querySelectorAll('.sodnm').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const o=fo(a.dataset.c);if(o)chart(o)});
  el.querySelectorAll('.sodfav').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const n=b.dataset.fv;const s=new Set(LS.g('sod-fav',[]));s.has(n)?s.delete(n):s.add(n);LS.s('sod-fav',[...s]);pxUI(el,inAI)});
- el.querySelectorAll('.sodsp').forEach(sv=>sv.onclick=e=>{e.preventDefault();const n=sv.closest('details').dataset.n;const o=D.co.find(x=>x.n===n);if(o)chart(o)});
- el.querySelectorAll('details.sodpr').forEach(d=>d.ontoggle=()=>{if(d.open){POPEN=d.dataset.n;el.querySelectorAll('details.sodpr[open]').forEach(x=>{if(x!==d)x.open=false})}});
+ el.querySelectorAll('.sodsp').forEach(sv=>sv.onclick=e=>{e.stopPropagation();const n=sv.closest('tr').dataset.n;const o=fo(n);if(o)chart(o)});
+ el.querySelectorAll('tr.pxr').forEach(r=>r.onclick=e=>{if(e.target.closest('a,button'))return;POPEN=POPEN===r.dataset.n?null:r.dataset.n;pxUI(el,inAI).then(()=>{const t=el.querySelector('tr.pxr.open');if(t)t.scrollIntoView({block:'nearest'})})});
  el.querySelectorAll('.sodcard').forEach(a=>a.onclick=e=>{e.preventDefault();VIEW='both';LS.s('sod-view','both');OPEN=a.dataset.c;FIL='전체';Q='';if(inAI)ui(el).then(()=>{const d=el.querySelector(`details.sodco[data-n="${CSS.escape(OPEN)}"]`);if(d)d.scrollIntoView({block:'start'})});else{try{localStorage.setItem('sub-ai','sod')}catch(_){}location.hash='#ai?s=sod'}});
 }
 function viewTabs(){return`<div class="whty sodtabs">${[['both','📺+🧠 나란히'],['yt','📺 SOD가 왜 언급했나'],['cl','🧠 Claude가 본 근거'],['px','📈 추천 종목 따라가기 (올랐나?)']].map(([k,n])=>`<button data-vw="${k}" class="${VIEW===k?'on':''}">${n}</button>`).join('')}</div>`}
@@ -143,6 +157,38 @@ body.mob .sodgrid{grid-template-columns:1fr}
 .sodev{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.sodev th,.sodev td{border-bottom:1px solid #eef0f3;padding:6px 6px;text-align:left;vertical-align:top}.sodev th{color:#6b7684;font-weight:600;white-space:nowrap}.sodev td a{color:#191f28;text-decoration:none}.sodev td a:hover{color:#3182f6}
 .sodpr{border-top:1px solid #f2f4f6}.sodpr>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 4px;cursor:pointer;flex-wrap:wrap}.sodpr>summary::-webkit-details-marker{display:none}.sodm{display:flex;flex-direction:column;min-width:96px;font-size:14px}.sodm small{color:#8b95a1;font-size:11px}.sodsp{cursor:pointer;flex:none}.sodpd{padding:4px 4px 14px;overflow-x:auto}.sodback{color:#3182f6;text-decoration:none;font-weight:700}
 @media(max-width:760px){.sodkpi{grid-template-columns:1fr}.sodkpi b{font-size:22px}.sodm{min-width:80px}.sodpr .sodn{flex-basis:100%}}
-body.mob .sodkpi{grid-template-columns:1fr}`;document.head.appendChild(st)}
+body.mob .sodkpi{grid-template-columns:1fr}
+.pxw{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(11,27,58,.08);margin-bottom:14px;padding:0 0 14px}
+.pxw>*:not(.pxhero){margin-left:20px;margin-right:20px}
+.pxhero{background:radial-gradient(1200px 300px at 0% 0%,#1d3b72 0%,transparent 60%),linear-gradient(135deg,#0a1630 0%,#10234a 55%,#0d1b3a 100%);color:#fff;padding:24px 24px 20px}
+.pxbadge{display:inline-block;font-size:11px;letter-spacing:2px;font-weight:800;color:#e9c46a;border:1px solid rgba(233,196,106,.45);border-radius:999px;padding:3px 10px}
+.pxhero h3{display:block!important;font-size:24px!important;margin:10px 0 4px!important;color:#fff;letter-spacing:-.5px}.pxhero p{margin:0;color:#aab6cc;font-size:13px}
+.pxkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.pxk{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;backdrop-filter:blur(6px)}
+.pxk small{color:#aab6cc;font-size:12px}.pxk b{font-size:34px;font-weight:800;letter-spacing:-1px;color:#fff;font-variant-numeric:tabular-nums}.pxk b.g{color:#ff8a94}.pxk em{font-style:normal;color:#8d9bb5;font-size:12px}
+.pxback{margin-top:12px}.pxw .sodtabs{margin-top:14px}
+.pxbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:10px}
+.pxseg{display:inline-flex;background:#f2f4f6;border-radius:14px;padding:4px;gap:2px;flex-wrap:wrap}.pxseg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:700;color:#6b7684;display:inline-flex;gap:6px;align-items:center}
+.pxseg button small{font-size:11px;font-weight:700;color:#8b95a1;background:#e5e8eb;border-radius:999px;padding:1px 7px}.pxseg button.on{background:#fff;color:#0a1630;box-shadow:0 1px 3px rgba(0,0,0,.1)}.pxseg button.on small{background:#0a1630;color:#e9c46a}
+.pxseg2 span{font-size:12px;color:#8b95a1;padding:0 6px 0 8px;align-self:center}.pxseg2 button{font-size:13px;padding:6px 11px}
+.pxtw{overflow-x:auto;border:1px solid #eef0f3;border-radius:16px}
+.pxt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums;min-width:860px}
+.pxt thead th{position:sticky;top:0;background:#f9fafb;color:#6b7684;font-weight:700;font-size:12px;text-align:right;padding:10px 8px;border-bottom:1px solid #eef0f3;white-space:nowrap;z-index:1}
+.pxt th.pxs{cursor:pointer;user-select:none}.pxt th.pxs i{font-style:normal;margin-left:3px;color:#c4cad1;font-size:11px}.pxt th.pxs.on{color:#0a1630}.pxt th.pxs.on i{color:#c9a227}.pxt th.pxs:hover{color:#0a1630}
+.pxt th.pxst,.pxt td.pxst{text-align:left;position:sticky;left:0;background:#fff;z-index:2}.pxt thead th.pxst{background:#f9fafb;z-index:3}
+.pxt td{padding:10px 8px;border-bottom:1px solid #f2f4f6;vertical-align:middle}.pxr{cursor:pointer;transition:background .15s}.pxr:hover td{background:#fafbff}.pxr.open td{background:#f5f7ff}
+.pxt td.pxst{display:flex;gap:8px;align-items:center;min-width:170px}.pxt td.pxst div{display:flex;flex-direction:column;gap:2px}.pxt td.pxst small{font-size:11px;color:#8b95a1}
+.pxtone{font-weight:700;font-size:11px;padding:0 5px;border-radius:4px;background:#f2f4f6}
+.pxdt{text-align:right;color:#6b7684;font-size:12px;white-space:nowrap}.pxn{text-align:right;white-space:nowrap}
+.pxv{display:inline-block;min-width:64px;text-align:right;padding:4px 8px;border-radius:8px;font-weight:700}.pxv.up{color:#d6293a}.pxv.dn{color:#1b64da}.pxna{color:#c4cad1}
+.pxhit{display:inline-block;width:42px;height:6px;border-radius:3px;background:#eef0f3;vertical-align:middle;margin-right:6px;overflow:hidden}.pxhit i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e9c46a)}
+.pxsp{text-align:right}.pxdet td{background:#fbfcfe;padding:12px 16px 16px}.pxmx td,.pxmx th{text-align:left}
+@media(max-width:760px){.pxkpis{grid-template-columns:1fr}.pxk b{font-size:28px}.pxhero{padding:20px 16px}.pxw>*:not(.pxhero){margin-left:12px;margin-right:12px}.pxseg{width:100%}.pxseg button{flex:1;justify-content:center;padding:8px 8px}}
+body.mob .pxkpis{grid-template-columns:1fr}
+.pxmsort{display:none}
+@media(max-width:760px){.pxkpis{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.pxk{padding:8px 8px;border-radius:12px}.pxk small{font-size:10px;line-height:1.3}.pxk b{font-size:22px}.pxk em{display:none}.pxhero p{display:none}.pxhero h3{font-size:19px!important}.pxhero{padding:14px 14px}
+ .pxmsort{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;align-items:center}.pxmsort span{font-size:12px;color:#8b95a1;flex:none}.pxmsort button{all:unset;flex:none;cursor:pointer;font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:#f2f4f6;color:#4e5968}.pxmsort button.on{background:#0a1630;color:#e9c46a}
+ .pxt{min-width:0}.pxt .pxc:not(.sel),.pxt .pxdt,.pxt .pxsp,.pxt .pxh{display:none}.pxt td{padding:7px 6px}.pxt td.pxst{min-width:0}.pxt td.pxst small{font-size:10px}.pxv{min-width:54px;padding:3px 6px;font-size:13px}.pxdet td{display:table-cell!important}.pxdd{width:calc(100vw - 72px);overflow-x:auto}.pxseg{flex-wrap:nowrap;overflow-x:auto;width:100%}.pxseg button{flex:none!important;white-space:nowrap}.pxback{font-size:13px}.pxseg2 span{display:none}}
+body.mob .pxt .pxc:not(.sel),body.mob .pxt .pxdt,body.mob .pxt .pxsp,body.mob .pxt .pxh{display:none}body.mob .pxt{min-width:0}body.mob .pxmsort{display:flex;gap:6px;overflow-x:auto}`;document.head.appendChild(st)}
 window.SOD={ui,chart,follow:el=>pxUI(el,false)};
 })();
