@@ -936,3 +936,9 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 @media(max-width:900px){.hkpickL{grid-template-columns:1fr}}
 .hkadd{white-space:nowrap}
 .hkbown{display:block;font-style:normal;margin-top:6px;font-size:13px;color:#1b64da;background:#e8f3ff;border-radius:6px;padding:4px 8px}
+/* 💯 성과 점수표 */
+.pfscore{display:grid;grid-template-columns:240px 1fr;gap:16px;background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:16px;margin:10px 0}
+.pfsn{font-size:56px;font-weight:800;line-height:1}.pfsn small{font-size:16px;color:#6b7684;font-weight:600;margin-left:4px}.pfsd{color:#4e5968;margin:6px 0}.pfsg{font-size:13px;color:#1b64da;margin:6px 0 0}
+.pfsb{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;margin-bottom:8px}.pfsb span{font-weight:600}.pfsb i{height:10px;background:#f2f4f6;border-radius:5px;overflow:hidden}.pfsb u{display:block;height:100%;background:#1b64da}.pfsb b{text-align:right}.pfsb small{grid-column:1/-1;color:#6b7684;font-size:12px;margin-top:-4px}
+.pftodo{background:#fff8e6;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:13.5px}.pftodo ol{margin:4px 0 0;padding-left:18px}
+@media(max-width:900px){.pfscore{grid-template-columns:1fr}}
