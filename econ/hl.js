@@ -5,7 +5,7 @@ const RAW='https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/trader
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const W=v=>(v>=0?'+':'−')+Math.abs(Math.round(v)).toLocaleString()+'원';
 let MK=null,MKt=0,PF=null,PFt=0,CUR=null,HTML='',OBS=null,SEQ=0;
-const SKIP=new Set(['re','ai','nx','fc','log','today']);
+const SKIP=new Set(['re','ai','nx','fc','log','today','budget']);
 async function mk(){if(!MK||Date.now()-MKt>60000){try{MK=(await fetch(RAW+'mkt.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json())).q;MKt=Date.now()}catch(e){}}return MK||{}}
 async function pf(){if(!PF||Date.now()-PFt>120000){try{PF=await fetch(RAW+'perf.json?t='+Math.floor(Date.now()/120000)).then(r=>r.json());PFt=Date.now()}catch(e){}}return PF||{}}
 const ch=(q,k)=>{const x=q[k];if(!x||!x.p||!x.pc)return null;return{p:x.p,d:x.p-x.pc,r:(x.p/x.pc-1)*100}};
@@ -28,10 +28,10 @@ function paint(){const m=document.getElementById('m');if(!m||!HTML||SKIP.has(CUR
 const XT=new Set(['ihome','today']);
 function amx(){const m=document.getElementById('m');if(!m||(CUR!=='screen'&&CUR!=='bot'))return;let d=m.querySelector(':scope>.amx');if(d)return;if(m.textContent.trim()==='불러오는 중…')return;d=document.createElement('div');d.className='amx';
  d.innerHTML=`<a href="#screen" class="${CUR==='screen'?'on':''}">📋 조건 자동 매매 <small>내가 정한 조건대로 사고팔기</small></a><a href="#bot" class="${CUR==='bot'?'on':''}">🤖 자동 투자 <small>전략 골라 맡기기</small></a>`;const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d)}
-function extra(){amx();const m=document.getElementById('m');if(!m||!XT.has(CUR)||!window.FM)return;if(m.querySelector(':scope>.fmx'))return;if(m.textContent.trim()==='불러오는 중…')return;const d=document.createElement('div');d.className='fmx';const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d);FM.mount(d)}
+function extra(){amx();if(CUR==='budget'&&window.BUD2){const m=document.getElementById('m');if(m&&!m.querySelector('#nbx')&&m.querySelector('#bd-b'))window.BUD2.mount()}const m=document.getElementById('m');if(!m||!XT.has(CUR)||!window.FM)return;if(m.querySelector(':scope>.fmx'))return;if(m.textContent.trim()==='불러오는 중…')return;const d=document.createElement('div');d.className='fmx';const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d);FM.mount(d)}
 async function run(tab,keep){CUR=tab;const n=++SEQ;if(!keep)HTML='';const m=document.getElementById('m');if(!m)return;const old=m.querySelector(':scope>.hlx');if(old&&!keep)old.remove();
  if(!OBS){OBS=new MutationObserver(()=>{if(HTML&&!SKIP.has(CUR))paint();extra()});OBS.observe(m,{childList:true})}
- if(!keep){const a=m.querySelector(':scope>.amx');if(a)a.remove();setTimeout(amx,50)}if(!keep&&XT.has(tab)){const f=m.querySelector(':scope>.fmx');if(f)f.remove();setTimeout(extra,50)}
+ if(!keep){const a=m.querySelector(':scope>.amx');if(a)a.remove();setTimeout(extra,50);setTimeout(extra,800)}if(!keep&&XT.has(tab)){const f=m.querySelector(':scope>.fmx');if(f)f.remove();setTimeout(extra,50)}
  if(SKIP.has(tab))return;
  let r=null;try{r=await (F[tab]||market)()}catch(e){r=null}if(n!==SEQ)return;if(!r){try{r=await market()}catch(e){}}if(!r||n!==SEQ)return;
  HTML=`<div class="hlb hl-${r.t||'mid'}"${r.go?` data-hlgo="${E(r.go)}"`:''}><b>${r.b}</b><small>${r.s||''}</small></div>`;paint()}

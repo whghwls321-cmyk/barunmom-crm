@@ -308,7 +308,7 @@ function srcTab(){const m=$('#m');const L=new Map();for(const x of I)for(let y=Y
   <h3>계산 규칙</h3><ul><li>IMF 자료는 ${IMF_EST}년부터 추정·전망(주황 표시). 다음 판(4월·10월)이 나오면 바뀌어요.</li><li>환율·주가·금리 연간 값 = 그해 월평균의 평균. 올해는 나온 달까지만 평균(카드에 "N개월 평균").</li><li>기준금리 연간 값 = 그해 12월 31일(올해는 오늘) 기준.</li><li>한 해 값이 없으면 최대 6년 전까지 가장 가까운 값을 보여 주고 "○○년 값"이라고 표시.</li><li>상관계수 r = 실제 연간 자료(전망 제외)로 계산한 피어슨 상관.</li></ul>`}
 
 function budget(){const m=$('#m');m.innerHTML=`<div id="bd-b"></div>`;if(typeof RENDER.budget!=='function'){m.innerHTML='<p>나라 살림 화면을 불러오는 중…</p>';return}
-  try{if(typeof BY!=='undefined')BY=2027;RENDER.budget()}catch(e){m.innerHTML+=`<p class="meta">나라 살림 화면 오류: ${esc(e.message)}</p>`}
+  try{if(typeof BY!=='undefined')BY=2027;RENDER.budget();if(window.BUD2)window.BUD2.mount()}catch(e){m.innerHTML+=`<p class="meta">나라 살림 화면 오류: ${esc(e.message)}</p>`}
 }
 
 /* ---------- 용어 자동 풀이 ---------- */
