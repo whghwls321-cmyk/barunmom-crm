@@ -73,7 +73,7 @@ function draw(m){const x=D;if(!x){m.innerHTML='<div class="pf"><div class="sremp
      ${w?`<br>✅ 검증 통과 1등: ${E(SG[w.sig]||w.sig)} → +${w.tp}% 익절·−${w.sl}% 손절·${w.H}분 · 1번당 ${P(w.tr.ev,3)}, 확인 구간 ${w.te?P(w.te.ev,3):'-'} → <b>시뮬레이션 자동 실행 중</b>`:t?`<br>1등 후보: ${E(SG[t.sig]||t.sig)} ${t.H}분 · 1번당 ${P(t.tr.ev,3)} (아직 검증 못 넘음)`:''}
      ${(q.hz||[]).length?`<br><small>오래 들고 있을수록 수수료(${fr(k)}) 넘는 비율: ${(q.hz||[]).filter(h=>[1,5,30,60].includes(h.H)).map(h=>`${h.H}분 ${h.pfee.toFixed(0)}%`).join(' · ')}</small>`:''}</div>`}).join('');
   m.innerHTML=`<div class="pf">
-  <div class="pfhd"><h2>🏆 시뮬레이션 모드 성과표 <span class="t2pill">시뮬레이션(진짜 돈 아님)</span></h2><span class="pfseg">${[['all','전체'],['coin','🪙 코인'],['us','🇺🇸 미국'],['kr','🇰🇷 국내']].map(([k,n])=>`<button data-pf="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</span><small>${TM(x.now)} 기준 · ${x._src==='cloud'?'☁️ GitHub 서버에서 24시간 (맥 필요 없음) · 5분마다 새로':'💻 맥북에서'}</small></div>
+  <div class="pfhd"><h2>🤖 자동 프로그램 · 시뮬레이션 점수표 <span class="t2pill">시뮬레이션(진짜 돈 아님)</span></h2><span class="pfseg">${[['all','전체'],['coin','🪙 코인'],['us','🇺🇸 미국'],['kr','🇰🇷 국내']].map(([k,n])=>`<button data-pf="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</span><small>${TM(x.now)} 기준 · ${x._src==='cloud'?'☁️ GitHub 서버에서 24시간 (맥 필요 없음) · 5분마다 새로':'💻 맥북에서'}</small></div>
   ${scoreHTML(L,x.score)}
   <div class="pfhl">${head}</div>
   <div class="pfks">${card('전체',L,'all')}${card('⚡ 고빈도 (5분 안에 정리)',fa,'fast')}${card('🐢 일반 (10분~1시간 보유)',sl,'slow')}</div>

@@ -400,7 +400,7 @@ function bigChart(sym,name){const KX=window.KC;if(!KX||!KX.mount)return;const ov
  const kc=KX.mount($('#asmkc'),{tf:'d',only:['n','d','w','m','y'],height:Math.max(380,Math.min(620,innerHeight-190)),onTf:tf=>ld(tf)});
  const ld=async tf=>{const my=++tok;const r=await bigRows(sym,tf);if(my!==tok)return;kc.set(r.rows,tf);if(r.note)$('#asmnote').textContent='ℹ️ '+r.note};ld('d')}
 
-async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m),nx:m=>NX.page(m),log:m=>RQ.page(m)}[t]||rePage)(m)}
+async function page(t,m){stop();CUR=t;m.innerHTML='<div class="t2empty">불러오는 중…</div>';await loadMK();if(CUR!==t)return;({re:rePage,bond:bondPage,spot:spotPage,today:m=>FC.today(m),fc:m=>FC.page(m),nx:m=>NX.page(m),ai:m=>NX.page(m,'ai'),log:m=>RQ.page(m)}[t]||rePage)(m)}
 document.addEventListener('click',e=>{const c=e.target.closest('#m .asclk[data-big]');if(c)bigChart(c.dataset.big,c.dataset.nm)});
 window.AS={map:()=>MAP,page,stop,q,proChart,bigChart,goMap:x=>{const m=$('#m');reSub(m,'all');if(MAP&&MAP.go)MAP.go(x.lat,x.lng,16);const inf=$('#aslayinfo');if(inf){inf.innerHTML=`<b>🔨 ${E(x.kind||'')}</b> ${E(x.addr||'')} · 최저가 ${x.min?Math.round(x.min/1e4).toLocaleString()+'만 원':'–'}`;inf.style.display='block'}$('#asmapw').scrollIntoView({behavior:'smooth'})},reHeads:async()=>{if(!SIG){try{const t=await fetch(SIGU+'?t='+Math.floor(Date.now()/300000)).then(r=>r.text());SIG=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return[]}}rankTop();return TOP.slice(0,3).map((g,i)=>({t:headline(g),i}))}};
 })();

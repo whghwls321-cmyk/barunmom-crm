@@ -59,7 +59,7 @@ async function boardFill(m){const box=m.querySelector('#fcboard');if(!box)return
   ['📜 채권','#bond',[t10.p!=null?{t:`미국 10년 금리 ${f(t10.p,2)}% · 한 달 ${t10.m1>0?'+':''}${f(t10.m1,2)}%p → ${t10.m1>0?'금리 ↑ = 채권값 ↓':'금리 ↓ = 채권값 ↑'}`,sym:'^TNX'}:null,ir.p!=null?{t:`미국 3개월 금리 ${f(ir.p,2)}% (짧은 금리)`,sym:'^IRX'}:null,mv('HYG','위험한 회사채(하이일드)')].filter(Boolean)],
   ['🥇 현물','#spot',[mv('GC=F','금'),mv('CL=F','기름(원유)'),mv('HG=F','구리'),mv('KRW=X','원/달러 환율')].filter(Boolean)],
   ['📰 뉴스','#nx',[{t:'불러오는 중…'}]],
-  ['🔮 예측 검증','#fc',[{t:`Claude가 연습으로 산 것 ${nx}개 · 지금 평균 ${oAvg!=null?pc(oAvg):'–'}`,href:'#fc'},{t:S.n?`맞힌 비율 ${f(S.win,0)}% (${S.n}번 채점)`:`첫 채점 ${nextEnd||'약 4주 뒤'}`,href:'#fc'}]]];
+  ['🎮 시뮬레이션','#fc',[{t:`Claude가 연습으로 산 것 ${nx}개 · 지금 평균 ${oAvg!=null?pc(oAvg):'–'}`,href:'#fc'},{t:S.n?`맞힌 비율 ${f(S.win,0)}% (${S.n}번 채점)`:`첫 채점 ${nextEnd||'약 4주 뒤'}`,href:'#fc'}]]];
  const draw=()=>{box.innerHTML=`<h3 class="fcbh">📋 한눈에 보기 <small>탭마다 꼭 알 것 · 누르면 그 화면으로</small></h3><div class="fcbg">${C.map(([h,href,L])=>`<div class="fcbc"><a class="fcbt" href="${href}">${h} ›</a><ul>${L.slice(0,3).map(r=>r.sym?`<li><a class="asclk" data-big="${E(r.sym)}" data-nm="${E(r.t)}">${E(r.t)}</a></li>`:`<li><a href="${E(r.href||href)}"${r.ext?' target="_blank" rel="noopener"':''}${r.ri!=null?` data-ri="${r.ri}"`:''}>${E(r.t)}</a></li>`).join('')||'<li>오늘은 조용해요</li>'}</ul></div>`).join('')}</div>`;
   box.querySelectorAll('[data-ri]').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash='#re';setTimeout(()=>{try{document.querySelector(`details[data-ti="${a.dataset.ri}"] summary`).click()}catch(x){}},2500)})};draw();
  try{const R=window.AS&&AS.reHeads?await AS.reHeads():[];C[1][2]=R.map(r=>({t:`${r.i+1}. ${r.t}`,ri:r.i,href:'#re'}))}catch(e){C[1][2]=[]}
@@ -78,7 +78,7 @@ async function today(m){m.innerHTML='<div class="t2empty">불러오는 중…</d
  const conc=on.length?on.slice(0,3).map(r=>{const b=r.bt||{};return`<li><b>${E(r.name)}</b> → ${E(r.path[r.path.length-1])}. ${b.n?`과거 5년 같은 때 20일 뒤 평균 ${pc(b.avg)} (승률 ${f(b.win,0)}%).`:''} ${r.buy?'🤖 연습 계좌로 샀어요.':'과거 통계가 약해 사지 않았어요.'}</li>`}).join(''):'<li>오늘은 크게 켜진 신호가 없어요. 무리하지 않고 기다리는 날이에요.</li>';
  m.innerHTML=`<div class="asw"><div class="ashd"><h2>🧭 종합</h2><span class="asupd">${E(M.at)} 계산 · 3시간마다</span><p>금리·환율·유가·경기·신용·주식·부동산 신호를 한 번에 보고, 어디로 퍼질지와 과거에 실제로 어땠는지 숫자로 보여 드려요.</p></div>
  <section class="fcboard" id="fcboard"></section>
-  <section class="t2card fcconc"><h3>📌 결론부터</h3><ol>${conc}</ol><div class="fcacct"><a href="#fc">🔮 예측 검증 보기 →</a><span>연습 계좌 ${won(S.equity)}원 · 시작 뒤 ${pc(S.ret)}${S.n?` · 끝난 예측 ${S.n}개 승률 ${f(S.win,0)}%`:''}</span></div></section>
+  <section class="t2card fcconc"><h3>📌 결론부터</h3><ol>${conc}</ol><div class="fcacct"><a href="#fc">🎮 시뮬레이션 보기 →</a><span>연습 계좌 ${won(S.equity)}원 · 시작 뒤 ${pc(S.ret)}${S.n?` · 끝난 예측 ${S.n}개 승률 ${f(S.win,0)}%`:''}</span></div></section>
   <section class="t2card" id="fcall"><h3>🗞 오늘 꼭 알 것 <small>시장·부동산·AI·기술·유튜버를 모아 Claude가 중요한 순서로</small></h3><div class="t2empty">모으는 중…</div></section>
  <div class="fc4">
   <section class="t2card"><h3><a href="#ihome">📈 주식</a></h3>${mk('^KS11')}${mk('^GSPC')}</section>
@@ -94,10 +94,11 @@ ${NOTE}</div>`;bindPaths(m)}
 /* ================= 🔮 예측 검증 ================= */
 const ME_K='fc-me';const meL=()=>{try{return JSON.parse(localStorage.getItem(ME_K)||'[]')}catch(e){return[]}},meS=a=>{try{localStorage.setItem(ME_K,JSON.stringify(a))}catch(e){}};
 function meStats(){const L=meL();const R=L.map(t=>{const now=t.sell!=null&&t.sell!==''?+t.sell:+t.cur;return now&&+t.buy?Object.assign({},t,{r:(now/+t.buy-1)*100}):null}).filter(Boolean);return{L,R,n:R.length,win:R.length?R.filter(x=>x.r>0).length/R.length*100:null,avg:R.length?R.reduce((s,x)=>s+x.r,0)/R.length:null}}
-async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();if(!M||!M.stats){m.innerHTML=`<div class="asw"><div class="ashd"><h2>🔮 예측 검증</h2></div>${empty}</div>`;return}
+async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();if(!M||!M.stats){m.innerHTML=`<div class="asw"><div class="ashd"><h2>🎮 시뮬레이션</h2></div><div id="fcsim"></div>${empty}</div>`;if(window.PF)PF.page(document.getElementById('fcsim'));return}
  const S=M.stats,O=M.open||[],C=(M.closed||[]).slice().reverse(),N=M.names||{};const ms=meStats();
  const cAll=C.length?C:[];const cWin=S.win,cAvg=S.avg;const oAvg=O.length?O.reduce((s,p)=>s+(p.now_ret||0),0)/O.length:null;
- m.innerHTML=`<div class="asw"><div class="ashd"><h2>🔮 예측 검증</h2><span class="asupd">${E(M.at)} 기준 · 3시간마다 채점</span><p>"이럴 땐 이게 오른다"고 판단할 때마다 날짜·근거·예상 범위를 적고 연습 계좌로 실제로 사 봐요. 20거래일(약 한 달) 뒤 맞았는지 채점해요.</p></div>
+ m.innerHTML=`<div class="asw"><div class="ashd"><h2>🎮 시뮬레이션</h2><span class="asupd">${E(M.at)} 기준 · 3시간마다 채점</span><p>"이럴 땐 이게 오른다"고 판단할 때마다 날짜·근거·예상 범위를 적고 연습 계좌로 실제로 사 봐요. 20거래일(약 한 달) 뒤 맞았는지 채점해요.</p></div>
+ <div id="fcsim" data-sx="sim"></div>
  <div class="fcsc" data-sx="tl cls eq">
   <div><small>맞힌 비율 (끝난 예측)</small><b>${S.win!=null?f(S.win,1)+'%':'채점 전'}</b><span>${S.n?`${S.n}개 채점`:'첫 채점은 산 날부터 약 4주 뒤'}</span></div>
   <div><small>예측 한 번 평균</small><b>${S.avg!=null?pc(S.avg):oAvg!=null?pc(oAvg)+'<em>진행 중</em>':'–'}</b><span>${S.beat!=null?`코스피보다 나은 비율 ${f(S.beat,0)}%`:'진행 중 예측 '+O.length+'개'}</span></div>
@@ -115,7 +116,7 @@ async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</di
   <p class="t2fine">종목이 Claude 목록에 있으면 지금 가격을 자동으로 채워요(${E(M.px_d||'')} 기준). 없으면 직접 넣어 주세요.</p></section>
  <details class="t2card fcmore" data-sx="det" open><summary>📂 예측마다 자세히 (경로·예상 범위 그림) ${O.length+C.length}개</summary>${[...O.map(p=>predCard(p,N,0)),...C.map(p=>predCard(p,N,1))].join('')}</details>
  ${NOTE}</div>`;
- {const IT=[['tl','🕒 시간순 기록'],['cls','🧺 자산별'],['eq','📈 누적 흐름'],['vs','🙋 대표 vs 🤖 Claude'],['det','📂 예측마다 자세히']];const k=SUBBAR.get('fc','tl',IT.map(x=>x[0]));SUBBAR.set('fc',IT,k,kk=>{SUBBAR.show(m,kk);window.dispatchEvent(new Event('resize'))});SUBBAR.show(m,k)}
+ {try{if(!localStorage.getItem('fc-sim1')){localStorage.setItem('fc-sim1','1');localStorage.setItem('sub-fc','sim')}}catch(_){}const simGo=kk=>{const d=document.getElementById('fcsim');if(kk==='sim'&&d&&!d.querySelector('.pf')&&window.PF)PF.page(d)};const IT=[['sim','🤖 자동 프로그램 (100점)'],['tl','🔮 예측 검증 기록'],['cls','🧺 자산별'],['eq','📈 누적 흐름'],['vs','🙋 대표 vs 🤖 Claude'],['det','📂 예측마다 자세히']];const k=SUBBAR.get('fc','sim',IT.map(x=>x[0]));SUBBAR.set('fc',IT,k,kk=>{SUBBAR.show(m,kk);simGo(kk);window.dispatchEvent(new Event('resize'))});SUBBAR.show(m,k);simGo(k)}
  bindPaths(m);if(window.AS&&AS.proChart&&M.eq&&M.eq.length>1){const P=M.eq.map(([t,v])=>{const d=new Date(t.replace(' ','T')+':00+09:00');return[d.getFullYear()+(d-new Date(d.getFullYear(),0,1))/31536e6,+((v/(M.k_start||1e8)-1)*100).toFixed(2)]});AS.proChart($('#fceq'),[{n:'누적 수익률 (%)',c:'#3182f6',pts:P}],{h:220})}else $('#fceq').innerHTML='<div class="t2empty">기록이 쌓이면 선이 그려져요 (3시간마다 한 점)</div>';
  const look=n=>{n=String(n).trim();const px=M.px||{};if(px[n])return px[n];const k=Object.keys(N).find(c=>N[c][0]===n||N[c][0].replace(/\s/g,'')===n.replace(/\s/g,''));return k?px[k]:null};
  const L=meL();let ch=0;L.forEach(t=>{if((t.sell===''||t.sell==null)){const v=look(t.n);if(v&&Math.round(v)!==+t.cur){t.cur=Math.round(v);ch=1}}});if(ch){meS(L)}

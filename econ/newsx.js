@@ -39,13 +39,15 @@ function topList(){chMed();const S=seen(),hd=hide();const C=[];
 function card(it,i){const y=it.type==='yt';return`<a class="nxtop" href="${E(it.u)}" target="_blank" rel="noopener" data-u="${E(it.u)}"><b class="nxno">${i+1}</b>${y&&it.v?`<img loading="lazy" src="https://i.ytimg.com/vi/${E(it.v)}/mqdefault.jpg" alt="">`:`<span class="nxic">${y?'📺':it.type==='tech'?'💻':'🤖'}</span>`}<div><p>${E(it.tk||it.t)}</p>${it.tk&&it.tk!==it.t?`<small class="nxorg">${E(it.t)}</small>`:''}<small>${why1(it)}</small>${it.cwhy?`<em>💡 ${E(it.cwhy)}</em>`:''}</div></a>`}
 
 /* ----- 화면 ----- */
-async function page(m){m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();
+let ASUB='ai';async function page(m,mode){const isAI=mode==='ai';m.innerHTML='<div class="t2empty">불러오는 중…</div>';await load();
  if(!F){m.innerHTML='<div class="asw"><div class="ashd"><h2>📰 뉴스</h2></div><div class="t2empty">첫 수집 중이에요. 몇 분 뒤 새로 고침해 주세요.</div></div>';return}
  const S=seen(),hd=hide();const newV=(F.yt||[]).filter(v=>!hd.has(v.ch)&&H(v.first||v.d)<24&&H(v.d)<36&&!S.has(v.u)).length;
- m.innerHTML=`<div class="asw"><div class="ashd"><h2>📰 뉴스</h2><span class="asupd">${E(F.at)} 수집 · 매시간</span><p>대표님이 놓치면 안 되는 것만 먼저. 본 것은 목록에서 빠져요.</p></div>
+ m.innerHTML=`<div class="asw"><div class="ashd"><h2>${isAI?'🤖 AI':'📰 뉴스'}</h2><span class="asupd">${E(F.at)} 수집 · 매시간</span><p>${isAI?'AI(Artificial Intelligence, 인공지능) 소식·모델 순위·AI 기업을 한곳에. 사라는 추천 아님.':'대표님이 놓치면 안 되는 것만 먼저. 본 것은 목록에서 빠져요.'}</p></div>
  <div id="nxb"></div></div>`;
- {const IT=[['top','🔟 놓친 것 10'],['my','📺 내 구독 전체'],['yt',`⭐ 경제 유튜버${newV?` <i>${newV}</i>`:''}`],['ai','🤖 AI 뉴스'],['co','🏢 AI 기업'],['tech','💻 기술'],['eco','📰 경제 뉴스']];if(!page._i){page._i=1;SUB=SUBBAR.get('nx',SUB,IT.map(x=>x[0]))}if(SUB==='eco')SUB='top';SUBBAR.set('nx',IT,SUB,k=>{if(k==='eco'){location.hash='#news';return}SUB=k;page(m)})}
+ if(isAI){const IT=[['ai','📅 AI 뉴스'],['rank','🏆 AI 모델 순위'],['co','🏢 AI 기업']];if(!page._a){page._a=1;ASUB=SUBBAR.get('ai',ASUB,IT.map(x=>x[0]))}SUBBAR.set('ai',IT,ASUB,k=>{ASUB=k;page(m,'ai')})}
+ else{const IT=[['top','🔟 놓친 것 10'],['my','📺 내 구독 전체'],['yt',`⭐ 경제 유튜버${newV?` <i>${newV}</i>`:''}`],['tech','💻 기술'],['eco','📰 경제 뉴스']];if(!page._i){page._i=1;SUB=SUBBAR.get('nx',SUB,IT.map(x=>x[0]))}if(SUB==='eco'||SUB==='ai'||SUB==='co')SUB='top';SUBBAR.set('nx',IT,SUB,k=>{if(k==='eco'){location.hash='#news';return}SUB=k;page(m)})}
  const el=$('#nxb');el.onclick=e=>{const a=e.target.closest('a[data-u]');if(a)mark(a.dataset.u);const h=e.target.closest('[data-hide]');if(h){e.preventDefault();const s=LS.g('nx-hide',[]);const i=s.indexOf(h.dataset.hide);i>=0?s.splice(i,1):s.push(h.dataset.hide);LS.s('nx-hide',s);page(m)}};
+ if(isAI){if(ASUB==='co')coUI(el);else if(ASUB==='rank')el.innerHTML=arenaUI()||'<div class="t2empty">순위 자료를 불러오지 못했어요</div>';else aiUI(el,m);return}
  if(SUB==='my')myUI(el);else if(SUB==='top')topUI(el);else if(SUB==='yt')ytUI(el,m);else if(SUB==='co')coUI(el);else if(SUB==='tech')techUI(el);else aiUI(el,m)}
 /* 📺 내 구독 전체: 대표 구독 채널 530개 새 영상을 한 화면에 · 최신 순 */
 let SB=null,MYK='전체',MYQ='',MYN=60,MYSH=1;
