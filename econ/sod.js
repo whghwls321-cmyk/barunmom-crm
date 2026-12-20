@@ -76,10 +76,13 @@ function card(o,i){const m=mkt(o.tk);return`<details class="sodco" data-n="${E(o
  <div class="sodgrid v-${VIEW}">${VIEW!=='cl'?ytCol(o):''}${VIEW!=='yt'?clCol(o):''}</div></details>`}
 async function loadPx(){if(PX)return PX;try{PX=await fetch('econ/news/sod-px.json?t='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null)}catch(e){PX=null}return PX}
 const KST=d=>{try{return new Date(d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return d}};
-function recentStrip(){const R=(D.recent||[]);if(!R.length)return`<div class="sodnew"><b>🆕 SOD 최신 영상</b> <small>SOD가 영상을 올리면 1시간 안에 자동으로 여기 맨 위에 붙어요(매시 23분 확인)</small></div>`;
+function recentStrip(){const R=(D.recent||[]);if(!R.length)return`<div class="sodnew"><b>🆕 SOD 최신 영상</b> <small>SOD가 영상을 올리면 1시간 안에 자동으로 여기 맨 위에 붙어요</small></div>`;
  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const age=d=>(Date.parse(today)-Date.parse(d))/864e5;
- const L=RMORE?R:R.slice(0,5);
- return`<div class="sodnew"><b>🆕 SOD 최신 영상 <small>새 것이 위 · 영상 올라오면 1시간 안에 자동 반영 · 마지막 확인 ${E(D.upd||'')}</small></b><ul>${L.map(r=>`<li>${age(r.d)<=3?'<i class="sodnb">NEW</i>':''}<a href="https://www.youtube.com/watch?v=${E(r.v)}" target="_blank" rel="noopener"><b>${E(r.d)}</b> ${r.sh?'<small>쇼츠</small> ':''}${E(r.t)}</a>${(r.cos||[]).length?`<span>${r.cos.map(n=>`<a href="#" class="sodchip" data-go="${E(n)}">${E(n)}</a>`).join('')}</span>`:''}</li>`).join('')}</ul>${R.length>5?`<button class="sodmore">${RMORE?'접기':'최신 영상 '+R.length+'개 모두 보기'}</button>`:''}</div>`}
+ return`<div class="sodnew"><b>🆕 SOD 최신 영상 <small>누르면 바로 재생 · 새 영상은 1시간 안에 자동 추가 · ${E(D.upd||'')} 확인</small></b><div class="sodvg">${R.map(r=>`<div class="sodvc"><button class="sodplay" data-pv="${E(r.v)}" data-pt="${E(r.t)}" title="재생"><img loading="lazy" src="https://i.ytimg.com/vi/${E(r.v)}/mqdefault.jpg" alt=""><span class="sodpi">▶</span>${age(r.d)<=3?'<i class="sodnb">NEW</i>':''}${r.sh?'<i class="sodsh">쇼츠</i>':''}</button><div class="sodvt"><a href="https://www.youtube.com/watch?v=${E(r.v)}" target="_blank" rel="noopener">${E(r.t)}</a><small>${E(r.d)}</small>${(r.cos||[]).length?`<span>${r.cos.map(n=>`<a href="#" class="sodchip" data-go="${E(n)}">${E(n)}</a>`).join('')}</span>`:''}</div></div>`).join('')}</div></div>`}
+/* 화면 안 유튜브 플레이어(ESC·뒤로·✕로 닫기) */
+function play(v,t){const ov=document.createElement('div');ov.className='asmodal sodmodal';ov.innerHTML=`<div class="asmbox sodpbox"><div class="asmhd"><b>${E(t||'')}</b><a href="https://www.youtube.com/watch?v=${E(v)}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a><button class="asmx" aria-label="닫기">✕</button></div><div class="sodpw"><iframe src="https://www.youtube-nocookie.com/embed/${E(v)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>`;
+ document.body.appendChild(ov);const close=()=>{ov.remove();removeEventListener('keydown',k);removeEventListener('popstate',pp)};const k=e=>{if(e.key==='Escape')close()};const pp=()=>close();
+ history.pushState({sod:1},'');addEventListener('keydown',k);addEventListener('popstate',pp);ov.onclick=e=>{if(e.target===ov||e.target.closest('.asmx')){if(history.state&&history.state.sod)history.back();else close()}}}
 async function ui(el){el.innerHTML='<div class="t2empty">SOD 분석 불러오는 중…</div>';await load();if(VIEW==='px'){return pxUI(el,true)}
  if(!D||!D.co){el.innerHTML='<div class="t2empty">분석 자료를 아직 만드는 중이에요.</div>';return}
  D.max=Math.max(...D.co.map(o=>o.nv),1);
@@ -97,7 +100,7 @@ async function ui(el){el.innerHTML='<div class="t2empty">SOD 분석 불러오는
  el.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.vw;LS.s('sod-view',VIEW);ui(el)});
  el.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{FIL=b.dataset.fl;ui(el)});
  el.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{SORT=b.dataset.so;ui(el)});
- {const mb=el.querySelector('.sodmore');if(mb)mb.onclick=()=>{RMORE=!RMORE;ui(el)}}
+ el.querySelectorAll('.sodplay').forEach(b=>b.onclick=()=>play(b.dataset.pv,b.dataset.pt));
  el.querySelectorAll('.sodchip').forEach(a=>a.onclick=e=>{e.preventDefault();const n=a.dataset.go;const o=D.co.find(x=>x.n===n);if(!o){const m=(D.minor||[]).find(x=>x.n===n);if(m)chart(m);return}FIL='전체';Q='';OPEN=n;ui(el).then(()=>{const d=el.querySelector(`details.sodco[data-n="${CSS.escape(n)}"]`);if(d)d.scrollIntoView({block:'start',behavior:'smooth'})})});
  const qi=el.querySelector('.sodq');qi.oninput=()=>{Q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{ui(el).then(()=>{const n=el.querySelector('.sodq');n.focus();n.setSelectionRange(n.value.length,n.value.length)})},350)};
  el.querySelectorAll('.sodnm,.sodnm2').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const o=D.co.find(x=>x.n===a.dataset.c)||(D.minor||[]).find(x=>x.n===a.dataset.c);if(o)chart(o)});
@@ -222,7 +225,7 @@ async function pxUI(el,inAI){if(!el.firstChild)el.innerHTML='<div class="t2empty
 }
 function viewTabs(){return`<div class="whty sodtabs">${[['both','📺+🧠 나란히'],['yt','📺 SOD가 왜 언급했나'],['cl','🧠 Claude가 본 근거'],['px','📈 추천 종목 따라가기 (올랐나?)']].map(([k,n])=>`<button data-vw="${k}" class="${VIEW===k?'on':''}">${n}</button>`).join('')}</div>`}
 function bindTabs(el){el.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.vw;LS.s('sod-view',VIEW);ui(el)})}
-VIEW=LS.g('sod-view','both');
+VIEW=LS.g('sod-view','both');if(VIEW==='px')VIEW='both';
 {const st=document.createElement('style');st.textContent=`.sodwrap h3{display:block!important}.sodwrap h3 small{display:block;font-weight:400;color:#8b95a1;font-size:13px;margin-top:4px}.sodlead{color:#333d4b;font-size:15px;line-height:1.6;margin:6px 0 10px}
 .sodtabs button{font-weight:700}.sodq{all:unset;border:1px solid #e5e8eb;border-radius:999px;padding:6px 12px;font-size:14px;min-width:200px;flex:1}
 .sodco{border-top:1px solid #f2f4f6}.sodco>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 4px;cursor:pointer}.sodco>summary::-webkit-details-marker{display:none}
@@ -275,6 +278,12 @@ body.mob .sodkpi{grid-template-columns:1fr}
 .pxhit{display:inline-block;width:42px;height:6px;border-radius:3px;background:#eef0f3;vertical-align:middle;margin-right:6px;overflow:hidden}.pxhit i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e9c46a)}
 .pxsp{text-align:right}.pxdet td{background:#fbfcfe;padding:12px 16px 16px}.pxmx td,.pxmx th{text-align:left}
 @media(max-width:760px){.pxkpis{grid-template-columns:1fr}.pxk b{font-size:28px}.pxhero{padding:20px 16px}.pxw>*:not(.pxhero){margin-left:12px;margin-right:12px}.pxseg{width:100%}.pxseg button{flex:1;justify-content:center;padding:8px 8px}}
+.sodvg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding:8px 0 4px;scroll-snap-type:x mandatory}.sodvc{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sodplay{all:unset;cursor:pointer;position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000}.sodplay img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}.sodplay:hover img{transform:scale(1.04)}
+.sodpi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}.sodplay .sodnb{position:absolute;left:6px;top:6px}.sodsh{position:absolute;right:6px;top:6px;font-style:normal;font-size:10px;background:#ff0033;color:#fff;border-radius:6px;padding:1px 5px;font-weight:800}
+.sodvt{display:flex;flex-direction:column;gap:3px}.sodvt>a{color:#191f28;text-decoration:none;font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sodvt small{color:#8b95a1;font-size:12px}.sodvt span .sodchip{margin:2px 4px 0 0}
+.sodpbox{width:min(1100px,100%)}.sodpw{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.sodpw iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:760px){.sodvg{grid-auto-columns:72%}}
 body.mob .pxkpis{grid-template-columns:1fr}
 .pxlay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pxmain .pxbar{margin-top:0}
 .pxside{position:sticky;top:8px;background:#f9fafb;border:1px solid #eef0f3;border-radius:16px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
