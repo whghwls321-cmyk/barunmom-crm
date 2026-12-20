@@ -15,10 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: 뉴스 모으기
         run: python3 econ/tools/news_feed.py econ/news/feed.json
+      - name: SOD 새 영상 (올라올 때마다 SOD 화면에 반영)
+        run: timeout 200 python3 econ/tools/sod_feed.py || true
       - name: 내 구독 채널 전체 새 영상
         run: timeout 600 python3 econ/tools/subs_feed.py econ/news/subs.json || true
-      - name: SOD 새 영상 (올라올 때마다 SOD 화면에 반영)
-        run: timeout 120 python3 econ/tools/sod_feed.py || true
       - name: SOD 언급 종목 주가 따라가기 (6시간마다·새 영상 있으면 바로)
         run: timeout 400 python3 econ/tools/sod_px.py || true
       - name: 저장
