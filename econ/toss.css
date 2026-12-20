@@ -1050,3 +1050,24 @@ body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6
 .nqd{display:flex;flex-wrap:wrap;gap:8px;padding:4px 10px 12px 26px}.nqd span{background:#f9fafb;border-radius:8px;padding:7px 10px;font-size:13px;color:#4e5968}
 .nqfine{font-size:12px;color:#8b95a1;line-height:1.6;margin:10px 0}.nqfine a{color:#6b7684}
 @media(max-width:800px){.nqflow{grid-template-columns:1fr}.nqar{display:none}.nqhero>b{font-size:23px}.nqr{grid-template-columns:1fr 70px 50px;}.nqr .nqb,.nqr small{display:none}}
+/* 🪙 코인 = 거래소 느낌(빗썸식 표, 주황 포인트) — 코인 화면(.t2.bt)에만 */
+.t2.bt{--bto:#f37321}
+.t2.bt .t2w,.t2w.bt{grid-template-columns:420px 1fr}
+.bt .t2l{border-radius:12px;padding:0;border:1px solid #e5e8eb;overflow:hidden}
+.bt .bts{display:flex;gap:0;border-bottom:1px solid #e5e8eb;margin:0;padding:0;background:#fff}
+.bt .bts button{flex:1;border:0;background:none;border-radius:0;padding:12px 0;font-weight:700;color:#6b7684;border-bottom:3px solid transparent;cursor:pointer}
+.bt .bts button.on{color:var(--bto);border-bottom-color:var(--bto);background:none}
+.bt .t2srch{padding:8px 10px;border-bottom:1px solid #f2f4f6}.bt .t2srch input{border-radius:8px}
+.bth{display:grid;grid-template-columns:1.3fr 1fr .8fr .9fr;gap:6px;padding:7px 12px;font-size:11px;color:#8b95a1;background:#f9fafb;border-bottom:1px solid #eef0f3}
+.bth span:not(:first-child){text-align:right}
+.bt .t2ls{padding:0}
+.bt .t2row.btr{display:grid;grid-template-columns:1.3fr 1fr .8fr .9fr;gap:6px;padding:8px 12px;border-radius:0;border-bottom:1px solid #f2f4f6}
+.bt .t2row.btr:hover{background:#fafafa}.bt .t2row.btr.on{background:#fff6ef;box-shadow:inset 3px 0 0 var(--bto)}
+.bt .btr .t2nm b{display:block;font-size:13px;font-weight:700;color:#191f28}.bt .btr .t2nm small{font-size:11px;color:#8b95a1}
+.bt .btr.fv .t2nm b::before{content:'★ ';color:var(--bto)}
+.btp,.btc,.btv{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}.btp{font-weight:700}.btc small{display:block;font-size:11px;opacity:.8}.btv{color:#4e5968;font-size:12px}
+.btw{font-style:normal;background:#fff3e0;color:#e8590c;border-radius:4px;padding:0 4px;margin-right:4px;font-size:10px}
+.bt .t2d{border-radius:12px;border:1px solid #e5e8eb}
+.bt .t2big{font-variant-numeric:tabular-nums}
+.bt .t2act .t2buy{background:#e5484d}.bt .t2act .t2sell{background:#1b64da;color:#fff}
+@media(max-width:900px){.t2w.bt{grid-template-columns:1fr}}
