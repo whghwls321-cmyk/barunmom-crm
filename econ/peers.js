@@ -100,5 +100,6 @@ async function ui(el){await load();if(!D){el.innerHTML='<div class="t2empty">자
 .prh{margin:16px 0 4px;font-size:16px}.prfew{color:#f59f00;font-weight:700}
 @media(max-width:760px){.prd{padding-left:4px;grid-template-columns:1fr}.prgrid{grid-template-columns:1fr}.prbarw{width:120px}.prn{min-width:0;flex-basis:100%}}
 body.mob .prd{padding-left:4px;grid-template-columns:1fr}body.mob .prgrid{grid-template-columns:1fr}body.mob .prn{flex-basis:100%}`;document.head.appendChild(st)}
-window.PEER={ui};
+/* 다른 화면(주식 › 유튜버 추천 등)에서 쓰는 도구: await PEER.load() → {D,PX}; PEER.channels() → 채널 목록; PEER.score(키, 기간0~4) → 적중률; PEER.mentions(키) → [{n,tk,v,d,t,tone,est,r:[1·3·6·12개월·오늘 수익률],b:[같은 기간 시장]}] */
+window.PEER={ui,load:async()=>{await load();return{D,PX}},channels:()=>D?D.chs:[],score:(k,h)=>{const o=HZ;if(h!=null)HZ=h;const r=score(k);HZ=o;return r},mentions:k=>{if(!D)return[];const L=[];for(const [n,c] of Object.entries(D.co)){for(const v of (c.ch[k]||[])){const e=PX&&PX.ev&&PX.ev[n]&&PX.ev[n][v[0]];L.push({n,tk:c.tk,v:v[0],d:v[1],t:v[2],tone:v[3],est:v[4],r:e?e.slice(0,5):null,b:e?e.slice(5):null})}}return L.sort((a,b)=>b.d.localeCompare(a.d))}};
 })();
