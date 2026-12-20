@@ -889,3 +889,23 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .hkstrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hkstb{border:1px solid #e5e8eb;border-radius:12px;padding:14px 16px}.hkstb .hkrh h3{font-size:17px}.hkstb ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.9}.hkstb ol li::marker{color:#1b64da;font-weight:800}.hkstb a{cursor:pointer;color:#191f28}
 @media(max-width:900px){.hkrs{grid-auto-columns:calc((100% - 12px)/2)}.hkrgb{grid-template-columns:1fr}.hkrgsd{grid-template-columns:repeat(4,1fr)}.hkstat{grid-template-columns:1fr 1fr}.hkstrow{grid-template-columns:1fr}.hkrb{display:none}}
 @media(max-width:520px){.hkrs{grid-auto-columns:78%}}
+/* 검색 상자: 3칸 고정 격자(법원·사건번호·기일 / 소재지(2칸)·대지면적 / 진행상태·감정가·건물면적 / 유찰·최저가·절차) */
+.hkbox .hkgrid{grid-template-columns:1.25fr 1fr 1.15fr}
+.hkf b{min-width:64px;color:#191f28;font-weight:700}
+.hkf input[type=date]{width:128px}
+.hkk>div{display:grid;grid-template-columns:repeat(6,minmax(92px,1fr));gap:6px}.hkk .hkchip{width:100%;text-align:center;margin:0}
+.hkspsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hkspop{margin-top:8px;padding:10px;border:1px solid #e5e8eb;border-radius:10px;background:#fafbfc}
+@media(max-width:1100px){.hkbox .hkgrid{grid-template-columns:1fr 1fr}.hkk>div{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){.hkbox .hkgrid{grid-template-columns:1fr}.hkk>div{grid-template-columns:repeat(3,1fr)}}
+/* 12/20 행크옥션 화면 재 비교(1568폭): 목록 줄 190px·사진 195×137·글자 16~18px, 검색 상자 한 줄 유지 */
+@media(min-width:1101px){.hkbox .hkf{flex-wrap:nowrap}.hkf #af-court{max-width:124px}.hkf #af-dept{max-width:70px}.hkf input[type=date]{width:118px;padding:5px 4px}}
+.auct{font-size:15px}.auct th{font-size:14px;color:#6b7684;font-weight:600;text-align:center;padding:12px 6px;border-top:2px solid #191f28;border-bottom:1px solid #d6dde6;background:#fff}
+.auct th:nth-child(1){width:210px}.auct th:nth-child(3){width:160px}.auct th:nth-child(4){width:88px}.auct th:nth-child(5){width:110px}.auct th:nth-child(6){width:82px}
+.auct td{padding:22px 8px;border-bottom:1px solid #e5e8eb}.auct td.num{text-align:center}.auct td:nth-child(3){text-align:right}
+.aucr img,.aucr .aucnoimg,.aucr .hktile{width:195px!important;height:137px!important;border-radius:4px!important}.aucr .aucnoimg{font-size:44px}
+.auct .auckd{color:#8b95a1;font-weight:500;font-size:15px}.auct .hkcs{font-size:17px;color:#191f28;font-weight:700}.auct .aucad{font-size:16.5px;color:#191f28;margin:3px 0;line-height:1.45}.auct small{font-size:13px}
+.auct .aucmin,.auct .hkpct{color:#1b64da}.auct td.num{font-size:15px;line-height:1.7}.auct .aucdd{color:#1b64da;font-weight:700;font-size:13.5px}
+.auchd{margin:18px 0 10px}.auchd>span:first-child{font-size:22px;font-weight:700}.auchd .hktot{font-size:24px}
+@media(max-width:760px){.aucr img,.aucr .aucnoimg,.aucr .hktile{width:110px!important;height:80px!important}.auct th:nth-child(1){width:auto}.auct td{padding:12px 4px}}
+.hkins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hkins>div{border:1px solid #e5e8eb;border-radius:8px;padding:10px 12px;font-size:13.5px}.hkins b{display:block;margin-bottom:4px}.hkins ol{margin:0;padding-left:18px;line-height:1.8}.hkins a[data-sib]{color:#1b64da;cursor:pointer}
+@media(min-width:1101px){h3.hkh{font-size:28px;font-weight:800;margin:14px 0 12px}h3.hkh small{font-size:13px;font-weight:500}.hkbox .hkf{padding:13px 14px;font-size:14px}.hkbox .hkf>b{font-size:16px;width:80px}.hkbox .hkrow>b{font-size:16px}.hkbox .hkf select,.hkbox .hkf input{padding:7px 6px;font-size:13.5px}}
