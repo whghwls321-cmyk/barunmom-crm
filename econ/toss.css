@@ -942,3 +942,21 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .pfsb{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;margin-bottom:8px}.pfsb span{font-weight:600}.pfsb i{height:10px;background:#f2f4f6;border-radius:5px;overflow:hidden}.pfsb u{display:block;height:100%;background:#1b64da}.pfsb b{text-align:right}.pfsb small{grid-column:1/-1;color:#6b7684;font-size:12px;margin-top:-4px}
 .pftodo{background:#fff8e6;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:13.5px}.pftodo ol{margin:4px 0 0;padding-left:18px}
 @media(max-width:900px){.pfscore{grid-template-columns:1fr}}
+/* 📡 투자 고수 레이더 (whales.js radar) */
+.whrad{grid-column:1/-1;background:#fff;border-radius:24px;padding:18px 18px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.whrh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}.whrh b{font-size:20px;color:#191f28;display:block}.whrh small{color:#6b7684;font-size:12px}.whlg{font-size:12px;color:#6b7684}
+.whrt{display:flex;flex-direction:column}
+.whrr{display:grid;grid-template-columns:150px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:9px 4px;border-top:1px solid #f2f4f6}.whrr.on{background:#f2f8ff;border-radius:12px}
+.whrn{all:unset;cursor:pointer;display:flex;flex-direction:column}.whrn b{font-size:15px;color:#191f28}.whrn small{font-size:11px;color:#8b95a1}.whrn:hover b{color:#3182f6}.whold{font-style:normal;color:#f59e0b}
+.whrc{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.whrl{font-size:11px;font-weight:700;margin-right:2px}.whrl.rb{color:#03b26c}.whrl.rs{color:#f04452}
+.whchip{all:unset;cursor:pointer;font-size:12px;padding:3px 8px;border-radius:999px;display:inline-flex;gap:4px;align-items:center;max-width:100%}.whchip.b{background:#e8f8f0;color:#067a4c}.whchip.s{background:#fdecee;color:#c22d3a}.whchip.son{background:#191f28;color:#fff}
+.whchip em{font-style:normal;font-size:10px;opacity:.75}.whchip:hover{filter:brightness(.95)}.whct2{font-style:normal;cursor:zoom-in}
+.whrw{font-size:12px;color:#333d4b;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}.whrw:hover{color:#3182f6}.whnone{font-size:11px;color:#b0b8c1}
+.whrmore{all:unset;cursor:pointer;display:block;text-align:center;margin:8px auto 2px;padding:8px 16px;border-radius:999px;background:#f2f4f6;font-size:13px;color:#4e5968}
+.whrf{font-size:11px;color:#8b95a1;margin:8px 0 0;line-height:1.5}
+.whin{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;padding:8px 2px;border-top:1px solid #f2f4f6;text-decoration:none;color:#191f28}.whin small{grid-column:2;color:#8b95a1;font-size:11px}.whit{font-size:14px;line-height:1.45}.whin:hover .whit{color:#3182f6}
+.whson{padding:10px 0;border-top:1px solid #f2f4f6}.whson b{font-size:15px}.whson em{font-style:normal;font-size:12px;color:#3182f6}.whson p{margin:4px 0;font-size:13px;color:#333d4b;line-height:1.5}.whson a{font-size:11px;color:#8b95a1}
+.whst2{font-size:11px;padding:1px 6px;border-radius:6px;background:#f2f4f6;color:#4e5968}
+.whtv{width:100%;border:0;border-radius:14px;margin:6px 0;background:#f9fafb}
+@media(max-width:900px){.whrr{grid-template-columns:1fr;gap:5px}}
+body.vmob .whrr{grid-template-columns:1fr;gap:5px}
