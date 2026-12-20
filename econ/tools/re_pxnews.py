@@ -12,6 +12,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 QP = ["아파트 신고가 84㎡ 억", "아파트 실거래 84㎡ 억 거래", "아파트 신고가 59㎡ 억", "아파트 전용 억 거래 하락", "광주 아파트 신고가", "광주 아파트 실거래 억", "부산 아파트 신고가 억",
       "대구 아파트 실거래 억", "대전 아파트 신고가 억", "경기 아파트 신고가 84㎡", "인천 아파트 실거래 억", "세종 아파트 실거래 억", "분당 아파트 신고가", "일산 아파트 신고가", "강남 아파트 신고가 억"]
 QA = ["아파트 경매 감정가 낙찰", "경매 낙찰가율 아파트 감정가", "아파트 경매 응찰 감정가", "광주 아파트 경매 낙찰", "온비드 공매 아파트 감정가", "경매 최고 낙찰가율 아파트"]
+QK = ["아파트 추천 경매", "추천 경매 땅집고", "경매 물건 최저가 감정가 유찰", "광주 아파트 경매 최저가", "전남 경매 물건 최저가", "빌라 추천 경매", "경매 신건 감정가 최저가 입찰"]
 SIDO = ["일산", "분당", "판교", "송도", "동탄", "위례", "광교", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"]
 
 
@@ -115,11 +116,28 @@ def main():
         except Exception as e:
             print("경매 RSS 실패", q, e)
         time.sleep(0.5)
+    K = {x["u"]: x for x in old.get("pick", [])}
+    seenT = {x["t"] for x in K.values()}
+    for q in QK:  # 신문이 고른 '이번 주 법원 경매 물건' 기사(제목·링크만)
+        try:
+            for t, u, d, src in rss(q):
+                tt = re.sub(r"\s+-\s+[^-]{1,30}$", "", t)
+                if u in K or tt in seenT or "경매" not in tt or not re.search(r"\d+(?:\.\d+)?억|\d{1,3}(?:,\d{3})*만", tt):
+                    continue
+                if re.search(r"낙찰가율|경매건수|경매 건수|진행건수|통계|응찰자 수|지수|평균", tt):
+                    continue
+                rg, sd = region(tt)
+                K[u] = {"t": tt, "u": u, "d": iso(d), "src": src, "rg": rg or sd}
+                seenT.add(tt)
+        except Exception as e:
+            print("추천 경매 RSS 실패", q, e)
+        time.sleep(0.5)
     cut = (now - dt.timedelta(days=60)).strftime("%Y-%m-%d")
     px = sorted([x for x in P.values() if x.get("d", "") >= cut], key=lambda x: x["d"], reverse=True)[:400]
+    pick = sorted([x for x in K.values() if x.get("d", "") >= (now - dt.timedelta(days=21)).strftime("%Y-%m-%d")], key=lambda x: x["d"], reverse=True)[:60]
     auc = sorted([x for x in A.values() if x.get("d", "") >= cut], key=lambda x: x["d"], reverse=True)[:200]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"at": now.strftime("%Y-%m-%d %H:%M"), "src": "구글 뉴스 공개 RSS 제목에서 뽑은 실제 거래가·경매 결과, 위치는 오픈스트리트맵", "px": px, "auc": auc}, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"at": now.strftime("%Y-%m-%d %H:%M"), "src": "구글 뉴스 공개 RSS 제목에서 뽑은 실제 거래가·경매 결과, 위치는 오픈스트리트맵", "px": px, "auc": auc, "pick": pick}, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     json.dump(cache, open(GEO, "w"), ensure_ascii=False, separators=(",", ":"))
     print("거래가", len(px), "경매", len(auc))
 
