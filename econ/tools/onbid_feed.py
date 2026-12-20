@@ -6,7 +6,7 @@
 - 화면(econ/auction.js)이 읽는 형식: {at,src,cnt,items:[{id,mode,cs,kind,addr,addr2,sd,bld,land,appr,min,fail,date,end,st,dpsl,asset,org,exec,bidm,flags,lat,lng,u,first,views}]}
 """
 import json, os, sys, time, re, datetime as dt, urllib.request, urllib.parse, xml.etree.ElementTree as ET
-KEY = os.environ.get("ONBID_KEY", "").strip()
+KEY = urllib.parse.unquote(os.environ.get("ONBID_KEY", "").strip())  # 인코딩 키·디코딩 키 둘 다 받기
 OUT = sys.argv[1] if len(sys.argv) > 1 else "econ/re/auction.json"
 GEO = "econ/re/geo-cache.json"
 UA = "econ-program-onbid/1.0 (+https://whghwls321-cmyk.github.io/barunmom-crm/economy.html)"
