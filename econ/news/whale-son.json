@@ -1,0 +1,24 @@
+{
+ "at": "2026-12-20",
+ "note": "미국 13F 공시에는 미국 상장 주식만 나와요. 손정의 회장의 진짜 큰 투자(오픈AI·Arm 등)는 공시 밖이라 회사 실적 발표·공시·기사에서 Claude가 모았어요. 숫자는 출처 날짜 기준이에요.",
+ "hold": [
+  {"n":"오픈AI (챗GPT 회사)","tk":"","st":"비상장","w":"가장 크게 건 곳","v":"누적 투자 324억 달러(2026-03-31) → 2026-10-01까지 646억 달러 예정, 다 넣으면 지분 약 13%","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com · 소프트뱅크 2026년 1분기 실적 자료 (2026-08-06)"},
+  {"n":"Arm 홀딩스 (스마트폰 칩 설계)","tk":"NASDAQ:ARM","st":"상장","w":"재산의 절반 넘게","v":"순자산 72.3조 엔 중 43.4조 엔이 Arm (2026-06-30). 대부분(약 90%)을 가짐","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"},
+  {"n":"소프트뱅크 주식회사 (일본 통신)","tk":"TSE:9434","st":"상장","w":"자회사","v":"가치 5.7조 엔 (2026-06-30)","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"},
+  {"n":"T-모바일 (미국 통신)","tk":"NASDAQ:TMUS","st":"상장","w":"조금씩 팔아 현금 마련","v":"가치 2.4조 엔 (2026-06-30). 2025년 6월 일부 팔아 약 92억 달러 확보","u":"https://www.datacenterdynamics.com/en/news/softbank-scoops-92bn-from-partial-t-mobile-stake-sale/","s":"DatacenterDynamics"},
+  {"n":"인텔 (미국 반도체)","tk":"NASDAQ:INTC","st":"상장","w":"2025년 새로 산 것","v":"2025년 8월 20억 달러 투자 → 2026년 1분기에 1.33조 엔 평가 이익","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"},
+  {"n":"심보틱 (창고 로봇)","tk":"NASDAQ:SYM","st":"상장","w":"요즘 줄이는 중","v":"2026-12-09 약 850만 주(약 2.8억 달러) 블록 매도 보도, 12-11 공시로 987만 주 선도 계약. 남은 지분 30.4%","u":"https://247wallst.com/investing/2026/12/14/softbank-just-set-up-a-311-million-deal-against-its-symbotic-stake/","s":"24/7 Wall St. (2026-12-14)"},
+  {"n":"ABB 로보틱스 (산업용 로봇)","tk":"","st":"인수 중","w":"로봇에 크게 베팅","v":"스위스 ABB의 로봇 사업 인수 발표, 인수 자금 18억 달러 대출 마련","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"},
+  {"n":"암페어 (AI 서버 칩)","tk":"","st":"인수 완료","w":"AI 칩","v":"AI 칩 투자로 실적 자료에 이름이 올라 있어요","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"},
+  {"n":"SB 에너지 (데이터센터 전기)","tk":"","st":"상장 준비","w":"AI 전기","v":"누적 약 190억 달러 사업 자금, 약 5GW(기가와트) 발전. 2026년 5월 상장 신청서(비공개) 제출","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"},
+  {"n":"바이트댄스 (틱톡 회사)","tk":"","st":"비상장","w":"오래 들고 있는 것","v":"2026년 1분기 3,584억 엔 평가 이익","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504","s":"Investing.com (2026-08-06)"}
+ ],
+ "moves": [
+  {"d":"2026-12-14","a":"info","t":"소프트뱅크 회사채 가산 금리 사상 최대 — 빚 갚을 수 있나 의심 커짐","u":"https://www.billionaires.africa/2026/12/14/japanese-billionaire-masayoshi-sons-softbank-faces-doubts-over-paying-off-1-75-billion-bond/"},
+  {"d":"2026-12-11","a":"sell","t":"심보틱 987만 주 선도 계약 공시(약 3.1억 달러), 12/9 블록 매도 보도","u":"https://247wallst.com/investing/2026/12/14/softbank-just-set-up-a-311-million-deal-against-its-symbotic-stake/"},
+  {"d":"2026-11-19","a":"info","t":"손정의 \"앤트로픽(Claude 회사)에 투자 안 한 게 실수\"","u":"https://winbuzzer.com/2026/11/19/softbank-founder-regrets-passing-up-investment-in-ai-firm-anthropic-xcxwbn/"},
+  {"d":"2026-11-11","a":"info","t":"2분기 1.12조 엔(약 71억 달러) 순손실 — 미국 데이터센터 37억 달러 손실 처리","u":"https://news.bgov.com/artificial-intelligence/softbank-loses-7-billion-after-big-us-data-center-writedown-2"},
+  {"d":"2026-10-01","a":"buy","t":"오픈AI 세 번째 100억 달러 투자 예정일 (4/1·7/1에 이어)","u":"https://www.investing.com/news/company-news/softbank-q1-fy2026-slides-record-nav-amid-massive-ai-bets-93CH-4840504"},
+  {"d":"2025-11-11","a":"sell","t":"엔비디아 주식 58억 달러어치 전부 팔고 오픈AI에 더 넣음","u":"https://finance.yahoo.com/news/softbank-dumps-entire-5-8b-123509378.html"}
+ ]
+}
