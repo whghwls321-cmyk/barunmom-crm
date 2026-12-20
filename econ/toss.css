@@ -989,3 +989,10 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .cspl .up,.csev .up{color:#e5484d}.cspl .dn,.csev .dn{color:#1b64da}
 .csev{margin:10px 0 0;font-size:14px;color:#333d4b}.csmore{margin-top:8px;font-size:13px;color:#6b7684}.csmore summary{cursor:pointer}
 @media(max-width:700px){.cspl{grid-template-columns:repeat(2,1fr)}}
+/* 🎮 대량 시뮬레이션 (perf.js massHTML) */
+.pfmass{margin:14px 0;padding:14px 16px;border-radius:14px;background:#f7f8fa;border:1px solid #e5e8eb}
+.pfmk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.pfmk div{background:#fff;border-radius:10px;padding:10px}
+.pfmk b{display:block;font-size:20px;color:#191f28}.pfmk span{font-size:12px;color:#8b95a1}
+.pfmt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.pfmt th,.pfmt td{padding:6px 8px;border-bottom:1px solid #eef0f3;text-align:left}
+.pfmt th{color:#8b95a1;font-weight:600}.pfmt tr.on td{background:#f2f6ff}
+@media(max-width:700px){.pfmk{grid-template-columns:repeat(2,1fr)}.pfmt{font-size:12px}}
