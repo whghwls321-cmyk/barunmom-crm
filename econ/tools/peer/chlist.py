@@ -27,6 +27,9 @@ def run(chid,cap):
     key=re.search(r'"INNERTUBE_API_KEY":"([^"]+)"',h).group(1)
     ver=re.search(r'"INNERTUBE_CLIENT_VERSION":"([^"]+)"',h).group(1)
     d=json.loads(re.search(r'var ytInitialData = (\{.*?\});</script>',h).group(1))
+    import re as _r
+    sm=_r.search(r'구독자 ([0-9.]+)(만|천)?명',h);nm=_r.search(r'<meta property="og:title" content="([^"]+)"',h)
+    run.meta=dict(subs=(float(sm.group(1))*(1 if sm.group(2)=='만' else 0.1 if sm.group(2)=='천' else 0.0001)) if sm else None,name=nm.group(1) if nm else '')
     res=items(d);tok=cont(d)
     while tok and len(res)<cap:
         time.sleep(0.5)
@@ -39,4 +42,5 @@ if __name__=='__main__':
     r=run(chid,cap)
     with open(out,'w') as f:
         for x in r: f.write('\t'.join(x)+'\n')
+    json.dump(dict(id=chid,n=len(r),**getattr(run,'meta',{})),open(out+'.meta','w'),ensure_ascii=False)
     print(chid,len(r))

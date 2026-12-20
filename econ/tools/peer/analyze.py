@@ -49,12 +49,15 @@ NEG=r'위기|폭락|급락|몰락|추락|끝났|망|버블|거품|위험|경고|
 def tone(t):
     t=t.lower();p=len(re.findall(POS,t));n=len(re.findall(NEG,t))
     return 'rec' if p>n else 'bad' if n>p else 'neu'
+BADT={'OPEN','NOW','SHOP','COST','SNOW','HOOD','LITE','TEM','ARM','DELL','META','COIN','JOBY','NIO','PDD','AMD','IBM','GFS','STM','ADI'}
+TKP=[(n,re.compile(r'(?<![A-Za-z$])\$?'+tk+r'(?![A-Za-z])')) for n,tk,al in D if re.fullmatch(r'[A-Z]{3,5}',tk or '') and tk not in BADT]
 def run(k):
     rows=[l.rstrip('\n').split('\t') for l in open(f'lists/{k}.tsv') if l.strip()]
     rows=[r+['']*(4-len(r)) for r in rows]
     ds=dates(rows);hits=[]
     for r,d in zip(rows,ds):
         t=norm(r[1]);cs=[n for n,tk,p in PAT if p.search(t)]
+        raw=clean(r[1]);cs+=[n for n,p in TKP if n not in cs and p.search(raw)]
         if cs: hits.append(dict(v=r[0],t=r[1],d=d,rel=r[2],views=r[3],co=cs,tone=tone(r[1])))
     return dict(n=len(rows),oldest=ds[-1] if ds else None,hits=hits)
 if __name__=='__main__':

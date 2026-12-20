@@ -4,7 +4,8 @@
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let D=null,PX=null,V=LS.g('peer-v','ov'),PER=LS.g('peer-per','365'),HZ=LS.g('peer-hz',1),OPEN=null,COPEN=null,ONLY=LS.g('peer-only','all'),MINCH=2;
+let D=null,PX=null,V=LS.g('peer-v','ov'),PER=LS.g('peer-per','365'),HZ=LS.g('peer-hz',1),OPEN=null,COPEN=null,ONLY=LS.g('peer-only','all'),MINCH=2,PICK=new Set(LS.g('peer-pick',[]));
+const okCh=k=>ONLY==='kr'?CH(k).kr:ONLY==='gl'?!CH(k).kr:ONLY==='pick'?(PICK.size?PICK.has(k):true):true;
 const TN={rec:'👍 좋게',neu:'😐 중립',bad:'⚠️ 걱정'};
 const HZN=['1개월','3개월','6개월','1년','오늘까지'];
 async function load(){if(D)return D;const t=Math.floor(Date.now()/3e5);try{D=await fetch('econ/news/peer.json?t='+t).then(r=>r.ok?r.json():null)}catch(e){D=null}try{PX=await fetch('econ/news/peer-px.json?t='+t).then(r=>r.ok?r.json():null)}catch(e){PX=null}return D}
@@ -18,9 +19,9 @@ function ret(co,v){const e=PX&&PX.ev&&PX.ev[co]&&PX.ev[co][v];return e?{r:e[HZ],
 /* 회사별로 모으기: 기간 안 언급 영상 */
 function overlap(){const s=since(),L=[];
  for(const [n,c] of Object.entries(D.co)){const chs={};let nv=0;const tone={rec:0,neu:0,bad:0};
-  for(const [k,vs] of Object.entries(c.ch)){const w=vs.filter(v=>v[1]>=s);if(!w.length)continue;chs[k]=w;nv+=w.length;w.forEach(v=>tone[v[3]]++)}
+  for(const [k,vs] of Object.entries(c.ch)){if(!okCh(k))continue;const w=vs.filter(v=>v[1]>=s);if(!w.length)continue;chs[k]=w;nv+=w.length;w.forEach(v=>tone[v[3]]++)}
   const nc=Object.keys(chs).length;if(!nc)continue;
-  if(ONLY==='sod'&&!chs.sod)continue;if(ONLY==='kr'&&!Object.keys(chs).some(k=>CH(k).kr))continue;if(ONLY==='gl'&&!Object.keys(chs).some(k=>!CH(k).kr))continue;
+  if(ONLY==='sod'&&!chs.sod)continue;
   let rs=[];for(const vs of Object.values(chs))for(const v of vs){const r=ret(n,v[0]);if(r&&r.r!=null)rs.push(r.r)}
   L.push({n,tk:c.tk,cat:c.cat,chs,nc,nv,tone,avg:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,nr:rs.length,last:Object.values(chs).flat().map(v=>v[1]).sort().pop()})}
  L.sort((a,b)=>b.nc-a.nc||b.nv-a.nv);return L}
@@ -30,7 +31,7 @@ function vidLi(co,v,k){const r=ret(co,v[0]);return`<li><a href="https://www.yout
 function ovUI(){const L=overlap();const top=L.filter(o=>o.nc>=MINCH);const mx=Math.max(...L.map(o=>o.nc),1);
  const nCh=D.chs.length;
  return`<div class="whty">${[['90','최근 3개월'],['180','6개월'],['365','1년'],['all','전체']].map(([k,n])=>`<button data-per="${k}" class="${PER===k?'on':''}">${n}</button>`).join('')}
- <span class="prsep"></span>${[['all','전체 채널'],['sod','SOD도 꼽은 것만'],['kr','한국 채널'],['gl','해외 채널']].map(([k,n])=>`<button data-only="${k}" class="${ONLY===k?'on':''}">${n}</button>`).join('')}</div>
+ <span class="prsep"></span>${[['all','전체 채널'],['pick',`📌 내가 고른 채널${PICK.size?' '+PICK.size+'개':''}`],['sod','SOD도 꼽은 것만'],['kr','한국 채널'],['gl','해외 채널']].map(([k,n])=>`<button data-only="${k}" class="${ONLY===k?'on':''}">${n}</button>`).join('')}</div>
  <p class="prlead">🔥 <b>${top.length}곳</b>이 채널 ${MINCH}개 이상에서 같이 나왔어요(전체 ${nCh}개 채널 중). 막대 = 몇 개 채널이 꼽았나. 줄을 누르면 채널별 영상과 그 뒤 주가가 열리고, 회사 이름을 누르면 차트가 떠요.</p>
  <div class="prlist">${L.slice(0,120).map((o,i)=>`<details class="prco" data-n="${E(o.n)}"${OPEN===o.n?' open':''}><summary><b class="prrk">${i+1}</b>
  <div class="prn"><a href="#" class="prnm" data-c="${E(o.n)}">${E(o.n)}</a><small>${E(o.tk||'')}${o.cat?' · '+E(o.cat):''} · 최근 ${E(o.last||'')}</small><div class="prchips">${chips(o)}</div></div>
@@ -45,10 +46,10 @@ function score(k){const S={rec:[],bad:[],neu:[],all:[]};
  const beat=S.all.filter(x=>x.b!=null&&x.r>x.b).length,nb=S.all.filter(x=>x.b!=null).length;
  return{k,S,hit:nt?(recUp+badDn)/nt*100:null,nt,recUp,badDn,recN:S.rec.length,badN:S.bad.length,recAvg:avg(S.rec),recB:bavg(S.rec),allAvg:avg(S.all),allB:bavg(S.all),beat:nb?beat/nb*100:null,nb}}
 function hitUI(){if(!PX||!PX.ev)return`<div class="t2empty">주가 채점 자료를 만드는 중이에요(매시간 자동 작업이 Yahoo Finance 주가를 받아 채워요). 잠시 뒤 다시 열어 주세요.</div>`;
- const R=D.chs.map(c=>score(c.k)).filter(r=>r.S.all.length);const big=r=>r.nt>=15?1:0;R.sort((a,b)=>big(b)-big(a)||(b.hit==null?-1:b.hit)-(a.hit==null?-1:a.hit));
+ const R=D.chs.filter(c=>okCh(c.k)).map(c=>score(c.k)).filter(r=>r.S.all.length);const big=r=>r.nt>=15?1:0;R.sort((a,b)=>big(b)-big(a)||(b.hit==null?-1:b.hit)-(a.hit==null?-1:a.hit));
  const bar=v=>v==null?'':`<span class="prhb"><i style="width:${Math.max(2,v)}%" class="${v>=50?'up':'dn'}"></i></span>`;
  const f=v=>v==null?'—':(v>=0?'+':'')+v.toFixed(1)+'%';
- return`<div class="whty">${HZN.map((h,i)=>`<button data-hz="${i}" class="${HZ===i?'on':''}">${h} 뒤</button>`).join('')}</div>
+ return`<div class="whty">${HZN.map((h,i)=>`<button data-hz="${i}" class="${HZ===i?'on':''}">${h} 뒤</button>`).join('')}<span class="prsep"></span>${[['all','전체 채널'],['pick',`📌 내가 고른 채널${PICK.size?' '+PICK.size+'개':''}`],['kr','한국'],['gl','해외']].map(([k,n])=>`<button data-only="${k}" class="${ONLY===k?'on':''}">${n}</button>`).join('')}</div>
  <p class="prlead">🎯 <b>적중률</b> = 제목이 좋게 말한 영상 뒤 주가가 <b class="up">오르고</b>, 걱정한 영상 뒤 <b class="dn">내린</b> 비율(${HZN[HZ]} 뒤, 50%보다 높으면 동전 던지기보다 잘 맞힌 것). 채점 15건 이상 채널을 위에, 적은 채널은 아래에 놓았어요. 줄을 누르면 그 채널의 가장 잘 맞힌·틀린 영상이 나와요.</p>
  <div class="prhit">${R.map((r,i)=>{const c=CH(r.k);return`<details class="prhr" data-k="${E(r.k)}"${COPEN===r.k?' open':''}><summary><b class="prrk">${i+1}</b>
  <div class="prn"><b>${E(c.name)}</b><small>${E(c.cty||'')} · ${E(c.kind||'')} · 구독자 ${subsTxt(c.subs)}${c.sub?' · ⭐ 대표 구독 중':''}</small></div>
@@ -60,22 +61,28 @@ function hitUI(){if(!PX||!PX.ev)return`<div class="t2empty">주가 채점 자료
  const li=x=>`<li><a href="#" class="prnm" data-c="${E(x.n)}">${E(x.n)}</a> ${vidLi(x.n,x.v).replace(/^<li>|<\/li>$/g,'')}</li>`;
  return`<div class="prgrid"><div><h5>✅ 잘 맞힌 영상</h5><ul>${good.map(li).join('')||'<li class="prna">아직 없음</li>'}</ul></div><div><h5>❌ 틀린 영상</h5><ul>${bad.map(li).join('')||'<li class="prna">아직 없음</li>'}</ul></div></div>`})()}</div></details>`}).join('')}</div>
  <p class="t2fine">채점 방법: 영상이 올라온 날(한국·아시아 주식은 다음 거래일) 종가에 샀다고 치고 ${HZN[HZ]} 뒤 종가와 비교했어요. "좋게/걱정" 말투는 영상 <b>제목</b>의 단어(급등·수혜·기회 / 위기·폭락·경고 등)로 자동 판단해서 틀릴 수 있어요. 해외·옛 영상 날짜는 유튜브의 "N개월 전" 표시로 추정해 ±2주~1개월 오차가 있어요. 주가: ${E(PX.src||'')} · ${E(PX.at||'')} 기준. 과거 결과가 앞으로를 보장하지 않으며, 공부용이지 사라·팔아라 추천이 아니에요.</p>`}
-function chUI(){const sod=CH('sod');const row=(c,an)=>`<div class="prchr${c.sub?' sub':''}"><div class="prn"><a href="https://www.youtube.com/channel/${E(c.id)}" target="_blank" rel="noopener"><b>${E(c.name)}</b></a><small>${E(c.cty||'')} · ${E(c.kind||'')}</small><span class="prwhy">${E(c.why||'')}</span></div>
+function chUI(){const sod=CH('sod');const row=c=>`<div class="prchr${c.sub?' sub':''}"><button class="prpick${PICK.has(c.k)?' on':''}" data-pk="${E(c.k)}" title="고르면 🔥·🎯 화면에서 '📌 내가 고른 채널'로 이 채널만 볼 수 있어요">${PICK.has(c.k)?'📌 고름':'＋ 고르기'}</button><div class="prn"><a href="https://www.youtube.com/channel/${E(c.id)}" target="_blank" rel="noopener"><b>${E(c.name)}</b></a><small>${E(c.cty||'')} · ${E(c.kind||'')}</small><span class="prwhy">${E(c.why||'')}</span></div>
  <div class="prm"><small>구독자</small><b>${subsTxt(c.subs)}</b></div>
  <div class="prm"><small>대표 구독</small><b>${c.sub?'⭐ 구독 중':'<span class="prna">안 함</span>'}</b></div>
- ${an?`<div class="prm"><small>SOD와 겹치는 회사</small><b>${c.ov==null?'—':c.ov+'%'}</b><small>SOD 상위 30곳 중</small></div><div class="prm"><small>분석한 영상</small><b>${(c.n||0).toLocaleString()}개</b><small>${E(c.oldest||'')}부터 · 회사 언급 ${c.nh}개</small></div>`:'<div class="prm"><small>분석</small><b class="prna">목록만</b></div>'}</div>`;
- const an=D.chs.filter(c=>c.k!=='sod');const subN=[...an,...D.rec].filter(c=>c.sub).length;
- return`<p class="prlead">📺 SOD(구독자 ${subsTxt(sod.subs)}) 같은 채널: 영상까지 분석한 <b>${an.length}개</b> + 더 볼 만한 <b>${D.rec.length}개</b>. 이 중 대표가 이미 구독 중인 곳은 <b>${subN}개</b>(⭐, 대표 유튜브 구독 ${D.nsub||530}개와 대조). 채널 이름을 누르면 유튜브로 가요.</p>
- <h4 class="prh">🔬 영상까지 분석한 채널 (SOD 닮은 순)</h4>${an.map(c=>row(c,1)).join('')}
- <h4 class="prh">➕ 더 볼 만한 채널 (분석 안 함, 목록만)</h4>${D.rec.map(c=>row(c,0)).join('')}`}
+ <div class="prm"><small>SOD와 겹치는 회사</small><b>${c.ov==null?'—':c.ov+'%'}</b><small>SOD 상위 30곳 중</small></div><div class="prm"><small>분석한 영상</small><b>${(c.n||0).toLocaleString()}개</b><small>${E(c.oldest||'')}부터 · 회사 언급 ${c.nh}개</small></div></div>`;
+ const G=[['core','🔬 SOD 닮은 기술·반도체 채널'],['rec','➕ 더 추천하는 채널(AI·기술·해외)'],['sub','⭐ 대표가 구독하는 경제 유튜버']];
+ const all=D.chs.filter(c=>c.k!=='sod');const subN=all.filter(c=>c.sub).length;
+ return`<p class="prlead">📺 SOD(구독자 ${subsTxt(sod.subs)})와 함께 <b>${all.length}개</b> 채널 영상 제목을 모두 훑었어요. 이 중 대표가 구독 중인 곳 <b>${subN}개</b>(⭐, 대표 유튜브 구독 ${D.nsub||530}개와 대조). <b>＋ 고르기</b>를 누르면 🔥·🎯 화면에서 "📌 내가 고른 채널"로 그 채널들만 비교돼요. 채널 이름을 누르면 유튜브로 가요.</p>
+ <div class="whty"><button data-pkall="1">고른 것 모두 지우기</button><button data-pkcore="1">SOD 닮은 채널만 고르기</button><button data-pksub="1">내 구독 채널만 고르기</button></div>
+ ${G.map(([g,h])=>{const L=all.filter(c=>(c.g||'core')===g);return L.length?`<h4 class="prh">${h} <small>${L.length}개</small></h4>${L.map(row).join('')}`:''}).join('')}`}
 async function ui(el){await load();if(!D){el.innerHTML='<div class="t2empty">자료를 불러오지 못했어요</div>';return}
  el.innerHTML=`<section class="t2card prwrap"><h3>📡 SOD 닮은 채널 <small>한국·해외 ${D.chs.length-1}개 채널 영상 ${D.nv.toLocaleString()}개 제목 + SOD 영상을 훑어 회사 언급을 모았어요 · ${E(D.at)} 기준 · 주가 채점 매일 자동</small></h3>
- <div class="whty prtabs">${[['ov','🔥 여러 채널이 같이 꼽은 회사'],['hit','🎯 누가 잘 맞혔나 (적중률)'],['ch','📺 추천 채널 목록']].map(([k,n])=>`<button data-v="${k}" class="${V===k?'on':''}">${n}</button>`).join('')}</div>
+ <div class="whty prtabs">${[['ov','🔥 여러 채널이 같이 꼽은 회사'],['hit','🎯 누가 잘 맞혔나 (적중률)'],['ch','📺 채널 목록·고르기']].map(([k,n])=>`<button data-v="${k}" class="${V===k?'on':''}">${n}</button>`).join('')}</div>
  ${V==='hit'?hitUI():V==='ch'?chUI():ovUI()}
  ${V==='ov'?`<p class="t2fine">찾는 법: 각 채널 영상 제목에서 회사 이름(한국어·영어, 227곳 사전)을 찾았어요. 출연자 소속(예: "○○증권 센터장")은 빼고 셌어요. 영상 설명·자막은 아직 안 읽었어요(유튜브가 서버 접속을 막아서) — SOD만 자막까지 읽은 결과예요. ≈ 표시 날짜는 추정이에요.</p>`:''}</section>`;
  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V=b.dataset.v;LS.s('peer-v',V);ui(el)});
  el.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{PER=b.dataset.per;LS.s('peer-per',PER);ui(el)});
  el.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{ONLY=b.dataset.only;LS.s('peer-only',ONLY);ui(el)});
+ const savePick=()=>{LS.s('peer-pick',[...PICK]);ui(el)};
+ el.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk;PICK.has(k)?PICK.delete(k):PICK.add(k);savePick()});
+ el.querySelectorAll('[data-pkall]').forEach(b=>b.onclick=()=>{PICK.clear();savePick()});
+ el.querySelectorAll('[data-pkcore]').forEach(b=>b.onclick=()=>{PICK=new Set(D.chs.filter(c=>(c.g||'core')==='core').map(c=>c.k));savePick()});
+ el.querySelectorAll('[data-pksub]').forEach(b=>b.onclick=()=>{PICK=new Set(D.chs.filter(c=>c.sub).map(c=>c.k));savePick()});
  el.querySelectorAll('[data-hz]').forEach(b=>b.onclick=()=>{HZ=+b.dataset.hz;LS.s('peer-hz',HZ);ui(el)});
  el.querySelectorAll('.prnm').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const n=a.dataset.c,c=D.co[n];if(window.SOD&&SOD.chart)SOD.chart({n,tk:c&&c.tk})});
  el.querySelectorAll('details.prco').forEach(d=>d.ontoggle=()=>{if(d.open){OPEN=d.dataset.n;el.querySelectorAll('details.prco[open]').forEach(x=>{if(x!==d)x.open=false})}});
@@ -97,7 +104,7 @@ async function ui(el){await load();if(!D){el.innerHTML='<div class="t2empty">자
 .prd li a{color:#191f28;text-decoration:none}.prd li a:hover{color:#3182f6}.prd li b{color:#8b95a1;font-weight:500;margin-right:4px}.prd li em{font-style:normal;font-size:11px;margin-left:4px}
 .t-rec{color:#f04452}.t-bad{color:#3182f6}.t-neu{color:#8b95a1}.prr{font-size:12px;margin-left:4px}.prr small{color:#8b95a1}.prwho{color:#6b7684}.prmore summary{cursor:pointer;color:#3182f6;font-size:12px;margin-top:4px}
 .prchr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 4px;border-top:1px solid #f2f4f6}.prchr.sub{background:#fffbe6}.prchr .prn a{color:#191f28;text-decoration:none}.prchr .prn a:hover{color:#3182f6}.prwhy{font-size:14px;color:#4e5968}
-.prh{margin:16px 0 4px;font-size:16px}.prfew{color:#f59f00;font-weight:700}
+.prh{margin:16px 0 4px;font-size:16px}.prh small{color:#8b95a1;font-weight:400}.prpick{all:unset;cursor:pointer;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid #d1d6db;color:#4e5968;white-space:nowrap}.prpick.on{background:#3182f6;border-color:#3182f6;color:#fff;font-weight:700}.prfew{color:#f59f00;font-weight:700}
 @media(max-width:760px){.prd{padding-left:4px;grid-template-columns:1fr}.prgrid{grid-template-columns:1fr}.prbarw{width:120px}.prn{min-width:0;flex-basis:100%}}
 body.mob .prd{padding-left:4px;grid-template-columns:1fr}body.mob .prgrid{grid-template-columns:1fr}body.mob .prn{flex-basis:100%}`;document.head.appendChild(st)}
 /* 다른 화면(주식 › 유튜버 추천 등)에서 쓰는 도구: await PEER.load() → {D,PX}; PEER.channels() → 채널 목록; PEER.score(키, 기간0~4) → 적중률; PEER.mentions(키) → [{n,tk,v,d,t,tone,est,r:[1·3·6·12개월·오늘 수익률],b:[같은 기간 시장]}] */
