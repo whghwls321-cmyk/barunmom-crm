@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="cert1220"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="sim1220"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -1050,6 +1050,7 @@ body:has(#bmg) #gm-tog{display:none}#bmg .bmgcnt{white-space:nowrap}@media(max-w
 #bmg-sg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10040;font:inherit;font-size:14px;font-weight:800;padding:10px 16px;border-radius:999px;border:2px solid #0a4dff;background:#fff;color:#0a4dff;box-shadow:0 6px 18px rgba(10,77,255,.2);cursor:pointer}</style>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
+<script src="sim/model.js?v=1220s"></script>
 <script>/* ===== 바른몸 CRM 웹 서버 연결 (Supabase): 로그인·임직원 등록·데이터 ===== */
 (function(){
 const CFG=window.BM_CFG||{};
@@ -1753,7 +1754,7 @@ const MENU=[
  ['hr','인사관리',[['staff','임직원 관리'],['paysetting','급여설정'],['payroll','급여정산'],['knowhow','운동 노하우']]],
  ['acct','회계관리',[['sales','이용권 매출조회'],['goodsales','일반 상품 매출 조회'],['contracts','전자계약서 조회'],['unpaid','미수금'],['close','일일 마감'],['expense','지출등록'],['expquery','지출조회']]],
  ['event','이벤트',[['events','이벤트 관리']]],
- ['lab','연구·현황',[['reqlog','내 요청 기록'],['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['budget','나라 살림']]],
+ ['lab','연구·현황',[['reqlog','내 요청 기록'],['reqs','요청 현황'],['netmap','연결망 지도'],['predacc','예측 정확도'],['sim','🧪 시뮬레이션'],['budget','나라 살림']]],
  ['stats','통계분석',[['dash','경영 대시보드'],['stlesson','개인레슨 통계'],['stclass','그룹수업 통계'],['stsrc','유입경로 통계'],['stats','센터 요약']]],
  ['center','센터관리',[['notify','SMS/알림톡'],['center','센터 설정'],['salescat','판매 분류 설정'],['mgroup','그룹 관리'],['goods','일반 상품 관리'],['resvpol','예약정책'],['history','히스토리'],['perm','권한 관리'],['openclose','오픈·마감 체크']]]];
 const R2M={};MENU.forEach(([k,,s])=>s.forEach(([r])=>R2M[r]=k));
@@ -6838,6 +6839,68 @@ RENDER.predacc=async()=>{const b=document.getElementById('pa-b');if(!b)return;if
   <h3 style="margin:16px 0 6px">회원별</h3><div class="tbl"><table class="hrt"><thead><tr><th>회원</th><th class="num">피드백</th><th class="num">적중</th><th class="num">개인 보정</th><th>마지막 변경</th></tr></thead><tbody>${A.mem.map(m=>{const F=fb.filter(f=>f.mid===m.mid),r=F.length?Math.round(F.reduce((a,f)=>a+(f.v==='hit'?1:f.v==='meh'?.5:0),0)/F.length*100):null,l=m.log[m.log.length-1];return `<tr><td>${mn(m.mid)}</td><td class="num">${F.length}</td><td class="num">${r==null?'–':r+'%'}</td><td class="num">×${(+m.cal).toFixed(2)}</td><td><small>${l?esc(l.at+' '+l.ch):'-'}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">없음</td></tr>'}</tbody></table></div>
   <h3 style="margin:16px 0 6px">고친 이력 ${logs.length}건</h3><ul class="ixlog">${logs.map(l=>`<li><b>${esc(l.at||'')}</b> ${mn(l.mid)} · ${esc(l.ch||'')}<br><small>${esc(l.why||'')}</small></li>`).join('')||'<li class="meta">아직 고친 내역이 없어요.</li>'}</ul>
   <p class="meta">계산 방법: 종류별 피드백이 3건 이상이면 반응 시간 = 1 + 0.2×틀림비율 + 0.07×애매비율 − 0.1×맞음비율 (0.9~1.3배). 센터 전체 값은 절반만 개인 시간표에 섞어요. 근거: 선생님 피드백 기록(aifb)과 노션 일지 예측(pred).</p>`};
+/* v6a: 연구·현황 › 🧪 시뮬레이션 — 회원 회복 지수(0~100) 예측을 서버가 끝없이 개선, 실제 회원 기록으로 다시 채점 (대표 전용) */
+const SIMV={st:null,real:null,at:0,busy:false,res:null};
+const SIM_RAW='https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/crm-sim/state.json';
+function simSeries(mid){try{const pts=IX.score(IX.points(mid)),s=[];pts.forEach(p=>{const t=IX.total(p.dom,IX.W0);if(t)s.push({d:p.d,v:t.v,cov:t.cov,raw:{fear:p.raw.fear,neg:p.raw.neg,pos:p.raw.pos,kg:p.raw.vol.kg,reps:p.raw.vol.reps,min:p.raw.vol.min,stg:p.raw.stg}})});return s}catch(e){return[]}}
+async function simLoad(force){if(!force&&SIMV.res&&Date.now()-SIMV.at<120e3)return SIMV.res;
+  const[nj,sr,st]=await Promise.all([SB.from('docs').select('id,data').eq('col','botlog').like('id','nj_%'),SB.from('docs').select('data').eq('col','botlog').eq('id','sim_real').maybeSingle(),fetch(SIM_RAW+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  (nj.data||[]).forEach(r=>{if(r.id!=='nj_index')NJ[r.id.slice(3)]=r.data});SIMV.st=st;SIMV.real=sr.data?sr.data.data:null;
+  const mids=[...new Set([...Object.keys(NJ).filter(k=>NJ[k]),...Object.values(S.lrec||{}).map(r=>r.mid),...Object.keys(S.members||{})])];
+  const by={};mids.forEach(m=>{const s=simSeries(m);if(s.length)by[m]=s});const L=Object.values(by);
+  const cands=[['지금 사이트 계산(규칙 v1)',SIM.BASE]];if(st&&st.best)cands.push([`서버 1등 (세대 ${st.best.gen.toLocaleString()})`,st.best.P]);(st&&st.top||[]).forEach((t,i)=>cands.push([`서버 후보 ${i+1}`,t.P]));
+  const C=cands.map(([nm,P])=>({nm,P,s:SIM.score(L,P)}));const pick=C.slice().sort((a,b)=>(b.s.score??-1)-(a.s.score??-1))[0];
+  const live=Object.entries(by).filter(([,s])=>s.length>=2);
+  const rows=live.map(([mid,s])=>{const w=SIM.walk(s,pick.P),done=w.filter(x=>x.st!=='wait'),h=done.filter(x=>x.st==='hit').length;return{mid,s,n:s.length,first:s[0].v,now:s[s.length-1].v,dl:s[s.length-1].v-s[0].v,nx:w[w.length-1],acc:done.length?Math.round(h/done.length*100):null,chk:done.length,f:SIM.feats(s),g:SIM.gain(s)}}).sort((a,b)=>b.dl-a.dl);
+  const F=SIM.factors(Object.fromEntries(live));
+  const body=rows.length?Math.round(rows.reduce((q,r)=>q+r.now,0)/rows.length*10)/10:null;
+  const res={by,L,C,pick,rows,F,body,better:rows.filter(r=>r.dl>=5).length,worse:rows.filter(r=>r.dl<=-5).length,today:today()};
+  /* 오늘 기록 남기기(대표가 열 때마다 하루 1줄 갱신) → 점수표 성장 그래프 */
+  try{const prev=SIMV.real||{};const day={d:res.today,base:C[0].s.score,best:pick.s.score,bestNm:pick.nm,n:pick.s.n,hit:pick.s.hit,width:pick.s.width,members:rows.length,body,better:res.better,worse:res.worse,gen:st?st.gen:null};
+    const hist=(prev.hist||[]).filter(h=>h.d!==res.today).concat([day]).slice(-400);const data={...prev,at:new Date().toISOString(),pick:{nm:pick.nm,P:pick.P,s:pick.s},cands:C.map(x=>({nm:x.nm,s:x.s})),hist};
+    await SB.from('docs').upsert({col:'botlog',id:'sim_real',data});SIMV.real=data}catch(e){}
+  SIMV.res=res;SIMV.at=Date.now();return res}
+const SIM_WHY={
+ pred:'예측 점수 = 100 − 평균 구간 점수(Interval Score). 회원마다 기록이 생길 때마다 "그때까지의 기록만으로" 2주 뒤 회복 지수 범위를 예측하고, 실제로 그 무렵 기록이 들어오면 채점해요. 구간 점수 = 범위 폭 + 범위 밖으로 빗나간 거리 × 10 (80% 범위 기준, α=0.2). 좁게 맞히면 점수가 높고, 넓게 찍거나 빗나가면 낮아요. 근거: Gneiting & Raftery (2007) Strictly Proper Scoring Rules, Journal of the American Statistical Association 102:359-378 (JIF 약 3.0, 인용 약 6,000회 이상, Google Scholar 기준).',
+ base:'지금 사이트(회원 일정 창의 회복 지수 그래프)가 쓰는 계산 = 규칙 v1(2026-12-17). 같은 실제 기록으로 채점한 점수예요. 시뮬레이션 1등이 이 점수보다 높아야 "나아졌다"고 봐요.',
+ body:'회원 좋아짐 점수 = 기록이 2번 이상 있는 회원의 지금 회복 지수(0~100) 평균. 회복 지수 = 통증·가동범위·근력·부하 적응·학습 단계·생활·마음 7영역 가중 평균(사이트 규칙 v1). 자료: 레슨 기록(VAS·ROM·MMT·RPE·학습 단계) + 노션 레슨일지 문장 + 메타인지 테스트.',
+ better:'처음 기록보다 지금 회복 지수가 5점 이상 오른 회원 수 / 5점 이상 내려간 회원 수. 5점은 임시 기준이에요(아직 검증된 최소 의미 변화 값이 없어서 규칙으로 정함).',
+ server:'GitHub Actions 무료 서버에서 쉬지 않고 돌아요(5시간 30분마다 이어서 다시 켜짐, 끊기면 1시간 안에 다시 켜짐). 실제 회원 기록은 서버로 가지 않고, 묶음 통계(처음 점수 평균·변화 속도·기록 간격 분포 등, sim/calib.json)로 가상 회원을 만들어 계산 방식을 조금씩 바꿔 보며 점수가 오르면 채택해요. 그 뒤 이 화면이 실제 회원 기록으로 다시 채점해서 진짜 나아진 것만 씁니다.',
+ fresh:'외워서 맞힌 것인지 확인: 30분마다 처음 보는 가상 회원으로 다시 채점한 점수예요. 이 점수도 규칙 v1보다 높으면 진짜 나아진 쪽이에요.'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-simwhy]');if(!b)return;e.preventDefault();const k=b.dataset.simwhy;modal(`<h3>${esc(b.dataset.t||'왜 이 값인가요?')}</h3><p style="line-height:1.6">${esc(SIM_WHY[k]||k)}</p><div class="row"><button class="pri" data-x>닫기</button></div>`,null,true)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-simm]');if(!b)return;e.preventDefault();openMember(b.dataset.simm)});
+function simLine(pts,W,H,lab){if(pts.length<1)return'<div class="lrempty sm">기록이 쌓이면 그래프가 그려져요.</div>';const xs=pts.map((_,i)=>i),ys=pts.flatMap(p=>[p[1],p[2]].filter(v=>v!=null));const lo=Math.max(0,Math.floor(Math.min(...ys)-3)),hi=Math.min(100,Math.ceil(Math.max(...ys)+3)),pl=30,pb=20,X=i=>pl+(W-pl-8)*(pts.length<2?.5:i/(pts.length-1)),Y=v=>6+(H-6-pb)*(1-(v-lo)/Math.max(1,hi-lo));
+  const path=k=>pts.map((p,i)=>p[k]==null?'':`${i&&pts[i-1][k]!=null?'L':'M'}${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;background:#fafcff;border-radius:12px"><line x1="${pl}" x2="${W-8}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="#dde4f0"/><text x="2" y="${Y(hi)+4}" font-size="10" fill="#889">${hi}</text><text x="2" y="${Y(lo)}" font-size="10" fill="#889">${lo}</text>
+   <path d="${path(2)}" fill="none" stroke="#9aa7bd" stroke-width="2" stroke-dasharray="4 3"/><path d="${path(1)}" fill="none" stroke="#1f6bff" stroke-width="2.5"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="3" fill="#1f6bff"><title>${esc(p[0])} · ${p[1]}점${p[2]!=null?' (규칙 v1 '+p[2]+')':''}</title></circle>`).join('')}
+   <text x="${pl}" y="${H-4}" font-size="10" fill="#889">${esc(pts[0][0])}</text><text x="${W-8}" y="${H-4}" font-size="10" fill="#889" text-anchor="end">${esc(pts[pts.length-1][0])}</text></svg><div class="meta" style="margin-top:2px"><span style="color:#1f6bff">━ ${esc(lab)}</span> · <span style="color:#9aa7bd">┅ 규칙 v1(비교 기준)</span></div>`}
+function simLever(r,F){const out=[];(F.F||[]).forEach(x=>{if(x.n==null||x.n<8||x.hiN<4||x.loN<4||x.hiG==null||x.loG==null)return;const v=r.f[x.k];if(v==null)return;const better=x.hiG>x.loG?'hi':'lo',diff=Math.abs(x.hiG-x.loG);if(diff<3)return;
+  const agree=(x.dir>0&&better==='hi')||(x.dir<0&&better==='lo');if(!agree)return;const onHi=v>=x.med&&v>0;if((better==='hi')===onHi)return;
+  const DO={freq:'예약 간격 좁히기',gap:'다음 예약 미리 잡기',fear:'쉬운 동작부터 성공 경험 주기',neg:'수업 시작에 잠·피로 묻고 강도 조절',pos:'잘한 점 짚어 주고 재미 요소 넣기',load:'무게·횟수 기록 남기기'};out.push(`👉 ${DO[x.k]||''} — ${x.lab} 지금 ${v}${x.u}, ${better==='hi'?x.med+x.u+' 이상':x.med+x.u+' 미만'}인 회원들이 4주에 평균 ${Math.round(diff*10)/10}점 더 올랐어요`)});return out}
+SHELL.sim=()=>`<div class="head"><div><h1>🧪 시뮬레이션 <small style="font-size:15px;color:#667">회원이 좋아지는 정도 · 100점 점수표</small></h1><div class="sub">회원 기록으로 "2주 뒤 회복 지수"를 예측하고, 실제로 맞았는지 채점해요. 서버가 쉬지 않고 계산 방식을 바꿔 보며 점수를 올려요. 의학적 진단이 아니에요.</div></div><button id="sm-r" class="sm">새로고침</button></div><div id="sm-b"><div class="lrempty">계산 중… (회원 기록 전체를 시간 순서대로 다시 돌려요)</div></div>`;
+BIND.sim=()=>{const r=document.getElementById('sm-r');if(r)r.onclick=()=>{simLoad(true).then(()=>RENDER.sim())}};
+RENDER.sim=async()=>{const b=document.getElementById('sm-b');if(!b)return;if(!IS_OWN()){b.innerHTML=ownOnly();return}if(typeof SIM==='undefined'){b.innerHTML='<div class="lrempty">시뮬레이션 엔진(sim/model.js)을 못 불러왔어요. 새로고침해 주세요.</div>';return}
+  let R;try{R=await simLoad()}catch(e){b.innerHTML=`<div class="lrempty">불러오지 못했어요: ${esc(e.message||e)}</div>`;return}
+  const st=SIMV.st,rl=SIMV.real||{},C=R.C,pk=R.pick,base=C[0].s,up=pk.s.score!=null&&base.score!=null?Math.round((pk.s.score-base.score)*10)/10:null;
+  const alive=st&&st.savedAt&&Date.now()-Date.parse(st.savedAt)<20*60e3;const mn=id=>{const m=S.members[id]||S.members[id.split('_f')[0]];return esc(m?m.name+(id.includes('_f')?' 가족':''):id)};
+  const W=(k,t,inner)=>`<a href="#" data-simwhy="${k}" data-t="${esc(t)}" style="color:inherit;text-decoration:none">${inner}</a>`;
+  const RH=(rl.hist||[]).map(h=>[h.d.slice(5).replace('-','/'),h.best,h.base]);
+  const SH=(st&&st.hist||[]).filter((h,i,a)=>i===0||i===a.length-1||h.ev!=='1시간 기록'||i%3===0).slice(-60).map(h=>[(h.t||'').slice(5,16).replace('T',' '),h.score,h.base]);
+  b.innerHTML=`<div class="prsum">
+   <div>${W('pred','예측 점수(실제 회원)',`<b>${pk.s.score??'–'}<small style="font-size:13px">/100</small></b><span>🎯 예측 점수 (실제 회원)</span>`)}<small style="color:${up>0?'#12924f':'#889'}">${up==null?'':up>0?`규칙 v1 ${base.score} → ▲${up}`:'규칙 v1과 같음'}</small></div>
+   <div>${W('body','회원 좋아짐 점수',`<b>${R.body??'–'}<small style="font-size:13px">/100</small></b><span>💪 회원 좋아짐 점수 (${R.rows.length}명 평균)</span>`)}</div>
+   <div>${W('better','좋아진 회원·나빠진 회원',`<b style="color:#12924f">${R.better}<small style="color:#889;font-size:14px"> / </small><span style="color:#d33;display:inline;font-size:24px">${R.worse}</span></b><span>좋아진 / 나빠진 회원 (±5점)</span>`)}</div>
+   <div>${W('server','서버 시뮬레이션',`<b>${st?st.gen.toLocaleString():'–'}</b><span>${alive?'🟢 서버 도는 중':'⚪ 서버 대기·재시작 중'} · 세대 수</span>`)}<small>${st?`가상 점수 ${st.base.score} → ${st.best.s.score}`:'첫 실행 기다리는 중'}</small></div></div>
+  <h3 style="margin:14px 0 6px">점수표 성장 (실제 회원으로 채점, 하루 1줄)</h3>${simLine(RH,640,170,'시뮬레이션 1등')}
+  <h3 style="margin:14px 0 6px">서버 시뮬레이션 성장 (가상 회원) ${st&&st.fresh?W('fresh','처음 보는 가상 회원 점수',`<small style="font-weight:400;color:#667">· 처음 보는 가상 회원: 규칙 v1 ${st.fresh.base} → ${st.fresh.best}</small>`):''}</h3>${simLine(SH,640,170,'서버 1등')}
+  <h3 style="margin:16px 0 6px">회원별 점수표 <small style="font-weight:400;color:#667">기록 2번 이상 ${R.rows.length}명 · 이름 누르면 회원 상세</small></h3>
+  <div class="tbl"><table class="hrt"><thead><tr><th>회원</th><th class="num">기록</th><th class="num">처음</th><th class="num">지금</th><th class="num">변화</th><th class="num">2주 뒤 예측</th><th class="num">이 회원 적중</th><th>좋아지게 하려면 (센터 자료 기준)</th></tr></thead><tbody>${R.rows.map(r=>{const lv=simLever(r,R.F);return `<tr><td><a href="#" data-simm="${esc(r.mid)}"><b>${mn(r.mid)}</b></a></td><td class="num">${r.n}</td><td class="num">${r.first}</td><td class="num"><b>${r.now}</b></td><td class="num" style="color:${r.dl>=5?'#12924f':r.dl<=-5?'#d33':'#667'}">${r.dl>0?'▲'+r.dl:r.dl<0?'▼'+(-r.dl):'0'}</td><td class="num">${r.nx?`${r.nx.lo}~${r.nx.hi}<br><small>${esc(r.nx.for.slice(5).replace('-','/'))}</small>`:'-'}</td><td class="num">${r.acc==null?'<small>검증 전</small>':r.acc+'%<br><small>'+r.chk+'번</small>'}</td><td><small>${lv.length?lv.map(esc).join('<br>'):'아직 확실한 차이를 보인 요인이 없어요 — 기록이 더 쌓이면 생겨요'}</small></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">기록이 2번 이상인 회원이 아직 없어요.</td></tr>'}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">어떻게 하면 좋아지나 <small style="font-weight:400;color:#667">4주당 회복 지수 변화와의 관계 · ${R.F.n}명</small></h3>
+  <div class="tbl"><table class="hrt"><thead><tr><th>요인</th><th class="num">회원</th><th class="num">상관(r)</th><th>많은 쪽 / 적은 쪽 (4주당 평균 변화)</th><th>읽는 법</th></tr></thead><tbody>${R.F.F.map(x=>{if(x.r==null)return `<tr><td>${esc(x.lab)}</td><td class="num">${x.n}</td><td colspan="3"><small>자료 부족(4명 이상 필요)</small></td></tr>`;const better=x.hiG>x.loG?1:-1,agree=better===x.dir,small=x.n<8||x.hiN<4||x.loN<4;
+    return `<tr><td><b>${esc(x.lab)}</b></td><td class="num">${x.n}</td><td class="num">${x.r}</td><td>${esc(x.med+x.u)} 이상 ${x.hiN}명: <b>${x.hiG>0?'+':''}${x.hiG}</b> / 미만 ${x.loN}명: <b>${x.loG>0?'+':''}${x.loG}</b></td><td><small>${small?'회원 수가 적어 참고만':agree?'연구에서 알려진 방향과 같아요 → 회원별 제안에 씀':'연구에서 알려진 방향과 반대예요 → 측정 문제일 수 있어 제안에 안 씀(예: 일지를 자주 쓸수록 불편 언급도 많이 적힘)'}</small></td></tr>`}).join('')}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">계산 방식 비교 (같은 실제 기록 ${pk.s.n}번 검증)</h3>
+  <div class="tbl"><table class="hrt"><thead><tr><th>계산 방식</th><th class="num">예측 점수</th><th class="num">적중률</th><th class="num">평균 범위 폭</th><th class="num">평균 오차</th></tr></thead><tbody>${C.slice(0,8).map(x=>`<tr${x===pk?' style="background:#eef6ff"':''}><td>${x===pk?'👑 ':''}${esc(x.nm)}</td><td class="num"><b>${x.s.score??'-'}</b></td><td class="num">${x.s.hit??'-'}%</td><td class="num">±${x.s.width!=null?Math.round(x.s.width/2):'-'}</td><td class="num">${x.s.mae??'-'}점</td></tr>`).join('')}</tbody></table></div>
+  <p class="meta">· 예측 점수와 회원 좋아짐 점수는 숫자를 누르면 계산 근거가 나와요. · 자료가 없는 회원·항목은 비워 두고 지어내지 않아요. · 회원 개인 기록은 서버(GitHub)로 보내지 않고, 이 화면(대표 로그인)에서만 계산해요. 서버에는 묶음 통계만 있어요. · 출처: 구간 점수 Gneiting & Raftery 2007 (JASA); 회복 지수 규칙 v1(통증 VAS·가동범위 ROM·근력 MMT·운동 강도 RPE: Foster 2001 세션 RPE). · 관계(상관)는 원인이 아니에요.</p>`};
 /* v5l: 2027 정부 예산 편성·흐름 (대표 전용, 공식 발표·언론 보도 기준, 2026-12-17 확인) */
 const BUD={at:'2026-12-17',
  tot:{gov:820.9,final:825.026,prev:727.9,inc:6.2+0,dec:6.2,add:10.3},

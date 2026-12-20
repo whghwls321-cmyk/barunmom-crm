@@ -1,0 +1,38 @@
+name: crm-sim (바른몸 CRM 시뮬레이션 24시간)
+# 가상 회원으로 회복 예측 계산 방식을 끝없이 바꿔 보며 예측 점수(0~100)를 올림. 회원 개인정보 없음(묶음 통계 sim/calib.json만 씀).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['sim/evolve.js','sim/model.js','.github/workflows/crm-sim.yml']
+  schedule:
+    - cron: "41 * * * *"   # 끊겼을 때 1시간 안에 다시 켜짐 (이미 돌고 있으면 기다림)
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: crm-sim
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: 기록 가지(crm-sim) 가져오기
+        run: |
+          git fetch origin crm-sim && git worktree add sim-data origin/crm-sim && (cd sim-data && git checkout -B crm-sim) || (
+            git worktree add --detach sim-data && cd sim-data && git checkout --orphan crm-sim && git rm -rfq . && echo "바른몸 CRM 시뮬레이션 기록 (자동)" > README.md && git add README.md &&
+            git -c user.name=crm-sim-bot -c user.email=crm-sim-bot@users.noreply.github.com commit -qm "기록 시작" && git push -q origin crm-sim )
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: 시뮬레이션 (약 5시간 30분)
+        env:
+          SIM_SYNC: ${{ github.workspace }}/sim/sync.sh
+          TZ: Asia/Seoul
+        run: node sim/evolve.js 19500 sim-data
+      - name: 다음 실행 이어서 켜기
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run crm-sim.yml --ref main || true
