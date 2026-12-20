@@ -49,7 +49,7 @@ async function card(sel,mk,name){const el=typeof sel==='string'?document.querySe
  try{const j=await judge(mk,name);J[mk]=j;if(el.isConnected)el.innerHTML=cardHTML(j)}catch(e){if(el.isConnected)el.innerHTML='<section class="cssig"><p class="t2fine">업비트·빗썸 시세를 못 불러와 판단을 못 했어요(두 곳에 다 없는 코인일 수 있어요). 잠시 뒤 다시 계산해요.</p></section>'}}
 /* 거래 많은 코인 훑기 → 신호 뜬 코인 */
 async function scan(mks,names){if(SC&&Date.now()-SCt<60000)return SC;if(SCrun)return SCrun;SCrun=(async()=>{const R=await rule();const out=[];
- for(const mk of mks.slice(0,20)){try{const a=await candles(mk,'minutes/1',R.bars+2);out.push(Object.assign({mk,name:names(mk)},quick(R,a)))}catch(e){}await sleep(130)}
+ for(const mk of mks.filter(x=>!/-(USDT|USDC|USDS|USD1|DAI)$/.test(x)).slice(0,20)){try{const a=await candles(mk,'minutes/1',R.bars+2);out.push(Object.assign({mk,name:names(mk)},quick(R,a)))}catch(e){}await sleep(130)}
  SC={R,L:out,at:Date.now()};SCt=Date.now();SCrun=null;return SC})();return SCrun}
 function headline(S){if(!S||!S.L.length)return null;const g=S.L.filter(x=>x.trig).sort((a,b)=>a.dev-b.dev),near=S.L.filter(x=>!x.trig).sort((a,b)=>a.dev-b.dev)[0];
  return g.length?{b:`🟢 지금 살 자리: ${g.slice(0,3).map(x=>x.name).join(' · ')}`,s:`거래 많은 ${S.L.length}개 중 ${g.length}개가 시뮬레이션에서 이긴 신호 · 누르면 근거·팔 값`,t:'up',go:g[0].mk}
