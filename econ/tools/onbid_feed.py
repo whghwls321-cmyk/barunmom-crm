@@ -142,6 +142,8 @@ def norm(d):
         x["rate"] = round(x["min"] / x["appr"] * 100, 1)
     return {k: v for k, v in x.items() if v not in (None, "", [])}
 
+CK = None  # 중간 저장(받은 만큼 바로 화면에)
+
 def collect():
     got, src = [], ""
     # 1) 새 서비스
@@ -167,6 +169,10 @@ def collect():
                         break
                     got += it
                     time.sleep(.3)
+                    if CK and pg % 20 == 0:
+                        CK(got, src)
+                if CK:
+                    CK(got, src)
         if got:
             break
     if got:
@@ -187,7 +193,8 @@ def collect():
             time.sleep(.3)
     return got, "공공데이터포털 캠코 공매물건 조회(옛 서비스)" if got else ""
 
-def geocode(items):
+def geocode(items, cap_s=None):
+    t1 = time.time()
     try:
         cache = json.load(open(GEO))
     except Exception:
@@ -201,7 +208,7 @@ def geocode(items):
         if not a:
             continue
         if a not in cache:
-            if n >= 900 or time.time() - T0 > 2700:  # 45분 넘으면 다음 날 이어서(캐시에 남음)
+            if n >= 900 or time.time() - T0 > 2700 or (cap_s and time.time() - t1 > cap_s):  # 45분 넘으면 다음 날 이어서(캐시에 남음)
                 continue
             j = fetch("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": a, "format": "json", "limit": 1, "countrycodes": "kr"}), 1)
             try:
@@ -218,33 +225,68 @@ def geocode(items):
     json.dump(cache, open(GEO, "w"), ensure_ascii=False)
     LOG.append(f"geocode new {n}")
 
-def main():
-    if not KEY:
-        print("ONBID_KEY 없음 → 건너뜀 (공공데이터포털 인증키를 저장소 Secrets 에 ONBID_KEY 로 넣으면 매일 자동)")
+def push(msg):
+    """GitHub Actions 안에서만: 받은 만큼 바로 저장소에 올림 → 사이트에 바로 보임"""
+    if not os.environ.get("GITHUB_ACTIONS"):
         return
-    raw, src = collect()
+    import subprocess as sp
+    sp.run("git config user.name econ-bot; git config user.email econ-bot@users.noreply.github.com; git add econ/re; "
+           f"git diff --cached --quiet || (git commit -qm '{msg}' && (git push -q || (git pull -q --rebase && git push -q)))", shell=True)
+
+def build(raw, src, old):
     items = [x for x in (norm(d) for d in raw) if x]
-    try:
-        old = json.load(open(OUT))
-    except Exception:
-        old = {"items": []}
     first = {x["id"]: x.get("first") for x in old.get("items", [])}
+    pos = {x["id"]: x for x in old.get("items", []) if x.get("lat")}
     today = NOW.strftime("%Y-%m-%d")
-    seen = set()
-    out = []
+    seen, out = set(), []
     for x in items:
         if x["id"] in seen:
             continue
         seen.add(x["id"])
         x["first"] = first.get(x["id"]) or today
+        if x["id"] in pos and not x.get("lat"):
+            x["lat"], x["lng"], x["approx"] = pos[x["id"]]["lat"], pos[x["id"]]["lng"], 1
         out.append(x)
-    keep = [x for x in old.get("items", []) if x.get("mode") == "경매"]  # 경매 자료가 따로 들어오면 유지
-    geocode(out)
+    return out
+
+def save(out, src, keep, part=""):
+    res = {"at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"), "src": src + part, "cnt": {"공매": len(out), "경매": len(keep)}, "items": keep + out, "log": LOG[-20:]}
+    json.dump(res, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+
+def jn(x):  # 전남·광주 먼저 위치 찾기
+    a = (x.get("area") or x.get("addr") or "")
+    return 0 if re.match(r"(전남|전라남도|광주)", a) else 1
+
+def main():
+    if not KEY:
+        print("ONBID_KEY 없음 → 건너뜀 (공공데이터포털 인증키를 저장소 Secrets 에 ONBID_KEY 로 넣으면 매일 자동)")
+        return
+    try:
+        old = json.load(open(OUT))
+    except Exception:
+        old = {"items": []}
+    keep = [x for x in old.get("items", []) if x.get("mode") == "경매"]
+    last = [0]
+    def ck(got, src):
+        if len(got) - last[0] < 1500:
+            return
+        last[0] = len(got)
+        out = build(got, src, old)
+        geocode(sorted(out, key=jn), cap_s=20)  # 캐시에 있는 동네는 바로, 새 동네는 조금만
+        save(out, src, keep, f" · 받는 중 {len(out):,}건")
+        push(f"온비드 공매 받는 중 {len(out)}건")
+        print("중간 저장", len(out), flush=True)
+    global CK
+    CK = ck
+    raw, src = collect()
+    out = build(raw, src, old)
     if not out and old.get("items"):
         print("새 자료 0건 → 옛 파일 유지\n" + "\n".join(LOG))
         return
-    res = {"at": NOW.strftime("%Y-%m-%d %H:%M"), "src": src, "cnt": {"공매": len(out), "경매": len(keep)}, "items": keep + out, "log": LOG[-20:]}
-    json.dump(res, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+    save(out, src, keep)
+    push(f"온비드 공매 {len(out)}건(위치 찾기 전)")
+    geocode(sorted(out, key=jn))
+    save(out, src, keep)
     print(f"공매 {len(out)}건 저장 ({src})\n" + "\n".join(LOG[-12:]))
 
 if __name__ == "__main__":
