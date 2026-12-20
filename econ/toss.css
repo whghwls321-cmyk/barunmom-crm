@@ -867,3 +867,25 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .hkimp #hk-impclr{color:#e03131;cursor:pointer;margin-left:6px}
 .hksl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:13px}.hksl a{color:#1b64da;font-weight:700}.hksl button{border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
 .hktoast{position:fixed;z-index:99999;top:18px;left:50%;transform:translateX(-50%);background:#191f28;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+/* 첫 화면 구역: 가로 넘김 카드 · 지역별 · 큰 숫자 띠 · 공부 */
+.hkrail,.hkrgn2,.hkstrow{margin:22px 0}
+.hkrh{display:flex;align-items:center;gap:10px;margin:0 0 12px}.hkrh h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.3px}.hkrh small{color:#8b95a1}.hkrh a{margin-left:auto;color:#6b7684;font-size:13px;cursor:pointer}
+.hkrw{position:relative}.hkrs{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hkrs::-webkit-scrollbar{display:none}
+.hkrb{position:absolute;top:80px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid #d1d6db;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}.hkrb.l{left:-16px}.hkrb.r{right:-16px}
+.hkcd{scroll-snap-align:start;cursor:pointer;min-width:0}.hkcdi{position:relative;height:178px;border-radius:6px;overflow:hidden;background:#f2f4f6}.hkcdi img{width:100%;height:100%;object-fit:cover}.hkcdi>div{width:100%!important;height:100%!important}
+.hkcdm{position:absolute;top:8px;left:8px;background:rgba(25,31,40,.8);color:#fff;font-size:11px;padding:2px 6px;border-radius:4px}.hkcdm.p{background:#7048e8}
+.hkcdb{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:11px}.hkcdb i{font-style:normal}.hkcdb b{margin-left:4px}
+.hkcdt{margin:8px 0 4px;font-size:14px}.hkcdk{display:inline-block;border:1px solid #1b64da;color:#1b64da;font-size:11px;padding:0 5px;border-radius:3px;margin-right:4px}
+.hkcda{color:#8b95a1;font-size:12.5px;line-height:1.45;height:36px;overflow:hidden;margin:0 0 6px}
+.hkcd dl{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;margin:0;font-size:13.5px}.hkcd dt{color:#4e5968}.hkcd dd{margin:0;text-align:right;font-weight:600}.hkcd .b{color:#1b64da}
+.hkcdf{display:flex;justify-content:space-between;font-size:11.5px;color:#8b95a1;margin-top:3px}.hkcdf .w{color:#e03131;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.hkrgb{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;background:#f2f6ff;border-radius:14px;padding:14px}
+.hkrgs select{margin:0 6px 8px 0;padding:7px 10px;border-radius:8px;border:1px solid #1b64da;background:#1b64da;color:#fff;font-weight:700}
+.hkrgsd{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.hkrgsd a{background:#fff;border:1px solid #e5e8eb;border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;font-size:12.5px;display:flex;flex-direction:column}.hkrgsd a b{font-size:12px;color:#1b64da}.hkrgsd a.on{background:#1b64da;color:#fff;border-color:#1b64da}.hkrgsd a.on b{color:#fff}
+.hkrgc{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.hkrgc h4{margin:0 0 6px;font-size:18px}.hkrgn3{margin:0 0 8px;font-size:14px}.hkrgn3 b{font-size:20px}
+.hkrgc ul{list-style:none;padding:0;margin:0 0 8px}.hkrgc li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #eef0f2;font-size:13px}.hkrgc li a,.hkrgx a{color:#1b64da;cursor:pointer;font-weight:700}.hkrgx{font-size:12.5px;color:#6b7684}
+.hkline2{display:block;text-align:center;border:1px solid #1b64da;color:#1b64da;border-radius:8px;padding:7px;cursor:pointer;font-weight:700;margin-top:6px}
+.hkstat{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr auto;align-items:center;gap:14px;background:#191f28;color:#fff;border-radius:14px;padding:22px 26px;margin:22px 0}.hkstat small{color:#adb5bd;font-size:13px}.hkstat strong{display:block;font-size:32px;font-weight:900;color:#74c0fc;letter-spacing:-.5px}.hkstat strong i{font-size:15px;font-style:normal;margin-left:2px}.hkstat a{color:#fff;background:#1b64da;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.hkstrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hkstb{border:1px solid #e5e8eb;border-radius:12px;padding:14px 16px}.hkstb .hkrh h3{font-size:17px}.hkstb ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.9}.hkstb ol li::marker{color:#1b64da;font-weight:800}.hkstb a{cursor:pointer;color:#191f28}
+@media(max-width:900px){.hkrs{grid-auto-columns:calc((100% - 12px)/2)}.hkrgb{grid-template-columns:1fr}.hkrgsd{grid-template-columns:repeat(4,1fr)}.hkstat{grid-template-columns:1fr 1fr}.hkstrow{grid-template-columns:1fr}.hkrb{display:none}}
+@media(max-width:520px){.hkrs{grid-auto-columns:78%}}
