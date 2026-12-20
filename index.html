@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="mq1220a"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="mq1220b"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -8841,15 +8841,15 @@ const mqCfg=()=>({sec:10,ans:0,pass:7,...((S.settings||{}).mqcfg||{})});
 const mqMe=()=>meId||(typeof khMe==='function'?khMe():'')||'';
 const mqAll=()=>Object.entries(S.mquiz||{}).filter(([,x])=>x&&x.sid);
 const mqDone=sid=>mqAll().filter(([,x])=>x.st==='done'&&(!sid||x.sid===sid));
-const mqConfV={sure:1,half:.5,no:0},mqConfL={sure:'확실해요',half:'반반이에요',no:'몰라요(찍음)'},mqConfI={sure:'💯',half:'🤔',no:'🎲'};
+
 const mqShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mqStars=ok=>ok>=10?3:ok>=8?2:ok>=mqCfg().pass?1:0;
 function mqCalc(r){const Q=r.qs||[],N=r.n||Q.length||1,ok=Q.filter(q=>q.ok).length,act=Math.round(ok/N*100),pred=Math.round((r.pred||0)/N*100);
-  const pa=Math.max(0,100-Math.abs(pred-act));const br=Q.length?Q.reduce((s,q)=>s+Math.pow((mqConfV[q.c]??0)-(q.ok?1:0),2),0)/Q.length:1;const ca=Math.round((1-br)*100);
+  const pa=Math.max(0,100-Math.abs(pred-act));
   const post=r.post!=null?Math.max(0,100-Math.abs(Math.round(r.post/N*100)-act)):null;
-  const meta=Math.round(post!=null?(pa+ca+post)/3:(pa+ca)/2);
-  const ill=Q.filter(q=>q.c==='sure'&&!q.ok).length,und=Q.filter(q=>q.c==='no'&&q.ok).length,to=Q.filter(q=>q.to).length;
-  return{N,ok,act,pred,pa,ca,post,meta,ill,und,to,gap:pred-act}}
+  const meta=Math.round(post!=null?(pa+post)/2:pa);
+  const to=Q.filter(q=>q.to).length;
+  return{N,ok,act,pred,pa,post,meta,to,gap:pred-act}}
 const mqTag=c=>c.gap>=15?['과대평가','#e53935','실제보다 많이 안다고 생각했어요']:c.gap<=-15?['과소평가','#1e88e5','실제보다 모른다고 생각했어요']:['정확','#2e9d4f','자기 실력을 잘 알고 있어요'];
 /* 선생님별 진행: 깬 레벨, 레벨별 최고 점수, 총점, 메타인지 평균, 과목별 정답률 */
 function mqProg(sid){const D=mqDone(sid).map(([id,r])=>({id,r,c:mqCalc(r)}));const best={},cleared=new Set();let ms=0,mn=0;const sub={};MQ_SUBJ.forEach(s=>sub[s]={n:0,ok:0});
@@ -8878,7 +8878,7 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
    <li>레벨마다 <b>10과목에서 1문제씩, 10문제</b>. 문제마다 <b>${cfg.sec}초</b> 안에 골라요. 시간이 지나면 틀린 걸로 넘어가요.</li>
    <li><b>${cfg.pass}개 이상</b> 맞히면 다음 레벨이 열려요. 10개 ★★★ · 8~9개 ★★ · ${cfg.pass}개 ★</li>
    <li>정답 100점 + 빨리 맞힌 보너스(최대 50) × 🔥연속 정답 콤보(연속 1번마다 +10%, 최대 2배) × 레벨 배율(1레벨 1.0 … 10레벨 1.9)</li>
-   <li>🧠 메타인지 보너스: 💯확실한데 정답 +30, 💯확실한데 오답 -30, 🎲모른다고 하고 오답 +10(솔직 보너스). 시작 전 예상 개수가 딱 맞으면 +100, 1개 차이면 +50.</li>
+   <li>🧠 시작 전에 몇 개 맞힐지, 끝나고 몇 개 맞힌 것 같은지 예상해요. 실제와 가까울수록 메타인지 점수가 높아요. 시작 전 예상이 딱 맞으면 +100, 1개 차이면 +50.</li>
    <li>🚫 <b>뒤로 가기·다른 앱·다른 창·새로고침</b>을 하면 그 판은 무효, <b>처음부터 새 순서로</b> 다시 해요. 다시 시작한 횟수는 대표님께 기록돼요.</li>
    <li>📚 모든 문제는 논문·교과서·국제 지침에서 냈어요. 위 "문제 출처"에서 전부 볼 수 있어요.</li></ul></details>`;
   h+=`<div class="panel"><h3>🏅 선생님 순위</h3>${R.length?`<ol class="mqrank">${R.map((x,i)=>`<li class="${x.id===me?'me':''}"><span class="mqmed">${['🥇','🥈','🥉'][i]||(i+1)}</span>${mqBadge(x.top,1)} <b>${esc(x.name)}</b><span class="grow"></span><span>🏆 ${x.tot.toLocaleString()}</span><span class="meta">🧠 ${x.meta??'-'} · 🎯 ${x.acc??'-'}%</span></li>`).join('')}</ol>`:'<p class="meta">아직 도전한 선생님이 없어요. 1레벨부터 시작해 보세요.</p>'}</div>`;
@@ -8899,23 +8899,22 @@ function mqResHtml(r,showAns,id,title){const c=mqCalc(r),t=mqTag(c),st=mqStars(c
   ${r.post!=null?`<div><small>끝나고 예상</small><b>${r.post}/${c.N}</b></div>`:''}
   <div><small>점수</small><b>${(r.pts||0).toLocaleString()}</b><span>최고 콤보 🔥${r.mc||0}</span></div>
   <div class="mqclk" data-mqm="${esc(id||'')}" title="누르면 계산 근거"><small>메타인지 점수 ⓘ</small><b>${c.meta}</b><span style="color:${t[1]}">${t[0]} · ${t[2]}</span></div></div>
-  <p class="note">😮 확실하다고 했는데 틀림 <b>${c.ill}개</b> (착각) · 🤔 모른다고 했는데 맞음 <b>${c.und}개</b> (자기를 낮춰 봄) · ⏱ 시간 초과 <b>${c.to}개</b>${r.rs?` · 🔁 중간에 나가서 다시 시작 <b>${r.rs}번</b>`:''}</p>
+  <p class="note">⏱ 시간 초과 <b>${c.to}개</b>${r.rs?` · 🔁 중간에 나가서 다시 시작 <b>${r.rs}번</b>`:''}</p>
   ${showAns?`<details><summary>문제별 정답·풀이·출처 보기</summary>${mqQList(r)}</details>`:''}</div>`}
-function mqQList(r){return `<ol class="mqql">${(r.qs||[]).map(q=>{const b=MQB[q.q];if(!b)return'';const g=mqGl(b[3]+' '+b[4]+' '+b[8]);return `<li class="${q.ok?'ok':'no'}"><b>${q.ok?'⭕':'❌'} ${esc(b[3])}</b><div class="meta">${esc(b[1])} · 고른 답: ${q.to?'⏱ 시간 초과':esc(q.p||'')} · <b>정답: ${esc(b[4])}</b> · 확신: ${q.c?mqConfI[q.c]+' '+mqConfL[q.c]:'-'} · ${((q.ms||0)/1000).toFixed(1)}초 · ${q.pt||0}점</div><div class="meta">💡 ${esc(b[8])}</div><div class="meta">📚 ${esc(b[9])}</div>${g.map(x=>`<div class="meta">🔤 ${esc(x[0])} = ${esc(x[1])} · ${esc(x[2])} — ${esc(x[3])}</div>`).join('')}</li>`}).join('')}</ol>`}
+function mqQList(r){return `<ol class="mqql">${(r.qs||[]).map(q=>{const b=MQB[q.q];if(!b)return'';const g=mqGl(b[3]+' '+b[4]+' '+b[8]);return `<li class="${q.ok?'ok':'no'}"><b>${q.ok?'⭕':'❌'} ${esc(b[3])}</b><div class="meta">${esc(b[1])} · 고른 답: ${q.to?'⏱ 시간 초과':esc(q.p||'')} · <b>정답: ${esc(b[4])}</b> · ${((q.ms||0)/1000).toFixed(1)}초 · ${q.pt||0}점</div><div class="meta">💡 ${esc(b[8])}</div><div class="meta">📚 ${esc(b[9])}</div>${g.map(x=>`<div class="meta">🔤 ${esc(x[0])} = ${esc(x[1])} · ${esc(x[2])} — ${esc(x[3])}</div>`).join('')}</li>`}).join('')}</ol>`}
 function mqBoardHtml(){const L=mqAll().map(([id,r])=>({id,r,c:r.st==='done'?mqCalc(r):null})).sort((a,b)=>(b.r.at||'').localeCompare(a.r.at||''));
   const first={};L.slice().reverse().forEach(x=>{if(x.c){const k=x.r.sid+'_'+x.r.lv;if(!first[k])first[k]=x.id}});
-  return `<div class="panel"><h3>📋 대표 결과표 <span class="meta">${L.filter(x=>x.c).length}판 완료 · 줄을 누르면 문제별 답·확신·시간·출처</span></h3><div class="tbl scroll"><table class="stack"><thead><tr><th>선생님</th><th>날짜</th><th>레벨</th><th>상태</th><th>맞힘</th><th>예상</th><th>차이</th><th>메타인지</th><th>착각</th><th>시간 초과</th><th>다시 시작</th><th>점수</th><th></th></tr></thead><tbody>
+  return `<div class="panel"><h3>📋 대표 결과표 <span class="meta">${L.filter(x=>x.c).length}판 완료 · 줄을 누르면 문제별 답·확신·시간·출처</span></h3><div class="tbl scroll"><table class="stack"><thead><tr><th>선생님</th><th>날짜</th><th>레벨</th><th>상태</th><th>맞힘</th><th>예상</th><th>차이</th><th>메타인지</th><th>시간 초과</th><th>다시 시작</th><th>점수</th><th></th></tr></thead><tbody>
   ${L.map(({id,r,c})=>{const t=c?mqTag(c):null;return `<tr data-mqd="${id}" style="cursor:pointer"><td><b>${esc(r.name||sname(r.sid)||'')}</b>${first[r.sid+'_'+r.lv]===id?' <span class="chip">첫 시도</span>':''}</td><td>${esc((r.at||'').slice(5,16))}</td><td>${r.lv||'-'}</td><td>${r.st==='done'?(mqStars(c.ok)?'통과':'실패'):r.st==='void'?'무효(나감)':'하는 중'}</td>
    <td>${c?`${c.ok}/${c.N}`:'-'}</td><td>${c?`${r.pred}/${c.N}`:'-'}</td><td>${c?`<span style="color:${t[1]};font-weight:700">${c.gap>0?'+':''}${c.gap}%p ${t[0]}</span>`:'-'}</td>
-   <td>${c?`<b>${c.meta}</b>`:'-'}</td><td>${c?c.ill:'-'}</td><td>${c?c.to:'-'}</td><td>${r.rs||0}</td><td>${(r.pts||0).toLocaleString()}</td><td><button class="sm" data-mqx="${id}">삭제</button></td></tr>`}).join('')||'<tr><td colspan="13" class="meta">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
+   <td>${c?`<b>${c.meta}</b>`:'-'}</td><td>${c?c.to:'-'}</td><td>${r.rs||0}</td><td>${(r.pts||0).toLocaleString()}</td><td><button class="sm" data-mqx="${id}">삭제</button></td></tr>`}).join('')||'<tr><td colspan="12" class="meta">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
   <p class="note">"첫 시도"가 그 레벨을 처음 본 결과예요. 다시 하면 같은 문제가 섞여 나와 점수가 오를 수 있어서, 실력·메타인지는 첫 시도로 보는 게 정확해요.</p></div>`}
 function mqDetail(id){const r=S.mquiz[id];if(!r)return;modal(`<h2>${esc(r.name||sname(r.sid))} · 레벨 ${r.lv} · ${esc((r.at||'').slice(0,16))}</h2>${r.st==='done'?mqResHtml(r,1,id).replace('<details>','<details open>'):`<p class="note">${r.st==='void'?'중간에 나가서 무효가 된 판이에요. ('+esc(r.why||'')+')':'아직 하는 중이에요.'}</p>${(r.qs||[]).length?mqQList(r):''}`}<div class="seg" style="justify-content:flex-end"><button id="mq-dx">닫기</button></div>`);$('#mq-dx').onclick=close;$('#box').querySelectorAll('[data-mqm]').forEach(x=>x.onclick=()=>mqMetaWhy(id))}
 function mqMetaWhy(id){const r=S.mquiz[id];if(!r)return;const c=mqCalc(r);
   modal(`<h2>메타인지 점수 ${c.meta}점은 이렇게 나와요</h2><ol class="mqql">
   <li><b>① 시작 전 예상 정확도 ${c.pa}점</b><div class="meta">100 - |예상 ${c.pred}% - 실제 ${c.act}%| = ${c.pa}</div></li>
   ${c.post!=null?`<li><b>② 끝나고 예상 정확도 ${c.post}점</b><div class="meta">100 - |끝나고 예상 ${Math.round(r.post/c.N*100)}% - 실제 ${c.act}%| = ${c.post}</div></li>`:''}
-  <li><b>${c.post!=null?'③':'②'} 문제별 확신 정확도 ${c.ca}점</b><div class="meta">"확실해요"=1, "반반"=0.5, "몰라요"=0으로 놓고 맞음(1)·틀림(0)과의 차이를 제곱해 평균 낸 뒤 100에서 뺀 값이에요(브라이어 점수, Brier 1950 Monthly Weather Review 78:1-3). 확실한데 틀리면 가장 크게 깎여요.</div></li>
-  <li><b>메타인지 점수 = 위 ${c.post!=null?3:2}개의 평균 = ${c.meta}점</b></li></ol>
+  <li><b>메타인지 점수 = 위 ${c.post!=null?2:1}개의 평균 = ${c.meta}점</b></li></ol>
   <p class="note">실제 점수(얼마나 아나)와 메타인지 점수(아는지 모르는지 아나)는 따로예요. 점수가 낮아도 메타인지가 높으면 "모르는 걸 아는" 상태라 배우기 좋아요. 자기 실력을 높게 착각하는 경향은 Kruger & Dunning (1999) J Pers Soc Psychol 77(6):1121-1134 연구로 알려져 있어요.</p><div class="seg" style="justify-content:flex-end"><button id="mq-wx">닫기</button></div>`);$('#mq-wx').onclick=close}
 function mqWhyTot(sid,k){const P=mqProg(sid);if(k==='meta')return modal(`<h2>🧠 메타인지 ${P.meta??'-'}점</h2><p class="note">끝낸 ${P.n}판 메타인지 점수의 평균이에요.</p><ul class="mqql">${P.D.map(x=>`<li>레벨 ${x.r.lv} · ${esc((x.r.at||'').slice(5,16))} · <b>${x.c.meta}</b>점</li>`).join('')}</ul><div class="seg" style="justify-content:flex-end"><button id="mq-wx">닫기</button></div>`),$('#mq-wx').onclick=close;
   modal(`<h2>🏆 총점 ${P.tot.toLocaleString()}점</h2><p class="note">레벨마다 가장 높은 점수만 더해요.</p><ul class="mqql">${Object.entries(P.best).sort((a,b)=>a[0]-b[0]).map(([l,p])=>`<li>레벨 ${l}: <b>${p.toLocaleString()}</b>점</li>`).join('')}</ul><div class="seg" style="justify-content:flex-end"><button id="mq-wx">닫기</button></div>`);$('#mq-wx').onclick=close}
@@ -8951,16 +8950,12 @@ function mqCount(n){const ov=mqOv();if(!MQ||!MQ.live)return;if(!n)return mqNext(
 function mqNext(){if(!MQ||!MQ.live)return;MQ.k++;if(MQ.k>=MQ.qs.length)return mqPost();const q=MQ.qs[MQ.k],b=MQB[q.q],ov=mqOv();MQ.t0=Date.now();MQ.pick=null;
   ov.innerHTML=`<div class="mqbox"><div class="mqtop"><span>${MQ.k+1} / ${MQ.qs.length}</span><span class="chip">${esc(b[1])}</span><span class="mqcombo">${MQ.combo>1?'🔥'+MQ.combo:''}</span><span class="mqpts">${MQ.pts.toLocaleString()}점</span><b id="mq-t">${MQ.sec}</b></div><div class="mqbar"><i id="mq-tb"></i></div>
    <h2 class="mqq">${esc(b[3])}</h2><div class="mqop">${q.o.map((o,j)=>`<button data-mqo="${j}"><i>${'ABCD'[j]}</i>${esc(o)}</button>`).join('')}</div></div>`;
-  ov.querySelectorAll('[data-mqo]').forEach(x=>x.onclick=()=>{if(MQ.pick!=null)return;clearInterval(MQ.tm);MQ.pick=q.o[+x.dataset.mqo];MQ.left=Math.max(0,MQ.sec-(Date.now()-MQ.t0)/1000);mqConf(Date.now()-MQ.t0)});
+  ov.querySelectorAll('[data-mqo]').forEach(x=>x.onclick=()=>{if(MQ.pick!=null)return;clearInterval(MQ.tm);MQ.pick=q.o[+x.dataset.mqo];MQ.left=Math.max(0,MQ.sec-(Date.now()-MQ.t0)/1000);mqScore(Date.now()-MQ.t0)});
   const tb=$('#mq-tb');tb.style.transition='none';tb.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{tb.style.transition=`width ${MQ.sec}s linear`;tb.style.width='0%'}));
   clearInterval(MQ.tm);MQ.tm=setInterval(()=>{if(!MQ)return;const left=MQ.sec-(Date.now()-MQ.t0)/1000,t=$('#mq-t');if(t){t.textContent=Math.max(0,Math.ceil(left));t.classList.toggle('hot',left<=3)}if(left<=0){clearInterval(MQ.tm);MQ.combo=0;MQ.ans.push({q:q.q,p:'',ok:false,c:'',to:1,ms:MQ.sec*1000,pt:0});mqSave('ing');mqFlash(false,0,'⏱ 시간 초과')}},100)}
-function mqConf(ms){const q=MQ.qs[MQ.k],b=MQB[q.q],ov=mqOv();
-  ov.innerHTML=`<div class="mqbox"><div class="mqtop"><span>${MQ.k+1} / ${MQ.qs.length}</span><span class="mqpts">${MQ.pts.toLocaleString()}점</span></div><h2>방금 고른 답, 얼마나 확실해요?</h2>
-   <div class="mqop mqcf">${Object.keys(mqConfL).map(k=>`<button data-mqc="${k}"><i>${mqConfI[k]}</i>${mqConfL[k]}</button>`).join('')}</div><p class="meta" style="text-align:center">💯 확실한데 맞으면 +30, 틀리면 -30 · 🎲 모른다고 하고 틀리면 +10</p></div>`;
-  ov.querySelectorAll('[data-mqc]').forEach(x=>x.onclick=()=>{if(!MQ)return;const c=x.dataset.mqc,ok=MQ.pick===b[4];let pt=0;
-    if(ok){MQ.combo++;MQ.mc=Math.max(MQ.mc,MQ.combo);pt=(100+Math.round(50*MQ.left/MQ.sec))*Math.min(2,1+0.1*(MQ.combo-1))}else MQ.combo=0;
-    pt+=c==='sure'?(ok?30:-30):(c==='no'&&!ok?10:0);pt=Math.round(pt*(1+0.1*(MQ.lv-1)));MQ.pts+=pt;
-    MQ.ans.push({q:q.q,p:MQ.pick,ok,c,ms,pt});mqSave('ing');mqFlash(ok,pt)})}
+function mqScore(ms){const q=MQ.qs[MQ.k],b=MQB[q.q],ok=MQ.pick===b[4];let pt=0;
+  if(ok){MQ.combo++;MQ.mc=Math.max(MQ.mc,MQ.combo);pt=(100+Math.round(50*MQ.left/MQ.sec))*Math.min(2,1+0.1*(MQ.combo-1))}else MQ.combo=0;
+  pt=Math.round(pt*(1+0.1*(MQ.lv-1)));MQ.pts+=pt;MQ.ans.push({q:q.q,p:MQ.pick,ok,ms,pt});mqSave('ing');mqFlash(ok,pt)}
 function mqFlash(ok,pt,msg){const ov=mqOv();ov.innerHTML=`<div class="mqbox mqfl ${ok?'ok':'no'}"><b>${ok?'⭕':'❌'}</b><span>${msg||(ok?'정답!':'오답')}</span>${ok&&MQ.combo>1?`<em>🔥 ${MQ.combo}연속!</em>`:''}<i>${pt>0?'+':''}${pt}점</i></div>`;setTimeout(mqNext,ok?700:650)}
 function mqSave(st,extra){if(!MQ)return;const r=S.mquiz[MQ.id]||{};put('mquiz',MQ.id,{...r,sid:MQ.sid,name:sname(MQ.sid),lv:MQ.lv,st,pred:MQ.pred,rs:MQ.rs,sec:MQ.sec,n:MQ.qs.length,qs:MQ.ans,pts:MQ.pts,mc:MQ.mc,at:MQ.at||r.at,...(extra||{})})}
 function mqPost(){const N=MQ.qs.length,ov=mqOv();
@@ -8972,7 +8967,7 @@ function mqPost(){const N=MQ.qs.length,ov=mqOv();
     ov.innerHTML=`<div class="mqbox mqend"><div class="mqlvh"><span>LEVEL ${lv}</span><b class="mqbigst">${'★'.repeat(st)}<s>${'☆'.repeat(3-st)}</s></b><small>${st?'통과! 🎉':'아쉬워요. '+mqCfg().pass+'개 맞히면 통과예요'}</small></div>
      <div class="mqcards"><div><small>맞힘</small><b>${c.ok}/${c.N}</b></div><div><small>점수</small><b>${MQ.pts.toLocaleString()}</b><span>${pb?'예상 보너스 +'+pb:''}</span></div><div><small>최고 콤보</small><b>🔥${MQ.mc}</b></div>
      <div><small>메타인지</small><b>${c.meta}</b><span style="color:${t[1]}">${t[0]}</span></div></div>
-     <p class="note">예상 ${MQ.pred}개 → 실제 ${c.ok}개. ${t[2]}. 😮 확실한데 틀림 ${c.ill}개 · 🤔 모른다면서 맞힘 ${c.und}개</p>
+     <p class="note">예상 ${MQ.pred}개 → 실제 ${c.ok}개. ${t[2]}.</p>
      <div class="seg" style="justify-content:center;flex-wrap:wrap">${st&&lv<10?`<button class="pri big" id="mq-nx">▶ 레벨 ${lv+1} 도전</button>`:''}<button id="mq-rt">🔁 다시 하기</button><button id="mq-ig">📸 인스타 카드</button><button id="mq-cl">닫기</button></div></div>`;
     MQ=null;const nx=$('#mq-nx');if(nx)nx.onclick=()=>mqStart(lv+1);$('#mq-rt').onclick=()=>mqStart(lv);$('#mq-cl').onclick=()=>mqEnd();$('#mq-ig').onclick=()=>{const s=mqMe();mqEnd();mqCard(s)}}}
 function mqEnd(quit){if(MQ){clearInterval(MQ.tm);MQ.live=false;if(quit&&MQ.k>=0)mqSave('void',{why:'스스로 나감'})}const ov=$('#mq-ov');if(ov){ov.hidden=true;ov.innerHTML=''}document.body.classList.remove('mq-on');MQ=null;try{sessionStorage.removeItem('bm-mq')}catch(e){};if(cur==='mquiz')RENDER.mquiz()}
