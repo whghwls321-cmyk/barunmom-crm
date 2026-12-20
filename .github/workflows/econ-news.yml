@@ -23,8 +23,10 @@ jobs:
         run: timeout 400 python3 econ/tools/sod_px.py || true
       - name: SOD 닮은 채널 언급 종목 주가 채점 (6시간마다)
         run: timeout 600 python3 econ/tools/peer_px.py || true
+      - name: 종목 차트용 주가(한국 종목 포함, 하루 한 번)
+        run: timeout 400 python3 econ/tools/chart_px.py || true
       - name: 저장
         run: |
           git config user.name "econ-bot"; git config user.email "econ-bot@users.noreply.github.com"
-          git add econ/news/sod.json econ/news/sod-px.json econ/news/peer-px.json 2>/dev/null; git add econ/news/feed.json econ/news/yt-ch.json econ/news/subs.json 2>/dev/null || git add econ/news/feed.json econ/news/yt-ch.json
+          for f in econ/news/sod.json econ/news/sod-px.json econ/news/peer-px.json econ/news/chart; do [ -e "$f" ] && git add "$f"; done; git add econ/news/feed.json econ/news/yt-ch.json econ/news/subs.json 2>/dev/null || git add econ/news/feed.json econ/news/yt-ch.json
           git diff --cached --quiet || (git commit -m "뉴스 탭 갱신" && (git push || (git pull --rebase && git push)))
