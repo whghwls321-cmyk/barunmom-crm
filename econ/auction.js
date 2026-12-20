@@ -30,8 +30,14 @@ let D=null,MODE='경매',VIEW='home',THEME='newbie',TMODE='경매',EL=null,OPEN=
 const STS={'경매':Object.assign(clone(BA),LS.g('auc-st-경매',{})),'공매':Object.assign(clone(BA),{sort:'date'},LS.g('auc-st-공매',{})),'theme':clone(BA)};
 const ST=()=>VIEW==='pop'?STS.theme:STS[MODE];
 const save=()=>{LS.s('auc-st-경매',STS['경매']);LS.s('auc-st-공매',STS['공매'])};
+/* 온비드는 같은 물건의 다음 회차(값 내려간 차수)를 따로 줌 → 물건 하나로 묶고 가장 가까운 회차만, 나머지는 입찰 회차 표로. 전남광주통합특별시는 광주 5개 구 = 광주, 나머지 = 전남 */
+function tidy(L){const G=new Map(),O=[];const now=new Date(Date.now()+9*36e5).toISOString().slice(0,16);
+ L.forEach(x=>{if(/^전남광주/.test(x.area||x.addr||'')){const g=(x.area||x.addr).split(' ')[1]||'';x.sd=/^(동구|서구|남구|북구|광산구)$/.test(g)?'광주':'전남'}
+  if(x.mode!=='공매'||!x.cs||(x.hist&&x.hist.length)){O.push(x);return}const k=x.cs;if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+ G.forEach(A=>{A.sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);const up=A.filter(y=>(y.end||y.date||'')>=now);const c={...(up[0]||A[A.length-1])};
+  c.hist=A.map(y=>[y.date,y.min,y===up[0]?'진행':up.includes(y)?'예정':'지남',y.round&&/^\d+$/.test(y.round)?(+y.round)+'회차':'']);c.rounds=A.length;O.push(c)});return O}
 async function load(){if(D)return D;let a=null;try{a=await fetch(RAW+'auction.json?t='+Math.floor(Date.now()/600000)).then(r=>r.ok?r.json():null)}catch(e){}
- if(a&&a.items&&a.items.length){D={at:a.at,src:a.src,items:a.items,full:1,cnt:a.cnt||{},log:a.log||[]};D.items.push(...impItems());D.items.forEach(x=>{if(!x.mode)x.mode='경매';if(!x.sd)x.sd=SD.find(s=>new RegExp('^('+SDL[s]+')').test(x.addr||''))||''});return D}
+ if(a&&a.items&&a.items.length){D={at:a.at,src:a.src,items:a.items,full:1,cnt:a.cnt||{},log:a.log||[]};D.items=tidy(D.items);D.items.push(...impItems());D.items.forEach(x=>{if(!x.mode)x.mode='경매';if(!x.sd)x.sd=SD.find(s=>new RegExp('^('+SDL[s]+')').test(x.addr||''))||''});return D}
  let p=null;try{p=await fetch(RAW+'pxnews.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json())}catch(e){}
  D={at:p&&p.at,src:'신문 기사 속 경매 소식',full:0,px:(p&&p.px)||[],items:((p&&p.auc)||[]).map((x,i)=>({id:'n'+i,mode:x.kind==='공매'?'공매':'경매',kind:'',addr:x.rg||'',sd:(SD.find(s=>(x.rg||'').startsWith(s))||''),appr:x.ga,min:x.nb,rate:x.nr,date:x.d,st:'기사',t:x.t,u:x.u,src:x.src,lat:x.lat,lng:x.lng}))};const im=impItems();if(im.length){D.items.push(...im);D.full=0}if(a&&a.log)D.log=a.log;return D}
 async function pxLoad(){if(D&&D.px)return D.px;try{const p=await fetch(RAW+'pxnews.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json());D.px=p.px||[]}catch(e){D.px=[]}return D.px}
@@ -260,7 +266,7 @@ function judge(x){if(x._j)return x._j;const m=mktOf(x),sp=specOf(x),R=[],W=[];le
  if(/아파트/.test(x.kind||'')){sc+=4;R.push('아파트라 나중에 팔기 쉬움')}else if(/임야|^전$|^답$|묘지|하천|제방|유지|도로|공원/.test(x.kind||'')){sc-=8;W.push('땅 종류상 쓰거나 팔기 어려울 수 있음')}
  const dd=Math.round((new Date(String(x.date||'').slice(0,10))-new Date(kst()))/864e5);if(dd>=0&&dd<=7)R.push(`입찰까지 ${dd}일 — 서둘러 확인`);
  x._j={sc,disc,m,R,W,dd};return x._j}
-function bestPool(){const t=kst();return D.items.filter(x=>x.min&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')).map(x=>{const j=judge(x);if(!j.cadj){j.cadj=1;const c=cashPlan(x);if(c&&j.m&&j.m.v){j.sc-=c.fix/j.m.v*100;if(c.pass){j.sc-=10;j.W.push('지금 최저가로는 여유가 적음 — 한 번 더 유찰되길 기다리는 게 나을 수 있음')}}}return x}).filter(x=>x._j.disc!=null&&x._j.disc>0)}
+function bestPool(){const t=kst();return D.items.filter(x=>x.min&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')&&!(rateOf(x)!=null&&rateOf(x)<20)&&!(x.date&&x.date.slice(0,10)>addD(t,60))).map(x=>{const j=judge(x);if(!j.cadj){j.cadj=1;const c=cashPlan(x);if(c&&j.m&&j.m.v){j.sc-=c.fix/j.m.v*100;if(c.pass){j.sc-=10;j.W.push('지금 최저가로는 여유가 적음 — 한 번 더 유찰되길 기다리는 게 나을 수 있음')}}}return x}).filter(x=>x._j.disc!=null&&x._j.disc>0)}
 const TIER={초보:[1,2],중수:[3,3],고수:[4,5]};const tierOf=l=>l<=2?'초보':l===3?'중수':'고수';
 function bestList(t){const[a,b]=TIER[t||'초보'];return bestPool().filter(x=>{const d=diffOf(x);return d>=a&&d<=b}).sort((p,q)=>q._j.sc-p._j.sc).slice(0,10)}
 /* ───── 돈 계획(필요한 현금·추천 입찰가·언제 얼마) · 법 근거 ───── */
@@ -358,7 +364,7 @@ function studyView(body){const s=XP(),L=myLv();const lvSel=+(body.dataset.lv||L)
  body.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const t=XP();t[b.dataset.ex]++;t.xp+=b.dataset.ex==='win'?50:20;LS.s('auc-xp',t);studyView(body)});
  const ls=body.querySelector('#hk-lvset');if(ls)ls.onchange=()=>{const t=XP();t.lv=+ls.value;LS.s('auc-xp',t);studyView(body)};bindNav(body.querySelector('.hklvb'));REDRAW=()=>studyView(body)}
 function bindGot(root,re){root.querySelectorAll('[data-got]').forEach(b=>b.onclick=()=>{addXP(5,b.dataset.got,'sol');b.classList.add('on');b.textContent='✓ 이해했어요';if(re)setTimeout(re,500)})}
-function countBar(){const t=kst(),w=addD(t,7);const c=m=>{const L=D.items.filter(x=>(x.mode||'경매')===m&&(D.full?x.kind:1));return{all:L.length,live:L.filter(x=>!/낙찰|취하|취소|기각/.test(x.st||'')).length,nw:L.filter(x=>String(x.first||'').slice(0,10)===t).length,wk:L.filter(x=>{const d=String(x.date||'').slice(0,10);return d>=t&&d<=w}).length,half:L.filter(x=>{const r=rateOf(x);return r!=null&&r<=50}).length}};const A=c('경매'),P=c('공매');const tot=D.cnt||{};
+function countBar(){const t=kst(),w=addD(t,7);const c=m=>{const L=D.items.filter(x=>(x.mode||'경매')===m&&(D.full?x.kind:1));return{all:L.length,live:L.filter(x=>!/낙찰|취하|취소|기각/.test(x.st||'')).length,nw:L.filter(x=>String(x.first||'').slice(0,10)===t).length,wk:L.filter(x=>{const d=String(x.date||'').slice(0,10);return d>=t&&d<=w}).length,half:L.filter(x=>{const r=rateOf(x);return r!=null&&r<=50}).length}};const A=c('경매'),P=c('공매');const tot={};
  const box=(n,o,k)=>`<div class="hkcnt"><b>${n}</b><strong>${(tot[n]||o.all).toLocaleString()}<small>건</small></strong><span>진행 ${o.live.toLocaleString()} · 오늘 신건 <a data-quick="new" data-m="${n}">${o.nw}</a> · 7일 안 입찰 <a data-quick="soon" data-m="${n}">${o.wk}</a> · 반값 <a data-quick="half" data-m="${n}">${o.half}</a></span></div>`;
  return`<div class="hkcnts">${box('경매',A)}${box('공매',P)}<div class="hkcnt hkcnt3"><b>전체</b><strong>${((tot['경매']||A.all)+(tot['공매']||P.all)).toLocaleString()}<small>건</small></strong><span>${D.at?E(D.at)+' 기준':''} · ${E(D.src||'')}${D.full?'':' · <em>전국 목록 자료 연결 전이라 기사 속 물건만 세었어요</em>'}</span></div></div>`}
 function bestHTML(){const me=tierOf(myLv());const T=LS.g('auc-bt','')||me;const L=bestList(T);const today=kst();const pool=bestPool();
@@ -395,6 +401,7 @@ function siteLinks(x){if(x.mode==='공매')return'';const cs=x.cs||'';return`<di
 function topAlerts(){const A=[],now=Date.now();const dis=LS.g('hk-alx',{});const day=kst();
  if(D&&!D.full)A.push({k:'nofull',lv:'warn',m:'전국 공매 물건 자료가 아직 없어요. 온비드 키로 매일 아침 6시 10분에 자동으로 모아요(첫 수집 중이면 잠시 뒤 새로고침).',b:[['수집 상태 보기','https://github.com/whghwls321-cmyk/barunmom-crm/actions/workflows/econ-realestate.yml']]});
  if(D&&D.full&&D.at){const h=(now-new Date(D.at.replace(' ','T')+':00+09:00').getTime())/36e5;if(h>36)A.push({k:'stale',lv:'err',m:`공매 물건 자료가 ${Math.round(h)}시간 전 것이에요. 자동 수집이 멈췄을 수 있어요.`,b:[['수집 상태 보기','https://github.com/whghwls321-cmyk/barunmom-crm/actions/workflows/econ-realestate.yml']]})}
+ if(D&&/받는 중/.test(D.src||''))A.push({k:'loading'+(D.at||''),lv:'info',m:`전국 공매 물건을 지금 받고 있어요 — 지금까지 물건 ${D.items.filter(x=>x.mode==='공매').length.toLocaleString()}개(${E(D.at||'')} 기준). 몇 분마다 늘어나요, 새로고침하면 반영돼요.`,b:[['수집 상태 보기','https://github.com/whghwls321-cmyk/barunmom-crm/actions/workflows/econ-realestate.yml']]});
  const lg=(D&&D.log||[]).join(' ');if(/SERVICE_KEY|KEY_IS_NOT|NOT_REGISTERED|LIMITED_NUMBER|인증|ERROR|오류|실패/i.test(lg))A.push({k:'log',lv:'err',m:'공매 자료를 받을 때 문제가 있었어요: '+lg.slice(0,140)+(/NOT_REGISTERED/.test(lg)?' (새 키는 등록까지 1~2시간 걸릴 수 있어요. 그 뒤 자동으로 다시 시도해요)':''),b:[['공공데이터포털 내 키','https://www.data.go.kr/iim/api/selectAcountList.do']]});
  const ia=LS.g('auc-imp-at','');if(ia&&(now-new Date(ia).getTime())/864e5>7)A.push({k:'imp',lv:'info',m:'법원 경매 물건을 담은 지 7일이 넘었어요. 기일이 바뀌었을 수 있으니 한 번 더 📥 담아 주세요.',b:[['법원경매정보','https://www.courtauction.go.kr/']]});
  return A.filter(a=>dis[a.k]!==day)}

@@ -125,7 +125,7 @@ def norm(d):
     evc = pick(d, "evcRsbyTrgtCont")
     x = {
         "id": "p" + re.sub(r"\W", "", str(cs)) + "_" + str(pick(d, "pbctCdtnNo") or ""),
-        "mode": "공매", "cs": str(cs), "kind": kind_of(cat, name), "cat": cat, "addr": addr, "area": area_txt, "sd": sd_of(sd or addr),
+        "mode": "공매", "cs": str(cs), "kind": kind_of(cat, name), "cat": cat, "addr": addr, "area": area_txt, "sd": sd_of(area_txt if str(sd or "").startswith("전남광주") else (sd or addr)),
         "bld": num(pick(d, "bldSqms")), "land": num(pick(d, "landSqms")),
         "appr": num(pick(d, "apslEvlAmt")), "min": num(pick(d, "lowstBidPrcIndctCont", "lowstBidPrc")),
         "rate": num(pick(d, "apslPrcCtrsLowstBidRto")), "fail": int(num(pick(d, "usbdNft")) or 0), "round": pick(d, "pbctNsq"),
@@ -246,7 +246,20 @@ def build(raw, src, old):
         if x["id"] in pos and not x.get("lat"):
             x["lat"], x["lng"], x["approx"] = pos[x["id"]]["lat"], pos[x["id"]]["lng"], 1
         out.append(x)
-    return out
+    # 온비드는 같은 물건의 앞으로 회차(가격 내려간 다음 차수)까지 따로 줌 → 물건 하나로 묶고, 가장 가까운 회차만 보여 주고 나머지는 "입찰 회차" 표로
+    now = NOW.strftime("%Y-%m-%dT%H:%M")
+    grp = {}
+    for x in out:
+        grp.setdefault(x.get("cs") or x["id"], []).append(x)
+    res = []
+    for k, L in grp.items():
+        L.sort(key=lambda y: y.get("date") or "")
+        up = [y for y in L if (y.get("end") or y.get("date") or "") >= now]
+        cur = dict(up[0] if up else L[-1])
+        cur["hist"] = [[y.get("date"), y.get("min"), "진행" if y is (up[0] if up else None) else ("예정" if y in up else "지남"), (str(int(y["round"])) + "회차") if str(y.get("round") or "").isdigit() else ""] for y in L]
+        cur["rounds"] = len(L)
+        res.append(cur)
+    return res
 
 def save(out, src, keep, part=""):
     res = {"at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"), "src": src + part, "cnt": {"공매": len(out), "경매": len(keep)}, "items": keep + out, "log": LOG[-20:]}
