@@ -4,7 +4,7 @@
 window.FM=(function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const V='econ/vendor/',MKT='https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/trader-data/mkt.json';
-let GEO=null,MK=null,MKt=0,MET=localStorage.getItem('fm-met')||'y1',SEL=null;
+let GEO=null,MK=null,MKt=0,MET=localStorage.getItem('fm-met')||'grow',SEL=null;
 const ld=src=>new Promise((res,rej)=>{if([...document.scripts].some(s=>s.src.includes(src)))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const flag=i2=>i2?String.fromCodePoint(...[...i2].map(c=>127397+c.charCodeAt(0))):'';
 const Y=new Date().getFullYear();
@@ -32,7 +32,7 @@ function detail(c){const g=c.cap;return`<div class="fmdt"><b>${flag(c.i2)} ${E(c
 function html(F){const L=CS(),m=METS[MET],vals=L.map(c=>m[2](c)).filter(v=>v!=null),by={};L.forEach(c=>by[c.n]=c);
  const sorted=L.map(c=>({c,v:m[2](c)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);const top=sorted[0],bot=sorted[sorted.length-1];
  const sel=SEL&&L.find(c=>c.k===SEL);
- return`<section class="fm"><div class="fmhd"><h3>🗺 세계 한눈에 <small>경제 큰 나라 ${L.length}곳 · 누르면 자세히</small></h3><div class="fmseg">${Object.entries(METS).map(([k,x])=>`<button data-fmm="${k}" class="${k===MET?'on':''}" title="${E(x[3])}">${x[0]}</button>`).join('')}</div></div>
+ return`<section class="fm"><div class="fmhd"><h3>🗺 세계 한눈에 <small>경제 큰 나라 ${L.length}곳 중 이 기준 자료 있는 곳 ${sorted.length}곳${sorted.length<L.length?' (회색 = 자료 없음)':''} · 누르면 자세히</small></h3><div class="fmseg">${Object.entries(METS).map(([k,x])=>`<button data-fmm="${k}" class="${k===MET?'on':''}" title="${E(x[3])}">${x[0]}</button>`).join('')}</div></div>
  ${top?`<p class="fmone">${m[0].replace(/^\S+ /,'')} 1등 <b>${flag(top.c.i2)} ${E(top.c.ko)} ${fmt(MET,top.v)}</b> · 꼴찌 <b>${flag(bot.c.i2)} ${E(bot.c.ko)} ${fmt(MET,bot.v)}</b> · ${E(m[3])}</p>`:''}
  <div class="fmw"><svg viewBox="0 0 ${W} ${H}" class="fmsvg">${F.map(f=>{const c=by[f.id];return`<path d="${f.d}" fill="${c?col(MET,m[2](c),vals):'#eef0f3'}" class="${c?'fmc':''}${c&&c.k===SEL?' sel':''}"${c?` data-fmk="${c.k}"`:''}><title>${c?E(c.ko+' · '+fmt(MET,m[2](c))):''}</title></path>`}).join('')}
  ${L.filter(c=>c.cap&&!['BEL','NLD','CHE','POL','SWE','ESP','ITA'].includes(c.k)&&m[2](c)!=null).map(c=>{const[x,y]=px(c.cap[1],c.cap[0]);return`<text x="${x}" y="${y}" class="fmlb" data-fmk="${c.k}">${E(c.ko)} ${E(fmt(MET,m[2](c)))}</text>`}).join('')}</svg></div>
