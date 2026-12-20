@@ -45,8 +45,8 @@ function score(L){const n=L.reduce((s,r)=>s+r.n,0);if(!n)return null;const ev=L.
  const wins=L.filter(r=>r.n>=30&&r.lo>0),ver=wins.filter(r=>r.n>=100),lose=L.filter(r=>r.n>=30&&r.hi<0),loseOn=lose.filter(r=>r.st==='on');
  const now=Date.now(),day=L.reduce((s,r)=>s+(r.ser||[]).filter(x=>now-new Date(x[0]+':00:00+09:00')<864e5).reduce((a,x)=>a+x[1],0),0);
  const winOn=wins.filter(r=>r.st==='on'||r.st==='verified').length;
- const P1=Math.round(35*CL(ev,-.3,.3)),P2=Math.round(Math.min(25,wins.length*8+ver.length*4)),P3=Math.round(20*CL(wr-need,-20,20)),P4=Math.round(10*(lose.length?1-loseOn.length/lose.length:1)+10*CL(day,-50000,50000));
- const tot=P1+P2+P3+P4;const todo=[];
+ const R4=v=>Math.round(v*1e4)/1e4;const P1=R4(35*CL(ev,-.3,.3)),P2=R4(Math.min(25,wins.length*8+ver.length*4)),P3=R4(20*CL(wr-need,-20,20)),P4=R4(10*(lose.length?1-loseOn.length/lose.length:1)+10*CL(day,-50000,50000));
+ const tot=R4(P1+P2+P3+P4);const todo=[];
  if(ev<0)todo.push(`1번 거래 평균이 ${P(ev)} → 수수료를 못 넘는 짧은 규칙을 줄이고 오래 들고 가는 규칙(수학 통과)을 늘리기`);
  if(wins.length&&winOn<wins.length)todo.push(`확실히 이기는 규칙 ${wins.length}개 중 ${wins.length-winOn}개가 꺼져 있음 → 다시 켜서 거래 늘리기`);
  if(!wins.length)todo.push('확실히 이기는 규칙이 아직 0개 → 수학 계산 통과 규칙을 30번 이상 돌려 검증');
@@ -56,8 +56,8 @@ function score(L){const n=L.reduce((s,r)=>s+r.n,0);if(!n)return null;const ev=L.
 function scoreHTML(L,SV){const c=score(L);if(!c)return'';let H=JSON.parse(localStorage.getItem('pf-score')||'[]');if(SV&&SV.hist&&SV.hist.length>=H.length&&F==='all')H=SV.hist.slice();const k=new Date().toISOString().slice(0,13);if(!H.length||H[H.length-1][0]!==k){H.push([k,c.tot]);while(H.length>500)H.shift();localStorage.setItem('pf-score',JSON.stringify(H))}else{H[H.length-1][1]=c.tot;localStorage.setItem('pf-score',JSON.stringify(H))}
  const prev=H.length>1?H[0][1]:null,d=prev==null?null:c.tot-prev,col=c.tot>=70?'#0a8f4e':c.tot>=40?'#1b64da':'#e5484d';
  const sp=H.length>1?(()=>{const w=160,h=36,v=H.map(x=>x[1]);return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="2" points="${v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-y/100*h).toFixed(1)}`).join(' ')}"/></svg>`})():'';
- const bar=(t,v,m,why)=>`<div class="pfsb"><span>${t}</span><i><u style="width:${v/m*100}%"></u></i><b>${v}/${m}</b><small>${why}</small></div>`;
- return`<div class="pfscore"><div class="pfsl"><div class="pfsn" style="color:${col}">${c.tot}<small>/100점</small></div><div class="pfsd">${d==null?'오늘부터 기록 시작':`처음 기록보다 ${d>=0?'▲ +':'▼ '}${d}점`} · 최고 ${Math.max(...H.map(x=>x[1]),c.tot)}점</div>${sp}<p class="pfsg">🎯 Claude의 목표: 이 점수를 끝없이 올리기 (시뮬레이션 모드 실제 손익 기준 · ☁️ 서버에서 24시간 계속 계산)</p></div>
+ const bar=(t,v,m,why)=>`<div class="pfsb"><span>${t}</span><i><u style="width:${v/m*100}%"></u></i><b>${(+v).toFixed(4)}/${m}</b><small>${why}</small></div>`;
+ return`<div class="pfscore"><div class="pfsl"><div class="pfsn" style="color:${col}">${c.tot.toFixed(4)}<small>/100점</small></div><div class="pfsd">${d==null?'오늘부터 기록 시작':`처음 기록보다 ${d>=0?'▲ +':'▼ '}${d.toFixed(4)}점`} · 최고 ${Math.max(...H.map(x=>x[1]),c.tot).toFixed(4)}점 · 10초마다 다시 계산</div>${sp}<p class="pfsg">🎯 Claude의 목표: 이 점수를 끝없이 올리기 (시뮬레이션 모드 실제 손익 기준 · ☁️ 서버에서 24시간 계속 계산)</p></div>
  <div class="pfsr">${bar('💰 1번 거래 평균 수익',c.P1,35,`${P(c.ev)} (수수료 뺀 뒤, −0.3%=0점 · 0%=17점 · +0.3%=35점)`)}${bar('🏆 확실히 이기는 규칙',c.P2,25,`${c.wins}개 (30번↑ & 95% 범위가 0 위) · 100번 검증 ${c.ver}개`)}${bar('🎯 승률 − 필요 승률',c.P3,20,`${c.wr.toFixed(1)}% − ${c.need.toFixed(1)}% (본전 넘으려면 필요한 승률)`)}${bar('🛡 손실 관리',c.P4,20,`지는 규칙 ${c.lose}개 중 켜진 것 ${c.loseOn}개 · 최근 24시간 ${W(c.day)}`)}
  ${c.todo.length?`<div class="pftodo"><b>점수 올리려고 다음에 할 일</b><ol>${c.todo.map(t=>`<li>${E(t)}</li>`).join('')}</ol></div>`:''}</div></div>`}
 function draw(m){const x=D;if(!x){m.innerHTML='<div class="pf"><div class="srempty">맥북 프로그램에서 성과를 불러오는 중…</div></div>';return}

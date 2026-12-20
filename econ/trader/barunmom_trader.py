@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-2-score"
+VER = "cloud-3-score4"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2616,9 +2616,9 @@ def score_calc(L):
     lose_on = [r for r in lose if r.get("st") == "on"]
     cut = (now() - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H")
     day = sum(x[1] for r in L for x in (r.get("ser") or []) if x[0] >= cut)
-    p1 = round(35 * cl(ev, -.3, .3)); p2 = round(min(25, len(wins) * 8 + len(ver) * 4)); p3 = round(20 * cl(wr - need, -20, 20))
-    p4 = round(10 * ((1 - len(lose_on) / len(lose)) if lose else 1) + 10 * cl(day, -50000, 50000))
-    return {"tot": p1 + p2 + p3 + p4, "P1": p1, "P2": p2, "P3": p3, "P4": p4, "ev": ev, "wins": len(wins), "ver": len(ver), "lose": len(lose), "loseOn": len(lose_on), "day": day, "n": n}
+    p1 = round(35 * cl(ev, -.3, .3), 4); p2 = round(min(25, len(wins) * 8 + len(ver) * 4), 4); p3 = round(20 * cl(wr - need, -20, 20), 4)
+    p4 = round(10 * ((1 - len(lose_on) / len(lose)) if lose else 1) + 10 * cl(day, -50000, 50000), 4)
+    return {"tot": round(p1 + p2 + p3 + p4, 4), "P1": p1, "P2": p2, "P3": p3, "P4": p4, "ev": ev, "wins": len(wins), "ver": len(ver), "lose": len(lose), "loseOn": len(lose_on), "day": day, "n": n}
 
 
 def cloud_out():
