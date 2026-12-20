@@ -1,0 +1,78 @@
+{
+ "note": "유명 투자자가 공개적으로 한 '말'(사겠다·팔았다·싸다 등)을 날짜·종목과 함께 적어 두고, 그날부터 주가가 S&P 500(미국 대표 500개 기업 지수)보다 나았는지로 맞았나 채점해요. 한 달(거래일 21일)이 안 지난 건 '지켜보는 중'. 새 발언은 Claude가 계속 추가해요.",
+ "list": [
+  {
+   "k": "sbg",
+   "d": "2025-11-11",
+   "tk": "NVDA",
+   "s": "s",
+   "t": "엔비디아 주식 58억 달러어치를 전부 팔고 오픈AI에 더 넣겠다",
+   "u": "https://finance.yahoo.com/news/softbank-dumps-entire-5-8b-123509378.html",
+   "src": "Yahoo Finance"
+  },
+  {
+   "k": "scion",
+   "d": "2025-11-03",
+   "tk": "PLTR",
+   "s": "s",
+   "t": "AI 거품 경고 — 팔란티어 하락에 거는 옵션(풋) 공개",
+   "u": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=1649339&type=13F-HR",
+   "src": "SEC 13F"
+  },
+  {
+   "k": "scion",
+   "d": "2025-11-03",
+   "tk": "NVDA",
+   "s": "s",
+   "t": "AI 거품 경고 — 엔비디아 하락에 거는 옵션(풋) 공개",
+   "u": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=1649339&type=13F-HR",
+   "src": "SEC 13F"
+  },
+  {
+   "k": "scion",
+   "d": "2026-12-17",
+   "tk": "NVDA",
+   "s": "b",
+   "t": "이번엔 엔비디아 상승에 돈 걸었다(풋→콜로 바꿈)",
+   "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1KTDl4WkdFVjJibHd1Qm9HclJ1S3kyUGF4al83WWFKLVp4OFpveFV1ellqTFFnOEhPTVJ1dThwLTY5Yk8wZ1gyaEVTeWlkbnpXM1drUk1XWWlNNUwwSkFTbGhrMUVkQngwYXIwUkhMWlh4Z0XSAWZBVV95cUxNU1F4NHZtMVFCT09ROVB5UVZCQlZTU0RrbjV3cEtPTVB1NW5UMzZrV21IVlVYc01LdUJ6Z1pjMkh3QWYyOFVTMXFoUEhjZ3BqbHBJZWJGV19HYy1EYkpSbU9qemROWlE?oc=5",
+   "src": "동아일보"
+  },
+  {
+   "k": "psq",
+   "d": "2026-12-17",
+   "tk": "^GSPC",
+   "s": "b",
+   "m": 1,
+   "t": "\"미국 주식이 터무니없이 싸다\" — 시장 바닥 선언",
+   "u": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE8xOUhBUXFwcjNfRDR0Smp5M1Rhd0c2c1EtQlBKOW5jbmNNSWFkUkdHd1MtTndvRUlKTTFQeW5Gdmo1MlBCQlFld0M3QzJIT1JmQm9ybW1vSEYzZw?oc=5",
+   "src": "한국경제"
+  },
+  {
+   "k": "psq",
+   "d": "2026-12-15",
+   "tk": "NVDA",
+   "s": "s",
+   "t": "\"엔비디아는 투자 기준에 안 맞아 안 산다\"",
+   "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9zVDVMSHE1c1loR2RjYklnVnVFalItZ3pPMHoxanhDajZlTEwyRnlpY2lkY0swam0xRHB3Ql9LWUhuS2Jpelg4SDh6SkM1Xy1CSTVjc2ZKY1dyMnF2S29JQ0FkMldJUGFn?oc=5",
+   "src": "자본시장뉴스"
+  },
+  {
+   "k": "ark",
+   "d": "2026-12-19",
+   "tk": "TSLA",
+   "s": "b",
+   "t": "\"테슬라 2031년 목표가 4,400달러\"",
+   "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPOU1EUGJ4OWtvRVRjUGxvS3JwNHhJLTR1QUVOY1lOS1IwM3J5dTFKRENoSnZwTVhsLW16d3dwcmtqUVhLbWVZREtzRUlqa3dzdzZpUlVSbDJHVVRMVnA0ajFCTDlPUTRYU3J0RkNCOWU0MGN1eGJkYVZoajJjSEpleg?oc=5",
+   "src": "글로벌이코노믹"
+  },
+  {
+   "k": "duq",
+   "d": "2026-12-09",
+   "tk": "GLD",
+   "s": "b",
+   "t": "반도체 팔고 금(金) 샀다",
+   "u": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1hM0VJRDN0RXB2RDU5ZGwyYld3S1JqSl9BbEpXZFlDajZIUmFrbllJaV9Eb1I0ZVo1YUhNanVGTGlEVUw3cDFBakh4M3VMYWs1RnpzYVVKeFZCdG9oRzNxRVo3Ylc0b0RkVEcwTWZ0eV9PMzVMR19nRWs3c9IBgAFBVV95cUxOMGZWdTR1RnktcklvRVZmVmV6S2Zsc2pNMzhOc1RkZ3FHbmdsNjdUOFhuVGxWOUVmUEZtal9GZW5US1RzbjBXS0FUOFlmc3hkdlNQdURNS3Y5ZXQyX2hFZXgyd2dZZ2thSGFHLVh1VlFEUXkwei1nWjVUdFRLLWRjQg?oc=5",
+   "src": "뉴데일리"
+  }
+ ]
+}
