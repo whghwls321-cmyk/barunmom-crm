@@ -58,7 +58,7 @@ def series(sym):
     if sym not in cache: cache[sym] = daily(sym); time.sleep(0.4)
     return cache[sym]
 co = {}; bms = set()
-for c in D['co']:
+for c in D['co'] + [dict(m, yt={'tone': '잠깐 언급'}, vids=[], minor=1) for m in D.get('minor', [])]:
     tk = c.get('tk') or ''
     if not tk or tk == '비상장': continue
     m, pts = series(tk)

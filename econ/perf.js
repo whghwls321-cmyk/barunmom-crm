@@ -36,7 +36,13 @@ function hyp(x){const ks=['coin','us','kr'].filter(k=>F==='all'||k===F);let tot=
   return`<h3 class="pfh3">🧪 세운 가설과 결과 <small style="font-weight:400;color:#8b95a1">가설(진입 신호) 11개 × 보유 시간 8개 × 익절 7개 × 손절 6개 = 시장마다 3,696개 조합을 시험 · 신호마다 가장 좋은 조합만 보여요</small></h3>
   <div class="pftw"><table class="pft"><thead><tr><th>시장</th><th>가설 (언제 사나)</th><th>보유</th><th>익절/손절</th><th>거래</th><th>승률</th><th>1번당<br><small>앞 70%</small></th><th>95% 범위</th><th>확인<br><small>뒤 30%</small></th><th>판정</th></tr></thead><tbody>${body}</tbody></table></div>
   <p class="pfnote">앞 70% 기간으로 고르고, 본 적 없는 뒤 30% 기간에서 다시 이겨야 통과예요. 통과한 상위 5개는 자동으로 시뮬레이션 매매에 들어가요. 시험한 전체 조합 ${N(tot)}개.</p>`}
-async function load(){const src=localStorage.getItem('pf-src')||'cloud';
+let MS=null,MSt=0;async function massLoad(){if(MS&&Date.now()-MSt<300000)return;MSt=Date.now();try{const r=await fetch('https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/sim/mass.json?t='+Math.floor(Date.now()/300000));if(r.ok)MS=await r.json()}catch(e){}}
+function massHTML(){const m=MS;if(!m)return`<div class="pfmass"><h3 class="pfh3">🎮 대량 시뮬레이션 <small>수만 개 조합을 한 번에 · 첫 계산 중(매시 47분)</small></h3></div>`;const k=v=>v>=1e4?(v/1e4).toFixed(1)+'만':v.toLocaleString();const P=v=>v==null?'–':(v>=0?'+':'')+v.toFixed(3)+'%';
+ return`<div class="pfmass"><h3 class="pfh3">🎮 대량 시뮬레이션 <small>${E(m.t)} · ${m.sec}초에 계산</small></h3>
+ <div class="pfmk"><div><b>${k(m.tested)}개</b><span>이번에 한 번에 돌린 조합</span></div><div><b>${m.passed}개</b><span>앞·뒤 기간 둘 다 이김</span></div><div><b>${k(m.total)}개</b><span>지금까지 누적</span></div><div><b>${m.codes.length}개 · ${k(m.bars)}봉</b><span>코인 · 1분봉 (${E(m.from.slice(5,16))}~${E(m.to.slice(5,16))})</span></div></div>
+ <p class="pfnote">${E(m.how)} 1~5등은 서버가 바로 시뮬레이션(진짜 돈 아님)으로 돌리고, 지면 자동으로 꺼요.</p>
+ ${m.win.length?`<table class="pfmt"><tr><th>순위</th><th>사는 신호</th><th>익절·손절·최대 보유</th><th>앞 70% (고른 기간)</th><th>뒤 30% (검증)</th></tr>${m.win.slice(0,10).map((x,i)=>`<tr${i<5?' class="on"':''}><td>${i+1}${i<5?' ▶':''}</td><td>${E(x.name)}</td><td>+${x.tp}% · −${x.sl}% · ${x.H}분</td><td>${P(x.tr.ev)} · ${x.tr.wr}% · ${x.tr.n}번</td><td><b>${P(x.te.ev)}</b> · ${x.te.wr}% · ${x.te.n}번</td></tr>`).join('')}</table><p class="pfnote">▶ = 지금 서버에서 돌리는 규칙. 평균은 1번 거래당 수수료(왕복 ${m.fee_rt}%) 뺀 뒤.</p>`:'<p class="pfnote">이번엔 앞·뒤 둘 다 이긴 조합이 없어요. 매시간 새 자료로 다시 찾아요.</p>'}</div>`}
+async function load(){massLoad().then(()=>{});const src=localStorage.getItem('pf-src')||'cloud';
   if(src!=='mac'){try{const r=await fetch(CLOUD+'?t='+Math.floor(Date.now()/60000),{signal:AbortSignal.timeout(15000),cache:'no-store'});if(r.ok){const x=await r.json();x._src='cloud';return x}}catch(e){}}
   const r=await fetch(U+'/perf',{signal:AbortSignal.timeout(15000)});const x=await r.json();x._src='mac';return x}
 /* 💯 점수표: 연습 매매가 실제로 돈을 버는지 100점 만점으로. 목표 = 이 점수를 계속 올리기 */
@@ -74,7 +80,7 @@ function draw(m){const x=D;if(!x){m.innerHTML='<div class="pf"><div class="sremp
      ${(q.hz||[]).length?`<br><small>오래 들고 있을수록 수수료(${fr(k)}) 넘는 비율: ${(q.hz||[]).filter(h=>[1,5,30,60].includes(h.H)).map(h=>`${h.H}분 ${h.pfee.toFixed(0)}%`).join(' · ')}</small>`:''}</div>`}).join('');
   m.innerHTML=`<div class="pf">
   <div class="pfhd"><h2>🤖 자동 프로그램 · 시뮬레이션 점수표 <span class="t2pill">시뮬레이션(진짜 돈 아님)</span></h2><span class="pfseg">${[['all','전체'],['coin','🪙 코인'],['us','🇺🇸 미국'],['kr','🇰🇷 국내']].map(([k,n])=>`<button data-pf="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</span><small>${TM(x.now)} 기준 · ${x._src==='cloud'?'☁️ GitHub 서버에서 24시간 (맥 필요 없음) · 5분마다 새로':'💻 맥북에서'}</small></div>
-  ${scoreHTML(L,x.score)}
+  ${scoreHTML(L,x.score)}${massHTML()}
   <div class="pfhl">${head}</div>
   <div class="pfks">${card('전체',L,'all')}${card('⚡ 고빈도 (5분 안에 정리)',fa,'fast')}${card('🐢 일반 (10분~1시간 보유)',sl,'slow')}</div>
   <details class="pfhow" open><summary>어떻게 했나 (방법)</summary><ol>

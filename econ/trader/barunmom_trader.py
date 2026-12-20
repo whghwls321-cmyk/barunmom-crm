@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-3-score4"
+VER = "cloud-4-mass"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2050,6 +2050,8 @@ def m_feat(B, i):
 
 def m_sig(B, i, s, ai=None):
     c, h, l, o = B[i][4], B[i][2], B[i][3], B[i][1] or B[i][4]
+    if s.startswith("g:"):
+        return g_sig(B, i, s)
     if s == "any":
         return True
     if s == "up":
@@ -2067,6 +2069,75 @@ def m_sig(B, i, s, ai=None):
     if s == "ai" and ai:
         return ai_score(ai, m_feat(B, i)) >= ai["thr"]
     return False
+
+
+def g_sig(B, i, s):
+    """🎮 대량 시뮬레이션(econ/tools/mass_sim.py)이 찾은 신호: g:종류:숫자[:숫자] — 대량 계산과 같은 식"""
+    try:
+        p = s.split(":")
+        k, a = p[1], float(p[2]) if len(p) > 2 else 0
+        b = float(p[3]) if len(p) > 3 else 0
+        c, h, l, o, v = B[i][4], B[i][2], B[i][3], B[i][1] or B[i][4], B[i][5] or 0
+        n = int(a)
+        if k == "mr":
+            return i >= n and c < sum(r[4] for r in B[i - n + 1:i + 1]) / n * (1 - b / 100)
+        if k == "brk":
+            return i > n and c > max(r[2] for r in B[i - n:i]) * (1 + b / 100)
+        if k == "dip":
+            return i > n and l <= min(r[3] for r in B[i - n:i]) and c > o
+        if k == "mom":
+            return i > n and c > B[i - n][4] * (1 + b / 100)
+        if k == "fall":
+            return i > n and c < B[i - n][4] * (1 - b / 100)
+        if k == "rsi":
+            if i < 15:
+                return False
+            d = [B[j][4] - B[j - 1][4] for j in range(i - 13, i + 1)]
+            g, ls = sum(x for x in d if x > 0), -sum(x for x in d if x < 0)
+            return (100 - 100 / (1 + g / ls) if ls else 100) < a
+        if k in ("vsp", "vsd"):
+            if i < 21:
+                return False
+            va = sum((r[5] or 0) for r in B[i - 20:i]) / 20
+            return va > 0 and v > va * a and (c > o if k == "vsp" else c < o)
+    except Exception:
+        return False
+    return False
+
+
+def mass_adopt(c):
+    """🎮 대량 시뮬레이션 결과(main 브랜치 econ/sim/mass.json)에서 앞뒤 기간 둘 다 이긴 1~5등을 시뮬레이션으로 바로 돌림"""
+    if c.get("live"):
+        return
+    m = http("GET", "https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/sim/mass.json?t=%d" % int(time.time() // 600), timeout=20)
+    if not isinstance(m, dict) or not m.get("win"):
+        return
+    with _BL:
+        ss = sc_load()
+        ch = False
+        for wi, x in enumerate(m["win"][:5]):
+            mid = "mass-coin-%d" % (wi + 1)
+            new = {"id": mid, "name": "🎮 대량 %d등 🪙 · %s %d분" % (wi + 1, x.get("name") or x["sig"], x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
+                   "maxn": 0, "practice_only": True, "sig_mode": "bar:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 60, "cool_s": 0, "day_loss": 3,
+                   "budget": 1000000, "cond": {"mk": "coin"}, "mass_t": m.get("t")}
+            old = next((s for s in ss if s.get("id") == mid), None)
+            if old:
+                if old.get("sig_mode") == new["sig_mode"] and old.get("tp") == new["tp"] and old.get("sl") == new["sl"] and old.get("hold_s") == new["hold_s"]:
+                    continue
+                if old.get("guard_off") and old.get("guard_off") == rule_save(new):
+                    continue
+                if old.get("held"):
+                    continue
+                old.update(new)
+                old.pop("guard_off", None)
+            else:
+                new["pool"] = 1000000.0
+                ss.append(new)
+            ch = True
+            rule_save(new)
+            log("mass", id=mid, why="대량 시뮬레이션 %s 통과: %s 익절 %.1f%% 손절 %.1f%% %d분" % (m.get("t"), x.get("name"), x["tp"], x["sl"], x["H"]))
+        if ch:
+            save(SCREENERS, ss)
 
 
 def m_trade(B, i, tp, sl, H, bf, sf):
@@ -2389,6 +2460,11 @@ def math_loop():
                 if not c.get("live") and not os.path.exists(STOP) and time.time() - last[mk] >= gap:
                     last[mk] = time.time()
                     math_run(c, mk)
+                    if mk == "coin":
+                        try:
+                            mass_adopt(c)
+                        except Exception as e:
+                            log("error", where="mass", why=str(e)[:300])
             except Exception as e:
                 _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="err", err=str(e)[:200])
                 log("error", where="math", why=str(e)[:300])
