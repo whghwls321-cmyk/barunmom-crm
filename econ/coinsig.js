@@ -19,7 +19,10 @@ async function rule(){const p=await perf();const L=((p&&p.rules)||[]).filter(r=>
  return{bars:+m[1]||20,thr:+m[2]||.3,hold:+m[3]||60,tp:+((d.match(/\+([\d.]+)% 익절/)||[])[1]||.5),sl:+((d.match(/−([\d.]+)% 손절/)||[])[1]||1.2),n:w.n,wr:w.wr,ev:w.ev,lo:w.lo,ok:w.lo>0&&w.n>=30,name:w.name,codes:w.codes||[],win:win.length,all:all.length}}
 /* 업비트는 너무 자주 부르면 429(잠깐 거절) → 한 줄로 세워서 부르고, 거절되면 조금 쉬었다 다시 */
 let QL=Promise.resolve(),QT=0;function gate(){const p=QL.then(async()=>{const w=QT+180-Date.now();if(w>0)await sleep(w);QT=Date.now()});QL=p.catch(()=>{});return p}
-async function candles(mk,u,n){for(let i=0;i<5;i++){await gate();const r=await fetch(`${UB}candles/${u}?market=${mk}&count=${n}`);if(r.ok)return(await r.json()).reverse();if(r.status!==429)throw r.status;await sleep(400*(i+1)+Math.random()*300)}throw 429}
+const BH='https://api.bithumb.com/v1/';let UBX=0;/* 업비트가 계속 거절하면 1분 동안 빗썸 공개 시세(같은 모양)로 */
+async function candles(mk,u,n){const one=async B=>{await gate();const r=await fetch(`${B}candles/${u}?market=${mk}&count=${n}`);if(r.ok){const a=await r.json();if(Array.isArray(a)&&a.length)return a.reverse()}return r.status||0};
+ if(Date.now()>UBX){for(let i=0;i<2;i++){const a=await one(UB);if(Array.isArray(a))return a;if(a!==429)break;await sleep(500*(i+1))}UBX=Date.now()+60000}
+ const b=await one(BH);if(Array.isArray(b))return b;throw b}
 function rsi(c,n=14){if(c.length<n+1)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
 /* 1분봉만으로 빠른 판단(목록 훑기용) */
 function quick(R,a){const c=a.map(x=>x.trade_price),px=c[c.length-1],ma=avg(c.slice(-R.bars-1,-1)),dev=(px/ma-1)*100,buyAt=ma*(1-R.thr/100);return{px,ma,dev,buyAt,trig:dev<=-R.thr}}
@@ -43,7 +46,7 @@ function cardHTML(j){const[t,l,c]=VT[j.v];return`<section class="cssig cs-${c}">
  <ul class="cswhy">${j.why.map(w=>`<li>${w}</li>`).join('')}</ul>${j.v!=='no'?planHTML(j):''}
  <details class="csmore"><summary>이 판단은 어떻게 나왔나</summary><p>시뮬레이션(진짜 돈 아님)으로 코인 규칙 ${j.R.all}개를 30번 넘게 돌렸고, 그중 확실히 이긴 규칙 ${j.R.win}개 중 대표 규칙: <b>${E(j.R.name||'최근 평균보다 싸면 사서 되돌아오면 팔기')}</b>. 이 규칙이 많이 산 코인: ${(j.R.codes||[]).map(x=>`${E(x[0])} ${x[1]}번`).join(' · ')||'–'}. 시세는 업비트 공개 시세(1분·1시간 봉), ${new Date(j.at).toLocaleTimeString('ko-KR')} 기준. 사라는 추천 아님.</p></details></section>`}
 async function card(sel,mk,name){const el=typeof sel==='string'?document.querySelector(sel):sel;if(!el)return;if(!el.innerHTML)el.innerHTML='<div class="cssig"><div class="t2empty">지금 살 자리인지 계산 중…</div></div>';
- try{const j=await judge(mk,name);J[mk]=j;if(el.isConnected)el.innerHTML=cardHTML(j)}catch(e){if(el.isConnected)el.innerHTML='<section class="cssig"><p class="t2fine">업비트 시세를 못 불러와 판단을 못 했어요(업비트에 없는 코인일 수 있어요). 잠시 뒤 다시 계산해요.</p></section>'}}
+ try{const j=await judge(mk,name);J[mk]=j;if(el.isConnected)el.innerHTML=cardHTML(j)}catch(e){if(el.isConnected)el.innerHTML='<section class="cssig"><p class="t2fine">업비트·빗썸 시세를 못 불러와 판단을 못 했어요(두 곳에 다 없는 코인일 수 있어요). 잠시 뒤 다시 계산해요.</p></section>'}}
 /* 거래 많은 코인 훑기 → 신호 뜬 코인 */
 async function scan(mks,names){if(SC&&Date.now()-SCt<60000)return SC;if(SCrun)return SCrun;SCrun=(async()=>{const R=await rule();const out=[];
  for(const mk of mks.slice(0,20)){try{const a=await candles(mk,'minutes/1',R.bars+2);out.push(Object.assign({mk,name:names(mk)},quick(R,a)))}catch(e){}await sleep(130)}
