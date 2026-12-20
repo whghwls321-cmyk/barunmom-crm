@@ -17,7 +17,9 @@ async function rule(){const p=await perf();const L=((p&&p.rules)||[]).filter(r=>
  if(!w)return{bars:20,thr:.3,hold:60,tp:.5,sl:1.2,n:0,wr:null,ev:null,ok:0,win:win.length,all:all.length};
  const m=w.name.match(/(\d+)봉 평균보다 ([\d.]+)%↓.*?(\d+)분/)||[];const d=w.desc||'';
  return{bars:+m[1]||20,thr:+m[2]||.3,hold:+m[3]||60,tp:+((d.match(/\+([\d.]+)% 익절/)||[])[1]||.5),sl:+((d.match(/−([\d.]+)% 손절/)||[])[1]||1.2),n:w.n,wr:w.wr,ev:w.ev,lo:w.lo,ok:w.lo>0&&w.n>=30,name:w.name,codes:w.codes||[],win:win.length,all:all.length}}
-async function candles(mk,u,n){const r=await fetch(`${UB}candles/${u}?market=${mk}&count=${n}`);if(!r.ok)throw r.status;return(await r.json()).reverse()}
+/* 업비트는 너무 자주 부르면 429(잠깐 거절) → 한 줄로 세워서 부르고, 거절되면 조금 쉬었다 다시 */
+let QL=Promise.resolve(),QT=0;function gate(){const p=QL.then(async()=>{const w=QT+180-Date.now();if(w>0)await sleep(w);QT=Date.now()});QL=p.catch(()=>{});return p}
+async function candles(mk,u,n){for(let i=0;i<5;i++){await gate();const r=await fetch(`${UB}candles/${u}?market=${mk}&count=${n}`);if(r.ok)return(await r.json()).reverse();if(r.status!==429)throw r.status;await sleep(400*(i+1)+Math.random()*300)}throw 429}
 function rsi(c,n=14){if(c.length<n+1)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
 /* 1분봉만으로 빠른 판단(목록 훑기용) */
 function quick(R,a){const c=a.map(x=>x.trade_price),px=c[c.length-1],ma=avg(c.slice(-R.bars-1,-1)),dev=(px/ma-1)*100,buyAt=ma*(1-R.thr/100);return{px,ma,dev,buyAt,trig:dev<=-R.thr}}
