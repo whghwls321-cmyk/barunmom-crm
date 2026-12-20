@@ -15,8 +15,8 @@ const FACT=k=>`<span class="whacts"><span class="whbtn" data-wfmap="${k}">🗺 �
 const FEN={"bx": "Blackstone", "gs": "Goldman Sachs", "app": "Appaloosa", "ark": "ARK Invest", "bau": "Baupost", "blk": "BlackRock", "brk": "Berkshire Hathaway", "bwa": "Bridgewater", "cit": "Citadel", "duq": "Duquesne", "hml": "Himalaya Capital", "nps": "National Pension Service", "psq": "Pershing Square", "tci": "TCI Fund", "vgd": "Vanguard", "scion": "Scion Asset Management", "soros": "Soros Fund", "rentec": "Renaissance Technologies", "pabrai": "Pabrai Investment Funds", "tiger": "Tiger Global", "coatue": "Coatue Management", "loeb": "Third Point", "icahn": "Icahn Enterprises", "einhorn": "Greenlight Capital", "fundsmith": "Fundsmith", "lonepine": "Lone Pine Capital", "viking": "Viking Global", "akre": "Akre Capital", "gates": "Gates Foundation", "markel": "Markel", "oaktree": "Oaktree Capital", "elliott": "Elliott Management", "baillie": "Baillie Gifford", "norges": "Norges Bank Investment Management"};
 const qName=nm=>String(nm).replace(/\(.*?\)/g,'').trim();
 function fundsOf(cu){const r=[];for(const[k,f]of Object.entries(WHD.f)){f.h.forEach(h=>{if(h[2]===cu&&!h[3])r.push({k,f,h})});(f.s||[]).forEach(h=>{if(h[2]===cu&&!h[3])r.push({k,f,h:[h[0],h[1],h[2],'',0,0,'S']})})}return r.sort((a,b)=>b.h[4]-a.h[4])}
-let INT=null,SON=null,RALL=0;
-async function more(){try{const t=Math.floor(Date.now()/3e5);const[a,b]=await Promise.all([fetch('econ/news/whale-intel.json?t='+t).then(r=>r.ok?r.json():null).catch(()=>null),SON?SON:fetch('econ/news/whale-son.json?t='+t).then(r=>r.ok?r.json():null).catch(()=>null)]);INT=a;SON=b}catch(e){}if(document.getElementById('wh'))draw()}
+let INT=null,SON=null,TRK=null,RALL=0;
+async function more(){try{const t=Math.floor(Date.now()/3e5);const[a,b]=await Promise.all([fetch('econ/news/whale-intel.json?t='+t).then(r=>r.ok?r.json():null).catch(()=>null),SON?SON:fetch('econ/news/whale-son.json?t='+t).then(r=>r.ok?r.json():null).catch(()=>null)]);INT=a;SON=b;TRK=await fetch('econ/news/whale-track.json?t='+t).then(r=>r.ok?r.json():null).catch(()=>null)}catch(e){}if(document.getElementById('wh'))draw()}
 const TK=cu=>{const t=(window.WHTK||{})[String(cu).split('_')[0]];return t?t:''};
 const TVS=t=>/:/.test(t)?t:t.replace(/\./,'.');
 function tv(sym,h){return `<iframe class="whtv" style="height:${h||320}px" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(TVS(sym))}&interval=D&theme=light&style=1&locale=kr&withdateranges=1&hide_side_toolbar=1&allow_symbol_change=0" loading="lazy"></iframe>`}
@@ -30,15 +30,33 @@ function moves(f){const nw=f.h.filter(h=>h[6]==='N').sort((a,b)=>b[4]-a[4]),add=
 function chip(h,cls){const t=h[6]==='N'?'새로':h[6]==='S'?'다 팖':typeof h[6]==='number'?(h[6]>0?'+':'')+Math.round(h[6])+'%':'';const tk=TK(h[2]);return `<button class="whchip ${cls}" data-ws="${E(h[2])}" title="${E(h[1])} · 누르면 종목 화면">${E(String(h[0]).split('(')[0])}<em>${t}</em>${tk?`<i class="whct2" data-wchart="${E(tk)}" data-wnm="${E(h[0])}" title="차트 크게">📈</i>`:''}</button>`}
 function radar(){const F=WHD.f;const ks=[...RORD.filter(k=>F[k]),...Object.keys(F).filter(k=>!RORD.includes(k))];const show=RALL?ks:ks.slice(0,12);
  const pe=(F.brk||Object.values(F)[0]).pe;
- return `<section class="whrad"><div class="whrh"><div><b>📡 투자 고수 레이더</b><small>유명 투자자들이 요즘 어디에 투자하나 · 공시 기준 ${E(qn(pe))} 말(${E(pd(pe))}) · 온라인 자료 ${INT?E(INT.at)+' 갱신(매시간)':'불러오는 중'}</small></div><span class="whlg">🟢 산 것 · 🔴 판 것 · 📈 차트 · 이름 누르면 자세히</span></div>
-  <div class="whrt">${show.map(k=>{const f=F[k],m=moves(f),it=INT&&INT.f&&INT.f[k]||[],last=it[0],a=last?AI[last.a]||AI.info:null,old=f.pe!==pe;
-   return `<div class="whrr${S.f===k?' on':''}"><button class="whrn" data-wf="${k}"><b>${E(k==='nps'?'국민연금':f.who)}</b><small>${E(k==='nps'?'대한민국 연기금':f.ko)}${old?` · <i class="whold">${E(qn(f.pe))} 자료</i>`:''}</small></button>
-    <div class="whrc"><span class="whrl rb">산 것</span>${m.buy.slice(0,3).map(h=>chip(h,'b')).join('')||'<span class="whnone">없음</span>'}${k==='sbg'&&SON?`<button class="whchip son" data-wf="sbg">🔒 공시 밖: 오픈AI·Arm 외 ${SON.hold.length-2}곳</button>`:''}</div>
+ return `<section class="whrad"><div class="whrh"><div><b>📡 투자 고수 레이더</b><small>유명 투자자들이 요즘 어디에 투자하나 · 공시 기준 ${E(qn(pe))} 말(${E(pd(pe))}) · 온라인 자료 ${INT?E(INT.at)+' 갱신(매시간)':'불러오는 중'}</small></div><span class="whlg">🟢 산 것 · 🔴 판 것 · 📈 차트 · 🎯 적중률(초록 60%+ · 파랑 50%+ · 주황 40%+ · 빨강 40% 아래) · 줄 누르면 펼침</span></div>
+  ${hitRank()}<div class="whrt">${show.map(k=>{const f=F[k],m=moves(f),it=INT&&INT.f&&INT.f[k]||[],last=it[0],a=last?AI[last.a]||AI.info:null,old=f.pe!==pe;
+   return `<div class="whrr${S.open===k?' on':''}" data-wr="${k}"><button class="whrn" data-wr="${k}"><b><span class="whtg">${S.open===k?'▾':'▸'}</span>${E(k==='nps'?'국민연금':f.who)}</b>${hitBadge(k)}<small>${E(k==='nps'?'대한민국 연기금':f.ko)}${old?` · <i class="whold">${E(qn(f.pe))} 자료</i>`:''}</small></button>
+    <div class="whrc"><span class="whrl rb">산 것</span>${m.buy.slice(0,3).map(h=>chip(h,'b')).join('')||'<span class="whnone">없음</span>'}${k==='sbg'&&SON?`<button class="whchip son" data-wr="sbg">➕ 미국 공시에 안 나오는 투자 ${SON.hold.length}곳 보기 (오픈AI·Arm 등)</button>`:''}</div>
     <div class="whrc"><span class="whrl rs">판 것</span>${m.sell.slice(0,3).map(h=>chip(h,'s')).join('')||'<span class="whnone">없음</span>'}</div>
-    ${last?`<a class="whrw" href="${E(last.u)}" target="_blank" rel="noopener" title="${E(last.o||last.t)}">${a[0]} <b>${E(String(last.d).slice(5,10).replace('-','/'))}</b> ${E(last.t)}</a>`:'<span class="whrw whnone">온라인 자료 모으는 중</span>'}</div>`}).join('')}</div>
+    ${last?`<a class="whrw" href="${E(last.u)}" target="_blank" rel="noopener" title="${E(last.o||last.t)}">${a[0]} <b>${E(String(last.d).slice(5,10).replace('-','/'))}</b> ${E(last.t)}</a>`:'<span class="whrw whnone">온라인 자료 모으는 중</span>'}</div>${S.open===k?`<div class="whrx" id="whrx">${fundP(k)}</div>`:''}`}).join('')}</div>
   ${ks.length>12?`<button class="whrmore" data-wall="1">${RALL?'접기':'투자자 '+ks.length+'명 모두 보기'}</button>`:''}
   <p class="whrf">13F = 미국 증권거래위원회(SEC, Securities and Exchange Commission)에 석 달마다 내는 "보유 주식 목록" 공시예요. 분기 끝나고 45일 안에 나와서 늦은 자료예요. 그래서 기사·대량 보유 공시(13D/13G)·임원 거래 신고(Form 4)까지 매시간 모아 맨 오른쪽 칸에 붙였어요. 사라는 추천이 아니에요.</p></section>`}
-function sonSec(){if(!SON)return'';return `<section class="t2card"><h3>🔒 손정의 공시 밖 투자처 <small>${E(SON.at)} 기준 · 실적 발표·기사</small></h3><p class="t2fine" style="margin:0 0 8px">${E(SON.note)}</p>
+
+const HZN={m3:'3개월',m6:'6개월',m12:'1년',now:'오늘까지'};
+function best(t){if(!t||!t.sm)return null;for(const h of ['m6','m3','m12','now']){const x=t.sm[h];if(x&&x.n>=8)return[h,x]}const h=Object.keys(t.sm)[0];return h?[h,t.sm[h]]:null}
+const pcol=p=>p>=60?'#03b26c':p>=50?'#3182f6':p>=40?'#ff9f0a':'#f04452';
+function hitBadge(k){const t=TRK&&TRK.f&&TRK.f[k];if(!t)return TRK?'':'';if(t.skip)return`<span class="whhit gray" title="${E(t.skip)}">🎯 채점 제외</span>`;const b=best(t);if(!b)return'<span class="whhit gray">🎯 자료 부족</span>';const[h,x]=b;return`<span class="whhit" style="background:${pcol(x.pct)}" title="${HZN[h]} 뒤 S&P 500보다 나았던 비율 · ${x.n}건 중 ${x.hit}건 맞음">🎯 ${x.pct}% <i>${HZN[h]} · ${x.n}건</i></span>`}
+const fp=v=>(v>0?'+':'')+v+'%';
+function evRow(e,h){const x=e[h]||e.now;if(!x)return'';const ok=x[2];return`<div class="whev"><span class="whok">${e.pend?'⏳':ok?'✅':'❌'}</span><span class="whevn"><b class="${e.s==='b'?'rb':'rs'}">${e.s==='b'?'산 것':'판 것'}</b> ${E(e.n||e.t)} <small>${E(e.w||'')}${e.tk?` · <a href="#" data-wchart="${E(String(e.tk).replace('-','.'))}" data-wnm="${E(e.n||e.tk)}">📈 ${E(e.tk)}</a>`:''}</small></span><span class="whevr"><b class="${x[0]>=0?'up':'dn'}">${fp(x[0])}</b><small>시장 ${fp(x[1])}</small></span></div>`}
+function trackSec(k){const t=TRK&&TRK.f&&TRK.f[k];const says=(TRK&&TRK.says||[]).filter(x=>x.k===k);
+ if(!TRK)return'';if(t&&t.skip)return`<section class="t2card"><h3>🎯 맞았나 틀렸나</h3><p class="t2fine">${E(t.skip)}이라 채점하지 않아요.</p></section>`;
+ let h='';if(t&&t.sm){const H=['m3','m6','m12','now'].filter(z=>t.sm[z]);
+  h=`<div class="whhz">${H.map(z=>{const x=t.sm[z];return`<div><span>${HZN[z]} 뒤</span><b style="color:${pcol(x.pct)}">${x.pct}%</b><em>✅${x.hit} ❌${x.n-x.hit}</em><small>산 것 ${x.bn?Math.round(x.bh/x.bn*100)+'%':'-'} · 판 것 ${x.sn?Math.round(x.sh/x.sn*100)+'%':'-'}</small><small>시장보다 평균 <b class="${x.ex>=0?'up':'dn'}">${fp(x.ex)}p</b></small></div>`}).join('')}</div>
+  <p class="t2fine">${E(qn(md2(t.q0)))}~${E(qn(md2(t.q1)))} 분기 공시(${t.nq}번)에서 금액 큰 산 것·판 것 각 12개씩을 그 분기 마지막 날부터 S&P 500(미국 대표 500개 기업 지수)과 비교했어요. 산 것은 시장보다 더 오르면 ✅, 판 것은 시장보다 덜 오르면 ✅. 50%면 동전 던지기와 같아요.</p>
+  <details class="whevd"><summary>하나씩 보기 (${t.ev.length}건, 최근 분기부터)</summary>${t.ev.slice(0,80).map(e=>evRow(e,e.m6?'m6':e.m3?'m3':'now')).join('')}</details>`}
+ const sy=says.length?`<h3 style="margin-top:12px">🗣 한 말 채점</h3>${says.map(e=>evRow(Object.assign({n:e.t,w:e.d+' · '+(e.src||'')},e),'now')+`<a class="whsrc" href="${E(e.u)}" target="_blank" rel="noopener">출처 ↗</a>`).join('')}`:'';
+ return `<section class="t2card"><h3>🎯 맞았나 틀렸나 <small>${E(TRK.at)} 계산 · 매일</small></h3>${h||'<p class="t2fine">공시가 2번 넘게 쌓여야 채점할 수 있어요.</p>'}${sy}</section>`}
+const md2=s=>{if(!s)return'';const[y,m,d]=s.split('-');return m+'-'+d+'-'+y};
+function hitRank(){if(!TRK||!TRK.f)return'';const L=Object.entries(TRK.f).filter(([k,t])=>WHD.f[k]&&t.sm).map(([k,t])=>[k,best(t)]).filter(x=>x[1]&&x[1][1].n>=10).sort((a,b)=>b[1][1].pct-a[1][1].pct);
+ const sy=(TRK.says||[]);return `<div class="whrank"><b>🎯 적중률 순위</b>${L.map(([k,[h,x]],i)=>`<button class="whrk" data-wr="${k}" style="border-color:${pcol(x.pct)}"><i>${i+1}</i>${E(k==='nps'?'국민연금':WHD.f[k].who)} <b style="color:${pcol(x.pct)}">${x.pct}%</b></button>`).join('')}${sy.length?`<span class="whrks">🗣 한 말 ${sy.length}개 채점: ✅${sy.filter(e=>!e.pend&&e.now&&e.now[2]).length} ❌${sy.filter(e=>!e.pend&&e.now&&!e.now[2]).length} ⏳${sy.filter(e=>e.pend).length}</span>`:''}</div>`}
+function sonSec(){if(!SON)return'';return `<section class="t2card"><h3>➕ 손정의의 미국 공시 밖 투자처 <small>${E(SON.at)} 기준 · 실적 발표·기사</small></h3><p class="t2fine" style="margin:0 0 8px">${E(SON.note)}</p>
  ${SON.hold.map(o=>`<div class="whson"><div><b>${E(o.n)}</b> <span class="whst2">${E(o.st)}</span> <em>${E(o.w)}</em>${o.tk?` <button class="whbtn" data-wchart="${E(o.tk)}" data-wnm="${E(o.n)}">📈 차트</button>`:''}</div><p>${E(o.v)}</p><a href="${E(o.u)}" target="_blank" rel="noopener">출처: ${E(o.s)} ↗</a></div>`).join('')}
  <h3 style="margin-top:14px">최근 움직임</h3>${SON.moves.map(x=>{const a=AI[x.a]||AI.info;return `<a class="whin" href="${E(x.u)}" target="_blank" rel="noopener"><span class="whia">${a[0]}</span><span class="whit">${E(x.t)}</span><small>${E(x.d)}</small></a>`}).join('')}</section>`}
 function boot(){const m=$('#m');if(!INT)more();if(!window.WHD){m.innerHTML='<div class="t2empty">자료를 불러오지 못했어요.</div>';return}
@@ -47,10 +65,11 @@ function boot(){const m=$('#m');if(!INT)more();if(!window.WHD){m.innerHTML='<div
       if(a.dataset.wmap){const cu=a.dataset.wmap;if(!(window.CB&&CB.go({cu,name:a.dataset.wnm,d:DS(cu),q:qName(a.dataset.wnm)})))alert('위치 정보가 아직 없어요.');return}
       if(a.dataset.wfmap){const f=WHD.f[a.dataset.wfmap];window.CB&&CB.go({fk:a.dataset.wfmap,name:f.ko,d:f.d,q:f.ko,en:FEN[a.dataset.wfmap]||''});return}
       if(a.dataset.wnews){S.stock=a.dataset.wnews;S.f=null;S.nw=1}else{S.f=a.dataset.wfnews;S.stock=null;S.nw=1}draw();setTimeout(()=>{const n=$('#whnw');n&&n.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
-    const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx]');if(!t)return;
+    const t=e.target.closest('[data-wf],[data-ws],[data-wt],[data-wx],[data-wr],a[href]');if(!t||t.matches('a[href]'))return;
+    if(t.dataset.wr){S.open=S.open===t.dataset.wr?null:t.dataset.wr;S.f=null;S.stock=null;draw();if(S.open){const r=document.querySelector('.whrr.on');r&&scrollTo({top:r.getBoundingClientRect().top+scrollY-170,behavior:'smooth'})}return}
     if(t.dataset.wt){S.ty=t.dataset.wt;draw();return}
-    if(t.dataset.wx){S.f=null;S.stock=null;draw();return}
-    if(t.dataset.wf){S.f=t.dataset.wf;S.stock=null}else{S.stock=t.dataset.ws;S.f=null}
+    if(t.dataset.wx){S.f=null;S.stock=null;S.open=null;draw();return}
+    if(t.dataset.wf){S.f=t.dataset.wf;S.stock=null;S.open=null}else{S.stock=t.dataset.ws;S.f=null}
     draw();const p=$('#whp');if(p&&innerWidth<900)p.scrollIntoView({behavior:'smooth'})}}
 function draw(){const b=$('#wh');if(!b)return;const F=WHD.f;
   const types=['전체',...[...new Set(Object.values(F).map(f=>f.ty))]];
@@ -80,6 +99,7 @@ function fundP(k){const f=WHD.f[k],r=f.ptot?(f.tot/f.ptot-1)*100:0;
    <div class="whst"><div><span>굴리는 미국 주식</span><b>${won(f.tot)}</b><em>${usd(f.tot)}</em></div><div><span>지난 분기보다</span><b class="${r>0?'up':'dn'}">${r>0?'+':''}${r.toFixed(1)}%</b><em>값 변화+사고판 것</em></div><div><span>종목 수</span><b>${f.cnt.toLocaleString()}개</b><em>상위 10개가 ${top10.toFixed(0)}%</em></div></div>
    ${old?`<p class="whwarn">이 곳은 가장 최근 공시가 ${qn(f.pe)} 자료예요.</p>`:''}
    <div class="whsum">${nw.length?`<div><b>새로 산 것</b> ${nw.slice(0,5).map(h=>E(h[0])).join(', ')}</div>`:''}${add.length?`<div><b class="up">더 산 것</b> ${add.slice(0,5).map(h=>E(h[0])).join(', ')}</div>`:''}${cut.length?`<div><b class="dn">줄인 것</b> ${cut.slice(0,5).map(h=>E(h[0])).join(', ')}</div>`:''}${f.s.length?`<div><b class="dn">다 판 것</b> ${f.s.slice(0,6).map(h=>E(h[0])).join(', ')}</div>`:''}</div></section>
+  ${trackSec(k)}
   <section class="t2card"><h3>📡 ${E(f.who)} 온라인 자료 <small>기사·SEC 공시 · ${INT?E(INT.at)+' 갱신':'불러오는 중'} · 매시간</small></h3>${intelRows(INT&&INT.f&&INT.f[k],18)}</section>
   ${k==='sbg'?sonSec():''}
   ${nwSec(f.ko,'whnw',null,FEN[k]||'')}
