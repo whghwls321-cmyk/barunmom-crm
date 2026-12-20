@@ -51,4 +51,5 @@ def main():
     print('tickers', len(tk), 'new', hit, 'of', len(names), file=sys.stderr)
 
 
-main()
+if __name__ == '__main__':
+    main()
