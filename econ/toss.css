@@ -1093,3 +1093,4 @@ body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6
 .ixc{flex:0 0 auto;min-width:150px;background:#fff;border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n s" "v s" "r s";column-gap:8px;align-items:center}
 .ixc span{grid-area:n;font-size:12px;color:#6b7684}.ixc b{grid-area:v;font-size:16px;font-variant-numeric:tabular-nums;color:#191f28}.ixc em{grid-area:r;font-style:normal;font-size:12px;font-weight:600}.ixc svg{grid-area:s}
 .ixc .up{color:#e5484d}.ixc .dn{color:#1b64da}
+.ixc{cursor:pointer;text-decoration:none;transition:box-shadow .15s}.ixc:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
