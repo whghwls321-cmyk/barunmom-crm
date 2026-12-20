@@ -255,7 +255,7 @@ function mktOf(x){if(x._m!==undefined)return x._m;let r=null;
 const DANGER={'유치권':25,'선순위가등기':25,'선순위가처분':25,'선순위전세권':20,'대항력 있는 임차인':20,'법정지상권':20,'지상권/지역권':15,'지분경매':20,'지분매각':20,'맹지':15,'분묘기지권':15,'대지권미등기':10,'위반건축물':8,'토지별도등기':5,'재매각':8,'건물만입찰':12,'토지만입찰':12};
 function devNear(x){const A=(window.ASD&&ASD.dev)||[];let b=null;A.forEach(g=>{if(!g.lat||!x.lat)return;const d=dist(g,x);if(d<3000&&(!b||d<b.d))b={d,n:g.n||g.name||g.t||'개발 사업'}});return b}
 function judge(x){if(x._j)return x._j;const m=mktOf(x),sp=specOf(x),R=[],W=[];let sc=0;
- const disc=m&&m.v&&x.min?(1-x.min/m.v)*100:null;if(disc!=null){sc+=disc;R.push(`시세(${eok(m.v)})보다 <b>${Math.round(disc)}%</b> 싸게 시작 — ${eok(m.v-x.min)} 차이`)}
+ const disc=m&&m.v&&x.min?(1-x.min/m.v)*100:null;if(disc!=null){sc+=Math.min(disc,40)+Math.max(0,disc-40)*.2;R.push(`시세(${eok(m.v)})보다 <b>${Math.round(disc)}%</b> 싸게 시작 — ${eok(m.v-x.min)} 차이`)}
  const r=rateOf(x);if(r!=null&&r<=60)R.push(`감정가의 ${Math.round(r)}%까지 내려옴(유찰 ${x.fail||0}번)`);
  sp.forEach(k=>{if(DANGER[k]){sc-=DANGER[k];W.push(`${k} — ${MEAN[k]||''}`)}});
  if(sp.includes('HUG 대항력 포기')){sc+=6;R.push('HUG가 보증금을 안 받겠다고 해서 세입자 걱정이 줄어듦')}
@@ -263,10 +263,11 @@ function judge(x){if(x._j)return x._j;const m=mktOf(x),sp=specOf(x),R=[],W=[];le
  const st=(x.stns||[]).filter(s=>s.d==null||s.d<=600);if(st.length){sc+=5;R.push(`역세권: ${st.slice(0,2).map(s=>`${s.line||''} ${s.n}역 ${s.d?s.d+'m':''}`).join(', ')}`)}
  if(x.sch!=null&&x.sch<=500){sc+=3;R.push(`초등학교 ${x.sch}m`)}
  const dv=devNear(x);if(dv){sc+=6;R.push(`개발 호재 근처: ${dv.n} (${(dv.d/1000).toFixed(1)}km)`)}
- if(/아파트/.test(x.kind||'')){sc+=4;R.push('아파트라 나중에 팔기 쉬움')}else if(/임야|^전$|^답$|묘지|하천|제방|유지|도로|공원/.test(x.kind||'')){sc-=8;W.push('땅 종류상 쓰거나 팔기 어려울 수 있음')}
+ if(/아파트/.test(x.kind||'')){sc+=12;R.push('아파트라 나중에 팔기 쉬움')}else if(/오피스텔|다세대|빌라|주택/.test(x.kind||'')){sc+=6;R.push('집이라 살거나 세 놓기 쉬움')}else if(/임야|^전$|^답$|묘지|하천|제방|유지|도로|공원/.test(x.kind||'')){sc-=8;W.push('땅 종류상 쓰거나 팔기 어려울 수 있음')}
+ if(/[시구]\s/.test((x.area||x.addr||'')+' ')&&!/[군]\s/.test((x.area||x.addr||'')+' ')){sc+=5}if(x.min&&x.min<3e7&&!/아파트|오피스텔|다세대|빌라|주택/.test(x.kind||'')){sc-=10;W.push('3천만 원 아래 작은 땅·지분 — 혼자 쓰기 어려운 경우가 많음')}
  const dd=Math.round((new Date(String(x.date||'').slice(0,10))-new Date(kst()))/864e5);if(dd>=0&&dd<=7)R.push(`입찰까지 ${dd}일 — 서둘러 확인`);
  x._j={sc,disc,m,R,W,dd};return x._j}
-function bestPool(){const t=kst();return D.items.filter(x=>x.min&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')&&!(rateOf(x)!=null&&rateOf(x)<20)&&!(x.date&&x.date.slice(0,10)>addD(t,60))).map(x=>{const j=judge(x);if(!j.cadj){j.cadj=1;const c=cashPlan(x);if(c&&j.m&&j.m.v){j.sc-=c.fix/j.m.v*100;if(c.pass){j.sc-=10;j.W.push('지금 최저가로는 여유가 적음 — 한 번 더 유찰되길 기다리는 게 나을 수 있음')}}}return x}).filter(x=>x._j.disc!=null&&x._j.disc>0)}
+function bestPool(){const t=kst();return D.items.filter(x=>x.min&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')&&!(rateOf(x)!=null&&rateOf(x)<20)&&!(x.date&&x.date.slice(0,10)>addD(t,60))).map(x=>{const j=judge(x);if(!j.cadj){j.cadj=1;const c=cashPlan(x);if(c&&j.m&&j.m.v){j.sc-=c.fix/j.m.v*100;if(c.pass){j.sc-=10;j.W.push('지금 최저가로는 여유가 적음 — 한 번 더 유찰되길 기다리는 게 나을 수 있음')}}const r=rateOf(x);if(r!=null&&r<45){j.sc-=(45-r)*.8;j.W.push(`감정가의 ${Math.round(r)}%까지 내려옴 — 여러 번 안 팔린 데는 이유(위치·권리·쓸모)가 있을 수 있음`)}if(/^(임야|전|답|과수원|잡종지|대지|묘지|도로|하천|구거|유지)$/.test(x.kind||'')&&/[군면리]\s/.test((x.area||x.addr||'')+' ')){j.sc-=15;j.W.push('시골 땅 — 되팔기 어렵고 값 확인이 어려움')}}return x}).filter(x=>x._j.disc!=null&&x._j.disc>0)}
 const TIER={초보:[1,2],중수:[3,3],고수:[4,5]};const tierOf=l=>l<=2?'초보':l===3?'중수':'고수';
 function bestList(t){const[a,b]=TIER[t||'초보'];return bestPool().filter(x=>{const d=diffOf(x);return d>=a&&d<=b}).sort((p,q)=>q._j.sc-p._j.sc).slice(0,10)}
 /* ───── 돈 계획(필요한 현금·추천 입찰가·언제 얼마) · 법 근거 ───── */
