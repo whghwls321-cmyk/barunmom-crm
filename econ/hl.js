@@ -26,10 +26,12 @@ async function coin(){const C=window.TRX&&TRX.C;for(let i=0;i<40&&!(C&&C.mkts&&C
 const F={perf:sim,screen:sim,kiwoom:sim,botpro:sim,bot:sim,coin,coinpro:coin,bond,spot};
 function paint(){const m=document.getElementById('m');if(!m||!HTML||SKIP.has(CUR))return;let el=m.querySelector(':scope>.hlx');if(!el){el=document.createElement('div');el.className='hlx';m.prepend(el)}if(el.dataset.h!==HTML){el.innerHTML=HTML;el.dataset.h=HTML}}
 const XT=new Set(['ihome','today']);
-function extra(){const m=document.getElementById('m');if(!m||!XT.has(CUR)||!window.FM)return;if(m.querySelector(':scope>.fmx'))return;if(m.textContent.trim()==='불러오는 중…')return;const d=document.createElement('div');d.className='fmx';const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d);FM.mount(d)}
+function amx(){const m=document.getElementById('m');if(!m||(CUR!=='screen'&&CUR!=='bot'))return;let d=m.querySelector(':scope>.amx');if(d)return;if(m.textContent.trim()==='불러오는 중…')return;d=document.createElement('div');d.className='amx';
+ d.innerHTML=`<a href="#screen" class="${CUR==='screen'?'on':''}">📋 조건 자동 매매 <small>내가 정한 조건대로 사고팔기</small></a><a href="#bot" class="${CUR==='bot'?'on':''}">🤖 자동 투자 <small>전략 골라 맡기기</small></a>`;const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d)}
+function extra(){amx();const m=document.getElementById('m');if(!m||!XT.has(CUR)||!window.FM)return;if(m.querySelector(':scope>.fmx'))return;if(m.textContent.trim()==='불러오는 중…')return;const d=document.createElement('div');d.className='fmx';const h=m.querySelector(':scope>.hlx');h?h.after(d):m.prepend(d);FM.mount(d)}
 async function run(tab,keep){CUR=tab;const n=++SEQ;if(!keep)HTML='';const m=document.getElementById('m');if(!m)return;const old=m.querySelector(':scope>.hlx');if(old&&!keep)old.remove();
  if(!OBS){OBS=new MutationObserver(()=>{if(HTML&&!SKIP.has(CUR))paint();extra()});OBS.observe(m,{childList:true})}
- if(!keep&&XT.has(tab)){const f=m.querySelector(':scope>.fmx');if(f)f.remove();setTimeout(extra,50)}
+ if(!keep){const a=m.querySelector(':scope>.amx');if(a)a.remove();setTimeout(amx,50)}if(!keep&&XT.has(tab)){const f=m.querySelector(':scope>.fmx');if(f)f.remove();setTimeout(extra,50)}
  if(SKIP.has(tab))return;
  let r=null;try{r=await (F[tab]||market)()}catch(e){r=null}if(n!==SEQ)return;if(!r){try{r=await market()}catch(e){}}if(!r||n!==SEQ)return;
  HTML=`<div class="hlb hl-${r.t||'mid'}"${r.go?` data-hlgo="${E(r.go)}"`:''}><b>${r.b}</b><small>${r.s||''}</small></div>`;paint()}

@@ -997,7 +997,6 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .pfmt th{color:#8b95a1;font-weight:600}.pfmt tr.on td{background:#f2f6ff}
 @media(max-width:700px){.pfmk{grid-template-columns:repeat(2,1fr)}.pfmt{font-size:12px}}
 .sodkc{min-height:340px}.sodtvb{margin-left:auto;border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer}
-<<<<<<< HEAD
 /* 레이더 v2: 표형(투자 고수 추적 사이트 느낌) */
 .whtls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:4px 0 12px}.whtl{background:#f9fafb;border:1px solid #f2f4f6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.whtl[role=button]{cursor:pointer}.whtl[role=button]:hover{border-color:#3182f6}
 .whtl span{font-size:11px;color:#6b7684}.whtl b{font-size:17px;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whtl small{font-size:11px;color:#8b95a1}
@@ -1016,7 +1015,6 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .whsub{grid-column:1/-1;margin:8px 4px 0;font-size:16px;color:#191f28}
 @media(max-width:1100px){.whth{display:none}.whrr{grid-template-columns:1fr 1fr;gap:6px}.whrn{grid-column:1/-1}.whtop,.whmv,.whrw{grid-column:1/-1}.whcons{grid-template-columns:1fr}}
 body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6px}body.vmob .whrn,body.vmob .whtop,body.vmob .whmv,body.vmob .whrw{grid-column:1/-1}body.vmob .whcons{grid-template-columns:1fr}
-=======
 /* 🗺 평평한 세계 지도 (flatmap.js) */
 .fmx{margin:0 0 14px}.fm{background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:16px 18px}
 .fmhd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.fmhd h3{margin:0;font-size:18px}.fmhd h3 small{font-size:12px;color:#8b95a1;font-weight:400;margin-left:6px}
@@ -1031,4 +1029,6 @@ body.vmob .whth{display:none}body.vmob .whrr{grid-template-columns:1fr 1fr;gap:6
 .fm .up{color:#e5484d}.fm .dn{color:#1b64da}
 .fmdt{margin:8px 0;padding:12px 14px;background:#f9fafb;border-radius:12px}.fmdt>b{font-size:17px}.fmdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}.fmdg span{background:#fff;border-radius:8px;padding:7px 9px}.fmdg small{display:block;font-size:11px;color:#8b95a1}.fmdg b{font-size:15px}
 @media(max-width:700px){.fmlb{font-size:14px}.fm{padding:12px}}
->>>>>>> origin/main
+/* 자동 매매·자동 투자 한 탭 (hl.js amx) */
+.amx{display:flex;gap:8px;margin:0 0 14px}.amx a{flex:1;display:block;padding:12px 16px;border-radius:14px;background:#f2f4f6;color:#4e5968;text-decoration:none;font-weight:700;font-size:16px}
+.amx a small{display:block;font-weight:400;font-size:12px;color:#8b95a1;margin-top:2px}.amx a.on{background:#191f28;color:#fff}.amx a.on small{color:#c7ccd1}
