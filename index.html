@@ -7794,10 +7794,10 @@ window.BM_STAFF_CT_PENDING=()=>{try{return !!document.getElementById('scgate')||
 function scPad(cv){const cx=cv.getContext('2d');cx.lineWidth=2.6;cx.lineCap='round';cx.strokeStyle='#111';let dn=false;cv._ink=0;const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   cv.addEventListener('pointerdown',e=>{dn=true;cv.setPointerCapture(e.pointerId);const[x,y]=P(e);cx.beginPath();cx.moveTo(x,y)});cv.addEventListener('pointermove',e=>{if(!dn)return;const[x,y]=P(e);cx.lineTo(x,y);cx.stroke();cv._ink++;cv.dispatchEvent(new Event('ink'))});cv.addEventListener('pointerup',()=>{dn=false});
   cv._clr=()=>{cx.clearRect(0,0,cv.width,cv.height);cv._ink=0;cv.dispatchEvent(new Event('ink'))}}
-function scGate(demo){const rm=()=>{const g=document.getElementById('scgate');if(g)g.remove()};if(!demo&&(typeof mode==='undefined'||mode!=='db'))return;const sid=demo||scSid();
+function scGate(demo){const rm=()=>{const g=document.getElementById('scgate');if(g)g.remove()};{const g0=document.getElementById('scgate');if(!demo&&g0&&g0.dataset.demo)return}if(!demo&&(typeof mode==='undefined'||mode!=='db'))return;const sid=demo||scSid();
   if(!demo&&!scNeed(sid))return rm();if(document.getElementById('scgate'))return;const c=SC(),p=scPer(sid)||{};
   const pv=demo?true:(()=>{try{return BM_PV()}catch(e){return false}})(),me=S.staff[sid]||{},v=scVals(sid),imp=SC_IMP(),secs=scSecs(c.body);
-  const d=document.createElement('div');d.id='scgate';d.setAttribute('data-staffct','');
+  const d=document.createElement('div');d.id='scgate';d.setAttribute('data-staffct','');if(demo)d.dataset.demo='1';
   d.innerHTML=`<div class="scwrap" id="staffct"><div class="schead">📄 일을 시작하기 전에 <b>${esc(me.name||'')}</b> 선생님의 계약서 확인이 필요해요${pv?' <span class="scpv">대표 미리보기 · 저장 안 됨</span>':''}<div class="scprog" id="sc-prog"></div></div>
    <div class="scfill"><b>① "을" 정보 (본인이 입력)</b>${SC_U.map(([k,l])=>`<label>${l}<input data-scin="${k}" value="${esc(k==='을_성명'?me.name||'':k==='을_연락처'?me.phone||'':'')}"></label>`).join('')}<p class="scnote">주민등록번호는 여기에 적지 않아요. 세금 신고에 필요하면 대표님께 따로 내 주세요.</p></div>
    <h2 class="sctit">${esc(c.title||'업무위탁계약서')}</h2>
@@ -7826,7 +7826,7 @@ setInterval(()=>{if(scSigOn&&(()=>{try{return BM_PV()}catch(e){return false}})()
 /* 바로가기: ?ctpv=staff → 직원에게 뜨는 계약서 작성 화면 미리보기, ?ctpv=member → 회원 가입 계약서 작성 화면 (둘 다 대표 화면에서, 미리보기는 저장 안 됨) */
 (function(){let k='';try{k=new URLSearchParams(location.search).get('ctpv')||''}catch(e){}if(!k)return;let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);try{if(!ready||!S.staff||!Object.keys(S.staff).length)return;let own=false;try{own=IS_OWN()}catch(e){}if(!own)return;
   if(k==='staff'){const st=Object.entries(S.staff).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표');const o=st.find(([id])=>(scPer(id)||{}).ok)||st[0];if(!o)return;scGate(o[0])}
-  else{if(location.hash!=='#contracts'){location.hash='#contracts';return}ctWrite()}clearInterval(t)}catch(e){}},500)})();
+  else{if(location.hash!=='#contracts'){location.hash='#contracts';return}const tm=Object.entries(S.members||{}).find(([,m])=>m&&!m.deleted&&m.name==='테스트');ctWrite(tm?tm[0]:'')}clearInterval(t)}catch(e){}},500)})();
 let scOpen=false;
 function scAdm(force){let own=false;try{own=IS_OWN()}catch(e){}const main=document.getElementById('main');const old=document.getElementById('scadm');if(!own||!main||location.hash!=='#staff'){return}
   if(old&&!force)return;const c=SC(),st=Object.entries(S.staff||{}).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표'&&!/^st?zz/.test(''));
