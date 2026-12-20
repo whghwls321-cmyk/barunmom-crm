@@ -1,0 +1,21 @@
+name: 투자 고수 적중률 (매일)
+on:
+  schedule:
+    - cron: '10 22 * * *'   # 매일 오전 7시 10분(한국 시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: econ-whale-track
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python econ/tools/whale_track.py
+      - run: |
+          git config user.name "econ-bot"; git config user.email "econ-bot@users.noreply.github.com"
+          git add econ/news/whale-track.json
+          git diff --cached --quiet || (git commit -m "투자 고수 적중률 갱신" && (git push || (git pull --rebase && git push)))
