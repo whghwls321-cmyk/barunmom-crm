@@ -960,3 +960,6 @@ nav.subbar>a i{font-style:normal;background:#f04452;color:#fff;border-radius:999
 .whtv{width:100%;border:0;border-radius:14px;margin:6px 0;background:#f9fafb}
 @media(max-width:900px){.whrr{grid-template-columns:1fr;gap:5px}}
 body.vmob .whrr{grid-template-columns:1fr;gap:5px}
+.whrr{cursor:pointer}.whtg{display:inline-block;width:14px;color:#3182f6;font-size:12px}
+.whrx{padding:6px 0 14px;border-top:1px dashed #d1d6db;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}.whrx .t2card{margin:0;background:#f9fafb}
+@media(max-width:900px){.whrx{grid-template-columns:1fr}}body.vmob .whrx{grid-template-columns:1fr}
