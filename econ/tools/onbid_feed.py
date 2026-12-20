@@ -201,7 +201,7 @@ def geocode(items):
         if not a:
             continue
         if a not in cache:
-            if n >= 900 or time.time() - T0 > 1500:  # 25분 넘으면 다음 날 이어서(캐시에 남음)
+            if n >= 900 or time.time() - T0 > 2700:  # 45분 넘으면 다음 날 이어서(캐시에 남음)
                 continue
             j = fetch("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": a, "format": "json", "limit": 1, "countrycodes": "kr"}), 1)
             try:
