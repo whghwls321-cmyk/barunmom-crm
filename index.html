@@ -946,6 +946,20 @@ html.notown #sl-adj,html.notown #sl-ok,html.notown #sl-undo,html.notown #st-tb [
 .glai b{font-size:15px;color:#1f6bff}.glen{font-size:12px;color:#334}.glko{font-weight:700}.glds{color:#556;font-size:12px}.glai .btn{position:absolute;top:6px;right:6px;font-size:11px;padding:1px 6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="mfit/mfit.css?v=1220g"><script src="mfit/mfit.js?v=1220g" defer></script>
+<style id="mfit-crm">/* 바른몸 CRM 휴대폰 다듬기 (공통 규칙은 mfit/mfit.css, 이건 CRM 전용) */
+@media (max-width:760px){
+  #bmins-b{font-size:13px!important;min-height:38px!important;padding:0 12px!important}
+  #bmins-x{width:30px!important;height:30px!important;min-height:0!important}
+  #gm-tog{font-size:12px;padding:6px 10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  body:has(#modal.on) #bmins,body:has(#modal.on) #gm-tog{display:none!important}
+  .hm-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  .tile{height:84px!important;gap:6px!important;font-size:13px!important;border-radius:14px!important;border-color:#e6e9ef!important}
+  .tile svg,.tile img{width:26px!important;height:26px!important}
+  #modal .box{border-radius:18px 18px 0 0}
+  .bf-k{flex-wrap:wrap}
+}
+</style>
 </head>
 <body>
 <div id="tbar"><div id="tb-l"></div><div id="tb-motto">실제로 좋아지는 것, 그 본질이 무엇보다 중요하다.</div><div id="tb-r"><button class="pill" id="tb-brief">◆ 오늘의 브리핑</button><span class="sep">|</span><a href="#members" id="tb-mem">회원등록 <i>⊕</i></a><span class="sep">|</span><a href="#leads" id="tb-lead">잠재고객 <i>⊕</i></a><span class="sep">|</span><span class="dim">관리점</span><span class="tb-box" id="cname">바른몸 CRM</span><span class="sep">|</span><span>⚑ 센터</span><span id="me"></span><span class="sep">|</span><a href="#home" id="tb-out">로그아웃</a></div></div>

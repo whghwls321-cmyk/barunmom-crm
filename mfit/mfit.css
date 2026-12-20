@@ -1,0 +1,27 @@
+/* 바른몸 공통 모바일 규칙 (mfit) — 모든 프로그램이 같이 씀. 휴대폰 폭(≤760px)에서만 켜짐.
+   1) 한글은 낱말 단위로 줄바꿈(글자 중간에서 안 깨짐) 2) 화면보다 넓은 표·줄은 그 안에서만 옆으로 밀기
+   3) 짧은 숫자·이름은 한 줄 유지, 안 들어가면 글씨를 자동으로 줄임(mfit.js) 4) 아래 떠 있는 버튼이 내용을 가리지 않게 여백
+   5) 360px보다 좁은 폰은 화면 전체를 비율대로 축소(mfit.js) */
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+       padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  img,video,iframe{max-width:100%}
+  img{height:auto}
+  .mf-x{overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;max-width:100%}
+  .mf-x::-webkit-scrollbar{display:none}
+  .mf-xw{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin}
+  .mf-xw>table{min-width:100%}
+  .mf-xw th,.mf-xw td{white-space:nowrap}
+  table.mf-stack,.mf-stack>tbody,.mf-stack>tbody>tr,.mf-stack>tr,.mf-stack>tbody>tr>th,.mf-stack>tbody>tr>td,.mf-stack>tr>th,.mf-stack>tr>td{display:block!important;width:auto!important;max-width:100%}
+  table.mf-stack{overflow:visible!important}
+  .mf-stack>tbody>tr,.mf-stack>tr{padding:8px 0;border-bottom:1px solid #e9edf3}
+  .mf-stack>tbody>tr>th,.mf-stack>tr>th{border:0!important;background:none!important;padding:8px 2px 4px!important;text-align:left!important;font-size:13px;color:#6b7486;font-weight:700}
+  .mf-stack>tbody>tr>td,.mf-stack>tr>td{border:0!important;padding:0 2px!important}
+  .mf-grid1{grid-template-columns:minmax(0,1fr)!important}
+  .mf-ws{white-space:normal!important}
+  .mf-mw{max-width:100%!important}
+  .mf-wrap{flex-wrap:wrap!important}
+  .mf-nw{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
+  input,select,textarea{font-size:16px}           /* 아이폰 입력칸 확대 방지 */
+}
