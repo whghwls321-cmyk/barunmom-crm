@@ -230,8 +230,7 @@ def push(msg):
     if not os.environ.get("GITHUB_ACTIONS"):
         return
     import subprocess as sp
-    sp.run("git config user.name econ-bot; git config user.email econ-bot@users.noreply.github.com; git add econ/re; "
-           f"git diff --cached --quiet || (git commit -qm '{msg}' && (git push -q || (git pull -q --rebase && git push -q)))", shell=True)
+    sp.run(["bash", "econ/tools/re_push.sh", msg])
 
 def build(raw, src, old):
     items = [x for x in (norm(d) for d in raw) if x]
