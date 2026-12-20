@@ -131,16 +131,20 @@ def main():
     S = specs()
     be = (1 + FEE / 100) / (1 - FEE / 100)
     res = []
-    for sid, name, fn in S:
+    BASE = {}
+    for sid, name, fn in [("g:any", "아무 때나 (기준선)", None)] + S:
         tr, te = [], []  # 코인별 진입 창(window)을 모음
         for mk, (k, a) in D.items():
             o, h, l, c, v = a.T
-            with np.errstate(invalid="ignore", divide="ignore"):
-                sig = fn(o, h, l, c, v)
-            sig = np.nan_to_num(sig.astype(float), nan=0.0).astype(bool)
-            sig[:130] = False
-            sig[len(c) - W - 1:] = False
-            ent = np.where(sig & ~np.roll(sig, 1))[0]  # 신호가 새로 켜진 봉만 (같은 신호 연속 중복 빼기)
+            if fn is None:  # 기준선: 5분마다 아무 때나 샀다면 (시장 전체가 오른 덕을 빼려고)
+                ent = np.arange(130, len(c) - W - 1, 5)
+            else:
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    sig = fn(o, h, l, c, v)
+                sig = np.nan_to_num(sig.astype(float), nan=0.0).astype(bool)
+                sig[:130] = False
+                sig[len(c) - W - 1:] = False
+                ent = np.where(sig & ~np.roll(sig, 1))[0]  # 신호가 새로 켜진 봉만 (같은 신호 연속 중복 빼기)
             if not len(ent):
                 continue
             idx = ent[:, None] + 1 + np.arange(W)[None, :]
@@ -184,15 +188,26 @@ def main():
                         R[(tp, sl, H)] = r
             return R
         A, B = evals(TRw), (evals(TEw) if TEw else {})
+        if fn is None:
+            for key, r in A.items():
+                BASE[key] = (stat(r), stat(B[key]) if key in B else None)
+            continue
         for key, r in A.items():
             a = stat(r)
             if not a or a["n"] < 30:
                 continue
             b = stat(B[key]) if key in B else None
-            res.append({"sig": sid, "name": name, "tp": key[0], "sl": key[1], "H": key[2], "tr": a, "te": b})
+            ba, bb = BASE.get(key, (None, None))
+            x = {"sig": sid, "name": name, "tp": key[0], "sl": key[1], "H": key[2], "tr": a, "te": b}
+            x["base_tr"] = ba and ba["ev"]
+            x["base_te"] = bb and bb["ev"]
+            x["ex_tr"] = round(a["lo"] - (ba["ev"] if ba else 0), 4)  # 95% 아래쪽이 기준선보다 얼마나 위
+            x["ex_te"] = round(b["ev"] - (bb["ev"] if bb else 0), 4) if b else None
+            res.append(x)
     tested = len(S) * len(TP) * len(SL) * len(HS)
-    ok = [x for x in res if x["tr"]["lo"] > 0 and x["te"] and x["te"]["n"] >= 20 and x["te"]["ev"] > 0.03]
-    ok.sort(key=lambda x: -min(x["tr"]["lo"], x["te"]["ev"]))
+    # 통과 = ①앞 70%: 95% 아래쪽 > 0 이고 기준선(아무 때나 산 것)보다 위 ②뒤 30%: 평균 +0.03% 넘고 기준선보다 0.03% 넘게 위, 20번 이상
+    ok = [x for x in res if x["tr"]["lo"] > 0 and x["ex_tr"] > 0 and x["te"] and x["te"]["n"] >= 20 and x["te"]["ev"] > 0.03 and (x["ex_te"] or 0) > 0.03]
+    ok.sort(key=lambda x: -min(x["ex_tr"], x["ex_te"]))
     best = sorted(res, key=lambda x: -x["tr"]["ev"])[:20]
     # 같은 신호에서 1개씩만 (비슷한 것 여러 개 대신 서로 다른 규칙)
     seen, win = set(), []
@@ -214,8 +229,8 @@ def main():
     o = {"t": kst.strftime("%Y-%m-%d %H:%M"), "sec": round(time.time() - t0), "codes": list(D.keys()), "bars": nb,
          "from": min(k[0] for k, a in D.values()), "to": max(k[-1] for k, a in D.values()),
          "signals": len(S), "tested": tested, "valid": len(res), "passed": len(ok), "total": (old.get("total") or 0) + tested,
-         "fee_rt": FEE * 2, "win": win, "best_train": best, "hist": hist,
-         "how": "신호 %d개 × 익절 %d × 손절 %d × 보유 %d = %d개 조합을 한 번에. 앞 70%% 기간으로 고르고(95%% 아래쪽 > 0) 뒤 30%%로 검증(평균 +0.03%% 넘게, 20번 이상)한 것만 통과." % (len(S), len(TP), len(SL), len(HS), tested)}
+         "fee_rt": FEE * 2, "base": {"%g/%g/%d" % k: [v[0] and v[0]["ev"], v[1] and v[1]["ev"]] for k, v in BASE.items()}, "win": win, "best_train": best, "hist": hist,
+         "how": "신호 %d개 × 익절 %d × 손절 %d × 보유 %d = %d개 조합을 한 번에. 앞 70%% 기간으로 고르고(95%% 아래쪽 > 0) 뒤 30%%로 검증(평균 +0.03%% 넘게, 20번 이상)하고, 같은 익절·손절·보유로 아무 때나 샀을 때(기준선)보다 앞·뒤 둘 다 나은 것만 통과 — 시장이 다 같이 올라서 이긴 것은 빼요." % (len(S), len(TP), len(SL), len(HS), tested)}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     json.dump(o, open(out, "w"), ensure_ascii=False, separators=(",", ":"))
     print("조합 %d개 · 유효 %d · 통과 %d · %d초 · 봉 %d" % (tested, len(res), len(ok), o["sec"], nb))
