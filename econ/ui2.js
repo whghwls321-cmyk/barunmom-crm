@@ -104,15 +104,15 @@ const CAT=[['today','🧭','오늘의 판단',[['today','오늘의 판단 보드
  ['spot','🥇','현물',[['spot?s=gold','금'],['spot?s=metal','은·백금·구리'],['spot?s=energy','원유·가스'],['spot?s=grain','곡물·커피'],['spot?s=all','전체 시세']]],
  ['nx','📰','뉴스·유튜브',[['nx?s=top','놓친 것 10'],['nx?s=my','내 구독 전체'],['nx?s=yt','경제 유튜버'],['nx?s=ai','AI 뉴스'],['nx?s=co','AI 기업'],['nx?s=tech','기술'],['nx?s=eco','경제 뉴스'],['news','세계 뉴스 지도']]],
  ['fc','🔮','예측 검증',[['fc?s=tl','시간순 기록'],['fc?s=cls','자산별'],['fc?s=eq','누적 흐름'],['fc?s=vs','대표 vs Claude'],['fc?s=det','예측마다 자세히']]],
- ['ana','🌏','경제 분석',[['globe','3D 지구본 (전체 기능)'],['home','경제 지표 타일'],['budget','나라 살림'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['net','연결망'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결']]],
+ ['ana','🌏','경제 분석',[['home','경제 지표 타일'],['budget','나라 살림'],['charts','그래프 겹쳐 보기'],['two','두 해 비교'],['net','연결망'],['world','나라 비교'],['month','월별 최근 흐름'],['center','우리 센터와 연결']]],
  ['etc','📝','기타',[['log','요청 기록'],['gloss','용어 사전'],['src','출처']]]];
 const OLD=CAT.map(c=>[c[2],c[3].map(([h,n])=>[h.split('?')[0],n])]);
 const catOf=t=>CAT.find(c=>c[3].some(([h])=>h.split('?')[0]===t));
 const has=t=>PAGES.some(p=>p[0]===t);
 function shell(){if($('#u2side'))return;document.body.classList.add('ui2');
   const sd=document.createElement('aside');sd.id='u2side';const st=staleDays();
-  sd.innerHTML=`<a class="lg" href="#x-home"><i>🌐</i><span><b>경제 프로그램</b><small>Global Economy Lab</small></span></a>
-   <nav>${PAGES.map(p=>`<a class="it" data-p="${p[0]}" href="#${p[0]}">${svg(p[2])}<span>${p[1]}</span></a>`).join('')}</nav>
+  sd.innerHTML=`<a class="lg" href="#globe"><i>🌐</i><span><b>경제 프로그램</b><small>Global Economy Lab</small></span></a>
+   <nav>${PAGES.map(p=>p[0]==='x-home'?['globe','홈 (지구본)','home']:p).map(p=>`<a class="it" data-p="${p[0]}" href="#${p[0]}">${svg(p[2])}<span>${p[1]}</span></a>`).join('')}</nav>
    <div class="grp2">카테고리</div>
    <nav id="u2cat">${CAT.map(c=>c[3].length===1?`<a class="it u2ct" data-c="${c[0]}" data-p="${c[3][0][0]}" href="#${c[3][0][0]}"><span class="u2ce">${c[1]}</span><span>${c[2]}</span></a>`:`<div class="u2cg" data-c="${c[0]}"><a class="it u2ct" data-c="${c[0]}" href="#${c[3][0][0]}"><span class="u2ce">${c[1]}</span><span>${c[2]}</span><i class="u2cv">›</i></a><div class="u2cs">${c[3].map(([h,n])=>`<a data-p="${h.split('?')[0]}" data-s="${(h.split('?s=')[1])||''}" href="#${h}">${E(n)}</a>`).join('')}</div></div>`).join('')}</nav>
    <div class="ft2"><span class="dot ${st>2?'st':''}"></span>${st>2?`자료가 ${st}일 지났어요`:'자료 정상 (매일 06:00 갱신)'}<br>시세 종가 ${E(lastClose())}<br><a href="./hub/">내 프로그램 모음</a> · <a href="#src">출처</a></div>`;
@@ -513,6 +513,6 @@ async function pgAi(m){const my=TOK;
   $('#aiso').onclick=e=>{const b=e.target.closest('button');if(!b)return;aiSort=b.dataset.s;$$('#aiso button').forEach(x=>x.classList.toggle('on',x===b));st()};st()}
 /* ───────── 연결 ───────── */
 const F={'x-home':pgHome,'x-dash':pgDash,'x-mkt':pgMkt,'x-pf':pgPf,'x-ind':pgInd,'x-stk':pgStk,'x-news':pgNews,'x-cal':pgCal,'x-ai':pgAi};
-function page(t,m){TOK++;if(t!=='x-home')globeStop();CH.clear();window.scrollTo(0,0);try{F[t](m)}catch(e){console.error(e);m.innerHTML=`<div class="u2err">화면을 그리다 문제가 생겼어요: ${E(e.message)}. <a class="u2a" href="#x-home">홈으로</a></div>`}}
+function page(t,m){if(t==='x-home'){location.replace('#globe');return}TOK++;if(t!=='x-home')globeStop();CH.clear();window.scrollTo(0,0);try{F[t](m)}catch(e){console.error(e);m.innerHTML=`<div class="u2err">화면을 그리다 문제가 생겼어요: ${E(e.message)}. <a class="u2a" href="#globe">홈으로</a></div>`}}
 window.UI2={has,page,shell,mark:markNav,leave(){TOK++;globeStop()}};
 })();
