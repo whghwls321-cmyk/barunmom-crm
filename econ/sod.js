@@ -13,12 +13,19 @@ function quoteUrl(tk){const m=mkt(tk);if(m==='KS'||m==='KQ')return'https://finan
 /* 종목 이름 누르면: 화면 가득 차트(TradingView 공개 위젯) + 네이버 증권/야후 링크. ESC·뒤로·✕로 닫힘 */
 function chart(o){const ov=document.createElement('div');ov.className='asmodal sodmodal';
  if(!o.tk||o.tk==='비상장'){ov.innerHTML=`<div class="asmbox" style="max-width:420px"><div class="asmhd"><b>${E(o.n)}</b><button class="asmx" aria-label="닫기">✕</button></div><p style="line-height:1.6">아직 주식시장에 없는 회사(비상장)라 차트가 없어요. 카드의 🧭 "투자하려면" 칸에 간접 투자 방법을 적어 두었어요.</p></div>`}
- else{const sym=tvSym(o.tk);
- ov.innerHTML=`<div class="asmbox sodbox"><div class="asmhd"><b>${E(o.n)} <small>${E(o.tk)}</small></b><a href="${E(quoteUrl(o.tk))}" target="_blank" rel="noopener">${mkt(o.tk)==='KS'||mkt(o.tk)==='KQ'?'네이버 증권':'야후 파이낸스'} ↗</a><button class="asmx" aria-label="닫기">✕</button></div>
- <iframe class="sodtv" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=D&theme=light&style=1&locale=kr&withdateranges=1&hide_side_toolbar=0&allow_symbol_change=0" loading="lazy"></iframe>
- <p class="t2fine">차트: TradingView 공개 위젯(지연 시세일 수 있음). 휠로 확대, 끌어서 이동 · ESC·뒤로 가기로 닫기</p></div>`;}
+ else{const sym=tvSym(o.tk),kr=mkt(o.tk)==='KS'||mkt(o.tk)==='KQ';const tv=`<iframe class="sodtv" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=D&theme=light&style=1&locale=kr&withdateranges=1&hide_side_toolbar=0&allow_symbol_change=0" loading="lazy"></iframe>`;
+ ov.innerHTML=`<div class="asmbox sodbox"><div class="asmhd"><b>${E(o.n)} <small>${E(o.tk)}</small></b><a href="${E(quoteUrl(o.tk))}" target="_blank" rel="noopener">${kr?'네이버 증권':'야후 파이낸스'} ↗</a>${kr?'':'<button class="sodtvb">TradingView 차트로 보기</button>'}<button class="asmx" aria-label="닫기">✕</button></div>
+ <div class="sodkc"><div class="t2empty">차트 불러오는 중…</div></div>
+ <p class="t2fine sodkcn">차트: Yahoo Finance 일봉 종가(지연 시세) · ▲ = SOD가 영상에서 말한 날 · 일·주·월·년 바꾸기, 휠로 확대, 끌어서 이동 · ESC·뒤로 가기로 닫기. 사라는 추천 아님.</p></div>`;
+ const box=ov.querySelector('.sodkc');ownChart(box,o).then(ok=>{if(ok)return;if(kr){box.innerHTML=`<div class="t2empty">이 종목 차트 자료가 아직 없어요 → <a href="${E(quoteUrl(o.tk))}" target="_blank" rel="noopener">네이버 증권에서 차트 보기 ↗</a></div>`}else{box.outerHTML=tv;ov.querySelector('.sodkcn').textContent='차트: TradingView 공개 위젯(지연 시세일 수 있음) · ESC·뒤로 가기로 닫기'}});
+ const tb=ov.querySelector('.sodtvb');if(tb)tb.onclick=e=>{e.stopPropagation();const k=ov.querySelector('.sodkc');if(k){k.outerHTML=tv;tb.textContent='TradingView 차트';tb.disabled=true}};}
  document.body.appendChild(ov);const close=()=>{ov.remove();removeEventListener('keydown',k);removeEventListener('popstate',pp)};const k=e=>{if(e.key==='Escape')close()};const pp=()=>close();
  history.pushState({sod:1},'');addEventListener('keydown',k);addEventListener('popstate',pp);ov.onclick=e=>{if(e.target===ov||e.target.closest('.asmx')){if(history.state&&history.state.sod)history.back();else close()}}}
+/* 우리 차트(KC): sod-px.json 일봉 종가 + SOD 언급 날 ▲ 표시 — 한국 종목은 TradingView 위젯이 안 떠서 이걸로 */
+async function ownChart(box,o){await loadPx();const c=PX&&PX.co&&PX.co[o.n];if(!c||!c.w||c.w.length<5||!window.KC||!box.isConnected)return false;let p=c.w[0][1];
+ const rows=c.w.map(([t,v])=>{const r={t,o:p,h:Math.max(p,v),l:Math.min(p,v),c:v,v:0};p=v;return r});box.innerHTML='';let kc;
+ kc=KC.mount(box,{tf:'d',height:Math.min(520,Math.max(320,innerHeight-260)),only:['d','w','m','y'],onTf:tf=>kc.set(KC.agg(rows,tf),tf)});kc.set(rows,'d');kc.src('Yahoo 일봉 종가(지연)');
+ const ms=(c.ev||[]).map(e=>({t:e.d0,side:'buy'}));if(c.first&&c.first.d0)ms.push({t:c.first.d0,side:'buy'});if(ms.length)kc.marks(ms);return true}
 function vidRow(v){const u='https://www.youtube.com/watch?v='+v.v;return`<li><a href="${E(u)}" target="_blank" rel="noopener"><b>${E(v.d||'')}</b> ${E(v.t)}</a>${v.q?`<q>${E(v.q)}</q>`:''}</li>`}
 function ytCol(o){const y=o.yt||{};return`<div class="sodcol sodyt"><h4>📺 SOD가 왜 언급했나</h4>
  <p class="sodwhy">${E(y.why||'')}</p>${y.pts&&y.pts.length?`<ul class="sodpts">${y.pts.map(p=>`<li>${E(p)}</li>`).join('')}</ul>`:''}

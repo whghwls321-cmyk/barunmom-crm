@@ -996,3 +996,4 @@ body.vmob .whrr{grid-template-columns:1fr;gap:5px}
 .pfmt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.pfmt th,.pfmt td{padding:6px 8px;border-bottom:1px solid #eef0f3;text-align:left}
 .pfmt th{color:#8b95a1;font-weight:600}.pfmt tr.on td{background:#f2f6ff}
 @media(max-width:700px){.pfmk{grid-template-columns:repeat(2,1fr)}.pfmt{font-size:12px}}
+.sodkc{min-height:340px}.sodtvb{margin-left:auto;border:1px solid #d1d6db;background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer}
