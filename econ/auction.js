@@ -568,6 +568,6 @@ function mapView(body){body.innerHTML=`<div class="hkmapv"><aside class="hkml"><
  body.querySelector('#hk-msort').onchange=e=>{MS.sort=e.target.value;draw()};
  body.querySelector('#hk-fold').onclick=()=>{body.querySelector('.hkmapv').classList.toggle('fold');setTimeout(()=>M&&M.size&&M.size(),80)};
  tabBody();if(M&&M.onIdle){let tm=0;MOFF.push(M.onIdle(()=>{clearTimeout(tm);tm=setTimeout(draw,250)}))}
- const first=D.items.find(x=>x.lat);setTimeout(()=>{if(M&&first&&!mapView._moved){mapView._moved=1;M.go(first.lat,first.lng,11)}draw()},150);REDRAW=()=>draw()}
+ /* 처음엔 대표님 지역(광주) 중심, 광주 물건이 없으면 첫 물건 */const first=D.items.find(x=>x.lat&&/^광주/.test(x.addr||''))||D.items.find(x=>x.lat&&/광주|전남|전라남도/.test(x.addr||''))||D.items.find(x=>x.lat);const gj=/광주/.test((first&&first.addr)||'');setTimeout(()=>{if(M&&first&&!mapView._moved){mapView._moved=1;gj?M.go(35.1595,126.8526,12):M.go(first.lat,first.lng,11)}draw()},150);REDRAW=()=>draw()}
 window.AUC={page,unmap,open:openDetail,tiles};
 })();
