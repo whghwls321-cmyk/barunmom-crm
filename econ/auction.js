@@ -189,7 +189,7 @@ function detailHTML(x){const P=x.mode==='공매',r=rateOf(x),sp=specOf(x),home=/
  const tenants=x.tenants&&x.tenants.length?`<table class="astb"><tr><th>임차인</th><th>용도</th><th>전입일</th><th>확정일</th><th>보증금</th><th>대항력</th></tr>${x.tenants.map(t=>`<tr>${[0,1,2,3].map(i=>`<td>${E(t[i]||'')}</td>`).join('')}<td>${won(t[4])}</td><td>${E(t[5]||'')}</td></tr>`).join('')}</table>`:`<p class="t2fine">${sp.includes('대항력 있는 임차인')?'⚠️ 대항력 있는 임차인이 있다고 표시된 물건이에요. 보증금을 떠안을 수 있으니 매각물건명세서를 꼭 확인.':'임차인 자료가 아직 없어요. 매각물건명세서·현황조사서로 확인.'}</p>`;
  const regs=x.reg&&x.reg.length?(()=>{const sum=x.reg.reduce((s,g)=>s+(+g[4]||0),0);return`<p class="t2fine">(채권액합계 : ${won(sum)}원)</p><table class="astb hkreg"><tr><th>순위</th><th>접수</th><th>권리종류</th><th>권리자</th><th>채권금액</th><th>비고</th></tr>${x.reg.map(g=>`<tr class="${/말소기준/.test(g[5]||'')?'hkbase':''}"><td>${E(g[0])}</td><td>${E(g[1])}</td><td>${E(g[2])}</td><td>${E(g[3])}</td><td>${won(g[4])}</td><td>${E(g[5]||'')}</td></tr>`).join('')}</table>`})():'<p class="t2fine">등기부 자료가 아직 없어요. 인터넷등기소에서 열람(700원)하거나 관련문서의 등기 링크로 확인.</p>';
  const ref=P?[['토지이용계획','https://www.eum.go.kr/'],['도시계획','https://www.eum.go.kr/'],['공동주택가격','https://www.realtyprice.kr/'],['소상공인상권분석','https://bigdata.sbiz.or.kr/'],['임대차보호법','https://www.law.go.kr/법령/주택임대차보호법']]:[['토지이용계획','https://www.eum.go.kr/'],['도시계획','https://www.eum.go.kr/'],['개별공시지가','https://www.realtyprice.kr/'],['예상배당표','#bae'],['입찰표작성','#bid'],['강제집행예상비용','#evict']];
- return`${head}<div class="hkdb">${info}${photoHTML(x)?`<div class="hkphtop">${photoHTML(x)}</div>`:''}
+ const J=x.kind&&x.min?judge(x):null;const jud=J&&J.m?`<section class="hkds hkjud"><h5>• 💡 시세 판단 <small>사라는 추천 아님</small></h5><div class="hkjrow"><span>추정 시세<b>${eok(J.m.v)}</b></span><span>최저가<b class="aucmin">${eok(x.min)}</b></span><span>시세보다<b class="hkpct">${J.disc!=null?Math.round(J.disc)+'% '+(J.disc>=0?'싸요':'비싸요'):'–'}</b></span><span>점수<b>${Math.round(J.sc)}</b></span></div><ul>${J.R.map(r=>`<li>✅ ${r}</li>`).join('')}${J.W.map(w=>`<li class="w">⚠️ ${E(w)}</li>`).join('')}</ul><small class="hkbhow">시세 근거: ${E(J.m.how)}</small></section>`:'';return`${head}<div class="hkdb">${info}${jud}${photoHTML(x)?`<div class="hkphtop">${photoHTML(x)}</div>`:''}
  ${P?'':sec('기일내역',hist(x)||'<p class="t2fine">감정가 자료가 없어요.</p>')}
  
  ${sec('관련문서',`<div class="hklinks">${links(x)}</div>`)}${sec('시세조사',mkt)}
@@ -236,6 +236,42 @@ function openDetail(id,keepUrl){const x=D.items.find(y=>y.id===id);if(!x)return;
 function closeDetail(quiet){const m=document.getElementById('hkmod');if(m){unmap();m.remove();document.body.classList.remove('hknoscroll')}if(!quiet){OPEN=null;refresh(1)}}
 window.addEventListener('popstate',()=>{if(document.getElementById('hkmod'))closeDetail()});
 document.addEventListener('keydown',e=>{const lb=document.querySelector('.hklb');if(e.key==='Escape'&&lb){lb._close();e.stopImmediatePropagation();return}if(e.key==='Escape'&&document.getElementById('hkmod')){history.state&&history.state.hk?history.back():closeDetail()}});
+
+/* ───── 오늘의 베스트 10: 모든 물건을 시세와 비교해 싼 정도·위험·입지로 점수 ───── */
+const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null};
+function mktOf(x){if(x._m!==undefined)return x._m;let r=null;
+ if(x.mkt)r={v:+x.mkt,how:x.mktHow||'수집한 시세 자료',src:x.mktSrc||''};
+ if(!r&&x.lat&&(x.bld||x.land)&&D.px&&D.px.length){const a=x.bld||x.land;const near=D.px.filter(p=>p.lat&&p.a&&p.p&&dist(p,x)<1200&&(!/아파트/.test(x.kind||'')||/아파트|자이|래미안|푸르지오|힐스|아이파크|더샵|캐슬|e편한|단지/.test((p.t||'')+(p.nm||''))));if(near.length){const ppa=med(near.map(p=>p.p*1e8/p.a));r={v:ppa*a,how:`근처 실거래 ${near.length}건(1.2km 안) ㎡당 ${eok(ppa)} × ${a}㎡`,src:'기사 속 실거래'}}}
+ if(!r&&x.appr){let v=+x.appr,how='감정가 기준';if(x.apprDate){const mo=Math.max(0,(new Date(kst())-new Date(x.apprDate))/2629746e3);if(mo>12){how+=` (감정 ${Math.round(mo)}개월 전 값이라 지금 시세와 다를 수 있음)`}}r={v,how,src:'법원·캠코 감정가'}}
+ x._m=r;return r}
+const DANGER={'유치권':25,'선순위가등기':25,'선순위가처분':25,'선순위전세권':20,'대항력 있는 임차인':20,'법정지상권':20,'지상권/지역권':15,'지분경매':20,'지분매각':20,'맹지':15,'분묘기지권':15,'대지권미등기':10,'위반건축물':8,'토지별도등기':5,'재매각':8,'건물만입찰':12,'토지만입찰':12};
+function devNear(x){const A=(window.ASD&&ASD.dev)||[];let b=null;A.forEach(g=>{if(!g.lat||!x.lat)return;const d=dist(g,x);if(d<3000&&(!b||d<b.d))b={d,n:g.n||g.name||g.t||'개발 사업'}});return b}
+function judge(x){if(x._j)return x._j;const m=mktOf(x),sp=specOf(x),R=[],W=[];let sc=0;
+ const disc=m&&m.v&&x.min?(1-x.min/m.v)*100:null;if(disc!=null){sc+=disc;R.push(`시세(${eok(m.v)})보다 <b>${Math.round(disc)}%</b> 싸게 시작 — ${eok(m.v-x.min)} 차이`)}
+ const r=rateOf(x);if(r!=null&&r<=60)R.push(`감정가의 ${Math.round(r)}%까지 내려옴(유찰 ${x.fail||0}번)`);
+ sp.forEach(k=>{if(DANGER[k]){sc-=DANGER[k];W.push(`${k} — ${MEAN[k]||''}`)}});
+ if(sp.includes('HUG 대항력 포기')){sc+=6;R.push('HUG가 보증금을 안 받겠다고 해서 세입자 걱정이 줄어듦')}
+ if(!W.length&&x.kind){sc+=5;R.push('등기·권리에 걸리는 특수조건이 안 보임(초보자도 볼 만함)')}
+ const st=(x.stns||[]).filter(s=>s.d==null||s.d<=600);if(st.length){sc+=5;R.push(`역세권: ${st.slice(0,2).map(s=>`${s.line||''} ${s.n}역 ${s.d?s.d+'m':''}`).join(', ')}`)}
+ if(x.sch!=null&&x.sch<=500){sc+=3;R.push(`초등학교 ${x.sch}m`)}
+ const dv=devNear(x);if(dv){sc+=6;R.push(`개발 호재 근처: ${dv.n} (${(dv.d/1000).toFixed(1)}km)`)}
+ if(/아파트/.test(x.kind||'')){sc+=4;R.push('아파트라 나중에 팔기 쉬움')}else if(/임야|^전$|^답$|묘지|하천|제방|유지|도로|공원/.test(x.kind||'')){sc-=8;W.push('땅 종류상 쓰거나 팔기 어려울 수 있음')}
+ const dd=Math.round((new Date(String(x.date||'').slice(0,10))-new Date(kst()))/864e5);if(dd>=0&&dd<=7)R.push(`입찰까지 ${dd}일 — 서둘러 확인`);
+ x._j={sc,disc,m,R,W,dd};return x._j}
+function bestList(){const t=kst();return D.items.filter(x=>x.min&&(x.appr||x.mkt)&&x.kind&&String(x.date||'9').slice(0,10)>=t&&!/낙찰|취하|취소|기각|정지|변경/.test(x.st||'')).map(x=>(judge(x),x)).filter(x=>x._j.disc!=null&&x._j.disc>0).sort((a,b)=>b._j.sc-a._j.sc).slice(0,10)}
+function countBar(){const t=kst(),w=addD(t,7);const c=m=>{const L=D.items.filter(x=>(x.mode||'경매')===m&&(D.full?x.kind:1));return{all:L.length,live:L.filter(x=>!/낙찰|취하|취소|기각/.test(x.st||'')).length,nw:L.filter(x=>String(x.first||'').slice(0,10)===t).length,wk:L.filter(x=>{const d=String(x.date||'').slice(0,10);return d>=t&&d<=w}).length,half:L.filter(x=>{const r=rateOf(x);return r!=null&&r<=50}).length}};const A=c('경매'),P=c('공매');const tot=D.cnt||{};
+ const box=(n,o,k)=>`<div class="hkcnt"><b>${n}</b><strong>${(tot[n]||o.all).toLocaleString()}<small>건</small></strong><span>진행 ${o.live.toLocaleString()} · 오늘 신건 <a data-quick="new" data-m="${n}">${o.nw}</a> · 7일 안 입찰 <a data-quick="soon" data-m="${n}">${o.wk}</a> · 반값 <a data-quick="half" data-m="${n}">${o.half}</a></span></div>`;
+ return`<div class="hkcnts">${box('경매',A)}${box('공매',P)}<div class="hkcnt hkcnt3"><b>전체</b><strong>${((tot['경매']||A.all)+(tot['공매']||P.all)).toLocaleString()}<small>건</small></strong><span>${D.at?E(D.at)+' 기준':''} · ${E(D.src||'')}${D.full?'':' · <em>전국 목록 자료 연결 전이라 기사 속 물건만 세었어요</em>'}</span></div></div>`}
+function bestHTML(){const L=bestList();const today=kst();
+ if(!L.length)return`<section class="hkbest"><div class="hkbh"><h3>🏆 오늘의 베스트 10 <small>${dfmt(today,1)} · 모든 경매·공매 물건을 시세와 비교해 가장 싸고 좋은 10개</small></h3></div><div class="hkbempty"><b>아직 고를 물건 자료가 없어요.</b><br>법원 경매 사이트는 자동 접속을 막고 있어서, 전국 공매 물건은 온비드 공식 키(ONBID_KEY)가 들어오면 매일 아침 6시 10분에 모여요. 그때부터 이 칸이 매일 자동으로 10개를 골라 줘요.<br><small>고르는 방법: 시세 대비 싼 정도(%) − 권리 위험(유치권·대항력 임차인 등) + 역세권·초등학교·개발 호재·팔기 쉬움. 사라는 추천 아님.</small></div></section>`;
+ return`<section class="hkbest"><div class="hkbh"><h3>🏆 오늘의 베스트 10 <small>${dfmt(today,1)} · 물건 ${D.items.length.toLocaleString()}개를 모두 시세와 비교해 고름 · 매일 아침 자동</small></h3><span class="sp"></span><small class="hkbnote">점수 = 시세보다 싼 % − 권리 위험 + 입지(역·학교·개발) · 사라는 추천 아님</small></div>
+ <div class="hkbrow">${L.map((x,i)=>{const j=x._j,P=photos(x);return`<article class="hkbc" data-id="${E(x.id)}"><div class="hkbimg" data-n="0">${P.length?P.map((p,k)=>`<div class="hkbs ${k?'':'on'}">${p.k==='img'?`<img src="${E(p.u)}" loading="lazy" alt="">`:p.k==='sat'?tiles(x.lat,x.lng,18,300,200,'sat','본건'):p.k==='map'?tiles(x.lat,x.lng,15,300,200,'map','본건'):`<span class="hkpano hkpano2">🚶 거리 사진<small>누르면 360°</small></span>`}<em>${p.cap}</em></div>`).join('')+(P.length>1?`<button type="button" class="hkbp" data-d="-1">‹</button><button type="button" class="hkbp hkbn" data-d="1">›</button><i class="hkbdots">${P.map((p,k)=>`<u class="${k?'':'on'}"></u>`).join('')}</i>`:''):`<span class="aucnoimg">${thumb(x)}</span>`}<b class="hkbrank">${i+1}</b>${j.disc!=null?`<b class="hkbdisc">시세보다 ${Math.round(j.disc)}%↓</b>`:''}</div>
+  <div class="hkbt"><b class="auckd">${E(x.mode==='공매'?'공매':'경매')} · ${E(x.kind||'')}</b> <small>${E(x.cs||'')}</small><div class="aucad">${E(x.addr||'')}</div>
+  <div class="hkbp2"><span>시세 <b>${eok(j.m.v)}</b></span><span>최저가 <b class="aucmin">${eok(x.min)}</b></span><span>${x.mode==='공매'?dfmtP(x.date):dfmt(x.date)} <small class="aucdd">${dday(x.date)}</small></span></div>
+  <ul>${j.R.slice(0,4).map(r=>`<li>✅ ${r}</li>`).join('')}${j.W.slice(0,2).map(w=>`<li class="w">⚠️ ${E(w)}</li>`).join('')}</ul><small class="hkbhow">시세 근거: ${E(j.m.how)}</small></div></article>`}).join('')}</div></section>`}
+function bindBest(root){root.querySelectorAll('.hkbc').forEach(c=>{c.onclick=e=>{if(e.target.closest('.hkbp'))return;const s=e.target.closest('.hkbs');const x=D.items.find(y=>y.id===c.dataset.id);if(s&&x&&!s.querySelector('img[loading]')){const k=[...c.querySelectorAll('.hkbs')].indexOf(s);openDetail(x.id);setTimeout(()=>photoOpen(x,k),200);return}openDetail(c.dataset.id)};
+ c.querySelectorAll('.hkbp').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=c.querySelector('.hkbimg'),S=w.querySelectorAll('.hkbs'),U=w.querySelectorAll('.hkbdots u');let n=(+w.dataset.n+ +b.dataset.d+S.length)%S.length;w.dataset.n=n;S.forEach((z,k)=>z.classList.toggle('on',k===n));U.forEach((z,k)=>z.classList.toggle('on',k===n))})});
+ root.querySelectorAll('.hkcnts [data-quick]').forEach(a=>a.onclick=()=>{MODE=a.dataset.m;VIEW='list';const st=STS[MODE];Object.assign(st,clone(BA),{n:st.n});const k=a.dataset.quick;if(k==='half')st.spec=['반값물건'];if(k==='new')st.spec=['오늘신건'];if(k==='soon'){st.d1=kst();st.d2=addD(kst(),7)}save();page(EL).then(()=>document.getElementById('aucres')&&document.getElementById('aucres').scrollIntoView({behavior:'smooth'}))})}
 /* ───── 화면 ───── */
 let REDRAW=null;function refresh(soft){if(REDRAW)REDRAW(soft)}
 function hdrCount(){const n=alerts().length,l=liked().length,r=LS.g('auc-recent',[]).length;const h=document.getElementById('hkmy');if(h)h.innerHTML=`<a data-nav="recent">최근열람 ${r}</a><a data-nav="liked">관심물건 ${l}</a><a data-nav="alert">알림 <b>${n}</b></a>`;bindNav(h)}
@@ -249,7 +285,7 @@ async function page(el){EL=el;el.innerHTML='<div class="t2empty">경매 물건 �
  <p class="t2fine">감정가 = 법원(공매는 캠코)이 감정평가사에게 맡겨 매긴 값 · 최저가 = 이번 입찰에서 받을 수 있는 가장 낮은 값 · 유찰 = 아무도 안 사서 다음 회차로 넘어감 · 저감율 = 감정가에서 깎인 비율. 사라는 추천 아님. 입찰 전 매각물건명세서·등기부·현장은 꼭 직접 확인.</p>`;
  bindNav(el.querySelector('.hknav'));hdrCount();
  el.querySelectorAll('[data-qm]').forEach(b=>b.onclick=()=>{QM=b.dataset.qm;page(el)});const qgo=()=>{const q=$('#af-qs').value.trim();if(!q)return;const m=QM==='공매'?'공매':'경매';MODE=m;VIEW='list';const st=STS[m];Object.assign(st,clone(BA),{n:st.n,sort:st.sort});if(QM==='주소')st.jb=q;else if(m==='공매')st.no=q;else{const y=$('#af-qy')&&$('#af-qy').value;const mm=q.match(/(\d{4})\D+(\d+)/);if(mm){st.yr=mm[1];st.cs=mm[2]}else{st.yr=y||'';st.cs=q}}st.st='전체';save();page(el)};$('#af-qgo').onclick=qgo;$('#af-qs').onkeydown=e=>{if(e.key==='Enter')qgo()};
- const body=el.querySelector('#hkbody');
+ const body=el.querySelector('#hkbody');if(VIEW==='list'){body.insertAdjacentHTML('beforebegin',`<div id="hktopb">${countBar()}${bestHTML()}</div>`);bindBest(el.querySelector('#hktopb'))}
  if(VIEW==='map')return mapView(body);if(VIEW==='pop')return popView(body);if(VIEW==='liked'||VIEW==='recent'||VIEW==='alert')return myView(body,VIEW);
  searchView(body)}
 function searchView(body){const st=STS[MODE];body.innerHTML=`<h3 class="hkh">${MODE==='공매'?'공매검색':'종합검색'} <small>${D.at?E(D.at)+' 기준 · ':''}매일 아침 자동 갱신 · 전국</small></h3>${MODE==='공매'?formP(st):formA(st)}<div id="aucres"></div>`;
