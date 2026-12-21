@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-5-mass2"
+VER = "cloud-6-usbig"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2662,6 +2662,13 @@ CLOUD_LABS = [  # 🐢 일반 5 + ⚡ 고빈도 5 (화면 🧪 버튼과 같은 
 ]
 
 
+US_BIG = [  # 12/22: 미국은 수수료가 사고팔 때 각 0.25%라 작은 움직임 규칙이 수수료에 다 짐 → 수수료를 넘는 큰 움직임만 노림(익절은 손익분기 위 %)
+    ("s1", "S1 평균보다 1%↓ 되돌림·3시간", {"sig_mode": "g:mr:60:1", "hold_s": 10800, "tp": 1.5, "sl": 1.5}),
+    ("s2", "S2 60분 고점 돌파·2시간", {"sig_mode": "g:brk:60:0", "hold_s": 7200, "tp": 2.0, "sl": 1.2}),
+    ("s3", "S3 30분 사이 1%↓ 급락 줍기·3시간", {"sig_mode": "g:fall:30:1", "hold_s": 10800, "tp": 1.5, "sl": 2.0}),
+]
+
+
 def cloud_seed():
     """처음이면 연습 계좌(100억)와 실험 규칙 30개(코인·미국·국내 × 10)를 만듦"""
     if not os.path.exists(PAPER):
@@ -2684,6 +2691,15 @@ def cloud_seed():
                     x["tick_s"] = 20  # 주식 공개 시세는 20초마다만 새로 받음
                 x.update(p)
                 ss.append(x)
+        for k, n, p in US_BIG:
+            sid = "lab-us-" + k
+            if sid in have:
+                continue
+            x = dict(hf=1, scan_k=2, maxn=0, cool_s=0, day_loss=3, tick_s=20, practice_only=True, on=True, ext=1,
+                     budget=1e6, pool=1e6, id=sid, name="🧪 %s · 🇺🇸 큰 움직임" % n, cond={"mk": "us"})
+            x["sig_mode"] = "bar:" + p["sig_mode"]
+            x.update({kk: vv for kk, vv in p.items() if kk != "sig_mode"})
+            ss.append(x)
         save(SCREENERS, ss)
 
 
