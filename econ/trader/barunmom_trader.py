@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-4-mass"
+VER = "cloud-5-mass2"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2110,11 +2110,18 @@ def mass_adopt(c):
     if c.get("live"):
         return
     m = http("GET", "https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/sim/mass.json?t=%d" % int(time.time() // 600), timeout=20)
-    if not isinstance(m, dict) or not m.get("win"):
+    if not isinstance(m, dict) or "win" not in m:
         return
     with _BL:
         ss = sc_load()
         ch = False
+        # 12/21: 이번 대량 계산에서 통과 못 한 자리(통과 수보다 뒤 번호)는 끔 — 지난번에 뽑힌 규칙이 계속 지면서 도는 것 막기
+        for wi in range(len(m["win"][:5]), 5):
+            old = next((s for s in ss if s.get("id") == "mass-coin-%d" % (wi + 1)), None)
+            if old and old.get("on") and not old.get("held"):
+                old["on"] = False
+                ch = True
+                log("mass", id=old["id"], why="대량 시뮬레이션 %s: 강화된 기준을 통과한 규칙이 %d개뿐이라 이 자리는 쉬어요" % (m.get("t"), len(m["win"])))
         for wi, x in enumerate(m["win"][:5]):
             mid = "mass-coin-%d" % (wi + 1)
             new = {"id": mid, "name": "🎮 대량 %d등 🪙 · %s %d분" % (wi + 1, x.get("name") or x["sig"], x["H"]), "hf": 1, "on": True, "ext": 1, "tick_s": 2, "scan_k": 2,
@@ -2123,6 +2130,9 @@ def mass_adopt(c):
             old = next((s for s in ss if s.get("id") == mid), None)
             if old:
                 if old.get("sig_mode") == new["sig_mode"] and old.get("tp") == new["tp"] and old.get("sl") == new["sl"] and old.get("hold_s") == new["hold_s"]:
+                    if not old.get("on") and not old.get("guard_off"):  # 쉬던 자리에 같은 규칙이 다시 통과하면 다시 켬
+                        old["on"] = True
+                        ch = True
                     continue
                 if old.get("guard_off") and old.get("guard_off") == rule_save(new):
                     continue
