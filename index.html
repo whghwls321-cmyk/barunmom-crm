@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="mq1220c"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="dnd1221b"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -211,6 +211,8 @@ header{background:#fff;border-bottom:1px solid #e3e5ea;box-shadow:none;position:
 #menu{justify-content:flex-end;overflow:visible;flex-wrap:wrap;gap:0}
 .mi{position:relative}
 #menu .mi>a{color:#333;font-size:16px;font-weight:600;min-height:64px;padding:0 12px;border:0}
+/* 12/21 메뉴 줄이 좁게 눌려 세로로 쌓이던 문제: 자리가 모자라면 메뉴를 다음 줄 전체로 내림 */
+@media(min-width:761px){#menu{flex:1 0 auto;max-width:100%}#menu .mi>a{min-height:48px}}
 #menu .mi.on>a{color:#004fec}
 .car{font-style:normal;font-size:11px;margin-left:4px}
 .dd{display:none;position:absolute;top:58px;left:4px;min-width:170px;background:#fff;border:1px solid #e3e5ea;border-radius:6px;box-shadow:0 8px 24px rgb(0 0 0/.12);padding:6px 0;z-index:40}
@@ -7961,7 +7963,7 @@ function scImgs(box){box.querySelectorAll('[data-scimg]').forEach(async el=>{try
 const SC_IMP=()=>SC().imp||['0','4','7','8','11','16','17'];
 /* 본문을 조항으로 나눔: 0 = 맨 앞(근로자 아님·3.3% 확인), 그다음 "제 N 조" 마다 */
 function scSecs(body){const L=String(body||'').split('\n'),out=[{n:'0',h:'계약의 성격 (근로자가 아닌 위탁사업자 · 3.3% 사업소득세)',t:[]}];L.forEach(l=>{const m=l.match(/^\s*제\s*(\d+)\s*조\s*(.*)$/);if(m&&!out.some(x=>x.n===m[1]&&x.t.length>1))out.push({n:m[1],h:l.trim(),t:[l]});else out[out.length-1].t.push(l)});return out.filter(x=>x.t.join('').trim())}
-function scNeed(sid){const c=SC();if(!c.on||!c.ver||!(c.body||'').trim())return false;let own=false;try{own=IS_OWN()}catch(e){}if(own)return false;if(!sid||!S.staff||!S.staff[sid])return false;
+function scNeed(sid){const c=SC();if(!c.on||!c.ver||!(c.body||'').trim())return false;let own=false;try{own=IS_OWN()}catch(e){}if(own)return false;/* 12/21 대표: 직원 화면 미리보기 중에는 계약서 확인 창을 띄우지 않음(미리보기 버튼으로 연 것만) */try{if(BM_PV())return false}catch(e){}if(!sid||!S.staff||!S.staff[sid])return false;
   const p=scPer(sid);if(p&&p.ok===false)return false;if(!p&&(c.old||[]).includes(sid))return false;return !scSigned(sid)}
 window.BM_STAFF_CT_PENDING=()=>{try{return !!document.getElementById('scgate')||(typeof mode!=='undefined'&&mode==='db'&&scNeed(scSid()))}catch(e){return false}};
 function scPad(cv){const cx=cv.getContext('2d');cx.lineWidth=2.6;cx.lineCap='round';cx.strokeStyle='#111';let dn=false;cv._ink=0;const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
@@ -7997,7 +7999,7 @@ function scGate(demo){const rm=()=>{const g=document.getElementById('scgate');if
 setInterval(()=>{if(scSigOn&&(()=>{try{return BM_PV()}catch(e){return false}})())return;try{scGate()}catch(e){}},1500);
 /* ---- 대표: 임직원 관리 위 계약서 칸 ---- */
 /* 바로가기: ?ctpv=staff → 직원에게 뜨는 계약서 작성 화면 미리보기, ?ctpv=member → 회원 가입 계약서 작성 화면 (둘 다 대표 화면에서, 미리보기는 저장 안 됨) */
-(function(){let k='';try{k=new URLSearchParams(location.search).get('ctpv')||''}catch(e){}if(!k)return;let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);try{if(!ready||!S.staff||!Object.keys(S.staff).length)return;let own=false;try{own=IS_OWN()}catch(e){}if(!own)return;
+(function(){let k='';try{const u=new URLSearchParams(location.search);k=u.get('ctpv')||'';if(k){u.delete('ctpv');history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:'')+location.hash)}}catch(e){}/* 12/21 대표: 저장된 주소·앱에 ?ctpv=staff 가 남아 열 때마다 계약서 창이 떠서 직원 계약서 자동 미리보기는 끔(임직원 관리의 미리보기 버튼은 그대로) */if(!k||k==='staff')return;let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);try{if(!ready||!S.staff||!Object.keys(S.staff).length)return;let own=false;try{own=IS_OWN()}catch(e){}if(!own)return;
   if(k==='staff'){const st=Object.entries(S.staff).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표');const o=st.find(([id])=>(scPer(id)||{}).ok)||st[0];if(!o)return;scGate(o[0])}
   else{if(location.hash!=='#contracts'){location.hash='#contracts';return}const tm=Object.entries(S.members||{}).find(([,m])=>m&&!m.deleted&&m.name==='테스트');ctWrite(tm?tm[0]:'')}clearInterval(t)}catch(e){}},500)})();
 let scOpen=false;
@@ -10755,6 +10757,53 @@ setInterval(()=>{try{if(!ready||!meId||IS_OWN()||!S.staff[meId]||document.queryS
 .certg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.certg figure{margin:0;border:1px solid #e5e8ee;border-radius:10px;overflow:hidden;background:#fff}.certg figure.off{opacity:.45}.certg img{width:100%;height:120px;object-fit:cover;cursor:zoom-in;display:block}.certg figcaption{padding:6px 8px;font-size:13px}.certg figcaption span{display:block;color:#8a93a3;font-size:12px}
 #certzoom{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out}#certzoom img{max-width:96vw;max-height:88vh;object-fit:contain;background:#fff}#certzoom button{position:absolute;top:12px;right:12px;background:#fff;border:0;border-radius:20px;padding:8px 14px;font-weight:700}`;document.head.append(s)})();
 
+/* ===== v7 🔕 알림·팝업 "다시 보지 않기" (12/21 대표 지시) =====
+   대표 계정에서만 동작. 자동으로 뜨는 알림·팝업·빨간 안내에 "🔕 다시 보지 않기" 버튼을 붙이고,
+   누르면 서버 settings/dnd_<대표 uid> {k:{키:{t:설명,at}}} 에 저장 → 다음부터 안 뜸.
+   센터관리 › 센터 설정 맨 아래 "🔕 숨긴 알림"에서 다시 보이게 할 수 있음. */
+(function(){
+const BOSS=()=>mode==='db'&&!!isOwn;/* 대표 계정(직원 화면 미리보기 중에도) */
+const DOC=()=>'dnd_'+(myUid||'own');
+const LK='bm-dnd';
+let K={};try{K=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){}
+function cur(){try{const d=(S.settings||{})[DOC()];if(d&&d.k){K=d.k;localStorage.setItem(LK,JSON.stringify(K))}}catch(e){}return K}
+function save(n){K=n;try{localStorage.setItem(LK,JSON.stringify(n))}catch(e){}try{put('settings',DOC(),{k:n,at:Date.now()})}catch(e){}css()}
+/* 이름이 정해진 알림 */
+const KNOWN={scgate:'직원 계약서 확인 창 (직원 화면 미리보기)','in-alert':'신규 고객 접수 알림 (오른쪽 아래)',rqpop:'직원 가입 신청 팝업',rqbn:'직원 가입 신청 빨간 버튼',bminapp:'앱 안 화면 안내 줄'};
+/* 알림이 아닌 화면 도구(붙이지 않음) */
+const EXCL=new Set(['modal','toast','pvb','sbg','mbp','gltip','itp','sttp','certzoom','scpop','vwbar','vw-tog','vwfr','gm-tog','gm-pan','tb-undo','m-undo','bmexit','h-menu','aip','bmg','bmg-sg','cma-w','glabox','mbsh','bmtr-w','h-cg','h-in','cg','bc-pill','gs-pill','mkst','rqbox','scadm','bmins-g','mb-pbadge','mbtcz','mbpv','pf-ev','bmi-ov','fbbtn']);
+const WORD=/필요해요|필요합니다|확인해 주세요|확인이 필요|신청|알림|주의|경고|아직 안|안 됐|안 했|하지 않았|밀린|기한|만료|해 주세요|수락/;
+let lastIn=0;['pointerdown','keydown','touchstart','wheel'].forEach(t=>addEventListener(t,()=>{lastIn=Date.now()},true));
+const txKey=el=>'tx:'+(el.id||String(el.className||'').split(' ')[0]||el.tagName)+':'+(el.textContent||'').replace(/🔕 다시 보지 않기/g,'').replace(/\d[\d,.]*/g,'#').replace(/\s+/g,' ').trim().slice(0,50);
+function keyOf(el){if(el.id&&KNOWN[el.id])return 'id:'+el.id;return el.dataset.dndk||txKey(el)}
+function css(){let st=document.getElementById('dnd-css');if(!st){st=document.createElement('style');st.id='dnd-css';document.head.append(st)}
+  const k=BOSS()?cur():{};st.textContent=Object.keys(k).filter(x=>x.startsWith('id:')).map(x=>x.slice(3)).map(id=>id==='scgate'?'#scgate:not([data-demo])':'#'+CSS.escape(id)).join(',')+(Object.keys(k).some(x=>x.startsWith('id:'))?'{display:none!important}':'')+
+  '.dndb{position:absolute;top:8px;right:8px;z-index:2147483000;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;padding:7px 10px;border-radius:16px;border:1px solid #c7d2e5;background:#fff;color:#333;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.15)}.dndb:hover{background:#eef3ff;border-color:#3b6fd8}.dndi{position:relative}';
+  if(!BOSS())document.querySelectorAll('.dndb').forEach(b=>b.remove())}
+function label(el){if(el.id&&KNOWN[el.id])return KNOWN[el.id];return (el.textContent||'').replace(/🔕 다시 보지 않기/g,'').replace(/\s+/g,' ').trim().slice(0,60)||'알림'}
+function addBtn(el){if(el.querySelector(':scope > .dndb'))return;const k=keyOf(el);el.dataset.dndk=k;
+  if(getComputedStyle(el).position==='static')el.classList.add('dndi');
+  const b=document.createElement('button');b.type='button';b.className='dndb';b.textContent='🔕 다시 보지 않기';b.title='대표님 계정에서 이 알림을 다시 띄우지 않아요 (센터 설정 › 숨긴 알림에서 되돌리기)';
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const n={...cur()};const t=label(el);n[k]={t,at:Date.now()};el.style.setProperty('display','none','important');save(n);
+    try{toast('다시 보지 않아요: '+t.slice(0,24),()=>{const m={...cur()};delete m[k];save(m);el.style.removeProperty('display')})}catch(e){}},true);
+  el.append(b)}
+function isAlert(el){if(!(el instanceof HTMLElement)||el.dataset.dndNo!=null)return false;if(el.id&&KNOWN[el.id])return !(el.id==='scgate'&&el.dataset.demo);
+  if(el.parentElement!==document.body||EXCL.has(el.id)||el.tagName==='SCRIPT'||el.tagName==='STYLE')return false;
+  const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none')return false;return WORD.test((el.textContent||'').slice(0,400))}
+function scan(list){if(!BOSS())return;const k=cur();(list||[...document.body.children,...Object.keys(KNOWN).map(i=>document.getElementById(i)).filter(Boolean)]).forEach(el=>{
+  if(!isAlert(el))return;const key=keyOf(el);if(k[key]){el.style.setProperty('display','none','important');return}addBtn(el)})}
+/* 새로 생긴 것: 방금 누른 게 없을 때(=저절로 뜬 것)만 알림으로 봄 */
+new MutationObserver(ms=>{if(!BOSS())return;const auto=Date.now()-lastIn>1200,out=[];ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.id&&KNOWN[n.id])out.push(n);else if(auto&&n.parentElement===document.body)out.push(n)}));if(out.length)setTimeout(()=>scan(out),30)}).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{css();if(BOSS())scan(Object.keys(KNOWN).map(i=>document.getElementById(i)).filter(Boolean))},2000);
+/* 센터 설정 맨 아래: 숨긴 알림 목록 · 다시 보이기 */
+function panel(){if(!BOSS()||location.hash!=='#center')return;const m=document.getElementById('main');if(!m||m.querySelector('#dndp'))return;const k=cur(),ks=Object.keys(k);
+  const d=document.createElement('div');d.id='dndp';d.className='panel';d.style.cssText='margin:14px 0;border:1px solid #d9e1f0;border-radius:12px;padding:12px 14px;background:#fff';
+  d.innerHTML=`<b>🔕 다시 보지 않기로 숨긴 알림 ${ks.length}개</b> <span class="meta">대표님 계정에만 적용돼요. 직원 화면에는 그대로 떠요.</span>`+(ks.length?`<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">${ks.map(x=>`<div style="display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(k[x].t||x)} <small class="meta">${new Date(k[x].at||0).toLocaleDateString('ko-KR')}</small></span><button type="button" class="sm" data-dndr="${esc(x)}">다시 보이기</button></div>`).join('')}</div>`:'<div class="meta" style="margin-top:6px">아직 없어요. 알림 오른쪽 위 "🔕 다시 보지 않기"를 누르면 여기에 모여요.</div>');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-dndr]');if(!b)return;const n={...cur()};delete n[b.dataset.dndr];save(n);d.remove();panel();document.querySelectorAll('[data-dndk]').forEach(el=>{if(el.dataset.dndk===b.dataset.dndr)el.style.removeProperty('display')});toast('다시 보이게 했어요.')});
+  m.append(d)}
+new MutationObserver(panel).observe(document.getElementById('main'),{childList:true});addEventListener('hashchange',()=>setTimeout(panel,80));
+css();setTimeout(()=>{css();scan()},1500);
+})();
 route();boot();
 }
 </script>
