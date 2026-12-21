@@ -2480,7 +2480,14 @@ let GCU=[],gcBusy=false,gcTimer=null;const gcNewSent={};
 const gcName=t=>{let x=String(t||'').replace(/\(.*?\)|\[.*?\]/g,'');if(/님/.test(x))x=x.split('님')[0];return x.replace(/고정|[-_.,~!·]/g,'').replace(/\s+/g,'').trim()};
 const gcKey=e=>String(e).replace(/[^A-Za-z0-9_]/g,'').slice(-40);
 const gcLooks=t=>/님|고정|\(고\)/.test(t);
-function gcIndex(){const ix={};for(const[k,m]of Object.entries(S.members)){if(m.deleted)continue;const n=gcName(m.name);if(n)(ix[n]=ix[n]||[]).push(k)}return ix}
+/* 회원 이름은 '님'에서 자르지 않음(예: 진성화님어머니 ≠ 진성화) */
+const gcMName=t=>String(t||'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/[-_.,~!·]/g,'').replace(/\s+/g,'').trim();
+function gcIndex(){const ix={};for(const[k,m]of Object.entries(S.members)){if(m.deleted)continue;const n=gcMName(m.name);if(n)(ix[n]=ix[n]||[]).push(k)}return ix}
+/* 대표 12/21: 풀네임이 아니어도(옥규라혜 → 라혜, 라혜님) 맞추기. 정확히 같은 이름 → 이름 끝이 같은 회원 → 그중 레슨권 남은 회원 하나 */
+function gcFind(nm,ix){if(!nm)return[];const ex=ix[nm]||[];if(ex.length===1)return ex;
+  let all=ex.slice();if(nm.length>=2&&/^[가-힣]+$/.test(nm))for(const[k,arr]of Object.entries(ix))if(k.length>nm.length&&k.endsWith(nm))all.push(...arr);
+  all=[...new Set(all)];if(all.length<=1)return all;
+  const wp=all.filter(k=>usable(k,'lesson'));return wp.length===1?wp:all}
 function gcSync(){
   if(gcBusy||!ready||readOnly||!(S.settings.gcal&&S.settings.gcal.on))return;gcBusy=true;
   try{
@@ -2490,8 +2497,8 @@ function gcSync(){
       const evs=doc.events||[],ids=new Set(evs.map(e=>e.e));
       const cur=(S.sched[d]&&S.sched[d].items)||[];let items=cur.slice(),ch=false;
       for(const ev of evs){
-        const nm=gcName(ev.t);let mid=map[ev.e]||map[nm]||null,c=mid?[mid]:(ix[nm]||[]);
-        if(mid&&!S.members[mid]){mid=null;c=ix[nm]||[]}
+        const nm=gcName(ev.t);let mid=map[ev.e]||map[nm]||null,c=mid?[mid]:gcFind(nm,ix);
+        if(mid&&!S.members[mid]){mid=null;c=gcFind(nm,ix)}
         let ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);
         if(c.length!==1){if(!ex&&(gcLooks(ev.t)||c.length>1)){un.push({d,ev,nm,n:c.length,c});if(!c.length&&/님/.test(ev.t)&&typeof window.BM_NEW_FROM_GCAL==='function'&&!gcNewSent[ev.e]){gcNewSent[ev.e]=1;try{window.BM_NEW_FROM_GCAL({name:nm,title:ev.t,staff:ev.s||'',cal:ev.c||'',date:d,time:ev.a,dur:+ev.d||50,eventId:ev.e})}catch(er){}}}continue}
         mid=c[0];
@@ -2506,6 +2513,7 @@ function gcSync(){
         if(!ex){const p=usable(mid,'lesson'),k=gcKey(ev.e);
           items.push({id:'gc'+k,type:'pt',gid:ev.e,gcn:ev.c||'',name:'',time:ev.a,dur:+ev.d||50,staff:ev.s||(p&&p.trainer)||'',room:'',cap:1,bk:[{id:'gb'+k,m:mid,p:p?p.id:null,st:'예약',at:Date.now(),gc:1}]});ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||(p&&p.trainer)||'',c:ev.c||'',how:'new',at:Date.now()})}
         else if(ex.time!==ev.a||(+ex.dur)!==(+ev.d||50)||(ev.s&&ex.staff!==ev.s)){items=items.map(i=>i===ex?{...i,time:ev.a,dur:+ev.d||50,staff:ev.s||i.staff}:i);ch=true}
+        else if(ex.gid&&!(ex.bk||[]).length){const p=usable(mid,'lesson'),k=gcKey(ev.e);items=items.map(i=>i===ex?{...i,bk:[{id:'gb'+k,m:mid,p:p?p.id:null,st:'예약',at:Date.now(),gc:1}]}:i);ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||ex.staff||'',c:ev.c||'',how:'new',at:Date.now()})}
         else{const b=(ex.bk||[]).find(b=>b.gc);if(b&&b.m!==mid&&b.st==='예약'){items=items.map(i=>i===ex?{...i,bk:i.bk.map(x=>x===b?{...x,m:mid,p:(usable(mid,'lesson')||{}).id||null}:x)}:i);ch=true}}
       }
       const keep=items.filter(i=>!i.gid||ids.has(i.gid)||(i.bk||[]).some(b=>b.st==='출석'||b.st==='결석'));
