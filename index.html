@@ -2503,6 +2503,7 @@ function gcSync(){
         if(c.length!==1){if(!ex&&(gcLooks(ev.t)||c.length>1)){un.push({d,ev,nm,n:c.length,c});if(!c.length&&/님/.test(ev.t)&&typeof window.BM_NEW_FROM_GCAL==='function'&&!gcNewSent[ev.e]){gcNewSent[ev.e]=1;try{window.BM_NEW_FROM_GCAL({name:nm,title:ev.t,staff:ev.s||'',cal:ev.c||'',date:d,time:ev.a,dur:+ev.d||50,eventId:ev.e})}catch(er){}}}continue}
         mid=c[0];
         /* 대표 규칙 12/19: 구글 일정 색이 회색(Graphite)이면 취소 */
+        if(ev.x&&ex&&ex.gid&&!(ex.bk||[]).length){items=items.filter(i=>i!==ex);ch=true;continue}
         if(ev.x){const it=ex||items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st==='예약')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
           if(it&&(it.bk||[]).some(b=>b.m===mid&&b.st==='예약')){items=items.map(i=>i===it?{...i,...(i.gid||i.gidl?{}:{gidl:ev.e}),bk:(i.bk||[]).map(b=>b.m===mid&&b.st==='예약'?{...b,st:'취소',gcx:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:ev.e+'_x',d,a:ev.a,m:mid,s:ev.s||it.staff||'',c:ev.c||'',how:'cancel',at:Date.now()})}
           continue}
