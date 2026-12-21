@@ -2487,7 +2487,7 @@ function gcIndex(){const ix={};for(const[k,m]of Object.entries(S.members)){if(m.
 function gcFind(nm,ix){if(!nm)return[];const ex=ix[nm]||[];if(ex.length===1)return ex;
   let all=ex.slice();if(nm.length>=2&&/^[가-힣]+$/.test(nm))for(const[k,arr]of Object.entries(ix))if(k.length>nm.length&&k.endsWith(nm))all.push(...arr);
   all=[...new Set(all)];if(all.length<=1)return all;
-  const wp=all.filter(k=>usable(k,'lesson'));return wp.length===1?wp:all}
+  const sc=k=>usable(k,'lesson')?2:(String((S.members[k]||{}).phone||'').replace(/\D/g,'').length>=10?1:0),top=Math.max(...all.map(sc)),wp=all.filter(k=>sc(k)===top);return wp.length===1?wp:all}
 function gcSync(){
   if(gcBusy||!ready||readOnly||!(S.settings.gcal&&S.settings.gcal.on))return;gcBusy=true;
   try{
