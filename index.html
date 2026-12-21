@@ -8291,6 +8291,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='mqrs'||!L
 .mqp{display:flex;flex-direction:column;gap:10px;min-width:0}.mqcard{background:#fff;border:1px solid #e1e8f3;border-radius:14px;padding:12px}.mqempty{text-align:center;color:#6b7a90;padding:26px 12px;font-size:14px}
 .mqch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.mqch b{font-size:16px;color:#1b2a44}.mqch span{font-size:12px;color:#6b7a90}.mqrm{margin-left:auto;border:1px solid #f0c9c7;color:#c62828;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}
 .mqq{font-size:12px;color:#5b6b82;margin-bottom:8px}
+.mqhl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.mqhl button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border:1px solid #dbe4f0;border-radius:10px;background:#fff;cursor:pointer}.mqhl button:hover{background:#eaf2ff}.mqhl button b{min-width:120px}
 .mqver{display:flex;gap:8px;margin:10px 0}.mqver button{flex:1;text-align:left;padding:10px 12px;border:2px solid #dbe4f0;border-radius:12px;background:#fff;cursor:pointer}.mqver button b{display:block;font-size:15px}.mqver button small{color:#667;font-size:12px}.mqver button.on{border-color:#1e88e5;background:#eaf2ff}
 .mqfig{text-align:center;margin:6px 0 10px}.mqfig img{max-width:100%;max-height:34vh;border-radius:10px;border:1px solid #dbe4f0;background:#fff}.mqop button.sel{outline:3px solid var(--c,#1e88e5);background:#eaf2ff}.mqweak{margin:10px 0;text-align:left}.mqweak .seg button{font-size:13px}.mqrev{text-align:left;margin-top:8px}
 .mqvs{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.mqvs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 6px;border:1.5px solid #e1e8f3;border-radius:9px;background:#fff;cursor:pointer;min-width:0}
@@ -9775,6 +9776,107 @@ W_ADD([
 ['R',1,'운동 뒤 근육이 실제로 강해지는 때는?','쉬는 동안(회복 중)','운동하는 순간에만','운동 전에','언제나 같아요','운동은 자극이고, 근육은 쉬고 회복하는 동안 강해져요.','NSCA'],
 ['R',1,'청소년(13~18세) 권장 수면 시간은?','하루 8~10시간','하루 5~6시간','하루 6~7시간','하루 12시간 이상','청소년은 하루 8~10시간 자는 것이 권장돼요.','AASM_T'],
 ]);
+W_ADD([
+// ===== 버전 2 · 2단계: 계통 =====
+['Y',2,'음식을 소화하고 흡수하는 계통은?','소화계','순환계','호흡계','신경계','입·식도·위·장·간·이자가 함께 소화계를 이뤄요.','GUY'],
+['Y',2,'흡수한 영양소를 온몸 세포로 나르는 계통은?','순환계(혈액)','소화계','골격계','피부','소장에서 흡수된 영양소는 피를 타고 온몸으로 가요.','GUY'],
+['Y',2,'다음 중 소화계에 속하지 않는 장기는?','콩팥','위','간','소장','콩팥은 소변을 만드는 비뇨계예요.','GRAY'],
+['Y',2,'몸의 노폐물을 소변으로 내보내는 계통은?','비뇨계','소화계','호흡계','근육계','콩팥이 피를 걸러 노폐물을 소변으로 내보내요.','GUY'],
+['S',2,'산소를 들이고 이산화탄소를 내보내는 계통은?','호흡계','순환계','소화계','내분비계','코·기관지·폐가 호흡계예요.','GUY'],
+['S',2,'심장과 혈관으로 이루어진 계통은?','순환계(심혈관계)','호흡계','신경계','근육계','심장이 펌프, 혈관이 길이 돼 피를 돌려요.','GUY'],
+['S',2,'운동할 때 호흡계와 순환계가 함께 하는 일은?','근육에 산소를 보내요','음식을 소화해요','뼈를 만들어요','소변을 만들어요','폐가 받은 산소를 심장·혈관이 근육까지 날라요.','GUY'],
+['S',2,'혈당을 조절하는 호르몬을 다루는 계통은?','내분비계','골격계','호흡계','근육계','인슐린·글루카곤 같은 호르몬은 내분비계가 맡아요.','GUY'],
+['M',2,'몸을 움직이려고 함께 일하는 두 계통은?','근육계·골격계','소화계·비뇨계','호흡계·피부','내분비계·생식계','근육이 당기고 뼈가 지렛대가 돼 움직여요.','NEU'],
+['M',2,'근육에 "움직여라" 신호를 보내는 계통은?','신경계','순환계','소화계','내분비계','뇌의 명령이 신경을 따라 근육으로 가요.','KAN'],
+['M',2,'일어서기에서 뼈가 하는 일은?','지렛대(받침) 역할','힘을 만들어요','신호를 보내요','산소를 날라요','힘은 근육이 만들고, 뼈는 그 힘을 받는 지렛대예요.','NEU'],
+['M',2,'일어서기에서 근육이 하는 일은?','힘을 만들어 뼈를 당겨요','뼈를 밀어요','신호를 만들어요','피를 걸러요','근육은 줄어들며 힘을 만들어 뼈를 당겨요.','NEU'],
+['P',2,'몸의 뼈와 관절은 물리 도구 중 무엇처럼 일하나?','지레','용수철만','바퀴','거울','관절을 받침점으로 뼈가 지레처럼 움직여요.','PHY'],
+['P',2,'걸을 때 땅을 밀면 몸이 앞으로 가는 건 뉴턴의 몇 번째 법칙?','제3법칙(작용·반작용)','제1법칙(관성)','제2법칙(가속도)','만유인력 법칙','내가 땅을 밀면 땅도 같은 크기로 나를 밀어요.','PHY'],
+['P',2,'근육이 쓴 에너지 중 움직임으로 바뀌지 않은 대부분은 무엇이 되나?','열','빛','소리','전기만','근육 효율은 약 20~25%라 나머지 대부분은 열이 돼요. 그래서 운동하면 더워요.','GUY'],
+['P',2,'피가 혈관을 따라 흐르는 것은 무엇의 차이 때문인가?','압력 차이','색 차이','온도 차이','소리 차이','심장이 만든 압력이 높은 곳에서 낮은 곳으로 피가 흘러요.','GUY'],
+['A',2,'골격계를 이루는 것은?','뼈·연골·인대','근육·힘줄','심장·혈관','뇌·척수','뼈와 뼈를 잇는 연골·인대가 골격계예요.','GRAY'],
+['A',2,'근육을 뼈에 잇는 것은?','힘줄','인대','연골','혈관','힘줄은 근육과 뼈를, 인대는 뼈와 뼈를 이어요.','GRAY'],
+['A',2,'뼈와 뼈를 잇는 것은?','인대','힘줄','근막','피부','인대가 뼈끼리 이어 관절이 빠지지 않게 잡아 줘요.','GRAY'],
+['A',2,'신경계는 크게 어떻게 나누나?','중추신경계와 말초신경계','심장과 혈관','위와 장','뼈와 근육','뇌·척수가 중추신경계, 몸 곳곳으로 뻗은 신경이 말초신경계예요.','KAN'],
+['D',2,'몸을 병균으로부터 지키는 계통은?','면역계','골격계','소화계','근육계','백혈구·림프절 같은 면역계가 병균과 싸워요.','GUY'],
+['D',2,'고혈압·심근경색은 주로 어느 계통의 병인가?','순환계(심혈관계)','호흡계','소화계','골격계','심장과 혈관에 생기는 병이에요.','KSH'],
+['D',2,'천식은 어느 계통의 병인가?','호흡계','순환계','소화계','비뇨계','기관지가 좁아지는 호흡계 병이에요.','KDCA'],
+['D',2,'당뇨병은 주로 어느 계통의 문제인가?','내분비계(인슐린)','골격계','호흡계','피부','인슐린이 부족하거나 잘 듣지 않는 내분비계 병이에요.','KDA'],
+['B',2,'뇌와 척수를 묶어 부르는 이름은?','중추신경계','말초신경계','자율신경계','감각신경','뇌와 척수가 중추신경계예요.','KAN'],
+['B',2,'뇌·척수에서 몸 곳곳으로 뻗은 신경은?','말초신경계','중추신경계','순환계','내분비계','팔다리·장기로 가는 신경이 말초신경계예요.','KAN'],
+['B',2,'심장 박동·소화처럼 내 뜻과 상관없이 조절하는 신경은?','자율신경계','운동신경','감각신경','뇌신경만','자율신경계가 심장·장·땀샘을 저절로 조절해요.','KAN'],
+['B',2,'운동할 때 심장을 빨리 뛰게 하는 자율신경은?','교감신경','부교감신경','운동신경','감각신경','교감신경은 "싸우거나 도망가기" 상태로 심박을 올려요.','KAN'],
+['R',2,'잠자는 동안 몸을 쉬게 하고 소화·회복을 돕는 자율신경은?','부교감신경','교감신경','운동신경','감각신경','부교감신경은 쉬고 회복하는 상태를 만들어요.','KAN'],
+['R',2,'성장호르몬이 가장 많이 나오는 때는?','잠든 뒤 초반 깊은 잠','점심 식사 직후','운동 직전','아침에 일어난 직후','성장호르몬은 잠든 뒤 처음 오는 깊은 잠(서파수면) 때 가장 많이 나와요.','GUY'],
+['R',2,'하루 수면·각성 리듬을 맞추는 몸의 시계가 있는 곳은?','뇌','심장','간','위','뇌 시상하부의 시교차상핵이 몸의 기본 시계예요.','KAN'],
+['R',2,'잠이 계속 부족하면 약해지기 쉬운 계통은?','면역계(감기에 잘 걸림)','골격계(키가 줄어듦)','비뇨계(소변이 사라짐)','아무 영향 없음','수면 부족은 면역력을 떨어뜨려 감염에 잘 걸리게 해요.','AASM'],
+// ===== 버전 2 · 3단계: 기관·관절 =====
+['Y',3,'위에서 나오는 강한 산(위산)이 하는 일은?','단백질 소화를 돕고 세균을 죽여요','지방을 흡수해요','물을 흡수해요','비타민을 만들어요','위산은 단백질 소화를 시작하게 하고 음식 속 세균을 없애요.','GUY'],
+['Y',3,'지방 소화를 돕는 쓸개즙을 만드는 기관은?','간','위','콩팥','대장','쓸개즙은 간이 만들고 쓸개에 모아 뒀다 내보내요.','GUY'],
+['Y',3,'소화 효소와 인슐린을 함께 만드는 기관은?','이자(췌장)','간','위','쓸개','이자는 소화 효소(외분비)와 인슐린(내분비)을 둘 다 만들어요.','GUY'],
+['Y',3,'장에서 흡수된 영양소가 피를 타고 먼저 가는 기관은?','간','심장','뇌','콩팥','장에서 흡수된 영양소는 간문맥을 따라 간으로 먼저 가요.','GUY'],
+['S',3,'심장의 방은 몇 개인가?','4개(심방 2·심실 2)','2개','3개','6개','사람 심장은 심방 2개, 심실 2개로 4개 방이에요.','GUY'],
+['S',3,'온몸으로 피를 내보내는 심장 방은?','좌심실','우심실','좌심방','우심방','좌심실이 대동맥으로 피를 내보내 그래서 벽이 가장 두꺼워요.','GUY'],
+['S',3,'폐에서 산소와 이산화탄소가 바뀌는 작은 주머니는?','허파꽈리(폐포)','기관','후두','가로막','수억 개의 허파꽈리에서 기체 교환이 일어나요.','GUY'],
+['S',3,'숨을 들이쉴 때 가장 크게 일하는 근육은?','가로막(횡격막)','배곧은근','큰가슴근','등세모근','가로막이 아래로 내려가며 폐에 공기가 들어와요.','GUY'],
+['M',3,'일어설 때 무릎을 펴는 근육은?','넙다리네갈래근','넙다리뒤근육(햄스트링)','장딴지근','엉덩허리근','허벅지 앞 넙다리네갈래근이 무릎을 펴요.','NEU'],
+['M',3,'일어설 때 엉덩관절을 펴는 가장 큰 근육은?','큰볼기근','중간볼기근','엉덩허리근','넙다리빗근','큰볼기근이 엉덩관절을 펴는 가장 큰 근육이에요.','NEU'],
+['M',3,'무릎관절은 주로 어떤 움직임을 하는 관절인가?','굽힘·폄(경첩처럼)','모든 방향 회전','옆으로만','움직이지 않음','무릎은 경첩처럼 굽힘·폄이 주된 움직임이에요(약간의 돌림 포함).','NEU'],
+['M',3,'엉덩관절은 어떤 모양의 관절인가?','절구관절(공-소켓)','경첩관절','중쇠관절','안장관절','공 모양 넙다리뼈머리가 골반 소켓에 들어가 여러 방향으로 움직여요.','NEU'],
+['P',3,'무릎뼈(슬개골)가 무릎 펴는 힘을 키우는 원리는?','지렛대 팔을 길게 해서','무게를 늘려서','마찰을 늘려서','피를 공급해서','무릎뼈가 힘줄을 관절에서 멀리 띄워 지렛대 팔이 길어져요.','NEU'],
+['P',3,'팔꿈치를 굽히는 위팔두갈래근은 몇 종 지레인가?','3종 지레','1종 지레','2종 지레','지레가 아님','힘점(근육 붙는 곳)이 받침점(팔꿈치)과 무게 사이에 있는 3종 지레예요.','NEU'],
+['P',3,'고개를 끄덕일 때 목은 몇 종 지레인가?','1종 지레','2종 지레','3종 지레','지레가 아님','받침점(목 관절)이 머리 무게와 뒷목 근육 사이에 있는 1종 지레예요.','NEU'],
+['P',3,'관절 연골 표면이 매끈해서 생기는 효과는?','마찰이 아주 작아요','무게가 늘어요','열이 많이 나요','소리가 커져요','관절 연골과 관절액 덕분에 마찰이 얼음보다도 작아요.','NEU'],
+['A',3,'무릎 속 연골판(반월판)이 하는 일은?','충격 흡수와 관절 안정','피 만들기','신호 전달','소화','반월판은 체중을 나눠 받고 충격을 흡수해요.','GRAY'],
+['A',3,'무릎이 앞뒤로 흔들리지 않게 잡는 인대는?','십자인대(앞·뒤)','안쪽곁인대만','무릎뼈 힘줄','아킬레스힘줄','앞십자인대·뒤십자인대가 정강뼈의 앞뒤 밀림을 막아요.','GRAY'],
+['A',3,'아킬레스힘줄이 잇는 것은?','종아리 근육과 발꿈치뼈','허벅지 근육과 무릎뼈','엉덩이 근육과 골반','발가락과 발등','장딴지근·가자미근이 아킬레스힘줄로 발꿈치뼈에 붙어요.','GRAY'],
+['A',3,'어깨관절을 감싸 안정시키는 근육 묶음은?','회전근개','넙다리네갈래근','척추세움근','복근','가시위근·가시아래근·작은원근·어깨밑근이 회전근개예요.','GRAY'],
+['D',3,'무릎 연골이 닳아 생기는 병은?','퇴행성 관절염(골관절염)','류마티스 관절염','통풍','골다공증','관절 연골이 닳는 병이 골관절염이에요.','BRO'],
+['D',3,'심장 근육에 피를 주는 혈관이 막히는 병은?','심근경색','뇌졸중','천식','빈혈','관상동맥이 막혀 심장 근육이 손상되는 병이에요.','KDCA'],
+['D',3,'뇌혈관이 막히거나 터지는 병은?','뇌졸중','치매','파킨슨병','편두통','뇌혈관이 막히면 뇌경색, 터지면 뇌출혈, 둘을 합쳐 뇌졸중이에요.','FAST'],
+['D',3,'간에 지방이 지나치게 쌓이는 병은?','지방간','간염','담석','위염','간세포에 지방이 쌓이면 지방간이에요.','KDCA'],
+['B',3,'운동 명령을 내리는 대뇌 부위는?','일차운동겉질(이마엽 뒤쪽)','뒤통수엽','관자엽','해마','이마엽 뒤쪽 일차운동겉질이 근육에 운동 명령을 보내요.','KAN'],
+['B',3,'균형과 동작의 정확도를 조절하는 뇌 부위는?','소뇌','해마','시상하부','편도체','소뇌가 동작을 부드럽고 정확하게 다듬어요.','KAN'],
+['B',3,'새로운 기억을 만드는 데 중요한 뇌 부위는?','해마','소뇌','숨뇌','척수','해마가 손상되면 새 기억을 만들기 어려워요.','KAN'],
+['B',3,'숨쉬기·심장 박동처럼 생명을 유지하는 뇌 부위는?','뇌줄기(숨뇌)','대뇌 겉질','소뇌','해마','숨뇌를 포함한 뇌줄기가 호흡·심박을 조절해요.','KAN'],
+['R',3,'잠을 부르는 호르몬 멜라토닌을 만드는 기관은?','솔방울샘(송과선)','갑상샘','부신','이자','뇌 속 솔방울샘이 어두워지면 멜라토닌을 만들어요.','KAN'],
+['R',3,'운동 중 생긴 젖산을 다시 포도당으로 바꾸는 기관은?','간','폐','콩팥만','위','젖산은 간에서 다시 포도당이 돼요(코리 회로).','GUY'],
+['R',3,'스트레스 호르몬 코르티솔을 만드는 기관은?','부신','솔방울샘','갑상샘','간','콩팥 위 부신 겉질이 코르티솔을 만들어요.','GUY'],
+['R',3,'수면무호흡에서 잠잘 때 막히는 곳은?','목 안 위쪽 기도','폐 속 허파꽈리','식도','콧속 털','잠들면 목 안 근육이 풀려 위쪽 기도가 막혀 숨이 멈춰요.','KDCA'],
+// ===== 버전 2 · 4단계: 조직 =====
+['Y',4,'소장 안쪽 벽의 손가락 모양 돌기는?','융모','폐포','주름 없음','섬모 없는 매끈한 벽','융모가 수없이 솟아 흡수 면적을 넓혀요.','GUY'],
+['Y',4,'소장 벽에 융모가 아주 많은 이유는?','흡수 면적을 넓히려고','음식을 저장하려고','소리를 내려고','피를 만들려고','융모와 미세융모 덕분에 소장 흡수 면적은 약 200㎡나 돼요.','GUY'],
+['Y',4,'남는 에너지를 저장하는 조직은?','지방 조직','뼈 조직','신경 조직','연골','남는 열량은 지방 조직에 중성지방으로 저장돼요.','GUY'],
+['Y',4,'소장 안쪽을 덮어 영양소를 흡수하는 조직 종류는?','상피 조직','근육 조직','신경 조직','뼈 조직','몸 안팎 표면을 덮는 상피 조직이 흡수를 맡아요.','GRAY'],
+['S',4,'심장 벽을 이루는 근육 조직은?','심장근','뼈대근','민무늬근','근막','심장근은 쉬지 않고 저절로 수축하는 특별한 근육이에요.','GUY'],
+['S',4,'혈관 벽에서 혈관을 좁히고 넓히는 근육은?','민무늬근(평활근)','뼈대근','심장근','힘줄','혈관·장 벽의 민무늬근은 자율신경이 조절해요.','GUY'],
+['S',4,'혈액은 어떤 조직에 속하나?','결합 조직(액체 결합 조직)','상피 조직','근육 조직','신경 조직','혈액은 세포 사이가 액체(혈장)로 된 결합 조직이에요.','GRAY'],
+['S',4,'혈액에서 산소를 나르는 성분은?','적혈구','백혈구','혈소판','혈장 속 소금','적혈구 속 헤모글로빈이 산소를 날라요.','GUY'],
+['M',4,'내 뜻대로 움직이는 근육 조직은?','뼈대근(골격근)','심장근','민무늬근','지방 조직','뼈대근은 가로무늬가 있고 내 뜻대로 움직여요.','GUY'],
+['M',4,'힘줄을 질기게 만드는 주성분은?','콜라겐 섬유','지방','칼슘','근육 섬유','힘줄은 나란히 늘어선 콜라겐 섬유라 당기는 힘에 강해요.','GRAY'],
+['M',4,'관절 끝을 덮어 매끄럽게 하는 조직은?','유리연골(관절연골)','뼈','힘줄','지방','관절 끝을 덮은 유리연골이 매끄럽게 미끄러지게 해요.','GRAY'],
+['M',4,'관절연골이 다치면 회복이 느린 이유는?','혈관이 거의 없어서','신경이 너무 많아서','너무 두꺼워서','지방이라서','연골에는 혈관이 거의 없어 회복 재료가 잘 오지 않아요.','GRAY'],
+['P',4,'뼈를 단단하게 하는 성분은?','칼슘·인 무기질','물만','지방','당','칼슘·인 결정(수산화인회석)이 뼈를 단단하게 해요.','GRAY'],
+['P',4,'점프할 때 아킬레스힘줄이 하는 물리적 역할은?','용수철처럼 늘었다 줄며 에너지를 저장·반환','무게를 늘려요','마찰을 늘려요','열만 만들어요','힘줄은 늘어날 때 탄성 에너지를 저장했다가 튀어 오를 때 돌려줘요.','NEU'],
+['P',4,'연골이 체중을 받을 때 물을 머금었다 내보내며 하는 일은?','충격을 흡수해요','열을 만들어요','소리를 내요','피를 만들어요','연골은 물을 머금은 스펀지처럼 눌리며 충격을 나눠 받아요.','NEU'],
+['P',4,'뼈에 체중을 실어 주면 뼈는 어떻게 되나?','더 튼튼해져요','더 약해져요','변화 없어요','더 짧아져요','뼈는 받는 힘에 맞춰 단단해져요(울프의 법칙).','TFTF'],
+['A',4,'몸의 4가지 기본 조직은?','상피·결합·근육·신경','뼈·피·피부·털','심장·폐·간·위','물·지방·단백질·당','모든 기관은 상피·결합·근육·신경 조직으로 만들어져요.','GRAY'],
+['A',4,'피부의 가장 바깥층은?','표피','진피','피하지방','근막','피부는 바깥부터 표피·진피·피하조직이에요.','GRAY'],
+['A',4,'근육을 감싸는 얇은 막은?','근막','골막','연골막','복막','근막이 근육을 싸고 서로 이어 줘요.','GRAY'],
+['A',4,'신경 조직을 이루는 두 종류 세포는?','신경세포와 신경아교세포','적혈구와 백혈구','근육세포와 지방세포','뼈세포와 연골세포','신호는 신경세포가, 받치고 돕는 일은 신경아교세포가 해요.','KAN'],
+['D',4,'피가 오래 가지 않아 조직이 죽는 것은?','경색(괴사)','염좌','비대','골절','혈관이 막혀 산소가 끊기면 조직이 죽어요(경색).','GUY'],
+['D',4,'상처가 아물며 생기는 조직은?','흉터(섬유) 조직','새 근육만','지방 조직','연골','깊은 상처는 콜라겐 섬유로 메워져 흉터가 돼요.','GUY'],
+['D',4,'반복 부하로 힘줄 조직이 퇴행하는 것은?','힘줄병증(건병증)','골다공증','관절염','근비대','힘줄에 회복보다 큰 부하가 반복되면 힘줄병증이 생겨요.','BRO'],
+['D',4,'뼈 조직이 얇아지고 구멍이 많아지는 병은?','골다공증','골관절염','통풍','근감소증','뼈 양이 줄고 구조가 약해지는 병이 골다공증이에요.','KDA_OST'],
+['B',4,'신경 조직에서 신호를 전하는 세포는?','신경세포(뉴런)','적혈구','근육세포','지방세포','뉴런이 전기 신호를 전해요.','KAN'],
+['B',4,'뇌의 백색질이 하얗게 보이는 이유는?','신경섬유를 싼 말이집(지방)이 많아서','피가 없어서','뼈가 있어서','물이 없어서','말이집이 지방이 많아 하얗게 보여요.','KAN'],
+['B',4,'신경세포 몸체가 모여 있는 뇌 겉 부분은?','회색질','백색질','뇌척수액','머리뼈','신경세포 몸체가 모인 곳은 회색질이에요.','KAN'],
+['B',4,'근육 속에서 근육 길이 변화를 느끼는 감각기는?','근방추','골지힘줄기관','망막','달팽이관','근방추가 근육이 늘어나는 것을 감지해요(무릎 반사의 시작).','KAN'],
+['R',4,'운동 다음 날 근육통(DOMS)의 주된 원인은?','근육 조직의 미세 손상과 염증','젖산이 쌓여서','뼈에 금이 가서','피가 모자라서','젖산은 운동 뒤 1시간 안에 대부분 사라져요. 늦게 오는 근육통은 미세 손상과 염증 때문이에요.','NSCA'],
+['R',4,'근력 운동 뒤 회복되며 근육 조직이 커지는 것을 뭐라 하나?','근비대','근위축','근경련','근막염','회복 중 단백질이 쌓여 근섬유가 굵어지는 것이 근비대예요.','NSCA'],
+['R',4,'힘줄은 근육보다 회복이 어떤가?','더 느려요','더 빨라요','같아요','회복하지 않아요','힘줄은 혈관이 적어 근육보다 적응·회복이 느려요.','NSCA'],
+['R',4,'잠자는 동안 나오는 성장호르몬이 돕는 것은?','조직 회복과 단백질 합성','소화액 분비','땀 흘리기','혈당 낮추기만','성장호르몬은 조직을 고치고 단백질 합성을 도와요.','GUY'],
+]);
 const MQB={};MQ_BANK.forEach(b=>MQB[b[0]]=b);
 /* 저장된 답(qs)에서 문제 정보 꺼내기: 기본 문제는 MQB, 새로 만든 문제는 답에 같이 저장 */
 const mqQB=q=>MQB[q.q]||(q.t?[q.q,q.sj,q.lv||0,q.t,q.a,'','','',q.x||'',q.s||'']:null);
@@ -9820,7 +9922,7 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
   h+=`<div class="mqver"><button data-mqver="1" class="${MQVER===1?'on':''}"><b>버전 1</b><small>8과목 × 기초 상식 → 현장 사례</small></button><button data-mqver="2" class="${MQVER===2?'on':''}"><b>버전 2</b><small>몸 전체 → 세포 → 분자 → 쿼크까지</small></button></div>`;
   h+=`<div class="mqmap">${(MQVER===2?MQ_LVD2:MQ_LVD).map((d,i)=>{const l=i+1,rdy=MQVER===1||NQL(l),open=rdy&&(IS_OWN()||!P||l===1||P.cleared.has(l-1)||P.cleared.has(l)),st=P?P.stars[l]||0:0,[t,c]=MQ_TT[i];
     return `<button class="mqlv${open?'':' lock'}${P&&P.cleared.has(l)?' clr':''}" data-mql="${l}" style="--c:${c}" ${open&&me?'':'disabled'}><b>${open?l:'🔒'}</b><span class="mqst">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span><small>${t}</small><em>${d}${rdy?'':' · 준비 중'}</em>${P&&P.best[l]?`<i>${P.best[l].toLocaleString()}점</i>`:''}</button>`}).join('')}</div>`;
-  h+=`<details class="panel mqrules"><summary>🎮 규칙 · 점수 계산</summary><ul class="mqrule">
+  h+=`<div class="seg" style="margin:8px 0"><button class="pri" id="mq-hist">📋 내 결과 다시 보기</button></div><details class="panel mqrules"><summary>🎮 규칙 · 점수 계산</summary><ul class="mqrule">
    <li>한 판 10문제 = <b>8과목(영양학·생리학·운동역학·물리학·해부학·병리학·뇌과학·수면과회복학)에서 1문제씩 + 무작위 2문제</b>. 문제마다 <b>${cfg.sec}초</b>. 안 본 문제부터 나와요.</li>
    <li>풀 때는 정답을 바로 알려 주지 않아요. <b>10문제를 다 끝내면 한꺼번에 ⭕❌·정답·풀이·출처</b>를 보여 줘요. 약한 과목은 <b>그 과목만 10문제</b>로 따로 풀 수 있어요.</li>
    <li>🖼 그림 문제는 대표님 전공서 그림이에요(직원만 볼 수 있어요). <b>이름과 역할을 각각</b> 골라요. 하나만 맞으면 점수 절반.</li>
@@ -9828,11 +9930,12 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
    <li>정답 100점 + 빨리 맞힌 보너스(최대 50) × 단계 배율(1단계 1.0 … 10단계 1.9). 연속 정답 보너스는 없어요.</li>
       <li>문제 화면 오른쪽 위 <b>화면 닫기</b>로 언제든 그만둘 수 있어요(그 판은 무효로 기록). 🚫 문제 도중 <b>뒤로 가기·다른 앱·다른 창·새로고침</b>을 하면 그 판은 무효, <b>처음부터 새 순서로</b> 다시 해요. 다시 시작한 횟수는 대표님께 기록돼요.</li>
    <li>📚 모든 문제는 논문·교과서·국제 지침에서 냈어요. 위 "문제 출처"에서 전부 볼 수 있어요.</li></ul></details>`;
-  h+=`<div class="panel"><h3>🏅 전체 순위 <span class="meta">이름은 가려서 보여요 · 깬 레벨 → 총점 순</span></h3>${R.length?mqRankHtml(me,50):'<p class="meta">아직 도전한 사람이 없어요. 1레벨부터 시작해 보세요.</p>'}</div>`;
+  h+=`<div class="panel"><h3>🏅 전체 순위 <span class="meta">이름은 가려서 보여요 · 깬 레벨 → 총점 순</span> <button class="sm" data-mqhist2>📋 내 결과 보기</button></h3>${R.length?mqRankHtml(me,50):'<p class="meta">아직 도전한 사람이 없어요. 1레벨부터 시작해 보세요.</p>'}</div>`;
   if(P&&P.n){const last=P.D.sort((a,b)=>(b.r.at||'').localeCompare(a.r.at||''))[0];h+=mqResHtml(last.r,IS_OWN()||cfg.ans,last.id,'내 최근 결과')}
   if(IS_OWN())h+=mqBoardHtml();
   b.innerHTML=h;
   b.querySelectorAll('[data-mql]').forEach(x=>x.onclick=()=>mqStart(+x.dataset.mql));
+  b.querySelectorAll('#mq-hist,[data-mqhist2]').forEach(x=>x.onclick=mqHist);
   b.querySelectorAll('[data-mqver]').forEach(x=>x.onclick=()=>{MQVER=+x.dataset.mqver;localStorage.setItem('bm-mqv',MQVER);RENDER.mquiz()});
   const cd=$('#mq-card');if(cd)cd.onclick=()=>mqCard(me);
   b.querySelectorAll('[data-mqwhy]').forEach(x=>x.onclick=()=>mqWhyTot(me,x.dataset.mqwhy));
@@ -9924,17 +10027,21 @@ function mqGrowHtml(sid,lv,id,c){const prev=mqAll().filter(([k,x])=>k!==id&&x.si
 function mqWeakHtml(sid,r){const now={};(r.qs||[]).forEach(q=>{const b=mqQB(q);if(!b)return;const s=b[1];now[s]=now[s]||{n:0,ok:0};now[s].n++;now[s].ok+=q.ok?1:q.h?.5:0});
   const P=mqProg(sid),W=MQ_SUBJ8.map(s=>({s,...(P.sub[s]||{n:0,ok:0})})).filter(v=>v.n).map(v=>({...v,p:Math.round(v.ok/v.n*100)})).sort((a,b)=>a.p-b.p).slice(0,3);
   return `<div class="mqweak"><p><b>이번 판 과목별</b> ${Object.entries(now).map(([s,v])=>`<span class="chip">${esc(s)} ${v.ok}/${v.n}</span>`).join(' ')}</p>${W.length?`<p><b>💡 더 공부하면 좋은 과목</b> (지금까지 정답률 낮은 순)</p><div class="seg" style="flex-wrap:wrap">${W.map(v=>`<button data-mqonly="${esc(v.s)}">📚 ${esc(v.s)} ${v.p}% · 이 과목만 10문제</button>`).join('')}</div>`:''}</div>`}
-function mqPost(){const N=MQ.qs.length,ov=mqOv();
-  {if(!MQ)return;MQ.live=false;const pb=0;
-    mqSave('done',{end:today()+' '+hm()});try{sessionStorage.removeItem('bm-mq')}catch(e){}
-    const r={...S.mquiz[MQ.id],pred:null,post:null,qs:MQ.ans,n:N,pts:MQ.pts,lv:MQ.lv},c=mqCalc(r),st=mqStars(c.ok),t=mqTag(c),lv=MQ.lv,id=MQ.id;
-    ov.innerHTML=`<div class="mqbox mqend"><div class="mqlvh"><span>LEVEL ${lv}</span><b class="mqbigst">${'★'.repeat(st)}<s>${'☆'.repeat(3-st)}</s></b><small>${st?'통과! 🎉':'아쉬워요. '+mqCfg().pass+'개 맞히면 통과예요'}</small></div>
-     <div class="mqcards"><div><small>맞힘</small><b>${c.ok}/${c.N}</b></div><div><small>점수</small><b>${MQ.pts.toLocaleString()}</b><span>${pb?'예상 보너스 +'+pb:''}</span></div>${mqGrowHtml(MQ.sid,lv,id,c)}</div>
-     ${mqWeakHtml(MQ.sid,r)}
+function mqPost(){if(!MQ)return;MQ.live=false;mqSave('done',{end:today()+' '+hm()});try{sessionStorage.removeItem('bm-mq')}catch(e){}const id=MQ.id;MQ=null;mqEndShow(id)}
+function mqEndShow(id,old){const r0=S.mquiz[id];if(!r0)return;if((r0.v||1)!==MQVER){MQVER=r0.v||1;localStorage.setItem('bm-mqv',MQVER)}
+  const ov=mqOv(),lv=r0.lv,sid=r0.sid,[,col]=MQ_TT[lv-1]||[];ov.hidden=false;if(col)ov.style.setProperty('--c',col);document.body.classList.add('mq-on');
+  const r={...r0,pred:null,post:null},c=mqCalc(r),st=mqStars(c.ok);
+  ov.innerHTML=`<div class="mqbox mqend"><div class="mqlvh"><span>${MQVER===2?'버전 2 · ':''}LEVEL ${lv}${r0.only?' · '+esc(r0.only)+'만':''}</span><b class="mqbigst">${'★'.repeat(st)}<s>${'☆'.repeat(3-st)}</s></b><small>${old?'📅 '+esc(r0.end||r0.at||'')+' 에 푼 결과':(st?'통과! 🎉':'아쉬워요. '+mqCfg().pass+'개 맞히면 통과예요')}</small></div>
+     <div class="mqcards"><div><small>맞힘</small><b>${c.ok}/${c.N}</b></div><div><small>점수</small><b>${(r0.pts||0).toLocaleString()}</b></div>${mqGrowHtml(sid,lv,id,c)}</div>
+     ${mqWeakHtml(sid,r)}
      <details class="mqrev" open><summary>📖 문제별 ⭕❌ · 정답 · 풀이 (${c.ok}/${c.N})</summary>${mqQList(r)}</details>
-     <div class="mqendrk">${mqRankHtml(MQ.sid,5)}</div>
-     <div class="seg" style="justify-content:center;flex-wrap:wrap">${st&&lv<10?`<button class="pri big" id="mq-nx">▶ 레벨 ${lv+1} 도전</button>`:''}<button id="mq-rt">🔁 다시 하기</button><button id="mq-ig">📸 인스타 카드</button><button id="mq-cl">닫기</button></div></div>`;
-    const ov2=ov;ov2.querySelectorAll('[data-mqonly]').forEach(x=>x.onclick=()=>{const L=lv;MQ=null;mqStart(L,0,'',x.dataset.mqonly)});MQ=null;const nx=$('#mq-nx');if(nx)nx.onclick=()=>mqStart(lv+1);$('#mq-rt').onclick=()=>mqStart(lv);$('#mq-cl').onclick=()=>mqEnd();$('#mq-ig').onclick=()=>{const s=mqMe();mqEnd();mqCard(s)}}}
+     <div class="mqendrk">${mqRankHtml(sid,5)}</div>
+     <div class="seg" style="justify-content:center;flex-wrap:wrap">${!old&&st&&lv<10?`<button class="pri big" id="mq-nx">▶ 레벨 ${lv+1} 도전</button>`:''}<button id="mq-rt">🔁 이 레벨 다시 하기</button><button id="mq-ls">📋 다른 결과 보기</button><button id="mq-ig">📸 인스타 카드</button><button id="mq-cl">닫기</button></div></div>`;
+  ov.scrollTop=0;
+  ov.querySelectorAll('[data-mqonly]').forEach(x=>x.onclick=()=>mqStart(lv,0,'',x.dataset.mqonly));const nx=$('#mq-nx');if(nx)nx.onclick=()=>mqStart(lv+1);$('#mq-rt').onclick=()=>mqStart(lv);$('#mq-cl').onclick=()=>mqEnd();$('#mq-ls').onclick=()=>{mqEnd();mqHist()};$('#mq-ig').onclick=()=>{const s=mqMe();mqEnd();mqCard(s)}}
+function mqHist(){const me=mqMe();if(!me)return toast('선생님을 먼저 골라 주세요.');const L=mqDone(me).sort((a,b)=>((b[1].end||b[1].at||'')).localeCompare(a[1].end||a[1].at||''));
+  modal(`<h2>📋 내 결과 다시 보기 <span class="meta">${MQVER===2?'버전 2':'버전 1'} · ${L.length}판</span></h2>${L.length?`<div class="mqhl">${L.map(([id,r])=>{const c=mqCalc(r);return `<button data-mqshow="${esc(id)}"><b>${esc(r.end||r.at||'')}</b><span>${r.lv}단계${r.only?' · '+esc(r.only)+'만':''}</span><span>${'★'.repeat(mqStars(c.ok))||'—'}</span><span>${c.ok}/${c.N}</span><span>${(r.pts||0).toLocaleString()}점</span></button>`}).join('')}</div>`:'<p class="meta">아직 끝까지 푼 판이 없어요.</p>'}<div class="seg" style="justify-content:flex-end;margin-top:10px"><button id="mqh-x">닫기</button></div>`);$('#mqh-x').onclick=close;
+  document.querySelectorAll('#box [data-mqshow]').forEach(x=>x.onclick=()=>{close();mqEndShow(x.dataset.mqshow,1)})}
 function mqEnd(quit){if(MQ){clearInterval(MQ.tm);MQ.live=false;if(quit&&MQ.k>=0)mqSave('void',{why:'스스로 나감'})}const ov=$('#mq-ov');if(ov){ov.hidden=true;ov.innerHTML=''}document.body.classList.remove('mq-on');MQ=null;try{sessionStorage.removeItem('bm-mq')}catch(e){};if(cur==='mquiz')RENDER.mquiz()}
 function mqVoid(why){if(!MQ||!MQ.live)return;clearInterval(MQ.tm);MQ.live=false;const lv=MQ.lv,rs=MQ.rs+1;mqSave('void',{why});MQ=null;mqStart(lv,rs,why)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mqVoid('다른 앱이나 다른 화면으로 나갔어요.')});
