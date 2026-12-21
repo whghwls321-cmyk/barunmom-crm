@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="dnd1221a"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="dnd1221b"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -7999,7 +7999,7 @@ function scGate(demo){const rm=()=>{const g=document.getElementById('scgate');if
 setInterval(()=>{if(scSigOn&&(()=>{try{return BM_PV()}catch(e){return false}})())return;try{scGate()}catch(e){}},1500);
 /* ---- 대표: 임직원 관리 위 계약서 칸 ---- */
 /* 바로가기: ?ctpv=staff → 직원에게 뜨는 계약서 작성 화면 미리보기, ?ctpv=member → 회원 가입 계약서 작성 화면 (둘 다 대표 화면에서, 미리보기는 저장 안 됨) */
-(function(){let k='';try{k=new URLSearchParams(location.search).get('ctpv')||''}catch(e){}if(!k)return;let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);try{if(!ready||!S.staff||!Object.keys(S.staff).length)return;let own=false;try{own=IS_OWN()}catch(e){}if(!own)return;
+(function(){let k='';try{const u=new URLSearchParams(location.search);k=u.get('ctpv')||'';if(k){u.delete('ctpv');history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:'')+location.hash)}}catch(e){}/* 12/21 대표: 저장된 주소·앱에 ?ctpv=staff 가 남아 열 때마다 계약서 창이 떠서 직원 계약서 자동 미리보기는 끔(임직원 관리의 미리보기 버튼은 그대로) */if(!k||k==='staff')return;let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);try{if(!ready||!S.staff||!Object.keys(S.staff).length)return;let own=false;try{own=IS_OWN()}catch(e){}if(!own)return;
   if(k==='staff'){const st=Object.entries(S.staff).filter(([,s])=>!s.deleted&&s.active!==false&&s.role!=='대표');const o=st.find(([id])=>(scPer(id)||{}).ok)||st[0];if(!o)return;scGate(o[0])}
   else{if(location.hash!=='#contracts'){location.hash='#contracts';return}const tm=Object.entries(S.members||{}).find(([,m])=>m&&!m.deleted&&m.name==='테스트');ctWrite(tm?tm[0]:'')}clearInterval(t)}catch(e){}},500)})();
 let scOpen=false;
