@@ -10610,28 +10610,25 @@ window.BM_PUSH={draw:draw,card:card};
 })();
 </script>
 <div id="bmins" hidden style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99990;display:flex;gap:4px;align-items:center"><button id="bmins-b" type="button" style="font:inherit;font-size:15px;font-weight:700;min-height:46px;padding:0 16px;border:0;border-radius:23px;background:#ffe600;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">📲 홈 화면에 추가</button><button id="bmins-x" type="button" aria-label="닫기" style="font:inherit;width:36px;height:36px;border:0;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer">✕</button></div>
-<div id="bmios" hidden style="position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + env(safe-area-inset-bottom))"><div style="background:#fff;color:#111;border-radius:18px;padding:20px;max-width:420px;width:100%;font-size:17px;line-height:1.6"><div id="bmios-t"><b style="font-size:20px">홈 화면에 추가 (아이폰)</b><ol style="margin:6px 0 12px;padding-left:22px"><li>화면 아래 가운데 <b>공유 버튼 □↑</b> 누르기</li><li><b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol></div><div id="bmand-t" hidden><b style="font-size:20px">홈 화면에 추가</b><ol style="margin:6px 0 12px;padding-left:22px"><li>오른쪽 위 <b>⋮</b> 메뉴 누르기</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> 누르기</li><li><b>설치</b> 누르기</li></ol></div><button id="bmios-x" type="button" style="font:inherit;width:100%;min-height:48px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700">알겠어요</button><div id="bmios-ar" style="font-size:40px;text-align:center;line-height:1">⬇</div></div></div>
+<script src="pwa-install.js?v=1221"></script>
 <script>
 /* 바른몸 CRM 홈 화면에 추가(앱 설치) 버튼 — 12/20 */
 (function(){var $=function(i){return document.getElementById(i)};
 var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
-var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var dp=null,box=$('bmins');
 function off(){try{return sessionStorage.getItem('bm-ins-x')}catch(e){return null}}
-function show(){if(!off())box.hidden=false}
+function show(){if(!off()&&BMInstall.canShow())box.hidden=false;else if(!BMInstall.canShow())box.hidden=true}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;show()});
-addEventListener('appinstalled',function(){dp=null;box.hidden=true});
-if(ios)show();
-function go(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;box.hidden=true}).catch(function(){})}else{$('bmios-t').hidden=!ios;$('bmios-ar').hidden=!ios;$('bmand-t').hidden=ios;$('bmios').hidden=false;$('bmios').style.display='flex'}}
+/* 공통 pwa-install.js: 안드로이드는 설치 창 바로(앱 안 화면이면 크롬으로 옮겨 노란 버튼 한 번), 아이폰 안내는 진짜 아이폰만 — 12/21 */
+BMInstall.onChange(show);
+function go(){BMInstall.go()}
 $('bmins-b').addEventListener('click',go);
 /* 처음 로그인 화면(#sbg)에는 큰 버튼 */
 function inGate(){var bx=document.querySelector('#sbg .bx');box.style.visibility=document.getElementById('sbg')?'hidden':'';if(!bx||document.getElementById('bmins-g'))return;var b=document.createElement('button');b.type='button';b.id='bmins-g';b.innerHTML='📲 바른몸 CRM 앱 받기<br><small style="font-weight:500;font-size:13px">홈 화면에 추가 · 다음부터 아이콘 한 번에 열기</small>';b.style.cssText='position:relative;z-index:99995;display:block;width:100%;margin:6px 0 14px;min-height:56px;padding:10px;border:0;border-radius:12px;background:#ffe600;color:#111;font:inherit;font-size:17px;font-weight:700;line-height:1.35;cursor:pointer';b.addEventListener('click',go);var lg=bx.querySelector('.lg');lg?lg.after(b):bx.prepend(b)}
 new MutationObserver(inGate).observe(document.body,{childList:true,subtree:true});inGate();
 /* 첫 안내(가이드)가 화면을 어둡게 덮고 있어도 앱 받기 버튼은 눌리게 */
-addEventListener('click',function(e){var g=document.getElementById('bmins-g');if(!g||e.target===g||g.contains(e.target))return;var r=g.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.stopPropagation();e.preventDefault();go()}},true);
+addEventListener('click',function(e){var g=document.getElementById('bmins-g');if(!g||e.target===g||g.contains(e.target)||(e.target.closest&&e.target.closest('#bmi-ov')))return;var r=g.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.stopPropagation();e.preventDefault();go()}},true);
 $('bmins-x').addEventListener('click',function(){box.hidden=true;try{sessionStorage.setItem('bm-ins-x','1')}catch(e){}});
-$('bmios-x').addEventListener('click',function(){$('bmios').hidden=true;$('bmios').style.display='none'});
 })();
 </script>
 </body>
