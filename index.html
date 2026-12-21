@@ -10397,6 +10397,14 @@ function mqPickQ(sj,lv,seen){const C=mqShuf(MQ_BANK.filter(b=>!/^[NW]/.test(b[0]
 const mqKeep=b=>b&&String(b[0]).startsWith('g:')?{t:b[3],a:b[4],x:b[8],s:b[9],sj:b[1],lv:b[2]}:{};
 const MQP=()=>MQVER===2?/^W/:/^N/;const NQL=l=>MQ_BANK.some(b=>MQP().test(b[0])&&b[2]===l);
 function mqPickN(sj,lv,seen,used,any){const fig=typeof SB!=='undefined';const P=MQP();let C=MQ_BANK.filter(b=>P.test(b[0])&&b[1]===sj&&(any?Math.abs(b[2]-lv)<=any&&b[2]!==lv:b[2]===lv)&&!used[b[0]]&&(fig||!b[10]));if(!C.length)return null;C=mqShuf(C);C.sort((x,y)=>(seen[x[0]]||0)-(seen[y[0]]||0)||Math.abs(x[2]-lv)-Math.abs(y[2]-lv));return C[0]}
+const MQ_FIGN={a_levsc:'어깨올림근',a_rhomb:'마름근',a_tmaj:'큰원근',a_serra:'앞톱니근',a_supra:'가시위근',a_infra:'가시아래근',a_tricep:'위팔세갈래근',a_scm:'목빗근',a_masse:'깨물근',a_recab:'배곧은근',a_extob:'배바깥빗근',a_intob:'배속빗근',a_diaph:'가로막',a_multi:'뭇갈래근',a_iliac:'엉덩근',a_recfe:'넙다리곧은근',a_vlat:'가쪽넓은근',a_vmed:'안쪽넓은근',a_pect:'두덩근',a_admag:'큰모음근',a_gmax:'큰볼기근',a_gmed:'중간볼기근',a_gmin:'작은볼기근',a_pirif:'궁둥구멍근',a_bfem:'넙다리두갈래근',a_smemb:'반막모양근',a_stend:'반힘줄모양근',
+ p_serra:'앞톱니근',p_gmed:'중간볼기근',p_pirif:'궁둥구멍근',p_gmin:'작은볼기근',p_popl:'오금근',p_tibant:'앞정강근',p_perlo:'긴종아리근',p_tmin:'작은원근',p_tmaj:'큰원근',p_diaph:'가로막',p_masse:'깨물근'};
+(function(){const have=new Set(MQ_BANK.filter(b=>b[10]&&b[11]).map(b=>b[10])),names=[...new Set(Object.values(MQ_FIGN))];
+  Object.entries(MQ_FIGN).forEach(([k,nm])=>{const role=MQ_FIG2[k];if(!role)return;
+    MQ_BANK.forEach(b=>{if(b[10]===k&&b[11])b[11][0]='이 근육이 하는 동작은?'});if(have.has(k))return;
+    const w=mqShuf(names.filter(n=>n!==nm)).slice(0,3),ph=k[0]==='p';
+    MQ_BANK.push(['NF_'+k,'해부학',3,ph?'사진에서 손으로 짚고 있는 근육은?':'그림에서 색칠된(가리키는) 근육은?',nm,w[0],w[1],w[2],`${nm} — 주된 동작: ${role[0]}.`,nqSrc('FA'),k,['이 근육이 하는 동작은?',...role]])})})();
+const MQ_FIGQ=()=>MQ_BANK.filter(b=>/^N/.test(b[0])&&b[10]&&b[11]);
 const MQF={};
 function mqFigLoad(qs){const K=[...new Set(qs.map(q=>q.b[10]).filter(k=>k&&!MQF[k]))];if(!K.length||typeof SB==='undefined')return;
   SB.from('docs').select('id,data').eq('col','botlog').in('id',K.map(k=>'mqf_'+k)).then(({data})=>{(data||[]).forEach(x=>{MQF[x.id.slice(4)]=x.data&&x.data.img});const im=document.querySelector('#mq-ov .mqfig[data-k]');if(im&&MQF[im.dataset.k])im.innerHTML=`<img src="${MQF[im.dataset.k]}" alt="그림">`}).catch(()=>{})}
@@ -10406,6 +10414,9 @@ function mqStart(lv,rs,warn,only){const c=mqCfg(),me=mqMe();if(!me)return toast(
     if(only){B=[];for(let i=0;i<10;i++){const b=pk(only)||pk(only,1)||pk(only,2)||pk(only,9);if(!b)break;B.push(b)}}
     else{B=MQ_SUBJ8.map(s=>pk(s)).filter(Boolean);for(const s of mqShuf(MQ_SUBJ8.slice())){if(B.length>=10)break;const b=pk(s);if(b)B.push(b)}}}
   else B=MQ_SUBJ.map(sj=>mqPickQ(sj,lv,seen)).filter(Boolean);
+  if(MQVER===1&&!only&&typeof SB!=='undefined'){const F=mqShuf(MQ_FIGQ()).sort((x,y)=>(seen[x[0]]||0)-(seen[y[0]]||0));
+    if(lv===1)B=F.slice(0,10);
+    else if(!B.some(b=>b[10])&&F.length){const i=B.findIndex(b=>b[1]==='해부학');B[i>=0?i:B.length-1]=F[0]}}
   const qs=mqShuf(B).map(b=>({q:b[0],b,o:mqShuf([b[4],b[5],b[6],b[7]]),o2:b[11]?mqShuf(b[11].slice(1)):null}));mqFigLoad(qs);
   MQ={id,sid:me,v:MQVER,lv,sec:c.sec,qs,only:only||'',k:-1,ans:[],rs:rs||0,live:false,tm:null,combo:0,mc:0,pts:0};
   const ov=mqOv(),[t,col]=MQ_TT[lv-1];ov.hidden=false;ov.style.setProperty('--c',col);document.body.classList.add('mq-on');
