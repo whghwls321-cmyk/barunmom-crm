@@ -9010,11 +9010,11 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
     <div class="mqhs"><span class="mqclk" data-mqwhy="tot">🏆 총점 <b>${P.tot.toLocaleString()}</b></span><span class="mqclk" data-mqwhy="meta">🧠 메타인지 <b>${P.meta??'-'}</b></span><span>🎯 정답률 <b>${P.acc??'-'}${P.acc!=null?'%':''}</b></span><span>🏅 순위 <b>${myR?myR+'위':'-'}</b> / ${R.length}명</span></div></div>
     <button class="pri" id="mq-card">📸 인스타 점수 카드</button></div>`;
   else h+='<p class="note">오른쪽 위에서 선생님을 먼저 골라 주세요.</p>';
-  h+=`<div class="mqmap">${MQ_LVD.map((d,i)=>{const l=i+1,open=!P||l===1||P.cleared.has(l-1)||P.cleared.has(l),st=P?P.stars[l]||0:0,[t,c]=MQ_TT[i];
+  h+=`<div class="mqmap">${MQ_LVD.map((d,i)=>{const l=i+1,open=IS_OWN()||!P||l===1||P.cleared.has(l-1)||P.cleared.has(l),st=P?P.stars[l]||0:0,[t,c]=MQ_TT[i];
     return `<button class="mqlv${open?'':' lock'}${P&&P.cleared.has(l)?' clr':''}" data-mql="${l}" style="--c:${c}" ${open&&me?'':'disabled'}><b>${open?l:'🔒'}</b><span class="mqst">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span><small>${t}</small><em>${d}</em>${P&&P.best[l]?`<i>${P.best[l].toLocaleString()}점</i>`:''}</button>`}).join('')}</div>`;
   h+=`<details class="panel mqrules"><summary>🎮 규칙 · 점수 계산</summary><ul class="mqrule">
    <li>레벨마다 <b>10과목에서 1문제씩, 10문제</b>. 문제는 모두 ${MQ_BANK.length}개라 다시 하면 <b>안 본 문제부터</b> 나와요. 문제마다 <b>${cfg.sec}초</b> 안에 골라요. 시간이 지나면 틀린 걸로 넘어가요.</li>
-   <li><b>${cfg.pass}개 이상</b> 맞히면 다음 레벨이 열려요. 10개 ★★★ · 8~9개 ★★ · ${cfg.pass}개 ★</li>
+   <li><b>${cfg.pass}개 이상</b> 맞히면 다음 레벨이 열려요.${IS_OWN()?' <b>대표님은 잠금 없이 1~10레벨(레전드) 모두 바로 풀 수 있어요.</b>':''} 10개 ★★★ · 8~9개 ★★ · ${cfg.pass}개 ★</li>
    <li>정답 100점 + 빨리 맞힌 보너스(최대 50) × 🔥연속 정답 콤보(연속 1번마다 +10%, 최대 2배) × 레벨 배율(1레벨 1.0 … 10레벨 1.9)</li>
       <li>🚫 <b>뒤로 가기·다른 앱·다른 창·새로고침</b>을 하면 그 판은 무효, <b>처음부터 새 순서로</b> 다시 해요. 다시 시작한 횟수는 대표님께 기록돼요.</li>
    <li>📚 모든 문제는 논문·교과서·국제 지침에서 냈어요. 위 "문제 출처"에서 전부 볼 수 있어요.</li></ul></details>`;
@@ -9107,25 +9107,35 @@ window.addEventListener('popstate',()=>{if(MQ&&MQ.live){try{history.pushState({m
 /* 새로고침·창 닫았다 다시 오면: 보던 판 무효 + 처음부터 */
 setTimeout(function mqResume(){try{const s=JSON.parse(sessionStorage.getItem('bm-mq')||'null');if(!s)return;if(!ready||!mqMe())return setTimeout(mqResume,800);sessionStorage.removeItem('bm-mq');const r=S.mquiz&&S.mquiz[s.id];if(r&&r.st==='ing')put('mquiz',s.id,{...r,st:'void',why:'새로고침·창 닫기'});location.hash='mquiz';setTimeout(()=>mqStart(s.lv||1,(s.rs||0)+1,'새로고침하거나 창을 닫았어요.'),300)}catch(e){}},1500);
 
-/* --- 인스타그램 점수 카드 (1080×1350) --- */
-function mqCardCanvas(sid){const P=mqProg(sid),[tt,tc]=mqTitle(P.top),R=mqRank(),rk=R.findIndex(x=>x.id===sid)+1;const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+/* --- 인스타그램 점수 카드 (1080×1080 정사각형: 피드·스토리·릴스 공용, 실명 대신 닉네임) --- */
+const mqNick=sid=>{try{return localStorage.getItem('bm-mqnick-'+sid)||''}catch(e){return''}};
+function mqCardCanvas(sid,nick){const P=mqProg(sid),[tt,tc]=mqTitle(P.top),R=mqRank(),rk=R.findIndex(x=>x.id===sid)+1;const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=W;const x=cv.getContext('2d');
   const F=(w,s)=>`${w} ${s}px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`;
-  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#0b1d3a');g.addColorStop(1,'#1e4fa8');x.fillStyle=g;x.fillRect(0,0,1080,1350);
-  x.globalAlpha=.12;x.fillStyle=tc;x.beginPath();x.arc(930,170,260,0,7);x.fill();x.beginPath();x.arc(120,1230,220,0,7);x.fill();x.globalAlpha=1;
-  x.fillStyle='#9fc3ff';x.font=F(700,34);x.fillText('바른몸 · 메타인지 챌린지',80,110);
-  x.fillStyle='#fff';x.font=F(800,84);x.fillText(sname(sid)||'선생님',80,215);
-  x.fillStyle=tc;const bw=420;x.beginPath();x.roundRect?x.roundRect(80,250,bw,76,38):x.rect(80,250,bw,76);x.fill();x.fillStyle='#fff';x.font=F(800,40);x.fillText(`Lv.${P.top}  ${tt}`,112,302);
-  x.fillStyle='#cfe0ff';x.font=F(600,32);x.fillText('총점',80,430);x.fillStyle='#fff';x.font=F(900,150);x.fillText(P.tot.toLocaleString(),70,570);
-  const box=(bx,lab,val)=>{x.fillStyle='rgba(255,255,255,.1)';x.fillRect(bx,620,290,150);x.fillStyle='#9fc3ff';x.font=F(600,28);x.fillText(lab,bx+24,665);x.fillStyle='#fff';x.font=F(800,60);x.fillText(val,bx+24,740)};
-  box(80,'메타인지 점수',P.meta??'-');box(395,'정답률',(P.acc??'-')+'%');box(710,'순위',rk?`${rk}위/${R.length}`:'-');
-  x.fillStyle='#9fc3ff';x.font=F(700,30);x.fillText('과목별 정답률',80,840);
-  MQ_SUBJ.forEach((s,i)=>{const col=i%2,row=Math.floor(i/2),bx=80+col*470,by=880+row*72,v=P.sub[s],p=v.n?v.ok/v.n:0;x.fillStyle='#e8f0ff';x.font=F(600,26);x.fillText(s,bx,by+26);
-    x.fillStyle='rgba(255,255,255,.15)';x.fillRect(bx+190,by+6,190,22);x.fillStyle='#4fc3f7';x.fillRect(bx+190,by+6,190*p,22);x.fillStyle='#fff';x.font=F(700,24);x.fillText(v.n?Math.round(p*100)+'%':'-',bx+392,by+26)});
-  x.fillStyle='#7fa6e6';x.font=F(500,24);x.fillText(`문제 출처: 논문·교과서·국제 지침 ${new Set(MQ_BANK.map(b=>b[9])).size}개 · ${today()}`,80,1290);
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+  const C=(t,y,f,col)=>{x.font=f;x.fillStyle=col;x.textAlign='center';x.fillText(t,W/2,y);x.textAlign='left'};
+  const g=x.createLinearGradient(0,0,W,W);g.addColorStop(0,'#081430');g.addColorStop(.55,'#12357a');g.addColorStop(1,'#1e4fa8');x.fillStyle=g;x.fillRect(0,0,W,W);
+  const rg=x.createRadialGradient(W/2,430,40,W/2,430,520);rg.addColorStop(0,tc+'88');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,W);
+  x.globalAlpha=.07;x.fillStyle='#fff';for(let i=0;i<40;i++){x.beginPath();x.arc((i*263)%W,(i*137)%W,2+(i%4),0,7);x.fill()}x.globalAlpha=1;
+  C('🧠 METACOGNITION CHALLENGE',92,F(800,30),'#9fc3ff');
+  C('바른몸 메타인지 챌린지',140,F(700,34),'#e8f0ff');
+  const nm=(nick||'').trim()||'익명의 트레이너';C('@'+nm,232,F(900,nm.length>10?56:70),'#fff');
+  C('LEVEL',318,F(800,34),tc);x.save();x.shadowColor=tc;x.shadowBlur=40;C(String(P.top),500,F(900,220),'#fff');x.restore();
+  x.font=F(900,50);const tw=x.measureText(tt).width+90;x.fillStyle=tc;rr(W/2-tw/2,540,tw,82,41);x.fill();C(tt,598,F(900,50),'#fff');
+  for(let i=0;i<10;i++){const cx=W/2-(9*46)/2+i*46;x.beginPath();x.arc(cx,670,15,0,7);x.fillStyle=i<P.top?MQ_TT[i][1]:'rgba(255,255,255,.18)';x.fill()}
+  C(`10레벨 중 ${P.top}레벨까지 깸`,722,F(600,26),'#cfe0ff');
+  const sub=MQ_SUBJ.map(s=>({s,...P.sub[s]})).filter(v=>v.n).map(v=>({...v,p:v.ok/v.n})).sort((a,b)=>b.p-a.p);
+  const box=(bx,lab,val)=>{x.fillStyle='rgba(255,255,255,.1)';rr(bx,760,300,130,24);x.fill();x.textAlign='center';x.fillStyle='#9fc3ff';x.font=F(700,26);x.fillText(lab,bx+150,800);x.fillStyle='#fff';x.font=F(900,String(val).length>7?44:54);x.fillText(val,bx+150,862);x.textAlign='left'};
+  box(75,'🏆 총점',P.tot.toLocaleString());box(390,'🎯 정답률',(P.acc??'-')+'%');box(705,'💪 강한 과목',sub[0]?sub[0].s:'-');
+  C('트레이너라면, 당신은 몇 레벨? 👉 도전해 보세요',955,F(800,34),'#ffd54f');
+  C(`#메타인지챌린지 #바른몸 · 논문·교과서 출처 ${new Set(MQ_BANK.map(b=>b[9])).size}개 · ${today()}`,1020,F(500,22),'#7fa6e6');
   return cv}
-function mqCard(sid){if(!sid)return toast('선생님을 먼저 골라 주세요.');if(!mqProg(sid).n)return toast('먼저 1레벨을 끝내면 점수 카드가 생겨요.');const cv=mqCardCanvas(sid),url=cv.toDataURL('image/png');
-  modal(`<h2>📸 인스타그램 점수 카드</h2><img src="${url}" alt="점수 카드" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"><div class="seg" style="justify-content:center;margin-top:12px"><button class="pri" id="mq-sh">📤 공유하기</button><a class="btnlink" id="mq-dl" href="${url}" download="메타인지_점수카드_${today()}.png">⬇ 사진 저장</a><button id="mq-cx2">닫기</button></div><p class="note" style="text-align:center">공유하기 → 인스타그램 선택. 안 되면 사진 저장 후 인스타그램에 올려요.</p>`);
-  $('#mq-cx2').onclick=close;$('#mq-sh').onclick=()=>cv.toBlob(async b=>{const f=new File([b],'메타인지_점수카드.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'메타인지 챌린지'});else $('#mq-dl').click()}catch(e){}},'image/png')}
+function mqCard(sid){if(!sid)return toast('선생님을 먼저 골라 주세요.');if(!mqProg(sid).n)return toast('먼저 1레벨을 끝내면 점수 카드가 생겨요.');
+  let cv=null,url='';const draw=()=>{cv=mqCardCanvas(sid,$('#mq-nk').value);url=cv.toDataURL('image/png');$('#mq-im').src=url;$('#mq-dl').href=url};
+  modal(`<h2>📸 인스타 점수 카드 <span class="meta">1080×1080 · 피드·스토리·릴스</span></h2>
+  <label style="display:block;margin-bottom:8px">카드에 보일 닉네임 <span class="meta">(실명 대신 · 비우면 "익명의 트레이너")</span><input id="mq-nk" maxlength="16" placeholder="예: 허리박사" value="${esc(mqNick(sid))}"></label>
+  <img id="mq-im" alt="점수 카드" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"><div class="seg" style="justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="pri" id="mq-sh">📤 인스타에 공유</button><a class="btnlink" id="mq-dl" download="메타인지_점수카드_${today()}.png">⬇ 사진 저장</a><button id="mq-cx2">닫기</button></div><p class="note" style="text-align:center">정사각형이라 피드에 그대로, 스토리·릴스에는 가운데에 크게 들어가요. 공유가 안 되면 사진 저장 후 올려요.</p>`);
+  draw();$('#mq-nk').oninput=()=>{try{localStorage.setItem('bm-mqnick-'+sid,$('#mq-nk').value.trim())}catch(e){}draw()};
+  $('#mq-cx2').onclick=close;$('#mq-sh').onclick=()=>cv.toBlob(async b=>{const f=new File([b],'메타인지_점수카드.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'메타인지 챌린지',text:'트레이너라면 몇 레벨? #메타인지챌린지'});else $('#mq-dl').click()}catch(e){}},'image/png')}
 
 /* ===== 직원 가이드: 첫 안내(로그인마다 7번까지) + 주제별 가이드 + 궁금한 거 물어보기(무료, 가이드 내용 검색) ===== */
 const GD_TOPICS=()=>{return [
