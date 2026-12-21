@@ -9917,7 +9917,7 @@ function mqNext(){if(!MQ||!MQ.live)return;MQ.k++;if(MQ.k>=MQ.qs.length)return mq
 function mqScore(ms,to){const q=MQ.qs[MQ.k],b=q.b,two=!!b[11],ok1=MQ.pick===b[4],ok2=two?MQ.pick2===b[11][1]:true,ok=ok1&&ok2,h=two&&!ok&&(ok1||ok2);
   let pt=ok||h?(100+Math.round(50*(MQ.left||0)/MQ.sec))*(h?.5:1):0;pt=Math.round(pt*(1+0.1*(MQ.lv-1)));MQ.pts+=pt;
   const a={q:q.q,p:MQ.pick||'',ok,ms,pt,...mqKeep(b)};if(two){a.p2=MQ.pick2||'';a.h=h?1:0}if(to)a.to=1;MQ.ans.push(a);mqSave('ing');mqFlash()}
-function mqFlash(){const ov=mqOv();ov.innerHTML=`<div class="mqbox mqfl"><b>✔</b><span>기록했어요</span><i>${MQ.k+1<MQ.qs.length?'다음 문제':'끝! 결과 보기'}</i></div>`;setTimeout(mqNext,380)}
+function mqFlash(){mqNext()}
 function mqSave(st,extra){if(!MQ)return;const r=S.mquiz[MQ.id]||{};put('mquiz',MQ.id,{...r,v:MQ.v||1,sid:MQ.sid,name:sname(MQ.sid),lv:MQ.lv,st,pred:MQ.pred,rs:MQ.rs,sec:MQ.sec,n:MQ.qs.length,qs:MQ.ans,pts:MQ.pts,mc:MQ.mc,at:MQ.at||r.at,...(extra||{})})}
 function mqGrowHtml(sid,lv,id,c){const prev=mqAll().filter(([k,x])=>k!==id&&x.sid===sid&&x.lv===lv&&x.st==='done').sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||''))[0];if(!prev)return '<div><small>첫 도전</small><b>🌱</b><span>다음 판부터 성장 기록</span></div>';
   const pc=mqCalc(prev[1]),d=c.act-pc.act;return `<div><small>지난번 → 이번</small><b>${pc.ok} → ${c.ok}</b><span style="color:${d>0?'#2e9d4f':d<0?'#c62828':'inherit'}">${d>0?'▲ +'+d+'%p 성장!':d<0?'▼ '+d+'%p · 풀이 보고 다시!':'그대로'}</span></div>`}
