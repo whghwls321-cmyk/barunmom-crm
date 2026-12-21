@@ -188,6 +188,13 @@ function consensus(){const P=window.PEER&&PEER._D;if(!P||!P.co)return'';const ch
  const s1=`최근 3개월 ${chs.length}개 채널이 가장 많이 같이 다룬 건 ${top.map(r=>`${lk(r.n)}(${r.nch}곳)`).join('·')}이고, 전체 이야기의 ${pct(((t1?t1[1].tot:0)+(t2?t2[1].tot:0))/all)}%가 ${t1?t1[0]:''}${t2?'·'+t2[0]:''} 얘기예요.`;
  const s2=pos.length>=2?`분위기는 <b class="up">${pos[0][0]}</b> 쪽이 가장 좋고 <b class="dn">${pos[pos.length-1][0]}</b> 쪽은 걱정이 더 많아요${good.length?` — 여러 채널이 같이 좋게 본 곳은 ${good.map(lk).join('·')}`:''}${worry.length?`, 같이 걱정한 곳은 ${worry.map(lk).join('·')}`:''}.`:'';
  return`<div class="pxcons"><span class="pxbadge">유튜버들의 공통 의견</span><p>${s1} ${s2}</p><small>Claude가 ${chs.length}개 채널 최근 3개월 영상 ${all.toLocaleString()}건의 회사·분야·제목 말투를 모아 정리 · 새 영상이 들어오면 자동으로 다시 계산</small></div>`}
+/* 🏆 📡 분석 채널 전체 중 3개월 적중률 상위 5개 (12/21 대표 요청). 표본이 너무 적으면(10건 미만) 운일 수 있어 빼고, 같으면 표본 많은 쪽 먼저 */
+function top5(){const chs=(window.PEER&&PEER.channels&&PEER.channels())||[];if(!chs.length)return'';const R=[];
+ chs.forEach(c=>{let sc=null;try{sc=PEER.score(c.k,1)}catch(e){}if(sc&&sc.hit!=null&&sc.nt>=10)R.push({c,sc})});
+ if(!R.length)return'';R.sort((a,b)=>b.sc.hit-a.sc.hit||b.sc.nt-a.sc.nt);const T=R.slice(0,5);const pc2=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
+ return`<div class="pxtop5"><div class="pxt5h"><b>🏆 3개월 적중률 TOP 5</b><small>분석 채널 ${chs.length}개 중 채점된 ${R.length}개(좋다·걱정 영상 10건 이상)에서 · 누르면 그 채널 추천 종목</small></div>
+ <div class="pxt5l">${T.map((x,i)=>`<button data-ch="${E(x.c.k)}" class="${CH===x.c.k?'on':''}" title="좋게 말한 ${x.sc.recN}건 중 ${x.sc.recUp}건 오름 · 걱정한 ${x.sc.badN}건 중 ${x.sc.badDn}건 내림"><span class="pxt5n">${i+1}</span><span class="pxt5c"><b>${E(String(x.c.short||x.c.name).replace(/\s*\[[^\]]*$/,""))}</b><small>${E(x.c.kind||'')}${x.c.sub?' · ⭐내 구독':''}</small></span><span class="pxt5v"><b class="${x.sc.hit>=50?'up':'dn'}">${Math.round(x.sc.hit)}%</b><small>${x.sc.nt}건 채점 · 추천 뒤 3개월 ${pc2(x.sc.recAvg)}</small></span></button>`).join('')}</div>
+ <p class="t2fine">적중률 = 좋게 말한 영상 뒤 3개월 동안 주가가 오르고, 걱정한 영상 뒤 내린 비율(Yahoo Finance 종가). 지난 성적이라 앞으로도 맞는다는 보장은 없어요. 사라는 추천 아님.</p></div>`}
 function chStrip(){const chs=(window.PEER&&PEER.channels&&PEER.channels())||[];if(!chs.length)return'';
  const cf=new Set(LS.g('yt-chfav',[]));const L=chs.slice().sort((a,b)=>(cf.has(b.k)?1:0)-(cf.has(a.k)?1:0));
  return`<div class="pxchs">${L.map(c=>{let sc=null;try{sc=PEER.score(c.k,1)}catch(e){}const h=sc&&sc.hit!=null?Math.round(sc.hit):null;
@@ -196,7 +203,7 @@ async function pxUI(el,inAI){if(!el.firstChild)el.innerHTML='<div class="t2empty
  CH=LS.g('yt-ch','sod');const CHS=(window.PEER&&PEER.channels&&PEER.channels())||[];if(CH!=='sod'&&!CHS.some(c=>c.k===CH))CH='sod';
  if(CH==='sod'){XP=PX;XD=D}else{const m=peerModel(CH);XP=m.XP;XD=m.XD}
  const CHO=CHS.find(c=>c.k===CH)||{k:'sod',name:'에스오디 SOD',short:'SOD'};const CHN=CHO.short||CHO.name;
- if(!XP||!XP.co){el.innerHTML=`<section class="t2card sodwrap"><h3>📺 유튜버 추천 종목 성적표</h3>${inAI?viewTabs():''}${consensus()}${chStrip()}<div class="t2empty">주가 자료를 처음 모으는 중이에요(1시간 안에 자동으로 채워져요).</div></section>`;bindTabs(el);return}
+ if(!XP||!XP.co){el.innerHTML=`<section class="t2card sodwrap"><h3>📺 유튜버 추천 종목 성적표</h3>${inAI?viewTabs():''}${consensus()}${top5()}${chStrip()}<div class="t2empty">주가 자료를 처음 모으는 중이에요(1시간 안에 자동으로 채워져요).</div></section>`;bindTabs(el);return}
  const fav=new Set(LS.g('sod-fav',[]));
  const S={rec:stats('rec'),neu:stats('neu'),bad:stats('bad')};const r3=S.rec.find(x=>x.k==='r3'),b3=S.bad.find(x=>x.k==='r3'),rn=S.rec.find(x=>x.k==='rn'),bn=S.bad.find(x=>x.k==='rn');
  const ALL=Object.entries(XP.co).map(([n,c])=>{const mi=(XD.minor||[]).find(x=>x.n===n);return Object.assign({n},c,{g:TONE[c.tone]||'neu',o:XD.co.find(x=>x.n===n),mlast:mi&&mi.last})});
@@ -213,7 +220,7 @@ async function pxUI(el,inAI){if(!el.firstChild)el.innerHTML='<div class="t2empty
  const th=(k,lab,cls)=>`<th class="pxs ${cls||''}${['r1','r3','r6','r12','rn','vs'].includes(k)?pc2(k):''}${PSK===k?' on':''}" data-sk="${k}">${lab}<i>${PSK===k?(PSD<0?'▼':'▲'):'↕'}</i></th>`;
  const sg=(v,d=0)=>v==null?'—':(v>=0?'+':'')+v.toFixed(d)+'%';
  const kpi=(lab,big,sub,good)=>`<div class="pxk"><small>${lab}</small><b class="${good?'g':''}">${big}</b><em>${sub}</em></div>`;
- el.innerHTML=`<section class="sodwrap pxw">${consensus()}${chStrip()}
+ el.innerHTML=`<section class="sodwrap pxw">${consensus()}${top5()}${chStrip()}
  <div class="pxhero"><div class="pxhd"><span class="pxbadge">${E(CHN)} TRACK RECORD</span><h3>${E(CHO.name||CHN)} 추천 종목 성적표</h3><p>${E(CHN)} 영상이 나온 다음 날 샀다면 — 그 뒤 실제로 올랐을까요? · 주가 ${E(XP.at)} 기준 · 매일 자동, 새 영상 나오면 바로 추가</p></div>
  <div class="pxkpis">${kpi('👍 좋게 본 종목 · 3개월 뒤 오른 비율',r3&&r3.n?r3.upr.toFixed(0)+'%':'—',r3&&r3.n?`${r3.up}/${r3.n}건 · 가운데값 ${sg(r3.med,1)} · 시장 평균 ${sg(r3.bavg,1)}`:'',r3&&r3.upr>=50)}
  ${kpi('👍 좋게 본 종목 · 오늘까지 오른 비율',rn&&rn.n?rn.upr.toFixed(0)+'%':'—',rn&&rn.n?`${rn.up}/${rn.n}건 · 시장보다 더 오른 비율 ${rn.beatr==null?'—':rn.beatr.toFixed(0)+'%'}`:'',rn&&rn.upr>=50)}
