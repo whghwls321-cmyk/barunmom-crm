@@ -9764,7 +9764,14 @@ function inSend(id){const l=S.members[id];if(!l)return;if(inPh(l.phone).length<1
   $('#in-done').onclick=()=>{sent('직접');close();toast('응답을 기다릴게요. 오면 자동으로 알려 드려요.')}}
 
 /* 3) 응답 도착 감지: 구글폼 응답이 CRM에 들어오면 단계가 "설문 도착"으로 */
-function inWatch(){if(!ready)return;for(const[id,l]of inList()){const i=l.in;if(i.st==='설문 도착'||inPh(l.phone).length<10)continue;
+/* 대표 12/21: 구글 캘린더에서 이름만(계화) 들어와 생긴 번호 없는 접수 → 이름 끝이 같은 기존 회원(윤계화)이 하나면 그 회원으로 보고 자동 정리 */
+function inMerge(){if(!readOnly&&IS_OWN&&IS_OWN()){const ns=x=>String(x||'').replace(/\s|님/g,'');
+  for(const[id,l]of inList()){if(!l.in||l.in.from!=='구글 캘린더'||inPh(l.phone).length>=10)continue;const nm=ns(l.name);if(nm.length<2)continue;
+    const c=Object.entries(S.members).filter(([k,m])=>k!==id&&m&&!m.deleted&&inPh(m.phone).length>=10&&ns(m.name).length>nm.length&&ns(m.name).endsWith(nm));
+    if(c.length!==1)continue;const[rk,rm]=c[0];
+    put('members',id,{...l,deleted:true,in:{...l.in,st:'정리',merged:rk},consults:[...(l.consults||[]),{d:today(),k:'신규 접수',t:`이름만 같은 기존 회원 ${rm.name}님으로 보고 자동 정리`,by:'자동'}]});
+    if(typeof bcLog==='function')bcLog(`구글 캘린더 "${l.name}" → 기존 회원 ${rm.name}님으로 연결, 신규 접수 정리`)}}}
+function inWatch(){if(!ready)return;try{inMerge()}catch(e){}for(const[id,l]of inList()){const i=l.in;if(i.st==='설문 도착'||inPh(l.phone).length<10)continue;
   const s=typeof svOf==='function'?svOf({name:l.name,phone:l.phone}):null;if(!s)continue;
   const t=Date.parse(String(s.ts).replace(/\. ?/g,'-').replace(/-(오전|오후) /,' $1 '))||0;const got=(s.at||0)>i.at-6e4||!t||t>i.at-864e5;if(!got)continue;
   put('members',id,{...l,in:{...i,st:'설문 도착',got:Date.now()},consults:[...(l.consults||[]),{d:today(),k:'신규 접수',t:'메타인지 설문 응답 도착 (CRM에 자동 저장)',by:'자동'}]});
