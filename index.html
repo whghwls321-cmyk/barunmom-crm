@@ -5663,7 +5663,7 @@ const CS_SEC=[['주호소','오늘 온 이유 · 불편한 점',/(아프|아파|
  ['제안·계획','추천 프로그램 · 횟수 · 가격',/(주 ?[1-5]회|회권|[0-9]+개월 ?(권|등록|과정)|프로그램|추천|레슨|가격|비용|할인|등록)/],
  ['다음 약속','다음 방문 · 연락',/(다음|예약|연락|문자|카톡|생각해|고민|상의)/]];
 let CR=null;
-function csRecOpen(o){/* o={mid,lid,name} */const SR=BMSR();
+function csRecOpen(o){/* o={mid,lid,name} */if(typeof BM_INAPP!=='undefined'&&BM_INAPP)bmInappBar('앱 안 화면에서는 받아쓰기가 잘 안 돼요. 바깥 브라우저로 열고 다시 시작해 주세요.');const SR=BMSR();
   CR={...o,txt:'',live:'',on:false,rec:null,t0:0,sec:Object.fromEntries(CS_SEC.map(s=>[s[0],'']))};
   modal(`<div class="crw"><div class="crtop"><div><h2>🎙 첫 방문 상담 녹음</h2><div class="sub">${esc(o.name||'')} · ${esc(today())}</div></div><button type="button" class="sm" data-x>닫기</button></div>
   ${SR?'':'<div class="crwarn">이 브라우저는 음성 인식을 지원하지 않아요. 크롬(PC·안드로이드)이나 아이폰 사파리에서 열어 주세요. 아래 칸에 직접 적어도 돼요.</div>'}
@@ -7481,6 +7481,23 @@ const sttDay=()=>new Date().toISOString().slice(0,10);/* 무료 한도는 UTC 0�
 const sttDead=k=>{const d=sttLoc().dead||{};return d[k]===sttDay()};
 const sttUseWh=()=>{const c=sttCfg();if(c.mode==='web'||!sttWhOK())return false;return !(sttDead('url')||!sttSrv().url)||!(sttDead('groq')||!sttSrv().groq)};
 const BMSR=()=>(sttNative()||sttWhOK())?BMRec:null;
+/* v6b 앱 안 브라우저(카톡·네이버·인스타 등)는 음성 인식·마이크가 막혀 받아쓰기가 안 돼요 → 카톡은 바로 크롬/사파리로, 나머지는 버튼 띄우기 (12/21) */
+const BM_UA=navigator.userAgent;
+const BM_KAKAO=/KAKAOTALK/i.test(BM_UA);
+const BM_INAPP=BM_KAKAO||/NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|BAND\/|; wv\)/i.test(BM_UA);
+const BM_IOS=/iPhone|iPad|iPod/i.test(BM_UA);
+function bmOpenOut(){const u=location.href;
+  if(BM_KAKAO){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+  if(!BM_IOS&&/Android/i.test(BM_UA)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}
+  try{navigator.clipboard&&navigator.clipboard.writeText(u)}catch(e){}toast('주소를 복사했어요. 오른쪽 아래(또는 위) ··· 메뉴 → "Safari로 열기"를 눌러 주세요.')}
+function bmInappBar(msg){if(!BM_INAPP||document.getElementById('bminapp'))return;const d=document.createElement('div');d.id='bminapp';
+  d.innerHTML=`<span>${esc(msg||'지금은 앱 안 화면이라 음성 받아쓰기·마이크가 잘 안 돼요.')}</span><button type="button" data-bmout>${BM_KAKAO?'브라우저로 열기':BM_IOS?'Safari로 열기':'크롬으로 열기'}</button><button type="button" data-bmx aria-label="닫기">✕</button>`;
+  document.body.appendChild(d)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-bmout]')){e.preventDefault();bmOpenOut()}else if(e.target.closest('[data-bmx]')){const b=document.getElementById('bminapp');if(b)b.remove()}},true);
+(function(){const s=document.createElement('style');s.textContent=`#bminapp{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10000;background:#0a3fbf;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#bminapp span{flex:1;line-height:1.35}#bminapp button{border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:700;background:#fff;color:#0a3fbf;white-space:nowrap}#bminapp [data-bmx]{background:transparent;color:#fff;padding:6px}`;document.head.appendChild(s)})();
+if(BM_KAKAO&&!sessionStorage.getItem('bm-kout')){try{sessionStorage.setItem('bm-kout','1')}catch(e){}setTimeout(bmOpenOut,300)}
+if(BM_INAPP){const sh=()=>bmInappBar(BM_KAKAO?'카톡 안 화면이에요. 받아쓰기·로그인이 잘 되게 바깥 브라우저로 열어 주세요.':'');if(document.body)setTimeout(sh,800);else document.addEventListener('DOMContentLoaded',()=>setTimeout(sh,800))}
 const STT_PROMPT='바른몸 연구소 PT·필라테스 상담과 레슨 대화. 통증, 허리, 골반, 어깨, 무릎, 목, 거북목, 디스크, 가동범위, 스쿼트, 데드리프트, 회원권, 횟수, 자세, 호흡, 코어.';
 const STT_HAL=/시청해\s*주셔서|구독과?\s*좋아요|좋아요와\s*구독|다음\s*영상에서|자막\s*(제공|by)|MBC\s*뉴스|한글자막|감사합니다\.?\s*감사합니다/;
 async function sttMic(gain){
@@ -7623,7 +7640,7 @@ function lsCustomer(r){const rec=r.rec||{},s=rec.sum||{},m=S.members[r.mid]||{};
   if(rec.src==='ai'&&(s.prin||[]).length)parts.push('오늘의 원리\n'+(s.prin||[]).filter(x=>!/후보/.test(x)).map(x=>'- '+x.split(' — ')[0].replace(/^(주원리|보조)\s*/,'')).join('\n'));
   parts.push('본 레슨일지는 운동 지도 및 건강 관리 목적으로 작성되었으며, 의료적 판단이나 치료를 대체하지 않습니다.');return parts.filter(Boolean).join('\n\n')}
 /* --- 녹음 --- */
-function lsStart(){const SR=BMSR();if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
+function lsStart(){if(BM_INAPP)bmInappBar('앱 안 화면에서는 받아쓰기가 잘 안 돼요. 바깥 브라우저로 열고 다시 시작해 주세요.');const SR=BMSR();if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
   if(!LR)return;lrCollect();const rec=LR.r.rec=LR.r.rec||{txt:'',sec:0};
   LSR={on:true,rec:null,R:LR.r,t0:Date.now(),base:rec.sec||0,last:0,live:'',media:null,chunks:[],n:0,act:Date.now(),st:'연결 중…',err:''};
   const stamp=()=>{const s=LSR.base+(Date.now()-LSR.t0)/1000;if(Date.now()-LSR.last>15000){LSR.last=Date.now();return (rec.txt?'\n':'')+'['+lsFmt(s)+'] '}return ' '};
@@ -9493,7 +9510,7 @@ function cgClick(e){const t=e.target.closest('[data-cg],[data-cgv],[data-cgi],[d
   if(a==='hist'){const h=cgHist();const el=document.getElementById('cg');el.innerHTML=`<div class="cgw">${cgTop()}<div class="cgrep"><h2>지난 상담 리포트</h2>${h.map((x,i)=>`<button type="button" class="cgcard" style="text-align:left;font:inherit;cursor:pointer" data-cgh="${i}"><b>${esc(x.at)}</b> · ${esc(x.one||'')}</button>`).join('')}<div class="cgact"><button type="button" data-cg="new">← 처음으로</button></div></div></div>`;return}}
 function cgRefeed(){const ch=CG.chat;Object.assign(CG,{info:{},asked:{},pend:null,mx:{}});ch.forEach(m=>{delete m.k;cgFeed(m)})}
 /* ---------- 받아쓰기 ---------- */
-function cgStart(){const SR=BMSR();if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
+function cgStart(){if(typeof BM_INAPP!=='undefined'&&BM_INAPP)bmInappBar('앱 안 화면에서는 받아쓰기가 잘 안 돼요. 바깥 브라우저로 열고 다시 시작해 주세요.');const SR=BMSR();if(!SR)return toast('이 브라우저는 음성 인식이 안 돼요. 크롬에서 열어 주세요.');
   const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;CG.rec=r;CG.on=true;CG.t0=Date.now()-CG.sec*1000;
   /* 이미 말풍선으로 올린 글(CG.pc[i])은 빼고 새로 들린 부분만. 휴대폰 크롬은 같은 번호에 새 말이 오거나 확정이 늦게/두 번 와서 글로 비교해요 */
   CG.pc={};const restOf=(i,t)=>{const c=CG.pc[i]||'';if(!c)return t;if(t.startsWith(c))return t.slice(c.length);if(cgSim(t,c)>=.8&&t.length<=c.length+3)return '';return t};
