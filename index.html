@@ -9966,7 +9966,7 @@ function mqCardCanvas(sid,nick){const P=mqProg(sid),[tt,tc]=mqTitle(P.top),R=mqR
   const box=(bx,lab,val)=>{x.fillStyle='rgba(255,255,255,.1)';rr(bx,760,300,130,24);x.fill();x.textAlign='center';x.fillStyle='#9fc3ff';x.font=F(700,26);x.fillText(lab,bx+150,800);x.fillStyle='#fff';x.font=F(900,String(val).length>7?44:54);x.fillText(val,bx+150,862);x.textAlign='left'};
   box(75,'🏆 총점',P.tot.toLocaleString());box(390,'🎯 정답률',(P.acc??'-')+'%');box(705,'💪 강한 과목',sub[0]?sub[0].s:'-');
   C('트레이너라면, 당신은 몇 레벨? 👉 도전해 보세요',955,F(800,34),'#ffd54f');
-  C(`#메타인지챌린지 #바른몸 · 논문·교과서 출처 ${new Set(MQ_BANK.map(b=>b[9]).concat(MQG.map(t=>t.src))).size}개 · ${today()}`,1020,F(500,22),'#7fa6e6');
+  C(`#메타인지챌린지 #바른몸`,1020,F(500,22),'#7fa6e6');
   return cv}
 function mqCard(sid){if(!sid)return toast('선생님을 먼저 골라 주세요.');if(!mqProg(sid).n)return toast('먼저 1레벨을 끝내면 점수 카드가 생겨요.');
   let cv=null,url='';const draw=()=>{cv=mqCardCanvas(sid,$('#mq-nk').value);url=cv.toDataURL('image/png');$('#mq-im').src=url;$('#mq-dl').href=url};
