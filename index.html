@@ -8291,6 +8291,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='mqrs'||!L
 .mqp{display:flex;flex-direction:column;gap:10px;min-width:0}.mqcard{background:#fff;border:1px solid #e1e8f3;border-radius:14px;padding:12px}.mqempty{text-align:center;color:#6b7a90;padding:26px 12px;font-size:14px}
 .mqch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.mqch b{font-size:16px;color:#1b2a44}.mqch span{font-size:12px;color:#6b7a90}.mqrm{margin-left:auto;border:1px solid #f0c9c7;color:#c62828;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}
 .mqq{font-size:12px;color:#5b6b82;margin-bottom:8px}
+.mqver{display:flex;gap:8px;margin:10px 0}.mqver button{flex:1;text-align:left;padding:10px 12px;border:2px solid #dbe4f0;border-radius:12px;background:#fff;cursor:pointer}.mqver button b{display:block;font-size:15px}.mqver button small{color:#667;font-size:12px}.mqver button.on{border-color:#1e88e5;background:#eaf2ff}
 .mqfig{text-align:center;margin:6px 0 10px}.mqfig img{max-width:100%;max-height:34vh;border-radius:10px;border:1px solid #dbe4f0;background:#fff}.mqop button.sel{outline:3px solid var(--c,#1e88e5);background:#eaf2ff}.mqweak{margin:10px 0;text-align:left}.mqweak .seg button{font-size:13px}.mqrev{text-align:left;max-height:40vh;overflow:auto;margin-top:8px}
 .mqvs{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.mqvs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 6px;border:1.5px solid #e1e8f3;border-radius:9px;background:#fff;cursor:pointer;min-width:0}
 .mqvs button b{font-size:16px;color:var(--c)}.mqvs button span{font-size:13px}.mqvs button[aria-pressed=true]{background:var(--c);border-color:var(--c)}.mqvs button[aria-pressed=true] b{color:#fff}
@@ -9498,7 +9499,7 @@ const NQ_SRC={KDRI:'2020 한국인 영양소 섭취기준 (보건복지부)',GUY
  AAOS:'AAOS(미국정형외과학회), Joint Motion: Method of Measuring and Recording (1965)',KSSO:'대한비만학회 비만 진료지침 (2022)',KSoLA:'한국지질·동맥경화학회 이상지질혈증 진료지침 (2022)',
  ACSM_F:'ACSM Position Stand: Exercise and Fluid Replacement, MSSE 39(2) (2007)',FA:'기능해부학 (대표님 전공서)',COOK:'움직임 (Gray Cook, 대성의학사, 대표님 전공서)',
  KACPR:'대한심폐소생협회 심폐소생술 가이드라인 (2020)',ADA:'ADA(미국당뇨병학회) Standards of Care (2024)',FAST:'대한뇌졸중학회 뇌졸중 증상 안내 (FAST)',TFTF:'Giangregorio et al., Too Fit To Fracture, Osteoporos Int 25 (2014)',
- SIL:'Silbernagel et al., 통증 모니터링 모델, Am J Sports Med 35(6) (2007)',MEEU:'Meeusen et al., 과훈련 합의문 (ECSS·ACSM), MSSE 45(1) (2013)',ISSN_N:'Kerksick et al., ISSN Position Stand: Nutrient Timing, JISSN 14:33 (2017)'};
+ SIL:'Silbernagel et al., 통증 모니터링 모델, Am J Sports Med 35(6) (2007)',MEEU:'Meeusen et al., 과훈련 합의문 (ECSS·ACSM), MSSE 45(1) (2013)',ISSN_N:'Kerksick et al., ISSN Position Stand: Nutrient Timing, JISSN 14:33 (2017)',NIOSH:'Waters et al., 개정 NIOSH 들기 공식 (미국 국립산업안전보건연구원), Ergonomics 36(7) (1993)'};
 const nqSrc=k=>{const m=/^([A-Z_]+?)(\d+)$/.exec(k);return m&&NQ_SRC[m[1]]?NQ_SRC[m[1]]+' p.'+m[2]:(NQ_SRC[k]||k)};
 const NQ_CNT={};
 /* 그림 문제 두 번째 칸(역할) */
@@ -9719,12 +9720,67 @@ NQ_ADD([
 ['R',4,'운동 뒤 근육통(DOMS)이 보통 가장 심한 때는?','24~72시간 뒤','운동 중','운동 1주 뒤','운동 1개월 뒤','DOMS는 보통 24~72시간에 가장 심해요.','ACSM'],
 ['R',4,'청소년(13~18세)에게 권장되는 수면 시간은?','8~10시간','4~5시간','6시간','12시간 이상','청소년은 8~10시간 수면이 권장돼요.','AASM_T'],
 ]);
+let MQVER=+(localStorage.getItem('bm-mqv')||1)===2?2:1;
+const MQ_LVD2=['몸 전체','계통(기관계)','기관·관절','조직','세포','세포 속 구조','분자','이온·화학 반응','원자·전자','원자핵·쿼크'];
+const W_CNT={};function W_ADD(rows){rows.forEach(r=>{const[k,lv,q,ok,w1,w2,w3,why,src,fig]=r,sj=NQ_SJ[k],c=(W_CNT[k+lv]=(W_CNT[k+lv]||0)+1);
+  const b=['W'+k+lv+'_'+c,sj,lv,q,ok,w1,w2,w3,why,nqSrc(src)];if(fig){b[10]=fig;if(MQ_FIG2[fig])b[11]=['이 근육의 주된 역할은?',...MQ_FIG2[fig]]}MQ_BANK.push(b)})}
+W_ADD([
+// ===== 버전 2 · 1단계: 몸 전체 =====
+['Y',1,'3대 영양소는?','탄수화물·지방·단백질','철분·마그네슘·칼슘','비타민 A·C·D','물·소금·설탕','몸에 에너지를 주고 몸을 만드는 3대 영양소는 탄수화물·지방·단백질이에요. 철분·마그네슘·칼슘은 무기질이에요.','KDRI'],
+['Y',1,'몸이 움직이는 데 쓰는 에너지의 원료는?','먹은 음식','마신 물','햇빛','소금','음식 속 탄수화물·지방·단백질이 몸에서 에너지로 바뀌어요. 물·소금은 열량이 없어요.','GUY'],
+['Y',1,'먹은 음식이 처음 잘게 부서지는 곳은?','입(씹기)','위','소장','대장','소화는 입에서 씹고 침과 섞이는 것부터 시작해요.','GUY'],
+['Y',1,'음식 속 영양소가 주로 몸 안으로 흡수되는 곳은?','소장','위','대장','식도','영양소 흡수는 대부분 소장에서 일어나요. 대장은 주로 물을 흡수해요.','GUY'],
+['Y',1,'먹은 열량이 쓴 열량보다 계속 많으면?','체중이 늘어나요','체중이 줄어요','키가 커져요','아무 변화 없어요','남는 열량은 주로 지방으로 저장돼 체중이 늘어요.','KSSO'],
+['Y',1,'물을 충분히 마시지 않으면 소변 색은?','진해져요','더 맑아져요','파래져요','변화 없어요','몸에 물이 부족하면 소변이 진해져요. 연한 노란색이 알맞은 상태예요.','ACSM_F'],
+['S',1,'운동하면 숨이 가빠지는 이유는?','근육이 산소를 더 많이 써서','폐가 작아져서','피가 줄어들어서','체온이 내려가서','움직이는 근육이 산소를 더 쓰므로 숨을 더 자주, 깊게 쉬어요.','GUY'],
+['S',1,'운동하면 심장이 빨리 뛰는 이유는?','근육에 피(산소)를 더 많이 보내려고','심장이 고장 나서','피가 굳어서','숨을 참아서','근육이 산소를 더 필요로 하니 심장이 더 자주 뛰어 피를 보내요.','GUY'],
+['S',1,'운동할 때 땀이 나는 주된 이유는?','체온을 낮추려고','지방이 녹아 나와서','노폐물만 빼려고','물을 너무 많이 마셔서','땀이 증발하며 열을 가져가 체온을 낮춰요. 땀은 지방이 녹은 게 아니에요.','GUY'],
+['S',1,'숨 쉴 때 들이마셔 몸이 쓰는 기체는?','산소','이산화탄소','질소','수소','들이쉰 산소를 쓰고, 이산화탄소를 내쉬어요.','GUY'],
+['S',1,'운동 뒤 얼굴이 빨개지는 이유는?','열을 내보내려고 피부로 피가 많이 가서','피가 부족해서','숨을 참아서','근육이 다쳐서','몸이 뜨거워지면 피부 혈관이 넓어져 열을 밖으로 내보내요.','GUY'],
+['S',1,'건강한 사람의 평소 체온은 약?','36.5~37℃','34~35℃','38~39℃','40℃ 이상','사람의 정상 체온은 약 36.5~37℃예요. 38℃가 넘으면 열이 있는 거예요.','KDCA'],
+['M',1,'의자에서 일어설 때 가장 많이 일하는 부위는?','다리(허벅지·엉덩이)','팔','목','손가락','일어서기는 허벅지 앞쪽과 엉덩이 근육이 주로 해요.','NEU'],
+['M',1,'앉았다 일어설 때 주로 펴지는 큰 관절 두 개는?','무릎·엉덩관절','손목·팔꿈치','목·턱','어깨·손가락','일어서면서 무릎과 엉덩관절이 펴져요.','NEU'],
+['M',1,'근육은 뼈를 어떻게 움직이나?','줄어들며 당겨서','늘어나며 밀어서','뼈를 밀어내서','근육은 뼈를 못 움직여요','근육은 당기기만 할 수 있어요. 그래서 반대 방향은 반대쪽 근육이 당겨요.','NEU'],
+['M',1,'무거운 물건을 들 때 주로 써야 하는 것은?','무릎·엉덩이를 굽혀 다리 힘','허리를 굽혀 허리 힘','팔 힘만','목 힘','다리를 굽혀 다리 힘으로 들면 허리 부담이 줄어요.','NIOSH'],
+['M',1,'걸을 때 몸을 앞으로 나가게 하는 것은?','뒤쪽 발이 땅을 뒤로 미는 힘','팔을 흔드는 것만','머리를 숙이는 것','숨을 내쉬는 것','발이 땅을 뒤로 밀면 땅이 몸을 앞으로 밀어 줘요.','NEU'],
+['M',1,'앉았다 일어서기를 꾸준히 하면 좋아지는 것은?','다리 근력','시력','키','손톱 길이','반복해서 일어서면 다리 근육이 강해져요.','ACSM'],
+['P',1,'일어설 때 몸을 아래로 당기는 힘은?','중력','마찰력','자기력','부력','지구가 몸을 아래로 당기는 힘이 중력이에요. 일어서기는 중력을 이기는 일이에요.','PHY'],
+['P',1,'서 있을 때 넘어지지 않으려면 몸의 무게중심은?','발이 닿은 면 안에 있어야 해요','머리 위에 있어야 해요','몸 밖에 있어야 해요','상관없어요','무게중심이 발바닥이 닿은 면(지지면) 밖으로 나가면 넘어져요.','PHY'],
+['P',1,'빙판에서 잘 미끄러지는 이유는?','마찰력이 작아서','중력이 커져서','몸이 무거워져서','공기가 차가워서','바닥과 신발 사이 마찰력이 작으면 미끄러져요.','PHY'],
+['P',1,'같은 사람이 달에서 체중계에 올라가면?','숫자가 줄어요(약 6분의 1)','숫자가 늘어요','똑같아요','0이 돼요','달 중력은 지구의 약 6분의 1이라 무게가 줄어요. 몸의 양(질량)은 그대로예요.','PHY'],
+['P',1,'무거운 짐을 몸에 붙여 들면 덜 힘든 이유는?','허리에서 짐까지 거리가 짧아져서','짐이 가벼워져서','중력이 없어져서','근육이 늘어나서','거리가 짧을수록 허리를 돌리는 힘(회전력)이 작아져요.','PHY'],
+['P',1,'뛰어내릴 때 무릎을 굽히며 착지하는 이유는?','충격 받는 시간이 길어져 힘이 줄어서','높이가 낮아져서','몸무게가 줄어서','중력이 커져서','천천히 멈출수록 몸에 걸리는 충격 힘이 작아져요.','PHY'],
+['A',1,'몸을 지탱하고 장기를 보호하는 틀은?','뼈대(골격)','피부','혈관','머리카락','뼈대가 몸의 틀이 되고 뇌·심장 같은 장기를 지켜요.','GRAY'],
+['A',1,'뇌를 보호하는 뼈는?','머리뼈','갈비뼈','골반뼈','무릎뼈','뇌는 단단한 머리뼈 안에 있어요.','GRAY'],
+['A',1,'심장과 폐를 감싸 보호하는 뼈는?','갈비뼈','머리뼈','넙다리뼈','손뼈','갈비뼈가 새장처럼 가슴 속 심장·폐를 감싸요.','GRAY'],
+['A',1,'뼈와 뼈가 만나 움직이는 곳은?','관절','힘줄','혈관','피부','무릎·어깨처럼 뼈가 만나는 곳을 관절이라 해요.','GRAY'],
+['A',1,'어른 몸의 뼈는 약 몇 개?','206개','106개','306개','506개','어른의 뼈는 약 206개예요. 아기는 뼈가 더 많고 자라며 합쳐져요.','GRAY'],
+['A',1,'몸에서 가장 길고 큰 뼈는?','넙다리뼈(허벅지뼈)','위팔뼈','정강뼈','갈비뼈','허벅지에 있는 넙다리뼈가 가장 길고 튼튼해요.','GRAY'],
+['D',1,'몸이 세균·바이러스와 싸울 때 흔히 생기는 반응은?','열이 나요','키가 커져요','시력이 좋아져요','머리카락이 빨리 자라요','열(발열)은 몸이 병균과 싸울 때 생기는 흔한 반응이에요.','GUY'],
+['D',1,'다친 곳이 빨갛게 붓고 열나고 아픈 반응을 뭐라 하나?','염증','골절','빈혈','저혈당','빨개짐·부기·열·통증은 염증의 대표 신호예요.','GUY'],
+['D',1,'혈당이 계속 높은 병은?','당뇨병','고혈압','골다공증','천식','혈액 속 당이 계속 높은 병이 당뇨병이에요.','KDA'],
+['D',1,'손 씻기로 가장 잘 막을 수 있는 것은?','감염병 전파','고혈압','골절','근육통','손 씻기는 감기·장염 같은 감염병이 퍼지는 것을 막아요.','KDCA'],
+['D',1,'흡연이 가장 큰 원인인 암은?','폐암','피부암','뼈암','눈암','폐암의 가장 큰 원인은 흡연이에요.','KDCA'],
+['D',1,'상처에서 피가 멈추는 것은 피가 어떻게 돼서인가?','굳어서(응고)','증발해서','묽어져서','차가워져서','피가 굳는 응고 덕분에 상처에서 피가 멈춰요.','GUY'],
+['B',1,'몸의 움직임을 명령하는 곳은?','뇌','심장','위','폐','움직이라는 명령은 뇌에서 나와 신경을 따라 근육으로 가요.','KAN'],
+['B',1,'뜨거운 것을 만지면 생각하기도 전에 손을 떼는 것은?','반사','습관','기억','꿈','생각보다 빠르게 일어나는 자동 반응이 반사예요.','KAN'],
+['B',1,'뇌와 몸 사이 신호가 지나가는 등 속 통로는?','척수','식도','기관지','대동맥','척추뼈 안의 척수가 뇌와 몸 사이 신호를 전해요.','KAN'],
+['B',1,'눈·귀·피부가 공통으로 하는 일은?','바깥 정보를 받아들여요(감각)','피를 만들어요','음식을 소화해요','뼈를 만들어요','눈·귀·피부는 감각 기관이라 바깥 정보를 뇌로 보내요.','KAN'],
+['B',1,'새 동작을 여러 번 연습하면 쉬워지는 이유는?','뇌가 그 동작을 익혀서(학습)','뼈가 길어져서','피가 늘어서','근육만 커져서','반복하면 뇌가 동작을 배우고 기억해 점점 자연스러워져요.','KAN'],
+['B',1,'몸의 균형을 잡는 감각 기관이 있는 곳은?','귀 속','코 속','입 속','손톱 밑','귀 속 전정기관이 머리의 기울기와 움직임을 느껴 균형을 도와요.','KAN'],
+['R',1,'성인 권장 수면 시간은?','하루 7시간 이상','하루 4시간 이상','하루 5시간이면 충분','하루 12시간 이상','성인은 하루 7시간 이상 자는 것이 권장돼요.','AASM'],
+['R',1,'잠을 못 자면 다음 날 생기기 쉬운 것은?','집중력이 떨어지고 다치기 쉬워요','근력이 크게 늘어요','키가 커져요','아무 변화 없어요','잠이 부족하면 집중력·반응 속도가 떨어져 사고와 부상이 늘어요.','AASM'],
+['R',1,'졸음이 오게 돕는 바깥 신호는?','어두워지는 것','밝은 빛','큰 소리','찬물 세수','어두워지면 뇌가 잠들 준비를 해요. 밝은 빛은 잠을 방해해요.','KAN'],
+['R',1,'잘 자려면 자기 전에 피할 것은?','늦은 커피(카페인)','미지근한 물','조용한 방','어두운 조명','카페인은 몇 시간 동안 잠을 방해해요.','KDCA'],
+['R',1,'운동 뒤 근육이 실제로 강해지는 때는?','쉬는 동안(회복 중)','운동하는 순간에만','운동 전에','언제나 같아요','운동은 자극이고, 근육은 쉬고 회복하는 동안 강해져요.','NSCA'],
+['R',1,'청소년(13~18세) 권장 수면 시간은?','하루 8~10시간','하루 5~6시간','하루 6~7시간','하루 12시간 이상','청소년은 하루 8~10시간 자는 것이 권장돼요.','AASM_T'],
+]);
 const MQB={};MQ_BANK.forEach(b=>MQB[b[0]]=b);
 /* 저장된 답(qs)에서 문제 정보 꺼내기: 기본 문제는 MQB, 새로 만든 문제는 답에 같이 저장 */
 const mqQB=q=>MQB[q.q]||(q.t?[q.q,q.sj,q.lv||0,q.t,q.a,'','','',q.x||'',q.s||'']:null);
 const mqCfg=()=>{const c={sec:30,ans:0,pass:7,...((S.settings||{}).mqcfg||{})};if(!c.v3&&(c.sec===10||c.sec===15))c.sec=30;return c};
 const mqMe=()=>meId||(typeof khMe==='function'?khMe():'')||'';
-const mqAll=()=>Object.entries(S.mquiz||{}).filter(([,x])=>x&&x.sid);
+const mqAll=()=>Object.entries(S.mquiz||{}).filter(([,x])=>x&&x.sid&&(x.v||1)===MQVER);
 const mqDone=sid=>mqAll().filter(([,x])=>x.st==='done'&&(!sid||x.sid===sid));
 
 const mqShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -9761,8 +9817,9 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
     <div class="mqhs"><span class="mqclk" data-mqwhy="tot">🏆 총점 <b>${P.tot.toLocaleString()}</b></span>${P.meta!=null?`<span class="mqclk" data-mqwhy="meta">🧠 메타인지 <b>${P.meta}</b></span>`:''}<span>🎯 정답률 <b>${P.acc??'-'}${P.acc!=null?'%':''}</b></span><span>🏅 순위 <b>${myR?myR+'위':'-'}</b> / ${R.length}명</span></div></div>
     <button class="pri" id="mq-card">📸 인스타 점수 카드</button></div>`;
   else h+='<p class="note">오른쪽 위에서 선생님을 먼저 골라 주세요.</p>';
-  h+=`<div class="mqmap">${MQ_LVD.map((d,i)=>{const l=i+1,open=IS_OWN()||!P||l===1||P.cleared.has(l-1)||P.cleared.has(l),st=P?P.stars[l]||0:0,[t,c]=MQ_TT[i];
-    return `<button class="mqlv${open?'':' lock'}${P&&P.cleared.has(l)?' clr':''}" data-mql="${l}" style="--c:${c}" ${open&&me?'':'disabled'}><b>${open?l:'🔒'}</b><span class="mqst">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span><small>${t}</small><em>${d}</em>${P&&P.best[l]?`<i>${P.best[l].toLocaleString()}점</i>`:''}</button>`}).join('')}</div>`;
+  h+=`<div class="mqver"><button data-mqver="1" class="${MQVER===1?'on':''}"><b>버전 1</b><small>8과목 × 기초 상식 → 현장 사례</small></button><button data-mqver="2" class="${MQVER===2?'on':''}"><b>버전 2</b><small>몸 전체 → 세포 → 분자 → 쿼크까지</small></button></div>`;
+  h+=`<div class="mqmap">${(MQVER===2?MQ_LVD2:MQ_LVD).map((d,i)=>{const l=i+1,rdy=MQVER===1||NQL(l),open=rdy&&(IS_OWN()||!P||l===1||P.cleared.has(l-1)||P.cleared.has(l)),st=P?P.stars[l]||0:0,[t,c]=MQ_TT[i];
+    return `<button class="mqlv${open?'':' lock'}${P&&P.cleared.has(l)?' clr':''}" data-mql="${l}" style="--c:${c}" ${open&&me?'':'disabled'}><b>${open?l:'🔒'}</b><span class="mqst">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span><small>${t}</small><em>${d}${rdy?'':' · 준비 중'}</em>${P&&P.best[l]?`<i>${P.best[l].toLocaleString()}점</i>`:''}</button>`}).join('')}</div>`;
   h+=`<details class="panel mqrules"><summary>🎮 규칙 · 점수 계산</summary><ul class="mqrule">
    <li>한 판 10문제 = <b>8과목(영양학·생리학·운동역학·물리학·해부학·병리학·뇌과학·수면과회복학)에서 1문제씩 + 무작위 2문제</b>. 문제마다 <b>${cfg.sec}초</b>. 안 본 문제부터 나와요.</li>
    <li>풀 때는 정답을 바로 알려 주지 않아요. <b>10문제를 다 끝내면 한꺼번에 ⭕❌·정답·풀이·출처</b>를 보여 줘요. 약한 과목은 <b>그 과목만 10문제</b>로 따로 풀 수 있어요.</li>
@@ -9776,6 +9833,7 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
   if(IS_OWN())h+=mqBoardHtml();
   b.innerHTML=h;
   b.querySelectorAll('[data-mql]').forEach(x=>x.onclick=()=>mqStart(+x.dataset.mql));
+  b.querySelectorAll('[data-mqver]').forEach(x=>x.onclick=()=>{MQVER=+x.dataset.mqver;localStorage.setItem('bm-mqv',MQVER);RENDER.mquiz()});
   const cd=$('#mq-card');if(cd)cd.onclick=()=>mqCard(me);
   b.querySelectorAll('[data-mqwhy]').forEach(x=>x.onclick=()=>mqWhyTot(me,x.dataset.mqwhy));
   b.querySelectorAll('[data-mqd]').forEach(x=>x.onclick=()=>mqDetail(x.dataset.mqd));
@@ -9824,23 +9882,23 @@ function mqCfgForm(){const c=mqCfg();modal(`<h2>시험 설정</h2><form id="mqcf
 let MQ=null;
 const mqOv=()=>document.getElementById('mq-ov')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'mq-ov'}));
 /* 한 과목 문제 고르기: 안 본 기본 문제가 있으면 4번에 1번꼴로, 나머지는 매번 새로 만든 사례 문제(그 사람이 본 적 없는 것) */
-function mqPickQ(sj,lv,seen){const C=mqShuf(MQ_BANK.filter(b=>b[2]===lv&&b[1]===sj&&!seen[b[0]]));let g=null;try{g=mqGen(sj,lv,seen)}catch(e){}
+function mqPickQ(sj,lv,seen){const C=mqShuf(MQ_BANK.filter(b=>!/^[NW]/.test(b[0])&&b[2]===lv&&b[1]===sj&&!seen[b[0]]));let g=null;try{g=mqGen(sj,lv,seen)}catch(e){}
   const K=C.filter(b=>/^K\d/.test(b[0]));if(K.length&&Math.random()<0.5)return K[0];
   if(C.length&&(!g||Math.random()<0.25||seen[g[0]]))return C[0];if(g)return g;const A=mqShuf(MQ_BANK.filter(b=>b[2]===lv&&b[1]===sj));A.sort((x,y)=>(seen[x[0]]||0)-(seen[y[0]]||0));return A[0]}
 const mqKeep=b=>b&&String(b[0]).startsWith('g:')?{t:b[3],a:b[4],x:b[8],s:b[9],sj:b[1],lv:b[2]}:{};
-const NQL=l=>MQ_BANK.some(b=>/^N/.test(b[0])&&b[2]===l);
-function mqPickN(sj,lv,seen,used,any){const fig=typeof SB!=='undefined';let C=MQ_BANK.filter(b=>/^N/.test(b[0])&&b[1]===sj&&(any?Math.abs(b[2]-lv)<=any&&b[2]!==lv:b[2]===lv)&&!used[b[0]]&&(fig||!b[10]));if(!C.length)return null;C=mqShuf(C);C.sort((x,y)=>(seen[x[0]]||0)-(seen[y[0]]||0)||Math.abs(x[2]-lv)-Math.abs(y[2]-lv));return C[0]}
+const MQP=()=>MQVER===2?/^W/:/^N/;const NQL=l=>MQ_BANK.some(b=>MQP().test(b[0])&&b[2]===l);
+function mqPickN(sj,lv,seen,used,any){const fig=typeof SB!=='undefined';const P=MQP();let C=MQ_BANK.filter(b=>P.test(b[0])&&b[1]===sj&&(any?Math.abs(b[2]-lv)<=any&&b[2]!==lv:b[2]===lv)&&!used[b[0]]&&(fig||!b[10]));if(!C.length)return null;C=mqShuf(C);C.sort((x,y)=>(seen[x[0]]||0)-(seen[y[0]]||0)||Math.abs(x[2]-lv)-Math.abs(y[2]-lv));return C[0]}
 const MQF={};
 function mqFigLoad(qs){const K=[...new Set(qs.map(q=>q.b[10]).filter(k=>k&&!MQF[k]))];if(!K.length||typeof SB==='undefined')return;
   SB.from('docs').select('id,data').eq('col','botlog').in('id',K.map(k=>'mqf_'+k)).then(({data})=>{(data||[]).forEach(x=>{MQF[x.id.slice(4)]=x.data&&x.data.img});const im=document.querySelector('#mq-ov .mqfig[data-k]');if(im&&MQF[im.dataset.k])im.innerHTML=`<img src="${MQF[im.dataset.k]}" alt="그림">`}).catch(()=>{})}
-function mqStart(lv,rs,warn,only){const c=mqCfg(),me=mqMe();if(!me)return toast('선생님을 먼저 골라 주세요.');
+function mqStart(lv,rs,warn,only){const c=mqCfg(),me=mqMe();if(!me)return toast('선생님을 먼저 골라 주세요.');if(MQVER===2&&!NQL(lv))return toast('버전 2 '+lv+'단계는 아직 준비 중이에요.');
   const id='mq'+me+'_'+lv+'_'+Date.now().toString(36);const seen={};mqAll().filter(([,x])=>x.sid===me).forEach(([,x])=>(x.qs||[]).forEach(a=>seen[a.q]=(seen[a.q]||0)+1));
   let B;if(NQL(lv)){const used={},pk=(sj,a)=>{const b=mqPickN(sj,lv,seen,used,a);if(b)used[b[0]]=1;return b};
     if(only){B=[];for(let i=0;i<10;i++){const b=pk(only)||pk(only,1)||pk(only,2)||pk(only,9);if(!b)break;B.push(b)}}
     else{B=MQ_SUBJ8.map(s=>pk(s)).filter(Boolean);for(const s of mqShuf(MQ_SUBJ8.slice())){if(B.length>=10)break;const b=pk(s);if(b)B.push(b)}}}
   else B=MQ_SUBJ.map(sj=>mqPickQ(sj,lv,seen)).filter(Boolean);
   const qs=mqShuf(B).map(b=>({q:b[0],b,o:mqShuf([b[4],b[5],b[6],b[7]]),o2:b[11]?mqShuf(b[11].slice(1)):null}));mqFigLoad(qs);
-  MQ={id,sid:me,lv,sec:c.sec,qs,only:only||'',k:-1,ans:[],rs:rs||0,live:false,tm:null,combo:0,mc:0,pts:0};
+  MQ={id,sid:me,v:MQVER,lv,sec:c.sec,qs,only:only||'',k:-1,ans:[],rs:rs||0,live:false,tm:null,combo:0,mc:0,pts:0};
   const ov=mqOv(),[t,col]=MQ_TT[lv-1];ov.hidden=false;ov.style.setProperty('--c',col);document.body.classList.add('mq-on');
   MQ.at=today()+' '+hm();MQ.live=true;MQ.warn=warn||'';try{history.pushState({mq:1},'',location.href)}catch(e){}
   mqSave('ing');try{sessionStorage.setItem('bm-mq',JSON.stringify({id,rs:MQ.rs,lv}))}catch(e){}mqCount(3)}
@@ -9860,7 +9918,7 @@ function mqScore(ms,to){const q=MQ.qs[MQ.k],b=q.b,two=!!b[11],ok1=MQ.pick===b[4]
   let pt=ok||h?(100+Math.round(50*(MQ.left||0)/MQ.sec))*(h?.5:1):0;pt=Math.round(pt*(1+0.1*(MQ.lv-1)));MQ.pts+=pt;
   const a={q:q.q,p:MQ.pick||'',ok,ms,pt,...mqKeep(b)};if(two){a.p2=MQ.pick2||'';a.h=h?1:0}if(to)a.to=1;MQ.ans.push(a);mqSave('ing');mqFlash()}
 function mqFlash(){const ov=mqOv();ov.innerHTML=`<div class="mqbox mqfl"><b>✔</b><span>기록했어요</span><i>${MQ.k+1<MQ.qs.length?'다음 문제':'끝! 결과 보기'}</i></div>`;setTimeout(mqNext,380)}
-function mqSave(st,extra){if(!MQ)return;const r=S.mquiz[MQ.id]||{};put('mquiz',MQ.id,{...r,sid:MQ.sid,name:sname(MQ.sid),lv:MQ.lv,st,pred:MQ.pred,rs:MQ.rs,sec:MQ.sec,n:MQ.qs.length,qs:MQ.ans,pts:MQ.pts,mc:MQ.mc,at:MQ.at||r.at,...(extra||{})})}
+function mqSave(st,extra){if(!MQ)return;const r=S.mquiz[MQ.id]||{};put('mquiz',MQ.id,{...r,v:MQ.v||1,sid:MQ.sid,name:sname(MQ.sid),lv:MQ.lv,st,pred:MQ.pred,rs:MQ.rs,sec:MQ.sec,n:MQ.qs.length,qs:MQ.ans,pts:MQ.pts,mc:MQ.mc,at:MQ.at||r.at,...(extra||{})})}
 function mqGrowHtml(sid,lv,id,c){const prev=mqAll().filter(([k,x])=>k!==id&&x.sid===sid&&x.lv===lv&&x.st==='done').sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||''))[0];if(!prev)return '<div><small>첫 도전</small><b>🌱</b><span>다음 판부터 성장 기록</span></div>';
   const pc=mqCalc(prev[1]),d=c.act-pc.act;return `<div><small>지난번 → 이번</small><b>${pc.ok} → ${c.ok}</b><span style="color:${d>0?'#2e9d4f':d<0?'#c62828':'inherit'}">${d>0?'▲ +'+d+'%p 성장!':d<0?'▼ '+d+'%p · 풀이 보고 다시!':'그대로'}</span></div>`}
 function mqWeakHtml(sid,r){const now={};(r.qs||[]).forEach(q=>{const b=mqQB(q);if(!b)return;const s=b[1];now[s]=now[s]||{n:0,ok:0};now[s].n++;now[s].ok+=q.ok?1:q.h?.5:0});
