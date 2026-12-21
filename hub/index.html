@@ -24,7 +24,7 @@ main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,3
 body.mob main{grid-template-columns:minmax(0,1fr);max-width:480px}
 main a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:22px;text-decoration:none;color:#fff;min-height:220px;padding:24px;text-align:center}
 main a:focus-visible{outline:4px solid #ffe600;outline-offset:3px}
-.crm{background:#1f5fd6}.eco{background:light-dark(#111,#2c2c2a)}
+.crm{background:#1f5fd6}.ins{background:#ffe600}.eco{background:light-dark(#111,#2c2c2a)}
 svg{width:84px;height:84px}
 b{font-size:clamp(30px,6vw,44px);font-weight:700}
 #gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
@@ -51,6 +51,9 @@ b{font-size:clamp(30px,6vw,44px);font-weight:700}
 <a class="eco" href="../economy.html">
 <svg viewBox="0 0 24 24" fill="none" stroke="#ffe600" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>
 <b>경제 프로그램</b></a>
+<a class="ins" href="../inspire/">
+<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>
+<b style="color:#111">사업 영감</b></a>
 </main>
 <div id="ios" class="hide"><div><b style="font-size:20px">홈 화면에 추가 (아이폰)</b><ol><li>화면 아래 가운데 <b>공유 버튼 □↑</b> 누르기</li><li><b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol><button id="iosx" type="button">알겠어요</button><div class="ar">⬇</div></div></div>
 <script src="../config.js"></script>

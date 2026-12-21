@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>사업 영감</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../hub/icon-192.png">
+<link rel="stylesheet" href="../mfit/mfit.css?v=1220g">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ef);--mut:light-dark(#666,#aaa);--line:light-dark(#e4e4e0,#3a3a37);--card:light-dark(#f7f7f4,#242422)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+body.mob .wrap{max-width:480px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+h1{font-size:26px;margin:0;margin-right:auto}
+.vm{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.vm button{font:inherit;font-size:14px;padding:0 12px;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.vm button.on{background:var(--ink);color:var(--bg)}
+h2{font-size:20px;margin:22px 0 10px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.today{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+body.mob .today,body.mob .sites{grid-template-columns:minmax(0,1fr)}
+details{background:var(--card);border-radius:14px;padding:14px 16px}
+summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+details p{margin:8px 0}
+details a{color:#1f5fd6}
+.use{border-left:4px solid #1f5fd6;padding-left:10px}
+.sites{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.sites a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.sites a b{display:block;font-size:17px}
+.sites a span{color:var(--mut);font-size:14px}
+.tag{font-size:12px;border-radius:6px;padding:1px 6px;background:#ffe600;color:#111;margin-left:6px;vertical-align:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>💡 사업 영감</h1><div class="vm"><button id="vmM" type="button">📱 모바일</button><button id="vmD" type="button">🖥 데스크톱</button></div></div>
+<h2>오늘 아침 고른 것 <span id="dt" class="sub"></span></h2>
+<p class="sub">제목을 누르면 자세히, 링크를 누르면 원문.</p>
+<div class="today" id="today">불러오는 중…</div>
+<h2>매일 보는 사이트 16곳</h2>
+<p class="sub"><span class="tag">영상</span> = 인스타 영상에서 소개된 4곳. 나머지 12곳은 바른몸(필라테스·체형 센터)에 맞춰 추가.</p>
+<div class="sites" id="sites"></div>
+</div>
+<script>
+const S=[
+["designboom","https://www.designboom.com/","남들과 다른 제품·공간 아이디어",1],
+["Dezeen","https://www.dezeen.com/","요즘 뜨는 가게·브랜드 흐름",1],
+["Dieline","https://thedieline.com/","팔리는 포장·브랜딩 사례",1],
+["Superfuture","https://superfuture.com/","세계 핫한 매장·카페·호텔",1],
+["Springwise","https://www.springwise.com/","세계 새 사업 아이디어 사례"],
+["Trend Hunter","https://www.trendhunter.com/","트렌드 아이디어 모음(필라테스 기사 많음)"],
+["Exploding Topics","https://explodingtopics.com/","막 뜨기 시작한 검색어"],
+["Athletech News","https://athletechnews.com/","피트니스·필라테스 사업 뉴스"],
+["Well+Good","https://www.wellandgood.com/","웰니스 소비 트렌드"],
+["Retail Design Blog","https://retaildesignblog.net/","매장 인테리어 사례"],
+["Ads of the World","https://www.adsoftheworld.com/","세계 광고 캠페인"],
+["Brand New","https://www.underconsideration.com/brandnew/","로고·리브랜딩 사례"],
+["캐릿","https://www.careet.net/","요즘 2030 트렌드"],
+["롱블랙","https://www.longblack.co/","잘되는 브랜드 이야기"],
+["아이보스","https://www.i-boss.co.kr/","마케팅 실무·광고"],
+["오픈애즈","https://www.openads.co.kr/","마케팅 자료·트렌드"]];
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('sites').innerHTML=S.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener"><b>${e(s[0])}${s[3]?'<span class="tag">영상</span>':''}</b><span>${e(s[2])}</span></a>`).join('');
+fetch('today.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ document.getElementById('dt').textContent=d.date;
+ document.getElementById('today').innerHTML=d.items.map((x,i)=>`<details${i==0?' open':''}><summary>${e(x.title)}<small>${e(x.site)}</small></summary><p>${e(x.idea)}</p><p class="use">바른몸에 쓰면: ${e(x.use)}</p><p><a href="${e(x.url)}" target="_blank" rel="noopener">원문 보기 ↗</a></p></details>`).join('');
+}).catch(()=>{document.getElementById('today').textContent='오늘 자료를 아직 못 불러왔어요.'});
+const vmM=document.getElementById('vmM'),vmD=document.getElementById('vmD');
+const vm=m=>{document.body.classList.toggle('mob',m=='m');vmM.classList.toggle('on',m=='m');vmD.classList.toggle('on',m!='m');try{localStorage.insVm=m}catch(_){}};
+vmM.onclick=()=>vm('m');vmD.onclick=()=>vm('d');
+let sv;try{sv=localStorage.insVm}catch(_){}vm(sv||(innerWidth<700?'m':'d'));
+</script>
+<script src="../mfit/mfit.js?v=1220g"></script>
+</body>
+</html>
