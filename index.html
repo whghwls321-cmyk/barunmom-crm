@@ -9447,7 +9447,7 @@ MQ_BANK.push(
 const MQB={};MQ_BANK.forEach(b=>MQB[b[0]]=b);
 /* 저장된 답(qs)에서 문제 정보 꺼내기: 기본 문제는 MQB, 새로 만든 문제는 답에 같이 저장 */
 const mqQB=q=>MQB[q.q]||(q.t?[q.q,q.sj,q.lv||0,q.t,q.a,'','','',q.x||'',q.s||'']:null);
-const mqCfg=()=>{const c={sec:15,ans:0,pass:7,...((S.settings||{}).mqcfg||{})};if(!c.v2&&c.sec===10)c.sec=15;return c};
+const mqCfg=()=>{const c={sec:30,ans:0,pass:7,...((S.settings||{}).mqcfg||{})};if(!c.v3&&(c.sec===10||c.sec===15))c.sec=30;return c};
 const mqMe=()=>meId||(typeof khMe==='function'?khMe():'')||'';
 const mqAll=()=>Object.entries(S.mquiz||{}).filter(([,x])=>x&&x.sid);
 const mqDone=sid=>mqAll().filter(([,x])=>x.st==='done'&&(!sid||x.sid===sid));
@@ -9541,7 +9541,7 @@ function mqCfgForm(){const c=mqCfg();modal(`<h2>시험 설정</h2><form id="mqcf
   <div class="seg" style="justify-content:flex-end"><button type="button" id="mq-cx">취소</button><button class="pri">저장</button></div></form>`);
   let sec=c.sec,pass=c.pass;$('#box').querySelectorAll('[data-mqs]').forEach(x=>x.onclick=()=>{sec=+x.dataset.mqs;$('#box').querySelectorAll('[data-mqs]').forEach(y=>y.classList.toggle('on',y===x))});
   $('#box').querySelectorAll('[data-mqn]').forEach(x=>x.onclick=()=>{pass=+x.dataset.mqn;$('#box').querySelectorAll('[data-mqn]').forEach(y=>y.classList.toggle('on',y===x))});
-  $('#mq-cx').onclick=close;$('#mqcf').onsubmit=e=>{e.preventDefault();put('settings','mqcfg',{sec,pass,v2:1,ans:$('#mq-ans').checked?1:0});close();toast(`문제마다 ${sec}초, ${pass}개 맞히면 통과로 바꿨어요.`)}}
+  $('#mq-cx').onclick=close;$('#mqcf').onsubmit=e=>{e.preventDefault();put('settings','mqcfg',{sec,pass,v2:1,v3:1,ans:$('#mq-ans').checked?1:0});close();toast(`문제마다 ${sec}초, ${pass}개 맞히면 통과로 바꿨어요.`)}}
 
 /* --- 게임 진행 --- */
 let MQ=null;
