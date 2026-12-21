@@ -211,6 +211,8 @@ header{background:#fff;border-bottom:1px solid #e3e5ea;box-shadow:none;position:
 #menu{justify-content:flex-end;overflow:visible;flex-wrap:wrap;gap:0}
 .mi{position:relative}
 #menu .mi>a{color:#333;font-size:16px;font-weight:600;min-height:64px;padding:0 12px;border:0}
+/* 12/21 메뉴 줄이 좁게 눌려 세로로 쌓이던 문제: 자리가 모자라면 메뉴를 다음 줄 전체로 내림 */
+@media(min-width:761px){#menu{flex:1 0 auto;max-width:100%}#menu .mi>a{min-height:48px}}
 #menu .mi.on>a{color:#004fec}
 .car{font-style:normal;font-size:11px;margin-left:4px}
 .dd{display:none;position:absolute;top:58px;left:4px;min-width:170px;background:#fff;border:1px solid #e3e5ea;border-radius:6px;box-shadow:0 8px 24px rgb(0 0 0/.12);padding:6px 0;z-index:40}
