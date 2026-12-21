@@ -5,31 +5,43 @@ on:
     branches: [main]
     paths: [econ/tools/mass_sim.py]
   schedule:
-    - cron: "47 * * * *"   # 매시 47분
+    - cron: "47 */3 * * *"   # 끊겼을 때 다시 켜는 용도 (GitHub 예약은 자주 건너뜀)
 permissions:
   contents: write
-concurrency: econ-mass
+  actions: write
+concurrency:
+  group: econ-mass
+  cancel-in-progress: false
 jobs:
   mass:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q numpy
-      - name: 대량 시뮬레이션 (거래 많은 코인 40개 × 1분봉 4000개 × 조합 수만 개)
-        run: python3 econ/tools/mass_sim.py econ/sim/mass.json 40 20
-      - name: 저장 (이 파일만 최신 main 위에)
+      - name: 대량 시뮬레이션 1시간마다 5번 (GitHub 예약이 자주 빠져서 한 실행 안에서 돌림)
         run: |
           git config user.name econ-bot; git config user.email econ-bot@users.noreply.github.com
-          cp econ/sim/mass.json /tmp/mass.json
-          for i in 1 2 3 4; do
+          for r in 1 2 3 4 5; do
+            t0=$(date +%s)
             git fetch -q origin main && git reset -q --hard origin/main
-            mkdir -p econ/sim && cp /tmp/mass.json econ/sim/mass.json
-            git add econ/sim/mass.json
-            git diff --cached --quiet && exit 0
-            git commit -qm "대량 시뮬레이션 결과 갱신" && git push -q origin HEAD:main && exit 0
-            sleep $((i*3))
+            python3 econ/tools/mass_sim.py econ/sim/mass.json 40 20 || true
+            cp econ/sim/mass.json /tmp/mass.json 2>/dev/null || true
+            for i in 1 2 3 4; do
+              git fetch -q origin main && git reset -q --hard origin/main
+              mkdir -p econ/sim && cp /tmp/mass.json econ/sim/mass.json
+              git add econ/sim/mass.json
+              git diff --cached --quiet && break
+              git commit -qm "대량 시뮬레이션 결과 갱신" && git push -q origin HEAD:main && break
+              sleep $((i*3))
+            done
+            [ $r -lt 5 ] && sleep $(( 3600 - ($(date +%s) - t0) > 60 ? 3600 - ($(date +%s) - t0) : 60 ))
           done
+      - name: 다음 실행 이어서 켜기
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run econ-mass.yml --ref main || true
