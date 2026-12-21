@@ -8975,7 +8975,7 @@ const MQ_SUBJ=['기능 해부학','운동 생리','신경과학','병리학','�
 const MQ_TT=[['입문','#00a6d6'],['새싹','#2e9d4f'],['수련생','#0f9d8a'],['숙련생','#1e88e5'],['실력자','#3949ab'],['전문가','#7c5cd6'],['고수','#c2185b'],['마스터','#f57c00'],['그랜드마스터','#e53935'],['레전드','#c9a227']];
 const MQ_LVD=['일반인도 알아야 할 상식','생활 속 기본','운동 지도 기본','트레이너 기본','현장 실무','심화 실무','전문 지식','논문 이해','연구 근거 판단','전문가·연구자 수준'];
 const MQB={};MQ_BANK.forEach(b=>MQB[b[0]]=b);
-const mqCfg=()=>({sec:10,ans:0,pass:7,...((S.settings||{}).mqcfg||{})});
+const mqCfg=()=>{const c={sec:15,ans:0,pass:7,...((S.settings||{}).mqcfg||{})};if(!c.v2&&c.sec===10)c.sec=15;return c};
 const mqMe=()=>meId||(typeof khMe==='function'?khMe():'')||'';
 const mqAll=()=>Object.entries(S.mquiz||{}).filter(([,x])=>x&&x.sid);
 const mqDone=sid=>mqAll().filter(([,x])=>x.st==='done'&&(!sid||x.sid===sid));
@@ -9069,7 +9069,7 @@ function mqCfgForm(){const c=mqCfg();modal(`<h2>시험 설정</h2><form id="mqcf
   <div class="seg" style="justify-content:flex-end"><button type="button" id="mq-cx">취소</button><button class="pri">저장</button></div></form>`);
   let sec=c.sec,pass=c.pass;$('#box').querySelectorAll('[data-mqs]').forEach(x=>x.onclick=()=>{sec=+x.dataset.mqs;$('#box').querySelectorAll('[data-mqs]').forEach(y=>y.classList.toggle('on',y===x))});
   $('#box').querySelectorAll('[data-mqn]').forEach(x=>x.onclick=()=>{pass=+x.dataset.mqn;$('#box').querySelectorAll('[data-mqn]').forEach(y=>y.classList.toggle('on',y===x))});
-  $('#mq-cx').onclick=close;$('#mqcf').onsubmit=e=>{e.preventDefault();put('settings','mqcfg',{sec,pass,ans:$('#mq-ans').checked?1:0});close();toast(`문제마다 ${sec}초, ${pass}개 맞히면 통과로 바꿨어요.`)}}
+  $('#mq-cx').onclick=close;$('#mqcf').onsubmit=e=>{e.preventDefault();put('settings','mqcfg',{sec,pass,v2:1,ans:$('#mq-ans').checked?1:0});close();toast(`문제마다 ${sec}초, ${pass}개 맞히면 통과로 바꿨어요.`)}}
 
 /* --- 게임 진행 --- */
 let MQ=null;
