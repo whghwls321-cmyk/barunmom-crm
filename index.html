@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="dnd1221b"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="inc1222a"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -1680,7 +1680,7 @@ async function boot(){
   if(d){
     db=d;mode='db';await authInit();capInit();
     const timer=setTimeout(()=>{if(!ready)bar('데이터 서버에 아직 연결되지 않았어요. 인터넷 연결을 확인해 주세요.')},10000);
-    COLS.forEach(c=>{if(ADMIN_COLS.includes(c)&&!canAdm&&c!=='payroll'){got.add(c);return}db.collection(c).onSnapshot(s=>{
+    COLS.forEach(c=>{if(ADMIN_COLS.includes(c)&&!canAdm&&c!=='payroll'&&c!=='paycfg'){got.add(c);return}db.collection(c).onSnapshot(s=>{
       const o={};s.docs.forEach(x=>o[x.id]=x.data());if(c==='staff'||c==='staffself'){RAWST[c]=o;S.staffself=RAWST.staffself||{};S.staff=mergeStaff()}else S[c]=o;
       if(!s.metadata.fromCache)got.add(c);
       if(!ready&&got.size===COLS.length){ready=true;clearTimeout(timer);bar('');setTimeout(()=>{cur='';route()},0)}
@@ -4109,7 +4109,7 @@ BIND.payroll=()=>{pyYm=pyYm||today().slice(0,7);const mv=n=>{pyYm=addM(pyYm+'-01
   $('#py-ou').onchange=e=>{pyOnlyUn=e.target.checked;RENDER.payroll()};$('#py-r').onchange=e=>{pyRet=e.target.checked;RENDER.payroll()};
   $('#py-tb').onclick=e=>{const b=e.target.closest('[data-pyd]');if(b)paySlip(b.dataset.pyd,pyYm)};
   $('#py-x').onclick=()=>{const L=pyRows();copy([['이름','상태','월 급여 지급액','기본급','급여 조정액','공제액','커미션','개인레슨 수당','그룹수업 수당'].join('\t'),...L.map(([k,s,f])=>[s.name,f.sv&&f.sv.done?'확정':'미확정',f.total,f.base,f.adj.base||0,f.ded,f.comm,f.lesson,f.group].join('\t'))].join('\n'),'급여정산 표를 복사했어요. 엑셀에 붙여넣으세요.')}};
-const pyRows=()=>staffList(true).filter(([k,s])=>IS_OWN()||(k===meId&&S.payroll[pyYm+'_'+k]&&S.payroll[pyYm+'_'+k].done)).filter(([k,s])=>(!IS_OWN()||pyRet||s.active!==false||S.payroll[pyYm+'_'+k])).map(([k,s])=>{const sv=S.payroll[pyYm+'_'+k];return[k,s,sv&&sv.done?{...sv.snap,sv,adj:sv.adj||{}}:payFinal(k,pyYm)]}).filter(([,,f])=>!pyOnlyUn||!(f.sv&&f.sv.done));
+const pyRows=()=>staffList(true).filter(([k,s])=>IS_OWN()||(k===meId&&((S.payroll[pyYm+'_'+k]&&S.payroll[pyYm+'_'+k].done)||payAt(k,pyYm)))).filter(([k,s])=>(!IS_OWN()||pyRet||s.active!==false||S.payroll[pyYm+'_'+k])).map(([k,s])=>{const sv=S.payroll[pyYm+'_'+k];return[k,s,sv&&sv.done?{...sv.snap,sv,adj:sv.adj||{}}:payFinal(k,pyYm)]}).filter(([,,f])=>!pyOnlyUn||!(f.sv&&f.sv.done));
 RENDER.payroll=()=>{if(!$('#py-tb'))return;if(!IS_OWN()){const t=$('.tools',$('#py-tb').closest('main')||document);if(t)t.style.display='none'}if(false){$('#py-tb').innerHTML='<tr><td colspan="13" class="empty">급여 정보는 대표 계정에서만 볼 수 있어요.</td></tr>';return}
   $('#py-l').textContent=`${pyYm.slice(0,4)}년 ${+pyYm.slice(5)}월`;const L=pyRows();
   const done=L.filter(([,,f])=>f.sv&&f.sv.done),un=L.filter(([,,f])=>!(f.sv&&f.sv.done));
@@ -4117,7 +4117,7 @@ RENDER.payroll=()=>{if(!$('#py-tb'))return;if(!IS_OWN()){const t=$('.tools',$('#
   $('#py-warn').innerHTML=un.length?'<div class="pywarn">⚠ 아직 급여확정이 되지 않은 임직원이 있습니다. 정확한 급여정산을 위해서 꼭 급여확정을 진행해주세요.</div>':'';
   const mx=Math.max(1,...L.map(([,,f])=>f.total));$('#py-ch').innerHTML=L.map(([,s,f])=>`<div class="pyb"><small>${Math.round(f.total/10000)}만</small><i style="height:${Math.max(2,f.total/mx*120)}px"></i><span>${esc(s.name)}</span></div>`).join('');
   const ad=(f,k)=>{const v=+(f.adj||{})[k]||0;return v?won(v):'0원'};
-  $('#py-tb').innerHTML=L.map(([k,s,f])=>`<tr><td><span class="stch ${f.sv&&f.sv.done?'':'warn'}">${f.sv&&f.sv.done?'확정':'가정산'}</span></td><td><b>${esc(s.name)}</b>${s.active===false?' <span class="meta">퇴사</span>':''}</td><td><button class="sm" data-pyd="${esc(k)}">상세조회</button></td><td class="num hi">${won(f.total)}</td><td class="num">${won(f.base)}</td><td class="num">${ad(f,'base')}</td><td class="num"><span class="chip">${pct(f.rate)}</span> ${won(f.ded)}</td><td class="num">${won(f.comm)}</td><td class="num">${ad(f,'comm')}</td><td class="num">${won(f.lesson)}</td><td class="num">${ad(f,'lesson')}</td><td class="num">${won(f.group)}</td><td class="num">${ad(f,'group')}</td></tr>`).join('')||(IS_OWN()?'<tr><td colspan="13" class="empty">직원이 없어요.</td></tr>':'<tr><td colspan="13" class="empty">이 달에 대표님이 확정한 내 급여 명세서가 아직 없어요.</td></tr>')};
+  $('#py-tb').innerHTML=L.map(([k,s,f])=>`<tr><td><span class="stch ${f.sv&&f.sv.done?'':'warn'}">${f.sv&&f.sv.done?'확정':'가정산'}</span></td><td><b>${esc(s.name)}</b>${s.active===false?' <span class="meta">퇴사</span>':''}</td><td><button class="sm" data-pyd="${esc(k)}">상세조회</button></td><td class="num hi">${won(f.total)}</td><td class="num">${won(f.base)}</td><td class="num">${ad(f,'base')}</td><td class="num"><span class="chip">${pct(f.rate)}</span> ${won(f.ded)}</td><td class="num">${won(f.comm)}</td><td class="num">${ad(f,'comm')}</td><td class="num">${won(f.lesson)}</td><td class="num">${ad(f,'lesson')}</td><td class="num">${won(f.group)}</td><td class="num">${ad(f,'group')}</td></tr>`).join('')||(IS_OWN()?'<tr><td colspan="13" class="empty">직원이 없어요.</td></tr>':'<tr><td colspan="13" class="empty">이 달에는 내 급여 설정이나 명세서가 없어요.</td></tr>')};
 let slTab='sum',slView='sched';
 /* 수당 월말 잔여 합계: 담당 개인레슨 이용권의 남은 횟수 × 수업 단가 × 요율 */
 function slRemain(sid,h){if(!h||!h.lesson||!h.lesson.on)return 0;const l=h.lesson,t=today();let sum=0;
@@ -11434,6 +11434,50 @@ function panel(){if(!BOSS()||location.hash!=='#center')return;const m=document.g
 new MutationObserver(panel).observe(document.getElementById('main'),{childList:true});addEventListener('hashchange',()=>setTimeout(panel,80));
 css();setTimeout(()=>{css();scan()},1500);
 })();
+/* ===== v8a 💰 내 인센티브 (12/22 대표 지시): 직원이 자기 인센티브를 이번 달 실시간·지난달까지 언제든 확인 =====
+   서버(sql_my_incentive.sql): 직원에게는 자기 paycfg·payroll·payobj 만 내려감. 공개·확정된 달은 대표가 확정한 숫자, 아니면 지금까지 수업·결제로 계산한 예상. */
+let miYm='';
+const miW=n=>Math.round(+n||0).toLocaleString('ko-KR')+'원';
+function miGet(sid,ym){const sv=S.payroll[ym+'_'+sid],done=!!(sv&&sv.done&&sv.snap);if(!done&&!payAt(sid,ym))return null;
+  const f=done?{...sv.snap,adj:sv.adj||{}}:payFinal(sid,ym),a=k=>+(f.adj||{})[k]||0;
+  const lesson=(+f.lesson||0)+a('lesson'),comm=(+f.comm||0)+a('comm'),group=(+f.group||0)+a('group');
+  return{f,lesson,comm,group,base:(+f.base||0)+a('base'),inc:lesson+comm+group,ded:+f.ded||0,total:+f.total||0,rate:+f.rate||0,st:!done?'live':sv.stage==='draft'?'draft':'final'}}
+const MI_ST={live:['예상','#8a5a00','#fff3d6'],draft:['가안','#a25b00','#ffe8c7'],final:['확정','#0b6b45','#dff5e8']};
+const miChip=st=>`<span class="mist" style="color:${MI_ST[st][1]};background:${MI_ST[st][2]}">${MI_ST[st][0]}</span>`;
+function miOpen(ym){if(IS_OWN()||!meId||!S.staff[meId])return;const now=today().slice(0,7);miYm=ym||miYm||now;if(miYm>now)miYm=now;const g=miGet(meId,miYm);
+  const row=(k,l,v,sub)=>`<button type="button" class="mirow" data-mit="${k}"><span><b>${l}</b><small>${sub}</small></span><strong>${miW(v)}</strong><i>›</i></button>`;
+  const hist=[];for(let i=0;i<6;i++){const y=addM(now+'-01',-i).slice(0,7),x=miGet(meId,y);if(x)hist.push([y,x])}const mx=Math.max(1,...hist.map(([,x])=>x.inc));
+  modal(`<div class="bcm"><div class="bcm-h">💰 내 인센티브 · ${esc(sname(meId))}<button type="button" data-x aria-label="닫기">✕</button></div><div class="bcm-b">
+   <div class="minav"><button type="button" id="mi-p" aria-label="이전 달">‹</button><b>${miYm.slice(0,4)}년 ${+miYm.slice(5)}월</b><button type="button" id="mi-n" aria-label="다음 달" ${miYm>=now?'disabled':''}>›</button></div>
+   ${g?`<div class="mibig"><span>${+miYm.slice(5)}월 인센티브 ${miChip(g.st)}</span><b>${miW(g.inc)}</b><small>${g.st==='live'?(miYm===now?'오늘까지 한 수업·결제로 계산했어요. 대표님 확정 전이라 바뀔 수 있어요.':'대표님 확정 전 계산이라 바뀔 수 있어요.'):g.st==='draft'?'대표님이 공개한 가안이에요. 확정 전이에요.':'대표님이 확정한 금액이에요.'}</small></div>
+   ${row('lesson','개인레슨 수당',g.lesson,`출석 ${g.f.lessonN||0}회 · 결석 ${g.f.absN||0}회`)}${row('comm','영업 커미션',g.comm,`결제 ${(g.f.commRows||[]).length}건`)}${row('group','그룹수업 수당',g.group,`수업 ${(g.f.groupRows||[]).length}회`)}
+   <button type="button" class="mirow mitot" data-mit="sum"><span><b>실제 받는 돈</b><small>${g.base?`기본급 ${miW(g.base)} + `:''}인센티브 ${miW(g.inc)} − 공제 ${miW(g.ded)} (${pct(g.rate)})</small></span><strong>${miW(g.total)}</strong><i>›</i></button>
+   <p class="mitip">금액을 누르면 어떤 수업·결제로 얼마가 나왔는지 하나씩 보여요.</p>`:`<p class="miemp">${+miYm.slice(5)}월에는 내 급여 설정이 없어요.<br>대표님께 급여 설정을 부탁해 주세요.</p>`}
+   ${hist.length>1?`<div class="mih"><b>최근 달</b>${hist.map(([y,x])=>`<button type="button" data-miy="${y}" class="${y===miYm?'on':''}"><span>${+y.slice(5)}월</span><em><u style="width:${Math.max(0,Math.min(100,x.inc/mx*100)).toFixed(1)}%"></u></em><strong>${miW(x.inc)}</strong>${miChip(x.st)}</button>`).join('')}</div>`:''}
+  </div></div>`);
+  const B=$('#box');$('#mi-p').onclick=()=>miOpen(addM(miYm+'-01',-1).slice(0,7));$('#mi-n').onclick=()=>miOpen(addM(miYm+'-01',1).slice(0,7));
+  B.querySelectorAll('[data-miy]').forEach(b=>b.onclick=()=>miOpen(b.dataset.miy));
+  B.querySelectorAll('[data-mit]').forEach(b=>b.onclick=()=>{slTab=b.dataset.mit;slView='sched';paySlip(meId,miYm)})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-miopen]');if(b){e.preventDefault();miOpen(today().slice(0,7))}});
+/* 명세서 창: 직원은 자기 것만, 조정 칸은 보기만 + 내 인센티브로 돌아가기 */
+paySlip=(o=>function(sid,ym){if(!IS_OWN()&&sid!==meId)return;o(sid,ym);if(IS_OWN())return;const B=$('#box');if(!B)return;
+  B.querySelectorAll('[data-adj]').forEach(i=>{const td=i.closest('td'),tr=i.closest('tr'),v=i.dataset.adj==='reason'?i.value.trim():+i.value||0;if(!v&&tr)tr.remove();else if(td)td.textContent=i.dataset.adj==='reason'?v:won(v)});
+  B.querySelectorAll('#sl-adj,#sl-ok,#po-rep').forEach(x=>x.remove());
+  const t=B.querySelector('.sltab');if(t){t.insertAdjacentHTML('beforebegin','<button type="button" class="sm" id="mi-back" style="margin-bottom:8px">‹ 내 인센티브</button>');$('#mi-back').onclick=()=>miOpen(ym)}})(paySlip);
+RENDER.payroll=(o=>function(){o();if(!IS_OWN()&&$('#py-warn'))$('#py-warn').innerHTML=''})(RENDER.payroll);
+/* 홈 맨 위 카드 + 상단 버튼 (직원 화면에만) */
+SHELL.home=(o=>(...a)=>'<div class="hm" id="mihome"></div>'+o(...a))(SHELL.home);
+function miHome(){const h=$('#mihome');if(!h)return;let t='';if(ready&&!IS_OWN()&&meId&&S.staff[meId]){const ym=today().slice(0,7),g=miGet(meId,ym);
+    t=`<button type="button" class="mihc" data-miopen><span>💰 ${+ym.slice(5)}월 내 인센티브 ${g?miChip(g.st):''}</span><b>${g?miW(g.inc):'급여 설정 전'}</b><small>${g?`수업 ${(g.f.lessonN||0)+(g.f.groupRows||[]).length}회 · 눌러서 자세히 보기`:'눌러서 지난달 보기'} ›</small></button>`}
+  if(h.dataset.h!==t){h.dataset.h=t;h.innerHTML=t}}
+RENDER.home=(o=>function(){o();try{miHome()}catch(e){console.warn('v8a home',e)}})(RENDER.home);
+setInterval(()=>{try{if(!ready)return;const own=IS_OWN()||!meId,b=document.getElementById('tb-inc');if(own){if(b)b.remove()}else if(!b){const r=document.getElementById('tb-r');if(r)r.insertAdjacentHTML('afterbegin','<button type="button" class="pill" id="tb-inc" data-miopen>💰 내 인센티브</button>')}}catch(e){}},1000);
+(()=>{const st=document.createElement('style');st.textContent=`.mist{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
+.mihc{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;width:100%;text-align:left;background:#f3f7ff;border:1px solid #cfdcf7;border-radius:14px;padding:14px 18px;margin:0 0 12px;cursor:pointer;color:#1b2a44}.mihc span{font-size:15px;font-weight:700}.mihc b{font-size:24px;color:#004FEC}.mihc small{font-size:13px;color:#56647a;margin-left:auto}.mihc:hover{border-color:#004FEC}
+.minav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}.minav b{font-size:17px}.minav button{min-width:44px;min-height:44px;font-size:20px}
+.mibig{display:grid;gap:4px;background:#f4f8ff;border-radius:12px;padding:16px;margin-bottom:10px}.mibig span{font-weight:700}.mibig>b{font-size:32px;color:#004FEC;line-height:1.2}.mibig small{color:#56647a;font-size:13px}
+.mirow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e1e7f0;border-radius:12px;padding:12px 14px;margin-bottom:6px;cursor:pointer;color:#1b2a44;height:auto}.mirow span{flex:1;min-width:0;display:grid;gap:2px}.mirow small{font-size:12.5px;color:#56647a;white-space:normal;font-weight:400}.mirow strong{font-size:17px;white-space:nowrap}.mirow i{font-style:normal;color:#8a97ab}.mirow:hover{border-color:#004FEC}.mitot{background:#f3fbf6;border-color:#cfe9dc}.mitot strong{color:#0b6b45}
+.mitip{font-size:12.5px;color:#56647a;margin:6px 0 0}.miemp{text-align:center;padding:26px 0;line-height:1.7}.mih{margin-top:16px;display:grid;gap:4px}.mih button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:1px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer;color:#1b2a44;height:auto}.mih button.on{background:#f4f8ff;border-color:#cfdcf7}.mih button>span:first-child{width:36px;text-align:left}.mih em{flex:1;height:8px;background:#eef2f8;border-radius:9px;overflow:hidden}.mih u{display:block;height:100%;background:#4f86f7;border-radius:9px}.mih strong{min-width:92px;text-align:right;font-size:14px}`;document.head.appendChild(st)})();
 route();boot();
 }
 </script>
