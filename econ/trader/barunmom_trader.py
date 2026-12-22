@@ -2171,22 +2171,24 @@ def trend_adopt(c):
     with _BL:
         ss = sc_load()
         ch = False
-        for mk, flag in (("coin", "🪙"), ("us", "🇺🇸")):
-            r = (m.get("mk") or {}).get(mk) or {}
+        for key, flag in (("coin", "🪙"), ("us", "🇺🇸"), ("coind", "🪙 하루 봉"), ("usd", "🇺🇸 하루 봉")):
+            mk = key.rstrip("d") if key.endswith("d") else key
+            r = (m.get("mk") or {}).get(key) or {}
+            tf = str(r.get("tf") or "60")
             if "win" not in r:
                 continue
             win = r["win"][:3]
             for wi in range(len(win), 3):
-                old = next((s for s in ss if s.get("id") == "trend-%s-%d" % (mk, wi + 1)), None)
+                old = next((s for s in ss if s.get("id") == "trend-%s-%d" % (key, wi + 1)), None)
                 if old and old.get("on") and not old.get("held"):
                     old["on"] = False
                     ch = True
                     log("trend", id=old["id"], why="추세 시험 %s: 통과 %d개뿐이라 이 자리는 쉬어요" % (m.get("t"), len(win)))
             for wi, x in enumerate(win):
-                tid = "trend-%s-%d" % (mk, wi + 1)
+                tid = "trend-%s-%d" % (key, wi + 1)
                 lk = "coin_list" if mk == "coin" else "us_list"
-                new = {"id": tid, "name": "📈 추세 %d등 %s · %s · %d시간" % (wi + 1, flag, x.get("name") or x["sig"], x["H"]), "hf": 1, "on": True, "ext": 0, "tick_s": 30,
-                       "scan_k": 3, "maxn": 0, "practice_only": True, "sig_mode": "bar:tf60:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 3600,
+                new = {"id": tid, "name": "📈 추세 %d등 %s · %s · %s" % (wi + 1, flag, x.get("name") or x["sig"], ("%d일" % (x["H"] // 24)) if tf == "d" else ("%d시간" % x["H"])), "hf": 1, "on": True, "ext": 0, "tick_s": 30,
+                       "scan_k": 3, "maxn": 0, "practice_only": True, "sig_mode": "bar:tf%s:" % tf + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 3600,
                        "cool_s": 0, "day_loss": 5, "budget": 1000000, "cond": {"mk": mk, lk: ",".join(r.get("codes") or [])}, "trend_t": m.get("t"),
                        "why": "지난 %s~%s 1시간 봉 시험: 뒤 30%% 기간 %d번, 1번 평균 %+.2f%% (수수료·미끄러짐 뺀 값)" % (r.get("from"), r.get("to"), (x.get("te") or {}).get("n", 0), (x.get("te") or {}).get("ev", 0))}
                 old = next((s for s in ss if s.get("id") == tid), None)
@@ -2437,6 +2439,8 @@ def bar_sig(c, code, s):
             try:
                 if is_coin(code):
                     rows = coin_chart(code.upper(), tf, 2)
+                elif tf == "d":
+                    rows = yh_rows(yh_get(code, "2y", "1d", age=1800, pp=False))
                 else:
                     rows = yh_rows(yh_get(code, "6mo", "%sm" % tf, age=290, pp=False))
             except Exception:

@@ -17,6 +17,7 @@ STABLE = {"KRW-USDT", "KRW-USDC", "KRW-USDS", "KRW-DAI", "KRW-USD1"}
 TP = [1.0, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0]
 SL = [1.0, 2.0, 3.0, 5.0, 8.0]
 HS = [6, 12, 24, 48, 72, 120, 168]  # 보유 시간(시간)
+HS_D = [72, 120, 240, 480, 960, 1440]  # 일봉: 3·5·10·20·40·60일(시간 단위)
 WARM = 250
 
 
@@ -40,10 +41,10 @@ def coin_top(n):
     return [x["market"] for x in tk[:n]]
 
 
-def coin_bars(mk, pages):
+def coin_bars(mk, pages, unit="minutes/60"):
     out, to = [], None
     for _ in range(pages):
-        r = get(UP + "/candles/minutes/60?market=%s&count=200" % mk + ("&to=" + urllib.parse.quote(to) if to else ""))
+        r = get(UP + "/candles/%s?market=%s&count=200" % (unit, mk) + ("&to=" + urllib.parse.quote(to) if to else ""))
         if not r:
             break
         out += r
@@ -58,8 +59,8 @@ def coin_bars(mk, pages):
     return np.array([d[k] for k in sorted(d)], dtype=float)
 
 
-def us_bars(tk):
-    r = get(YH + urllib.parse.quote(tk) + "?range=730d&interval=60m&includePrePost=false", ua="Mozilla/5.0")
+def us_bars(tk, rng="730d", iv="60m"):
+    r = get(YH + urllib.parse.quote(tk) + "?range=%s&interval=%s&includePrePost=false" % (rng, iv), ua="Mozilla/5.0")
     try:
         res = r["chart"]["result"][0]
         q = res["indicators"]["quote"][0]
@@ -120,7 +121,7 @@ def stat(r):
     return {"n": n, "ev": round(m, 4), "lo": round(m - 1.96 * se, 4), "hi": round(m + 1.96 * se, 4), "wr": round(float((r > 0).mean() * 100), 1)}
 
 
-def run(D, fee, n_te=40):
+def run(D, fee, n_te=40, HS=HS):
     """D = {종목: 봉 배열(t,o,h,l,c,v)} → 조합별 결과"""
     S = specs()
     FE = fee + SLIP
@@ -247,34 +248,38 @@ def main():
         old = json.load(open(out))
     except Exception:
         old = {}
-    for mk in ("coin", "us"):
+    # coin·us = 1시간 봉, coind·usd = 하루 봉(며칠~두 달 들고 감 → 수수료가 움직임에 비해 작아짐)
+    ctop = coin_top(int(os.environ.get("TREND_NCOIN", "30")))
+    for mk in ("coin", "us", "coind", "usd"):
         t1 = time.time()
         D = {}
-        if mk == "coin":
-            for code in coin_top(int(os.environ.get("TREND_NCOIN", "30"))):
-                a = coin_bars(code, int(os.environ.get("TREND_PAGES", "12")))
-                if len(a) > 600:
+        daily = mk.endswith("d")
+        if mk.startswith("coin"):
+            for code in ctop:
+                a = coin_bars(code, 5, "days") if daily else coin_bars(code, int(os.environ.get("TREND_PAGES", "12")))
+                if len(a) > (400 if daily else 600):
                     D[code] = a
         else:
             for tk in US:
-                a = us_bars(tk)
+                a = us_bars(tk, "10y", "1d") if daily else us_bars(tk)
                 if len(a) > 600:
                     D[tk] = a
                 time.sleep(0.5)
         if not D:
             o["mk"][mk] = (old.get("mk") or {}).get(mk) or {"err": "자료 못 받음"}
             continue
-        r = run(D, FEES[mk])
+        r = run(D, FEES[mk[:-1] if daily else mk], 30 if daily else 40, HS_D if daily else HS)
+        r["tf"] = "d" if daily else "60"
         fmt = lambda s: datetime.datetime.fromtimestamp(s, datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
         r.update({"codes": list(D.keys()), "bars": int(sum(len(a) for a in D.values())), "from": fmt(min(a[0, 0] for a in D.values())),
-                  "to": fmt(max(a[-1, 0] for a in D.values())), "fee": FEES[mk], "slip": SLIP, "sec": round(time.time() - t1)})
+                  "to": fmt(max(a[-1, 0] for a in D.values())), "fee": FEES[mk[:-1] if daily else mk], "slip": SLIP, "sec": round(time.time() - t1)})
         o["mk"][mk] = r
         print("%s: 종목 %d · 봉 %d · 조합 %d · 통과 %d · %d초" % (mk, len(D), r["bars"], r["tested"], r["passed"], r["sec"]))
     kst = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
     o["t"] = kst.strftime("%Y-%m-%d %H:%M")
     o["sec"] = round(time.time() - t0)
-    o["hist"] = (old.get("hist") or [])[-300:] + [[o["t"]] + [(o["mk"].get(m) or {}).get("passed") for m in ("coin", "us")]]
-    o["how"] = ("1시간 봉 '오를 때 따라 사기' 신호 %d개 × 익절 %d × 손절 %d × 보유 시간 %d. 앞 70%% 기간으로 고르고 뒤 30%%로 검증, 수수료(코인 한쪽 0.05%%·미국 0.25%%)와 "
+    o["hist"] = (old.get("hist") or [])[-300:] + [[o["t"]] + [(o["mk"].get(m) or {}).get("passed") for m in ("coin", "us", "coind", "usd")]]
+    o["how"] = ("1시간 봉·하루 봉 '오를 때 따라 사기' 신호 %d개 × 익절 %d × 손절 %d × 보유 시간 %d. 앞 70%% 기간으로 고르고 뒤 30%%로 검증, 수수료(코인 한쪽 0.05%%·미국 0.25%%)와 "
                 "미끄러짐 한쪽 0.05%%를 빼고도 이기고, 같은 익절·손절·보유로 아무 때나 산 것(기준선)보다 앞·뒤 모두 나은 것만 통과. 뒤 30%%를 시간순 3토막으로 나눠 세 토막 모두 이겨야 해요."
                 % (len(specs()), len(TP), len(SL), len(HS)))
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
