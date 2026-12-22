@@ -9755,7 +9755,7 @@ NQ_ADD([
 ['R',4,'운동 뒤 근육통(DOMS)이 보통 가장 심한 때는?','24~72시간 뒤','운동 중','운동 1주 뒤','운동 1개월 뒤','DOMS는 보통 24~72시간에 가장 심해요.','ACSM'],
 ['R',4,'청소년(13~18세)에게 권장되는 수면 시간은?','8~10시간','4~5시간','6시간','12시간 이상','청소년은 8~10시간 수면이 권장돼요.','AASM_T'],
 ]);
-let MQVER=+(localStorage.getItem('bm-mqv')||1)===2?2:1;
+let MQVER=1;
 const MQ_LVD2=['몸 전체','계통(기관계)','기관·관절','조직','세포','세포 속 구조','분자','이온·화학 반응','원자·전자','원자핵·쿼크'];
 const W_CNT={};function W_ADD(rows){rows.forEach(r=>{const[k,lv,q,ok,w1,w2,w3,why,src,fig]=r,sj=NQ_SJ[k],c=(W_CNT[k+lv]=(W_CNT[k+lv]||0)+1);
   const b=['W'+k+lv+'_'+c,sj,lv,q,ok,w1,w2,w3,why,nqSrc(src)];if(fig){b[10]=fig;if(MQ_FIG2[fig])b[11]=['이 근육의 주된 역할은?',...MQ_FIG2[fig]]}MQ_BANK.push(b)})}
@@ -10359,7 +10359,6 @@ RENDER.mquiz=()=>{const b=document.getElementById('mq-body');if(!b)return;const 
     <div class="mqhs"><span class="mqclk" data-mqwhy="tot">🏆 총점 <b>${P.tot.toLocaleString()}</b></span>${P.meta!=null?`<span class="mqclk" data-mqwhy="meta">🧠 메타인지 <b>${P.meta}</b></span>`:''}<span>🎯 정답률 <b>${P.acc??'-'}${P.acc!=null?'%':''}</b></span><span>🏅 순위 <b>${myR?myR+'위':'-'}</b> / ${R.length}명</span></div></div>
     <button class="pri" id="mq-card">📸 인스타 점수 카드</button></div>`;
   else h+='<p class="note">오른쪽 위에서 선생님을 먼저 골라 주세요.</p>';
-  h+=`<div class="mqver"><button data-mqver="1" class="${MQVER===1?'on':''}"><b>버전 1</b><small>8과목 × 기초 상식 → 현장 사례</small></button><button data-mqver="2" class="${MQVER===2?'on':''}"><b>버전 2</b><small>몸 전체 → 세포 → 분자 → 쿼크까지</small></button></div>`;
   h+=`<div class="mqmap">${(MQVER===2?MQ_LVD2:MQ_LVD).map((d,i)=>{const l=i+1,rdy=MQVER===1||NQL(l),open=rdy&&(IS_OWN()||!P||l===1||P.cleared.has(l-1)||P.cleared.has(l)),st=P?P.stars[l]||0:0,[t,c]=MQ_TT[i];
     return `<button class="mqlv${open?'':' lock'}${P&&P.cleared.has(l)?' clr':''}" data-mql="${l}" style="--c:${c}" ${open&&me?'':'disabled'}><b>${open?l:'🔒'}</b><span class="mqst">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span><small>${t}</small><em>${d}${rdy?'':' · 준비 중'}</em>${P&&P.best[l]?`<i>${P.best[l].toLocaleString()}점</i>`:''}</button>`}).join('')}</div>`;
   h+=`<div class="seg" style="margin:8px 0"><button class="pri" id="mq-hist">📋 내 결과 다시 보기</button></div><details class="panel mqrules"><summary>🎮 규칙 · 점수 계산</summary><ul class="mqrule">
@@ -10493,10 +10492,10 @@ function mqWeakHtml(sid,r){const now={};(r.qs||[]).forEach(q=>{const b=mqQB(q);i
   const P=mqProg(sid),W=MQ_SUBJ8.map(s=>({s,...(P.sub[s]||{n:0,ok:0})})).filter(v=>v.n).map(v=>({...v,p:Math.round(v.ok/v.n*100)})).sort((a,b)=>a.p-b.p).slice(0,3);
   return `<div class="mqweak"><p><b>이번 판 과목별</b> ${Object.entries(now).map(([s,v])=>`<span class="chip">${esc(s)} ${v.ok}/${v.n}</span>`).join(' ')}</p>${W.length?`<p><b>💡 더 공부하면 좋은 과목</b> (지금까지 정답률 낮은 순)</p><div class="seg" style="flex-wrap:wrap">${W.map(v=>`<button data-mqonly="${esc(v.s)}">📚 ${esc(v.s)} ${v.p}% · 이 과목만 10문제</button>`).join('')}</div>`:''}</div>`}
 function mqPost(){if(!MQ)return;MQ.live=false;mqSave('done',{end:today()+' '+hm()});try{sessionStorage.removeItem('bm-mq')}catch(e){}const id=MQ.id;MQ=null;mqEndShow(id)}
-function mqEndShow(id,old){const r0=S.mquiz[id];if(!r0)return;if((r0.v||1)!==MQVER){MQVER=r0.v||1;localStorage.setItem('bm-mqv',MQVER)}
+function mqEndShow(id,old){const r0=S.mquiz[id];if(!r0)return;
   const ov=mqOv(),lv=r0.lv,sid=r0.sid,[,col]=MQ_TT[lv-1]||[];ov.hidden=false;if(col)ov.style.setProperty('--c',col);document.body.classList.add('mq-on');
   const r={...r0,pred:null,post:null},c=mqCalc(r),st=mqStars(c.ok);
-  ov.innerHTML=`<div class="mqbox mqend"><div class="mqlvh"><span>${MQVER===2?'버전 2 · ':''}LEVEL ${lv}${r0.only?' · '+esc(r0.only)+'만':''}</span><b class="mqbigst">${'★'.repeat(st)}<s>${'☆'.repeat(3-st)}</s></b><small>${old?'📅 '+esc(r0.end||r0.at||'')+' 에 푼 결과':(st?'통과! 🎉':'아쉬워요. '+mqCfg().pass+'개 맞히면 통과예요')}</small></div>
+  ov.innerHTML=`<div class="mqbox mqend"><div class="mqlvh"><span>LEVEL ${lv}${r0.only?' · '+esc(r0.only)+'만':''}</span><b class="mqbigst">${'★'.repeat(st)}<s>${'☆'.repeat(3-st)}</s></b><small>${old?'📅 '+esc(r0.end||r0.at||'')+' 에 푼 결과':(st?'통과! 🎉':'아쉬워요. '+mqCfg().pass+'개 맞히면 통과예요')}</small></div>
      <div class="mqcards"><div><small>맞힘</small><b>${c.ok}/${c.N}</b></div><div><small>점수</small><b>${(r0.pts||0).toLocaleString()}</b></div>${mqGrowHtml(sid,lv,id,c)}</div>
      ${mqWeakHtml(sid,r)}
      <details class="mqrev" open><summary>📖 문제별 ⭕❌ · 정답 · 풀이 (${c.ok}/${c.N})</summary>${mqQList(r)}</details>
@@ -10505,7 +10504,7 @@ function mqEndShow(id,old){const r0=S.mquiz[id];if(!r0)return;if((r0.v||1)!==MQV
   ov.scrollTop=0;
   ov.querySelectorAll('[data-mqonly]').forEach(x=>x.onclick=()=>mqStart(lv,0,'',x.dataset.mqonly));const nx=$('#mq-nx');if(nx)nx.onclick=()=>mqStart(lv+1);$('#mq-rt').onclick=()=>mqStart(lv);$('#mq-cl').onclick=()=>mqEnd();$('#mq-ls').onclick=()=>{mqEnd();mqHist()};$('#mq-ig').onclick=()=>{const s=mqMe();mqEnd();mqCard(s)}}
 function mqHist(){const me=mqMe();if(!me)return toast('선생님을 먼저 골라 주세요.');const L=mqDone(me).sort((a,b)=>((b[1].end||b[1].at||'')).localeCompare(a[1].end||a[1].at||''));
-  modal(`<h2>📋 내 결과 다시 보기 <span class="meta">${MQVER===2?'버전 2':'버전 1'} · ${L.length}판</span></h2>${L.length?`<div class="mqhl">${L.map(([id,r])=>{const c=mqCalc(r);return `<button data-mqshow="${esc(id)}"><b>${esc(r.end||r.at||'')}</b><span>${r.lv}단계${r.only?' · '+esc(r.only)+'만':''}</span><span>${'★'.repeat(mqStars(c.ok))||'—'}</span><span>${c.ok}/${c.N}</span><span>${(r.pts||0).toLocaleString()}점</span></button>`}).join('')}</div>`:'<p class="meta">아직 끝까지 푼 판이 없어요.</p>'}<div class="seg" style="justify-content:flex-end;margin-top:10px"><button id="mqh-x">닫기</button></div>`);$('#mqh-x').onclick=close;
+  modal(`<h2>📋 내 결과 다시 보기 <span class="meta">${L.length}판</span></h2>${L.length?`<div class="mqhl">${L.map(([id,r])=>{const c=mqCalc(r);return `<button data-mqshow="${esc(id)}"><b>${esc(r.end||r.at||'')}</b><span>${r.lv}단계${r.only?' · '+esc(r.only)+'만':''}</span><span>${'★'.repeat(mqStars(c.ok))||'—'}</span><span>${c.ok}/${c.N}</span><span>${(r.pts||0).toLocaleString()}점</span></button>`}).join('')}</div>`:'<p class="meta">아직 끝까지 푼 판이 없어요.</p>'}<div class="seg" style="justify-content:flex-end;margin-top:10px"><button id="mqh-x">닫기</button></div>`);$('#mqh-x').onclick=close;
   document.querySelectorAll('#box [data-mqshow]').forEach(x=>x.onclick=()=>{close();mqEndShow(x.dataset.mqshow,1)})}
 function mqEnd(quit){if(MQ){clearInterval(MQ.tm);MQ.live=false;if(quit&&MQ.k>=0)mqSave('void',{why:'스스로 나감'})}const ov=$('#mq-ov');if(ov){ov.hidden=true;ov.innerHTML=''}document.body.classList.remove('mq-on');MQ=null;try{sessionStorage.removeItem('bm-mq')}catch(e){};if(cur==='mquiz')RENDER.mquiz()}
 function mqVoid(why){if(!MQ||!MQ.live)return;clearInterval(MQ.tm);MQ.live=false;const lv=MQ.lv,rs=MQ.rs+1;mqSave('void',{why});MQ=null;mqStart(lv,rs,why)}
