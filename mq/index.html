@@ -160,7 +160,7 @@ function end(){const seen=LS.g('seen',{});let sc=0;const by={};
  const weak=Object.entries(by).filter(([,s])=>s[0]<s[1]).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);const prev=H.filter(h=>h.v===G.v&&h.lv===G.lv).slice(-2,-1)[0];
  const nick=LS.g('nick','');
  A.innerHTML=`<div class="res"><div class="top"><div class="brand">BARUNMOM<small>결과</small></div></div>
- <p class="sub" style="margin:0">${nick?esc(nick)+' 님 · ':''}버전 ${G.v} · LEVEL ${G.lv} · ${esc((G.v===1?D.n1:D.n2)[G.lv-1])}</p>
+ <p class="sub" style="margin:0">${nick?esc(nick)+' 님 · ':''}LEVEL ${G.lv} · ${esc((G.v===1?D.n1:D.n2)[G.lv-1])}</p>
  <div class="score"><b>${sc}</b><span>/ 10</span><span class="stars">${'★'.repeat(stars(sc))}${'☆'.repeat(3-stars(sc))}</span></div>
  <div class="weak">${prev!=null?(sc>prev.sc?`지난번(${prev.sc})보다 <b style="color:var(--gold)">${sc-prev.sc}개 더</b> 맞혔어요. 👏<br>`:sc===prev.sc?`지난번과 같아요. 다음엔 한 개만 더!<br>`:`지난번(${prev.sc})보다 조금 낮아요. 틀린 문제를 아래에서 확인해 봐요.<br>`):''}${weak.length?`더 공부하면 좋은 과목: <b>${weak.slice(0,2).map(w=>esc(w[0])).join(', ')}</b>`:'모든 과목을 맞혔어요!'}</div>
  <div class="row"><button class="btn" id="again">같은 단계 다시(새 문제)</button></div><div class="row"><button class="btn ghost" id="home">단계 고르기</button>${G.lv<10?`<button class="btn ghost" id="nx">다음 단계 →</button>`:''}</div>
