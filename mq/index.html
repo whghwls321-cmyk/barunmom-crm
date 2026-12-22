@@ -87,6 +87,7 @@ h2{font-size:16.5px;line-height:1.42;margin:0;font-weight:700}
 .hist{font-size:13px;color:var(--mut);line-height:1.8}
 .cnt{margin:auto;font-size:120px;font-weight:900;color:var(--gold);text-align:center}
 .cnt small{display:block;font-size:14px;letter-spacing:3px;color:var(--mut);font-weight:700}
+.ox{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:oxin .18s ease-out}.ox b{font-size:120px;line-height:1;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}.ox span{margin-top:10px;font-weight:800;font-size:20px;color:#fff;background:rgba(10,16,34,.78);padding:8px 16px;border-radius:999px}@keyframes oxin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}.right{outline:3px solid #3ecf8e!important;background:rgba(62,207,142,.18)!important}
 </style>
 </head>
 <body>
@@ -123,7 +124,7 @@ const best=(v,l)=>{const H=LS.g('hist',[]).filter(h=>h.v===v&&h.lv===l);return H
 const stars=s=>s>=10?3:s>=8?2:s>=6?1:0;
 function home(){const nick=LS.g('nick','');const H=LS.g('hist',[]);
  A.innerHTML=`<div class="top"><div class="brand">BARUNMOM<small>메타인지 챌린지</small></div><button class="pill ${document.documentElement.classList.contains('desk')?'':'on'}" data-vw="m">📱 휴대폰</button><button class="pill ${document.documentElement.classList.contains('desk')?'on':''}" data-vw="d">💻 노트북</button></div>
- <h1>오늘은 어디까지<br><em>알고 있을까요?</em></h1><p class="sub">10문제 · 문제당 ${SEC}초 · 정답은 끝나고 한꺼번에 보여 드려요.</p>
+ <h1>오늘은 어디까지<br><em>알고 있을까요?</em></h1><p class="sub">10문제 · 문제당 ${SEC}초 · 맞았는지는 바로, 풀이는 끝나고 보여 드려요.</p>
  <div class="nick"><input id="nk" maxlength="12" placeholder="닉네임(결과에 표시)" value="${esc(nick)}"></div>
  
  <div class="lvs">${Array.from({length:10},(_,i)=>{const l=i+1,b=best(VER,l),[tn,c]=D.tt[i],nm=(VER===1?D.n1:D.n2)[i],n=(D['v'+VER][l]||[]).length;
@@ -141,6 +142,10 @@ function start(lv){const bank=D['v'+VER][lv]||[];if(!bank.length)return;const se
  G={lv,v:VER,k:-1,qs:pick.map(b=>({b,o:shuf([b[4],b[5],b[6],b[7]].filter(x=>x!=null&&x!=='')),o2:b[11]?shuf(b[11].slice(1,5)):null}))};
  loadFigs(pick.map(b=>b[10]));count(3)}
 function count(n){if(!n)return next();A.innerHTML=`<div class="cnt"><small>LEVEL ${G.lv} · ${esc(D.tt[G.lv-1][0])}</small>${n}</div>`;setTimeout(()=>count(n-1),600)}
+function ox(q){if(q.oxd)return;q.oxd=1;const b=q.b,ok1=q.p===b[4],ok2=b[11]?q.p2===b[11][1]:true,ok=ok1&&ok2,h=!!b[11]&&!ok&&(ok1||ok2);
+ if(!ok){A.querySelectorAll('[data-o]').forEach(y=>{if(q.o[+y.dataset.o]===b[4])y.classList.add('right')});if(b[11])A.querySelectorAll('[data-o2]').forEach(y=>{if(q.o2[+y.dataset.o2]===b[11][1])y.classList.add('right')})}
+ const f=document.createElement('div');f.className='ox '+(ok?'o':h?'h':'x');f.innerHTML=`<b>${ok?'⭕':h?'🔺':'❌'}</b><span>${ok?'정답':h?'반만 정답':q.to?'시간 초과':'오답'}</span>`;document.body.appendChild(f);
+ setTimeout(()=>{f.remove();next()},ok?650:1100)}
 function next(){clearInterval(G.tm);G.k++;if(G.k>=G.qs.length)return end();const q=G.qs[G.k],b=q.b,two=!!q.o2;q.p=null;q.p2=null;q.t0=Date.now();
  const figHtml=()=>b[10]?(FIG[b[10]]?`<img src="${FIG[b[10]]}" alt="문제 그림">`:'<p>그림 불러오는 중…</p>'):'';
  A.innerHTML=`<div class="q ${two?'two':''}"><div class="qtop"><span class="no"><b>${G.k+1}</b> / ${G.qs.length}</span><span class="chip">${esc(b[1])}</span><b class="tm" id="tm">${SEC}</b><button class="pill" id="qx">그만하기</button></div>
@@ -150,10 +155,10 @@ function next(){clearInterval(G.tm);G.k++;if(G.k>=G.qs.length)return end();const
  ${two?`<h2>② ${tx(b[11][0])}</h2><div class="ops ops2">${q.o2.map((o,j)=>`<button data-o2="${j}"><i>${'ABCD'[j]}</i><span>${tx(o)}</span></button>`).join('')}</div>`:''}</div>`;
  if(b[10]&&!FIG[b[10]])loadFigs([b[10]]).then(()=>{const f=$('#fig');if(f&&G&&G.qs[G.k]===q)f.innerHTML=figHtml()});
  $('#qx').onclick=()=>{clearInterval(G.tm);G=null;home()};
- const fin=()=>{if(q.p==null||(two&&q.p2==null))return;clearInterval(G.tm);q.ms=Date.now()-q.t0;setTimeout(next,two?250:150)};
+ const fin=()=>{if(q.p==null||(two&&q.p2==null))return;clearInterval(G.tm);q.ms=Date.now()-q.t0;setTimeout(()=>ox(q),two?250:150)};
  A.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{q.p=q.o[+x.dataset.o];A.querySelectorAll('[data-o]').forEach(y=>y.classList.toggle('sel',y===x));fin()});
  A.querySelectorAll('[data-o2]').forEach(x=>x.onclick=()=>{q.p2=q.o2[+x.dataset.o2];A.querySelectorAll('[data-o2]').forEach(y=>y.classList.toggle('sel',y===x));fin()});
- G.tm=setInterval(()=>{const left=Math.max(0,SEC-(Date.now()-q.t0)/1000),t=$('#tm'),tb=$('#tb');if(t){t.textContent=Math.ceil(left);t.classList.toggle('hot',left<=5)}if(tb)tb.style.width=(left/SEC*100)+'%';if(left<=0){clearInterval(G.tm);q.to=1;q.ms=SEC*1000;next()}},200)}
+ G.tm=setInterval(()=>{const left=Math.max(0,SEC-(Date.now()-q.t0)/1000),t=$('#tm'),tb=$('#tb');if(t){t.textContent=Math.ceil(left);t.classList.toggle('hot',left<=5)}if(tb)tb.style.width=(left/SEC*100)+'%';if(left<=0){clearInterval(G.tm);q.to=1;q.ms=SEC*1000;ox(q)}},200)}
 function end(){const seen=LS.g('seen',{});let sc=0;const by={};
  G.qs.forEach(q=>{const b=q.b;seen[b[0]]=(seen[b[0]]||0)+1;const ok1=q.p===b[4],ok2=q.o2?q.p2===b[11][1]:true;q.ok=ok1&&ok2;q.h=q.o2&&(ok1!==ok2);sc+=q.ok?1:q.h?.5:0;const s=by[b[1]]=by[b[1]]||[0,0];s[0]+=q.ok?1:q.h?.5:0;s[1]++});
  LS.s('seen',seen);const H=LS.g('hist',[]);const d=new Date();H.push({v:G.v,lv:G.lv,sc,at:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`});LS.s('hist',H.slice(-200));

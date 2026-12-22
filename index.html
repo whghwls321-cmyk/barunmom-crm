@@ -10485,7 +10485,11 @@ function mqNext(){if(!MQ||!MQ.live)return;MQ.k++;if(MQ.k>=MQ.qs.length)return mq
 function mqScore(ms,to){const q=MQ.qs[MQ.k],b=q.b,two=!!b[11],ok1=MQ.pick===b[4],ok2=two?MQ.pick2===b[11][1]:true,ok=ok1&&ok2,h=two&&!ok&&(ok1||ok2);
   let pt=ok||h?(100+Math.round(50*(MQ.left||0)/MQ.sec))*(h?.5:1):0;pt=Math.round(pt*(1+0.1*(MQ.lv-1)));MQ.pts+=pt;
   const a={q:q.q,p:MQ.pick||'',ok,ms,pt,...mqKeep(b)};if(two){a.p2=MQ.pick2||'';a.h=h?1:0}if(to)a.to=1;MQ.ans.push(a);mqSave('ing');mqFlash()}
-function mqFlash(){mqNext()}
+function mqFlash(){const a=MQ.ans[MQ.ans.length-1]||{},ic=a.ok?'⭕':a.h?'🔺':'❌';const q=MQ.qs[MQ.k],ov=$('#mq-ov');
+  if(!a.ok&&ov&&q){ov.querySelectorAll('[data-mqo]').forEach(y=>{if(q.o[+y.dataset.mqo]===q.b[4])y.classList.add('mqright')});if(q.b[11])ov.querySelectorAll('[data-mqo2]').forEach(y=>{if(q.o2[+y.dataset.mqo2]===q.b[11][1])y.classList.add('mqright')})}
+  const f=document.createElement('div');f.className='mqox '+(a.ok?'o':a.h?'h':'x');f.innerHTML=`<b>${ic}</b><span>${a.ok?'정답':a.h?'반만 정답':a.to?'시간 초과':'오답'}</span>`;document.body.appendChild(f);
+  setTimeout(()=>{f.remove();mqNext()},a.ok?650:1100)}
+const _mqoxCss=document.createElement('style');_mqoxCss.textContent=`.mqox{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:mqoxin .18s ease-out}.mqox b{font-size:120px;line-height:1;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}.mqox span{margin-top:10px;font:800 20px/1 sans-serif;color:#fff;background:rgba(10,16,34,.75);padding:8px 16px;border-radius:999px}@keyframes mqoxin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}.mqright{outline:3px solid #3ecf8e!important;background:rgba(62,207,142,.18)!important}`;document.head.appendChild(_mqoxCss);
 function mqSave(st,extra){if(!MQ)return;const r=S.mquiz[MQ.id]||{};put('mquiz',MQ.id,{...r,v:MQ.v||1,sid:MQ.sid,name:sname(MQ.sid),lv:MQ.lv,st,pred:MQ.pred,rs:MQ.rs,sec:MQ.sec,n:MQ.qs.length,qs:MQ.ans,pts:MQ.pts,mc:MQ.mc,at:MQ.at||r.at,...(extra||{})})}
 function mqGrowHtml(sid,lv,id,c){const prev=mqAll().filter(([k,x])=>k!==id&&x.sid===sid&&x.lv===lv&&x.st==='done').sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||''))[0];if(!prev)return '<div><small>첫 도전</small><b>🌱</b><span>다음 판부터 성장 기록</span></div>';
   const pc=mqCalc(prev[1]),d=c.act-pc.act;return `<div><small>지난번 → 이번</small><b>${pc.ok} → ${c.ok}</b><span style="color:${d>0?'#2e9d4f':d<0?'#c62828':'inherit'}">${d>0?'▲ +'+d+'%p 성장!':d<0?'▼ '+d+'%p · 풀이 보고 다시!':'그대로'}</span></div>`}
