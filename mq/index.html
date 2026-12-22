@@ -116,19 +116,19 @@ function gate(){A.innerHTML=`<div class="top"><div class="brand">BARUNMOM<small>
  <div class="gate"><h1>지식은 <em>보이는 만큼</em><br>자랍니다</h1><p class="sub">해부학·운동·재활 실력을 10단계로 확인하는 공부 게임이에요.<br>받은 비밀번호를 넣어 주세요.</p>
  <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····"><div class="err" id="er"></div><button class="btn" id="go">입장하기</button></div>`;
  const go=()=>{if($('#pin').value.trim()===PIN){LS.s('pin',PIN);home()}else{$('#er').textContent='비밀번호가 달라요.';$('#pin').value=''}};
- $('#go').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').oninput=e=>{if(e.target.value.length===4)go()};setTimeout(()=>$('#pin').focus(),50)}
+ $('#go').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').oninput=e=>{if(e.target.value.length===4)go()};setTimeout(()=>$('#pin')&&$('#pin').focus(),50)}
 // ---------- 단계 고르기 ----------
-let VER=LS.g('ver',1);
+let VER=1;
 const best=(v,l)=>{const H=LS.g('hist',[]).filter(h=>h.v===v&&h.lv===l);return H.length?Math.max(...H.map(h=>h.sc)):null};
 const stars=s=>s>=10?3:s>=8?2:s>=6?1:0;
 function home(){const nick=LS.g('nick','');const H=LS.g('hist',[]);
  A.innerHTML=`<div class="top"><div class="brand">BARUNMOM<small>메타인지 챌린지</small></div><button class="pill ${document.documentElement.classList.contains('desk')?'':'on'}" data-vw="m">📱 휴대폰</button><button class="pill ${document.documentElement.classList.contains('desk')?'on':''}" data-vw="d">💻 노트북</button></div>
  <h1>오늘은 어디까지<br><em>알고 있을까요?</em></h1><p class="sub">10문제 · 문제당 ${SEC}초 · 정답은 끝나고 한꺼번에 보여 드려요.</p>
  <div class="nick"><input id="nk" maxlength="12" placeholder="닉네임(결과에 표시)" value="${esc(nick)}"></div>
- <div class="ver"><button data-v="1" class="${VER===1?'on':''}"><b>버전 1</b><span>근육·뼈·신경·검사·수술 실전</span></button><button data-v="2" class="${VER===2?'on':''}"><b>버전 2</b><span>몸 전체 → 세포 → 원자, 한 이야기로</span></button></div>
+ 
  <div class="lvs">${Array.from({length:10},(_,i)=>{const l=i+1,b=best(VER,l),[tn,c]=D.tt[i],nm=(VER===1?D.n1:D.n2)[i],n=(D['v'+VER][l]||[]).length;
    return `<button class="lv" data-l="${l}" style="--c:${c}"><span class="n">LEVEL</span><span class="big">${l}</span><span class="t">${esc(nm)}</span><span class="m">${esc(tn)} · ${n}문제${b!=null?` · 최고 ${b}/10`:''}</span>${b!=null?`<span class="st">${'★'.repeat(stars(b))}</span>`:''}</button>`}).join('')}</div>
- ${H.length?`<div class="sec">내 기록</div><div class="card hist">${H.slice(-6).reverse().map((h,i)=>`<div>버전 ${h.v} · ${h.lv}단계 · <b style="color:var(--gold)">${h.sc}/10</b> · ${esc(h.at)}</div>`).join('')}</div>`:''}
+ ${H.length?`<div class="sec">내 기록</div><div class="card hist">${H.slice(-6).reverse().map((h,i)=>`<div>${h.lv}단계 · <b style="color:var(--gold)">${h.sc}/10</b> · ${esc(h.at)}</div>`).join('')}</div>`:''}
  <p class="foot">문제 출처: 대표님 전공서(사람해부학·기능해부학·근골격계 질환의 진단 및 재활치료 등)와 교과서·지침.<br>책 그림은 비밀번호를 넣은 분께만 보여요. 밖으로 퍼뜨리지 말아 주세요.</p>`;
  $('#nk').onchange=e=>LS.s('nick',e.target.value.trim());
  A.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{setView(b.dataset.vw);home()});
