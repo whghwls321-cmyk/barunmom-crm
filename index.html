@@ -1165,7 +1165,7 @@ function showImport(first){gate(`<h2>기존 데이터 가져오기</h2><p>예전
 /* ---- 문서 저장소 흉내 (앱 코드는 그대로) ---- */
 const cache={},subs={};let loaded=null;const snap=c=>({docs:Object.entries(cache[c]||{}).map(([id,d])=>({id,data:()=>d,exists:true})),metadata:{fromCache:false}});
 const emit=c=>(subs[c]||[]).forEach(f=>{try{f(snap(c))}catch(e){console.error(e)}});
-async function loadAll(){let from=0;const N=1000;for(;;){const {data,error}=await sb.from('docs').select('col,id,data').order('col').order('id').range(from,from+N-1);if(error)throw error;data.forEach(r=>{(cache[r.col]=cache[r.col]||{})[r.id]=r.data});if(data.length<N)break;from+=N}
+async function loadAll(){let from=0;const N=1000;for(;;){const {data,error}=await sb.from('docs').select('col,id,data').or('col.neq.botlog,id.not.like.mqf_*').order('col').order('id').range(from,from+N-1);if(error)throw error;data.forEach(r=>{(cache[r.col]=cache[r.col]||{})[r.id]=r.data});if(data.length<N)break;from+=N}
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&cache[o.col]){delete cache[o.col][o.id];emit(o.col)}else Object.keys(subs).forEach(emit);return}const r=p.new;(cache[r.col]=cache[r.col]||{})[r.id]=r.data;emit(r.col)}).subscribe()}
 let codeSt={};const codeSnap=()=>({docs:codeSt.set?[{id:'_code',data:()=>({h:'set',at:codeSt.at?new Date(codeSt.at).getTime():Date.now()}),exists:true}]:[],metadata:{fromCache:false}});
 async function refreshCode(){try{const r=await sb.rpc('center_status');codeSt=r.data||{}}catch(e){}(subs.staffself||[]).forEach(f=>f(codeSnap()))}
