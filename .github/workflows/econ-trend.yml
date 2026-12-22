@@ -1,0 +1,36 @@
+name: econ-trend (오를 때 따라 사기 규칙 지난 자료 시험)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [econ/tools/trend_sim.py]
+  schedule:
+    - cron: "17 */6 * * *"   # 6시간마다 새 자료로 다시 시험
+permissions:
+  contents: write
+concurrency:
+  group: econ-trend
+  cancel-in-progress: false
+jobs:
+  trend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - name: 1시간 봉 추세 규칙 시험 (코인·미국)
+        run: |
+          python3 econ/tools/trend_sim.py econ/sim/trend.json
+          cp econ/sim/trend.json /tmp/trend.json
+          git config user.name econ-bot; git config user.email econ-bot@users.noreply.github.com
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p econ/sim && cp /tmp/trend.json econ/sim/trend.json
+            git add econ/sim/trend.json
+            git diff --cached --quiet && break
+            git commit -qm "추세 규칙 시험 결과 갱신" && git push -q origin HEAD:main && break
+            sleep $((i*3))
+          done

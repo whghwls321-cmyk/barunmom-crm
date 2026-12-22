@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-6-usbig"
+VER = "cloud-7-trend"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2095,6 +2095,16 @@ def g_sig(B, i, s):
             d = [B[j][4] - B[j - 1][4] for j in range(i - 13, i + 1)]
             g, ls = sum(x for x in d if x > 0), -sum(x for x in d if x < 0)
             return (100 - 100 / (1 + g / ls) if ls else 100) < a
+        if k == "xma":  # 짧은 평균이 긴 평균 위로 막 올라섬 (골든 크로스) — 12/23 추세 규칙
+            S = int(b)
+            if i < S + 1:
+                return False
+            ma = lambda j, m: sum(r[4] for r in B[j - m + 1:j + 1]) / m
+            return ma(i, n) > ma(i, S) and ma(i - 1, n) <= ma(i - 1, S)
+        if k == "upd":  # 긴 평균 위(오르는 중)인데 12봉 평균보다 b% 눌림
+            if i < n:
+                return False
+            return c > sum(r[4] for r in B[i - n + 1:i + 1]) / n and c < sum(r[4] for r in B[i - 11:i + 1]) / 12 * (1 - b / 100)
         if k in ("vsp", "vsd"):
             if i < 21:
                 return False
@@ -2146,6 +2156,58 @@ def mass_adopt(c):
             ch = True
             rule_save(new)
             log("mass", id=mid, why="대량 시뮬레이션 %s 통과: %s 익절 %.1f%% 손절 %.1f%% %d분" % (m.get("t"), x.get("name"), x["tp"], x["sl"], x["H"]))
+        if ch:
+            save(SCREENERS, ss)
+
+
+def trend_adopt(c):
+    """📈 추세 규칙(main 브랜치 econ/sim/trend.json): 1시간 봉 "오를 때 따라 사기" 중 지난 자료로 수수료 빼고도 앞·뒤 기간 모두 이긴 것만
+    시장마다 1~3등을 trend-coin-N / trend-us-N으로 시뮬레이션(진짜 돈 아님). 통과 못 한 자리는 끔(들고 있는 건 정리될 때까지 둠)."""
+    if c.get("live"):
+        return
+    m = http("GET", "https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/sim/trend.json?t=%d" % int(time.time() // 600), timeout=20)
+    if not isinstance(m, dict) or "mk" not in m:
+        return
+    with _BL:
+        ss = sc_load()
+        ch = False
+        for mk, flag in (("coin", "🪙"), ("us", "🇺🇸")):
+            r = (m.get("mk") or {}).get(mk) or {}
+            if "win" not in r:
+                continue
+            win = r["win"][:3]
+            for wi in range(len(win), 3):
+                old = next((s for s in ss if s.get("id") == "trend-%s-%d" % (mk, wi + 1)), None)
+                if old and old.get("on") and not old.get("held"):
+                    old["on"] = False
+                    ch = True
+                    log("trend", id=old["id"], why="추세 시험 %s: 통과 %d개뿐이라 이 자리는 쉬어요" % (m.get("t"), len(win)))
+            for wi, x in enumerate(win):
+                tid = "trend-%s-%d" % (mk, wi + 1)
+                lk = "coin_list" if mk == "coin" else "us_list"
+                new = {"id": tid, "name": "📈 추세 %d등 %s · %s · %d시간" % (wi + 1, flag, x.get("name") or x["sig"], x["H"]), "hf": 1, "on": True, "ext": 0, "tick_s": 30,
+                       "scan_k": 3, "maxn": 0, "practice_only": True, "sig_mode": "bar:tf60:" + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 3600,
+                       "cool_s": 0, "day_loss": 5, "budget": 1000000, "cond": {"mk": mk, lk: ",".join(r.get("codes") or [])}, "trend_t": m.get("t"),
+                       "why": "지난 %s~%s 1시간 봉 시험: 뒤 30%% 기간 %d번, 1번 평균 %+.2f%% (수수료·미끄러짐 뺀 값)" % (r.get("from"), r.get("to"), (x.get("te") or {}).get("n", 0), (x.get("te") or {}).get("ev", 0))}
+                old = next((s for s in ss if s.get("id") == tid), None)
+                if old:
+                    if old.get("sig_mode") == new["sig_mode"] and old.get("tp") == new["tp"] and old.get("sl") == new["sl"] and old.get("hold_s") == new["hold_s"]:
+                        if not old.get("on") and not old.get("guard_off"):
+                            old["on"] = True
+                            ch = True
+                        continue
+                    if old.get("guard_off") and old.get("guard_off") == rule_save(new):
+                        continue
+                    if old.get("held"):
+                        continue
+                    old.update(new)
+                    old.pop("guard_off", None)
+                else:
+                    new["pool"] = 1000000.0
+                    ss.append(new)
+                ch = True
+                rule_save(new)
+                log("trend", id=tid, why="추세 시험 %s 통과: %s 익절 %.1f%% 손절 %.1f%% %d시간" % (m.get("t"), x.get("name"), x["tp"], x["sl"], x["H"]))
         if ch:
             save(SCREENERS, ss)
 
@@ -2365,7 +2427,32 @@ def math_run(c, mk="us", reg_only=True):
 
 
 def bar_sig(c, code, s):
-    """실시간: 맥에 1분봉을 60초마다 새로 받아 마지막 '끝난' 봉에 같은 신호 계산"""
+    """실시간: 맥에 1분봉을 60초마다 새로 받아 마지막 '끝난' 봉에 같은 신호 계산.
+    s가 "tf60:g:..."면 1시간 봉(📈 추세 규칙, econ/tools/trend_sim.py와 같은 봉: 코인 업비트 60분, 미국 야후 정규장 60분)"""
+    if s.startswith("tf"):
+        tf, s = s[2:].split(":", 1)
+        ck = code + "@" + tf
+        x = _BARC.get(ck)
+        if not x or time.time() - x[0] > 300:
+            try:
+                if is_coin(code):
+                    rows = coin_chart(code.upper(), tf, 2)
+                else:
+                    rows = yh_rows(yh_get(code, "6mo", "%sm" % tf, age=290, pp=False))
+            except Exception:
+                rows = x[1] if x else []
+            _BARC[ck] = x = (time.time(), [r for r in rows if r[1] and r[2] and r[3] and r[4]])
+        B = x[1]
+        if len(B) < 260:
+            return False
+        i = len(B) - 2
+        k = (B[i][0], s)
+        if _BARC.get("_u" + ck) == k:
+            return False
+        ok = g_sig(B, i, s)
+        if ok:
+            _BARC["_u" + ck] = k
+        return ok
     x = _BARC.get(code)
     if not x or time.time() - x[0] > 60:
         try:
@@ -2475,6 +2562,10 @@ def math_loop():
                             mass_adopt(c)
                         except Exception as e:
                             log("error", where="mass", why=str(e)[:300])
+                        try:
+                            trend_adopt(c)
+                        except Exception as e:
+                            log("error", where="trend", why=str(e)[:300])
             except Exception as e:
                 _MATHS[mk] = dict(_MATHS.get(mk) or {}, st="err", err=str(e)[:200])
                 log("error", where="math", why=str(e)[:300])
@@ -2595,13 +2686,13 @@ def yh_sym(code):
     return code + ".KS" if code.isdigit() else code.replace(".", "-") if code not in ("KRW=X",) and not code.endswith(".NYB") else code
 
 
-def yh_get(code, rng="1d", interval="1m", age=20.0):
-    """야후 공개 차트(키 없음, 한 번에 시세+1분봉). 같은 종목은 age초 동안 다시 안 부름"""
-    k = (code, rng, interval)
+def yh_get(code, rng="1d", interval="1m", age=20.0, pp=True):
+    """야후 공개 차트(키 없음, 한 번에 시세+1분봉). 같은 종목은 age초 동안 다시 안 부름. pp=False면 정규장 봉만"""
+    k = (code, rng, interval, pp)
     x = _YC.get(k)
     if x and time.time() - x[0] < age:
         return x[1]
-    u = YAHOO + "/v8/finance/chart/%s?range=%s&interval=%s&includePrePost=true" % (urllib.parse.quote(yh_sym(code)), rng, interval)
+    u = YAHOO + "/v8/finance/chart/%s?range=%s&interval=%s&includePrePost=%s" % (urllib.parse.quote(yh_sym(code)), rng, interval, "true" if pp else "false")
     r = http("GET", u, {"User-Agent": "barunmom-econ-practice/1.0"}, timeout=15)
     res = (r.get("chart") or {}).get("result") or []
     if not res:
