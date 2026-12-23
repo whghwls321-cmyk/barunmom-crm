@@ -38,6 +38,19 @@ jobs:
               git commit -qm "대량 시뮬레이션 결과 갱신" && git push -q origin HEAD:main && break
               sleep $((i*3))
             done
+            if [ $r -eq 1 ] || [ $r -eq 4 ]; then  # 📈 추세 규칙 시험도 여기서 (econ-trend 예약이 자주 빠져서)
+              cp econ/sim/trend.json /tmp/trend.json 2>/dev/null || true
+              python3 econ/tools/trend_sim.py /tmp/trend.json || true
+              for i in 1 2 3 4; do
+                [ -s /tmp/trend.json ] || break
+                git fetch -q origin main && git reset -q --hard origin/main
+                cp /tmp/trend.json econ/sim/trend.json
+                git add econ/sim/trend.json
+                git diff --cached --quiet && break
+                git commit -qm "추세 규칙 시험 결과 갱신" && git push -q origin HEAD:main && break
+                sleep $((i*3))
+              done
+            fi
             [ $r -lt 5 ] && sleep $(( 3600 - ($(date +%s) - t0) > 60 ? 3600 - ($(date +%s) - t0) : 60 ))
           done
       - name: 다음 실행 이어서 켜기
