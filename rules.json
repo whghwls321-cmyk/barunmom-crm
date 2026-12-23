@@ -4801,5 +4801,26 @@
     "cond": {
       "mk": "coin"
     }
+  },
+  {
+    "rid": "6672d734ad",
+    "t": "2026-12-24T06:04:12.593950+09:00",
+    "sid": "trend-usd-1",
+    "name": "📈 추세 1등 🇺🇸 하루 봉 · 48일 사이 2%↑ 따라 사기 · 40일",
+    "desc": "초고속(bar:tfd:g:mom:48:2에 삼): 손익분기+12.0% 익절·−3.0% 손절·3456000초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 12.0,
+      "sl": 3.0,
+      "hold_s": 3456000,
+      "maxn": 0,
+      "tick_s": 30,
+      "day_loss": 5,
+      "sig_mode": "bar:tfd:g:mom:48:2"
+    },
+    "cond": {
+      "mk": "us",
+      "us_list": "NVDA,TQQQ,SOXL,PLTR,INTC,SOFI,F,RIVN,MARA,IONQ,QQQ,SPY,TSLA,AMD,AAPL,MSFT,META,AMZN,GOOGL,AVGO"
+    }
   }
 ]
