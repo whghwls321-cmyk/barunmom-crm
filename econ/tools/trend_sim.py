@@ -270,6 +270,9 @@ def main():
             continue
         r = run(D, FEES[mk[:-1] if daily else mk], 30 if daily else 40, HS_D if daily else HS)
         r["tf"] = "d" if daily else "60"
+        if daily:  # 신호 이름의 "시간"은 봉 개수라서 하루 봉이면 "일"
+            for x in r["win"] + r["near"]:
+                x["name"] = x["name"].replace("시간", "일")
         fmt = lambda s: datetime.datetime.fromtimestamp(s, datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
         r.update({"codes": list(D.keys()), "bars": int(sum(len(a) for a in D.values())), "from": fmt(min(a[0, 0] for a in D.values())),
                   "to": fmt(max(a[-1, 0] for a in D.values())), "fee": FEES[mk[:-1] if daily else mk], "slip": SLIP, "sec": round(time.time() - t1)})

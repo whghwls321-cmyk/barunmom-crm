@@ -2197,6 +2197,9 @@ def trend_adopt(c):
                         if not old.get("on") and not old.get("guard_off"):
                             old["on"] = True
                             ch = True
+                        if old.get("name") != new["name"]:
+                            old["name"] = new["name"]
+                            ch = True
                         continue
                     if old.get("guard_off") and old.get("guard_off") == rule_save(new):
                         continue
