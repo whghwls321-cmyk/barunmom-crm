@@ -4670,5 +4670,42 @@
       "mk": "coin",
       "coin_list": "KRW-BTC,KRW-XRP,KRW-ETH,KRW-SOL,KRW-CHZ,KRW-WLFI,KRW-ONDO,KRW-ENA,KRW-NEAR,KRW-MIRA,KRW-DOGE,KRW-WLD,KRW-DATA,KRW-EGLD,KRW-ADA,KRW-MMT,KRW-XLM,KRW-XEC,KRW-SUI"
     }
+  },
+  {
+    "rid": "1e4c5ca46f",
+    "t": "2026-12-24T03:54:45.062224+09:00",
+    "sid": "math",
+    "name": "📐 수학 규칙",
+    "desc": "초고속(bar:mr에 삼): 손익분기+2.0% 익절·−1.2% 손절·900초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 2.0,
+      "sl": 1.2,
+      "hold_s": 900,
+      "sig_mode": "bar:mr"
+    },
+    "cond": {
+      "mk": "coin"
+    }
+  },
+  {
+    "rid": "026b15c779",
+    "t": "2026-12-24T03:54:45.211983+09:00",
+    "sid": "math-best-coin-2",
+    "name": "📐 수학 2등 🪙 · 20봉 평균보다 0.3%↓ (되돌림) 15분",
+    "desc": "초고속(bar:mr에 삼): 손익분기+2.0% 익절·−1.2% 손절·900초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 2.0,
+      "sl": 1.2,
+      "hold_s": 900,
+      "maxn": 0,
+      "tick_s": 2,
+      "day_loss": 3,
+      "sig_mode": "bar:mr"
+    },
+    "cond": {
+      "mk": "coin"
+    }
   }
 ]
