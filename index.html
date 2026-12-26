@@ -2514,7 +2514,7 @@ function schRender(ty){return()=>{
 }}
 /* ---------- 구글 캘린더 연동: 예약 작업이 gcal/{날짜}에 일정을 넣으면 회원 이름으로 맞춰 개인레슨 예약을 만든다 ---------- */
 let GCU=[],gcBusy=false,gcTimer=null;const gcNewSent={};
-const gcName=t=>{let x=String(t||'').replace(/\(.*?\)|\[.*?\]/g,'');if(/님/.test(x))x=x.split('님')[0];return x.replace(/고정|[-_.,~!·]/g,'').replace(/\s+/g,'').trim()};
+const gcName=t=>{let x=String(t||'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/취소/g,'');if(/님/.test(x))x=x.split('님')[0];return x.replace(/고정|[-_.,~!·]/g,'').replace(/\s+/g,'').trim()};
 const gcKey=e=>String(e).replace(/[^A-Za-z0-9_]/g,'').slice(-40);
 const gcLooks=t=>/님|고정|\(고\)/.test(t);
 /* 회원 이름은 '님'에서 자르지 않음(예: 진성화님어머니 ≠ 진성화) */
@@ -2542,7 +2542,7 @@ function gcSync(){
         /* 대표 규칙 12/19: 구글 일정 색이 회색(Graphite)이면 취소 */
         if(ev.x&&ex&&ex.gid&&!(ex.bk||[]).length){items=items.filter(i=>i!==ex);ch=true;continue}
         if(ev.x){const it=ex||items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st==='예약')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
-          if(it&&(it.bk||[]).some(b=>b.m===mid&&b.st==='예약')){items=items.map(i=>i===it?{...i,...(i.gid||i.gidl?{}:{gidl:ev.e}),bk:(i.bk||[]).map(b=>b.m===mid&&b.st==='예약'?{...b,st:'취소',gcx:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:ev.e+'_x',d,a:ev.a,m:mid,s:ev.s||it.staff||'',c:ev.c||'',how:'cancel',at:Date.now()})}
+          if(it&&(d>t||tmin(it.time)>tmin(hm()))&&(it.bk||[]).some(b=>b.m===mid&&b.st==='예약')){items=items.map(i=>i===it?{...i,...(i.gid||i.gidl?{}:{gidl:ev.e}),bk:(i.bk||[]).map(b=>b.m===mid&&b.st==='예약'?{...b,st:'취소',gcx:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:ev.e+'_x',d,a:ev.a,m:mid,s:ev.s||it.staff||'',c:ev.c||'',how:'cancel',at:Date.now()})}
           continue}
         if(ex&&(ex.bk||[]).some(b=>b.gcx&&b.st==='취소')){items=items.map(i=>i===ex?{...i,bk:i.bk.map(b=>b.gcx&&b.st==='취소'?{...b,st:'예약',gcx:0}:b)}:i);ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);ch=true}
         if(!ex){const dup=items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st!=='취소')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
@@ -2554,6 +2554,9 @@ function gcSync(){
         else if(ex.gid&&!(ex.bk||[]).length){const p=usable(mid,'lesson'),k=gcKey(ev.e);items=items.map(i=>i===ex?{...i,bk:[{id:'gb'+k,m:mid,p:p?p.id:null,st:'예약',at:Date.now(),gc:1}]}:i);ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||ex.staff||'',c:ev.c||'',how:'new',at:Date.now()})}
         else{const b=(ex.bk||[]).find(b=>b.gc);if(b&&b.m!==mid&&b.st==='예약'){items=items.map(i=>i===ex?{...i,bk:i.bk.map(x=>x===b?{...x,m:mid,p:(usable(mid,'lesson')||{}).id||null}:x)}:i);ch=true}}
       }
+      /* 대표 12/26: 구글에서 지운 일정도 취소(손으로 넣고 연결만 된 예약). 이미 지난 시간은 건드리지 않음 */
+      const fut=i=>d>t||tmin(i.time)>tmin(hm());
+      for(const it of items.slice())if(it.gidl&&!ids.has(it.gidl)&&fut(it)&&(it.bk||[]).some(b=>b.st==='예약')){items=items.map(i=>i===it?{...i,bk:i.bk.map(b=>b.st==='예약'?{...b,st:'취소',gcx:1,gcdel:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:it.gidl+'_d',d,a:it.time,m:((it.bk||[])[0]||{}).m||'',s:it.staff||'',c:'',how:'cancel',at:Date.now()})}
       const keep=items.filter(i=>!i.gid||ids.has(i.gid)||(i.bk||[]).some(b=>b.st==='출석'||b.st==='결석'));
       if(keep.length!==items.length){items=keep;ch=true}
       if(ch)put('sched',d,{...(S.sched[d]||{}),items});
