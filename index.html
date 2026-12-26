@@ -1128,12 +1128,12 @@ function pwFind(kind,o){const st=kind==='staff';o=o||{};
   $g('#pw-b').onclick=()=>showLogin(kind,st?null:o);
   $g('#pf0').onsubmit=async e=>{e.preventDefault();err('');const ph=digits($g('#pw-p').value),nm=st?null:$g('#pw-n').value.trim();if(ph.length<10)return err('휴대폰 번호를 확인해 주세요.');if(st&&$g('#pw-w').value!==$g('#pw-w2').value)return err('비밀번호가 서로 달라요.');
     const b=$g('#pf0 button.p');b.disabled=true;b.textContent='신청 중…';let r;try{r=await sb.rpc('pw_request',{p_kind:kind,p_phone:ph,p_name:nm,p_new:st?$g('#pw-w').value:null})}catch(x){r={error:{message:'인터넷 연결을 확인해 주세요.'}}}
-    if(r.error){err(r.error.message.replace(/^.*?: /,''));b.disabled=false;b.textContent='신청하기';return}
+    if(r.error){err(r.error.code==='PGRST202'?'지금은 신청을 받을 수 없어요. 센터(대표님)에 말씀해 주세요.':r.error.message.replace(/^.*?: /,''));b.disabled=false;b.textContent='신청하기';return}
     gate(`<h2>신청했어요</h2><p>${st?'대표님께':'센터에'} 아래 <b>확인번호</b>를 알려 주세요. 수락되면 ${st?'새 비밀번호로 바로 로그인할 수 있어요.':'다시 로그인하면서 새 비밀번호를 정하면 돼요.'}</p><div style="text-align:center;font-size:34px;font-weight:800;letter-spacing:8px;color:#004FEC">${esc(r.data.code)}</div><p>등록된 정보와 맞지 않으면 신청이 전달되지 않아요.</p><button type="button" class="p" id="pw-l">로그인으로</button>`);
     $g('#pw-l').onclick=()=>showLogin(kind,st?null:{nm,ph})}}
 /* 대표 화면 팝업: 비밀번호 찾기 신청 수락 */
 let pwAt=0,pwL=[];
-async function pwUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv')||/[?&]m(=|&|$)/.test(location.search))return;
+async function pwUI(){if(!acct||acct.role!=='대표'||sessionStorage.getItem('bm-pv')||$g('#mbp')||$g('#sbg'))return;
   if(Date.now()-pwAt>30000){pwAt=Date.now();try{const r=await sb.rpc('pw_req_list');if(!r.error)pwL=r.data||[]}catch(e){}}
   let g=$g('#pwpop');const k=pwL.map(x=>x.key+x.code).join(',');if(!pwL.length){if(g)g.remove();return}
   if(Date.now()<+(sessionStorage.getItem('pw-snz')||0)||$g('#rqpop')||(g&&g.dataset.k===k))return;if(g)g.remove();
