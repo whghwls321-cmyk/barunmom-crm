@@ -98,3 +98,4 @@ GLA.push(['WHO','World Health Organization','세계보건기구','유엔 소속 
 GLA.push(['EU','European Union','유럽연합','유럽 27개 나라가 하나의 시장·규칙으로 묶인 연합. 많은 나라가 유로 돈을 같이 써요.']);
 GLA.push(['G20','Group of Twenty','주요 20개국','세계 경제 큰 나라 19곳과 EU·아프리카연합이 모여 경제 문제를 의논하는 회의.']);
 GLA.push(['KAIST','Korea Advanced Institute of Science and Technology','한국과학기술원','대전에 본교가 있는 과학·공학 중심 국립 대학. 흔히 "카이스트"라고 불러요.']);
+GLA.push(['CBS','Columbia Broadcasting System','미국 CBS 방송사','미국의 큰 지상파 방송사 가운데 하나. CBS 뉴스가 정치·사회 소식을 전해요. 우리나라 CBS(기독교방송)와는 다른 회사예요.']);
