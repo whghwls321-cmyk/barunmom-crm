@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-7-trend"
+VER = "cloud-8-nomass"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2115,9 +2115,24 @@ def g_sig(B, i, s):
     return False
 
 
+MASS_ADOPT = False
+
+
 def mass_adopt(c):
     """🎮 대량 시뮬레이션 결과(main 브랜치 econ/sim/mass.json)에서 앞뒤 기간 둘 다 이긴 1~5등을 시뮬레이션으로 바로 돌림"""
     if c.get("live"):
+        return
+    if not MASS_ADOPT:  # 12/28: 대량 시뮬레이션이 뽑은 1분봉 규칙이 실제로는 520번 −92,614원 → 새로 뽑지 않고 자리는 끔(들고 있는 건 정리될 때까지)
+        with _BL:
+            ss = sc_load()
+            ch = False
+            for s in ss:
+                if str(s.get("id", "")).startswith("mass-coin-") and s.get("on") and not s.get("held"):
+                    s["on"] = False
+                    ch = True
+                    log("mass", id=s["id"], why="대량 시뮬레이션 규칙 자동 채택 쉼: 실제로 520번 −92,614원이라 1분봉 규칙은 시험만 계속해요")
+            if ch:
+                save(SCREENERS, ss)
         return
     m = http("GET", "https://raw.githubusercontent.com/whghwls321-cmyk/barunmom-crm/main/econ/sim/mass.json?t=%d" % int(time.time() // 600), timeout=20)
     if not isinstance(m, dict) or "win" not in m:
