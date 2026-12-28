@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-8-nomass"
+VER = "cloud-8b-nomass"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -1649,7 +1649,9 @@ def sc_tick(c, sc):
     dn = sum(1 for x in sc["hist"] if str(x.get("bt") or "").startswith(today) and x.get("why") != "1R 절반 익절") + sum(1 for h in sc["held"].values() if str(h.get("t", "")).startswith(today))
     base = float(sc.get("budget") or 0) or 1
     stop_why = None
-    if float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
+    if sc.get("no_new"):
+        stop_why = sc.get("no_new_why") or "정리 중 → 새로 안 삼"
+    elif float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
         stop_why = "하루 손실 한도 %s%% 닿음 → 오늘은 새로 안 삼" % sc["day_loss"]
     elif float(sc.get("day_goal") or 0) and dpl >= base * float(sc["day_goal"]) / 100:
         stop_why = "하루 목표 %s%% 달성 → 오늘은 새로 안 삼" % sc["day_goal"]
@@ -1909,7 +1911,9 @@ def hf_tick(c, sc):
     dpl = sum(x.get("pl", 0) for x in sc["hist"] if str(x.get("t", "")).startswith(today))
     base = float(sc.get("budget") or 0) or 1
     stop_why = None
-    if float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
+    if sc.get("no_new"):
+        stop_why = sc.get("no_new_why") or "정리 중 → 새로 안 삼"
+    elif float(sc.get("day_loss") or 0) and dpl <= -base * float(sc["day_loss"]) / 100:
         stop_why = "하루 손실 한도 %s%% 닿음 → 새로 안 삼" % sc["day_loss"]
     # 이번에 볼 종목: 들고 있는 것 전부 + 감시 종목 2개씩 돌아가며
     rr = int(sc.get("_rr", 0))
@@ -2129,6 +2133,11 @@ def mass_adopt(c):
             for s in ss:
                 if str(s.get("id", "")).startswith("mass-coin-") and s.get("on") and not s.get("held"):
                     s["on"] = False
+                    s.pop("no_new", None)
+                    ch = True
+                elif str(s.get("id", "")).startswith("mass-coin-") and s.get("on") and not s.get("no_new"):
+                    s["no_new"] = True  # 들고 있는 건 원래 규칙대로 팔고, 새로는 안 삼
+                    s["no_new_why"] = "대량 시뮬레이션 규칙 쉼 → 들고 있는 것만 정리, 새로 안 삼"
                     ch = True
                     log("mass", id=s["id"], why="대량 시뮬레이션 규칙 자동 채택 쉼: 실제로 520번 −92,614원이라 1분봉 규칙은 시험만 계속해요")
             if ch:
