@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-8b-nomass"
+VER = "cloud-8c-trendhold"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2206,8 +2206,13 @@ def trend_adopt(c):
                 old = next((s for s in ss if s.get("id") == "trend-%s-%d" % (key, wi + 1)), None)
                 if old and old.get("on") and not old.get("held"):
                     old["on"] = False
+                    old.pop("no_new", None)
                     ch = True
                     log("trend", id=old["id"], why="추세 시험 %s: 통과 %d개뿐이라 이 자리는 쉬어요" % (m.get("t"), len(win)))
+                elif old and old.get("on") and not old.get("no_new"):
+                    old["no_new"] = True  # 12/28: 들고 있으면 계속 새로 사던 문제 → 들고 있는 것만 정리
+                    old["no_new_why"] = "추세 시험을 이번엔 통과 못 함 → 들고 있는 것만 정리, 새로 안 삼"
+                    ch = True
             for wi, x in enumerate(win):
                 tid = "trend-%s-%d" % (key, wi + 1)
                 lk = "coin_list" if mk == "coin" else "us_list"
@@ -2221,6 +2226,9 @@ def trend_adopt(c):
                         if not old.get("on") and not old.get("guard_off"):
                             old["on"] = True
                             ch = True
+                        if old.get("no_new"):
+                            old.pop("no_new", None)
+                            ch = True
                         if old.get("name") != new["name"]:
                             old["name"] = new["name"]
                             ch = True
@@ -2231,6 +2239,7 @@ def trend_adopt(c):
                         continue
                     old.update(new)
                     old.pop("guard_off", None)
+                    old.pop("no_new", None)
                 else:
                     new["pool"] = 1000000.0
                     ss.append(new)
