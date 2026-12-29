@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="inc1222a"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="ct1229a"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -1095,6 +1095,11 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const digits=t=>String(t||'').replace(/\D/g,'');
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const mail=p=>digits(p)+'@staff.barunmom.app';
+/* 연습 모드(?demo=ct): 이 탭에서는 서버에 아무것도 저장·발송하지 않음. 새로고침하면 처음으로 돌아감 */
+const DEMO=/[?&]demo=ct\b/.test(location.search);window.BM_DEMO=DEMO;
+if(DEMO){const _f=window.fetch.bind(window);window.fetch=(u,o)=>{const url=String(u&&u.url||u),m=String(o&&o.method||u&&u.method||'GET').toUpperCase();
+  if(/\/auth\/v1\//.test(url)||m==='GET'&&!/script\.google/.test(url)||m==='HEAD'||/\/rpc\/(center_status|pw_req_list)\b/.test(url)||/\/storage\/v1\/object\/sign\//.test(url))return _f(u,o);
+  return Promise.resolve(new Response('null',{status:200,headers:{'content-type':'application/json'}}))}}
 let sb=null,sess=null,acct=null,readyRes;const READY=new Promise(r=>readyRes=r);
 const css=`#sbg{position:fixed;inset:0;z-index:9999;background:#f3f6fd;display:grid;place-items:center;font-family:inherit;padding:16px}
 #sbg .bx{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgb(0 40 120/.12);width:min(400px,100%);padding:26px 24px;display:grid;gap:12px}
@@ -1198,9 +1203,9 @@ const DB={collection(c){return{
   doc(id){return{
     async get(){if(c==='staffself')return{exists:false,data:()=>null};if(c==='pw'||c==='joinreq')return{exists:false,data:()=>null};const d=(cache[c]||{})[id];return{exists:!!d,data:()=>d}},
     async set(o){if(c==='staffself'&&id==='_code'){const {error}=await sb.rpc('set_center_code',{p_hash:o.h});if(error)throw error;return refreshCode()}if(c==='pw'||c==='joinreq'||c==='staffself')return;
-      (cache[c]=cache[c]||{})[id]=o;emit(c);const {error}=await sb.from('docs').upsert({col:c,id,data:o});if(error)throw error},
+      (cache[c]=cache[c]||{})[id]=o;emit(c);if(DEMO)return;const {error}=await sb.from('docs').upsert({col:c,id,data:o});if(error)throw error},
     async delete(){if(c==='staffself'&&id==='_code'){await sb.rpc('set_center_code',{p_hash:null});return refreshCode()}if(c==='pw'||c==='joinreq'||c==='staffself')return;
-      if(cache[c])delete cache[c][id];emit(c);const {error}=await sb.from('docs').delete().eq('col',c).eq('id',id);if(error)throw error}}}}}};
+      if(cache[c])delete cache[c][id];emit(c);if(DEMO)return;const {error}=await sb.from('docs').delete().eq('col',c).eq('id',id);if(error)throw error}}}}}};
 const USERNS={isOwner:async()=>!!acct&&acct.role==='대표',canEdit:async()=>!!acct&&acct.role==='대표',id:async()=>sess&&sess.user.id};
 window.claude={use:async n=>{await READY;return n==='db'?DB:n==='user'?USERNS:null}};
 window.BM_LOGOUT=()=>{try{sessionStorage.clear();localStorage.removeItem('bm-member')}catch(e){}sb.auth.signOut().then(()=>location.reload())};
@@ -1523,7 +1528,7 @@ ${(()=>{const nx=up[0],md=x=>Math.round(mdiff(c.t,x)),wk=[];for(let i=11;i>=0;i-
   $g('#mb-rf').onclick=()=>mbLogin(MB.cred,true,true);
   if(MB.pv&&!$g('#mbpv')){const b=document.createElement('div');b.id='mbpv';b.style.cssText='position:sticky;top:0;z-index:2;background:#1d2433;color:#fff;font-size:13px;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap';b.innerHTML='<span>대표 미리보기: 이 회원에게 보이는 화면이에요</span><button type="button" style="font:inherit;font-weight:700;border:0;border-radius:14px;padding:4px 10px;background:#fff;color:#004FEC;cursor:pointer" data-a="pick">다른 회원</button><button type="button" style="font:inherit;font-weight:700;border:0;border-radius:14px;padding:4px 10px;background:#fff;color:#004FEC;cursor:pointer" data-a="own">대표 화면으로</button>';g.prepend(b);
     b.onclick=e=>{const a=e.target.dataset.a;if(!a)return;MB.d=null;g.remove();if(a==='pick')return pickMember(acct&&acct.phone);try{localStorage.removeItem('bm-member')}catch(x){}return bmGoOwner();history.replaceState(null,'',location.pathname);location.reload()}}}
-function mbCt(k){const x=(MB.d.contracts||{})[k];if(!x)return;let html='';try{html=x.kind==='join'&&typeof ctJoinDoc==='function'?ctJoinDoc(x)+ctSignBlock(x):`<h2>${esc(x.title||'계약서')}</h2><p>작성일 ${esc(x.date)}</p>${x.sign?`<img src="${esc(x.sign)}" style="height:60px">`:''}`}catch(e){html='<p>계약서를 표시하지 못했어요.</p>'}
+function mbCt(k){const x=(MB.d.contracts||{})[k];if(!x)return;let html='';try{html=x.kind==='join'&&typeof ctJoinDoc==='function'?ctJoinDoc(x)+ctSignBlock(x):x.kind==='pass'&&typeof ctPassSign==='function'?ctPassSign(x)+ctSignBlock(x):`<h2>${esc(x.title||'계약서')}</h2><p>작성일 ${esc(x.date)}</p>${x.sign?`<img src="${esc(x.sign)}" style="height:60px">`:''}`}catch(e){html='<p>계약서를 표시하지 못했어요.</p>'}
   const g=$g('#mbp');g.innerHTML=`<div class="w"><div class="top"><button id="mb-bk">← 돌아가기</button><span class="sp"></span><button id="mb-pr">인쇄·PDF 저장</button></div><div class="doc" id="mb-doc">${html}</div></div>`;
   $g('#mb-bk').onclick=()=>mbRender();
   $g('#mb-pr').onclick=()=>{const w=window.open('','_blank');if(!w)return alert('팝업이 막혀 있어요.');w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(x.title||'계약서')}</title><style>body{font-family:sans-serif;max-width:760px;margin:24px auto;line-height:1.6;font-size:13px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}.ctsec{border:1px solid #ccc;padding:8px 12px}.ctsg2{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.ctsg2>div{display:flex;align-items:center;gap:10px}.ctsg2 img{height:70px}.ctseal{border:2px solid #c22;color:#c22;padding:4px 6px;font-size:11px}.note{color:#666;font-size:12px}</style>${$g('#mb-doc').innerHTML}<scr`+`ipt>onload=()=>print()<\/scr`+`ipt>`);w.document.close()}}
@@ -1860,14 +1865,14 @@ function render(){
   if(ready&&!payMigrate.done&&(mode!=='db'||authOK))setTimeout(payMigrate,800);
   if(ready&&!notifyDaily.done){notifyDaily.done=1;setTimeout(notifyDaily,1500)}
   if(ready&&cur==='home'&&!briefAuto.done){briefAuto.done=1;setTimeout(briefAuto,300)}
-  if(modalR&&$('#modal').classList.contains('on')){const a=document.activeElement;if(!($('#box').contains(a)&&a.matches('input,select,textarea')))modalR()}
+  if(modalR&&$('#modal').classList.contains('on')&&!document.getElementById('pform')){/* 이용권 판매 입력 중에는 다시 그려서 지우지 않음 */const a=document.activeElement;if(!($('#box').contains(a)&&a.matches('input,select,textarea')))modalR()}
 }
 
 /* ================= 모달·알림 ================= */
 let modalR=null;
 function modal(html,r,narrow){modalR=r||null;$('#box').className='box'+(narrow?' narrow':'');$('#box').innerHTML=html;$('#modal').classList.add('on');const f=$('#box').querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea');f&&f.focus()}
 function close(){$('#modal').classList.remove('on');modalR=null}
-$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')close()});
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal'&&!document.getElementById('ctw'))close()});/* 서명 중에는 바깥을 눌러도 안 닫힘 */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))close()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))close()});
 function ask(msg,yes,label){modal(`<h2>${esc(msg)}</h2><div class="row"><button data-x>취소</button><button class="pri" id="yes">${esc(label||'삭제')}</button></div>`,null,1);$('#yes').onclick=()=>{close();yes()}}
@@ -2304,11 +2309,28 @@ const ctSecs=()=>{const o=(S.settings.contract2&&S.settings.contract2.secs)||{};
 const ctTitle=()=>(S.settings.contract2&&S.settings.contract2.title)||'바른몸 연구소 표준 회원계약서';
 const ctOf=mid=>Object.entries(S.contracts||{}).filter(([,c])=>c.mid===mid).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
 const ctJoin=mid=>ctOf(mid).find(([,c])=>c.kind==='join'&&c.sign);
-const ctKind=c=>c.kind==='join'?'회원 가입 계약서':c.kind==='bodycodi'?'바디코디 계약서':'이용권 계약서';
+const ctKind=c=>c.kind==='join'?'회원 가입 계약서':c.kind==='pass'?'이용권 확인서':c.kind==='bodycodi'?'바디코디 계약서':'이용권 계약서';
+/* 동의서(가입 계약서) 받았는지: 새 CRM 서명본 > 바디코디 서명본 */
+const ctGot=mid=>{const L=ctOf(mid);return L.find(([,c])=>c.kind==='join'&&c.sign)||L.find(([,c])=>c.kind==='bodycodi')||L.find(([,c])=>!c.kind&&c.sign)||null};
+/* 서명 전에 꼭 확인시키는 핵심 내용. 금액은 환불 계산(rfCalc)과 같은 방식: 1회 금액 = 결제금액 ÷ 유료 횟수 */
+function ctKey(p){const L=[];
+  if(p&&p.kind==='count'){const T=+p.total||1,fr=p.ev?Math.max(0,+p.ev.free||0):0,N=Math.max(1,T-fr),P=+p.price||0,u=P/N,ex=Math.min(2,N-1);
+    L.push(['이용권',p.name],['이용 기간',`${p.start} ~ ${p.end}`],['횟수',fr?`유료 ${N}회 + 무료 ${fr}회 = 모두 ${T}회. 무료는 유료 ${N}회를 다 쓴 뒤에 써요.`:`유료 ${N}회 (무료 횟수 없음)`]);
+    if(P>0){L.push(['금액',`${won(P)}${+p.disc>0?` (정가 ${won(p.list)}에서 ${won(p.disc)} 할인)`:''}`],['1회 금액',`${won(u)} (${won(P)} ÷ 유료 ${N}회)`]);
+      const r=window.rfCalc({kind:'count',total:T,evPaid:fr?N:null,paid:P,used:ex,start:p.start,end:p.end,payDate:p.start,t:p.start});
+      L.push(['중간에 환불하면',`낸 돈에서 위약금 10%(${won(P*.1)})와 이미 쓴 횟수 × ${won(u)}을 빼고 돌려드려요.${ex>0?` 예) 2주 안에 ${ex}회 쓰고 환불하면 ${won(P)} − ${won(r.pen)} − ${won(r.useAmt)} = ${won(r.refund)}`:''}`]);
+      if(fr)L.push(['무료 횟수',`무료 ${fr}회는 덤으로 드리는 거라 돈으로 돌려드리지 않아요.`])}
+  }else if(p){const P=+p.price||0;L.push(['이용권',p.name],['이용 기간',`${p.start} ~ ${p.end}`]);if(P>0)L.push(['금액',won(P)],['중간에 환불하면',`낸 돈에서 위약금 10%(${won(P*.1)})와 이미 쓴 날만큼의 이용료를 빼고 돌려드려요.`])}
+  else L.push(['이용권','살 때마다 이용 기간, 유료·무료 횟수, 1회 금액을 보여 드리고 확인받아요.'],['1회 금액','결제금액 ÷ 유료 횟수로 정해요. 무료 횟수는 나누는 횟수에 넣지 않아요.'],['중간에 환불하면','낸 돈에서 위약금 10%와 이미 쓴 횟수 × 1회 금액을 빼고 돌려드려요.'],['무료 횟수','유료 횟수를 다 쓴 뒤에 쓰고, 돈으로 돌려드리지 않아요.']);
+  if(!p||+p.price>0)L.push(['자세한 환불 규정','레슨을 쉬었을 때의 계산(결제일부터 1주에 1회 기준)을 포함한 전체 내용은 계약서의 「환불 규정」에 있어요.']);
+  return L}
+const ctKeyHtml=L=>`<table class="ctkt">${L.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</table>`;
+const ctKeyDoc=c=>c.key?`<h3>꼭 확인한 내용</h3>${ctKeyHtml(c.key.lines||[])}<p style="text-align:right;margin:4px 0 10px">■ 위 내용을 읽고 이해했습니다 (${esc(new Date(c.key.at||c.at).toLocaleString('ko-KR'))} 확인)</p>`:'';
+function ctPassSign(c){return `<div class="ctdoc"><h2 style="text-align:center">${esc(c.title)}</h2><table class="ctt"><tr><th>이름</th><td>${esc(c.mname)}</td><th>연락처</th><td>${esc(phone(c.mphone))}</td></tr></table>${ctKeyDoc(c)}<p>이 확인서는 ${esc(c.joinDate||'')}에 서명한 회원 가입 계약서와 함께 적용됩니다.</p><p style="text-align:right">확인일자 : ${esc(c.date)}</p></div>`}
 let ctA='',ctB='',ctT='';
-SHELL.contracts=()=>`<div class="head"><div><h1>전자계약서 조회</h1><div class="sub">회원이 서명한 계약서를 언제든 찾아보고 출력해요. 회원 가입 때 한 번 받으면 이후 이용권에도 그대로 적용돼요.</div></div>
+SHELL.contracts=()=>`<div class="head"><div><h1>전자계약서 조회</h1><div class="sub">회원이 서명한 계약서를 언제든 찾아보고 출력해요. 회원 가입 때 한 번 받으면 이후 이용권에도 그대로 적용돼요. 이용권을 살 때는 횟수·금액·환불 내용을 확인한 서명을 따로 남겨요.</div></div>
 <div class="seg"><button id="ct-cfg">계약서 양식</button><button class="pri" id="ct-new">계약서 받기</button></div></div>
-<div class="tools"><input type="search" id="ct-q" placeholder="회원 이름 또는 휴대폰 번호" autocomplete="off"><select id="ct-t" aria-label="종류">${opt([['','모든 계약서'],['join','회원 가입 계약서'],['bodycodi','바디코디에서 받은 계약서'],['old','이용권 계약서(예전 방식)'],['none','계약서 없는 유효 회원']],ctT)}</select>
+<div class="tools"><input type="search" id="ct-q" placeholder="회원 이름 또는 휴대폰 번호" autocomplete="off"><select id="ct-t" aria-label="종류">${opt([['','모든 계약서'],['join','회원 가입 계약서'],['pass','이용권 확인서'],['bodycodi','바디코디에서 받은 계약서'],['old','이용권 계약서(예전 방식)'],['none','계약서 없는 유효 회원']],ctT)}</select>
 <input type="date" id="ct-a" style="width:auto" aria-label="시작일"> ~ <input type="date" id="ct-b" style="width:auto" aria-label="종료일"></div>
 <div class="note" id="ct-s" style="margin:6px 0"></div>
 <div class="scroll"><table class="hrt"><thead><tr><th>계약일</th><th>회원</th><th>휴대폰</th><th>종류</th><th>선택 동의</th><th>서명</th><th></th></tr></thead><tbody id="ct-tb"></tbody></table></div>`;
@@ -2339,6 +2361,7 @@ function ctJoinDoc(c){const ag=c.agree||{};
   <tr><th>생년월일</th><td>${esc(c.mbirth||'-')}</td><th>연락처</th><td>${esc(phone(c.mphone))}</td></tr>
   <tr><th>주소</th><td colspan="3">${esc(c.maddr||'-')}</td></tr>
   <tr><th>건강 상태 고지</th><td colspan="3">${esc(c.healthNote||'특이사항 없음')}</td></tr></table>
+  ${ctKeyDoc(c)}
   ${(c.secs||[]).map(s=>`<h3>${esc(s.t)} <span class="note">(${s.req?'필수':'선택'})</span></h3><div class="ctsec">${ctPara(s.x)}</div>
   <p style="text-align:right;margin:4px 0 10px">${s.k==='photo'?`${ag.photo?'■':'□'} 자세 분석용 촬영에 동의합니다 &nbsp; ${ag.photoPr?'■':'□'} 홍보 활용에 동의합니다`:(ag[s.k]?'■ 동의합니다':'□ 동의하지 않습니다')}</p>`).join('')}
   <p style="text-align:right">계약일자 : ${esc(c.date)}</p></div>`}
@@ -2346,43 +2369,54 @@ function ctSignBlock(c){return `<div class="ctsg2"><div><span>${esc(c.center||'�
   <div><span>회원 ${esc(c.mname)}</span>${c.sign?`<img src="${esc(c.sign)}" alt="${esc(c.mname)} 서명">`:'<span class="meta">서명 없음</span>'}</div>
   ${c.guard&&c.guard.name?`<div><span>법정대리인 ${esc(c.guard.name)} (${esc(c.guard.rel||'')})</span>${c.guard.sign?`<img src="${esc(c.guard.sign)}" alt="법정대리인 서명">`:''}</div>`:''}
   <div class="note">서명 시각 ${new Date(c.at||Date.now()).toLocaleString('ko-KR')} · 받은 직원 ${esc(sname(c.by)||'')}</div></div>`}
-function ctWrite(mid0){let mid=mid0||'';
-  const draw=()=>{const m=S.members[mid];const ex=mid&&ctJoin(mid);const L=ctSecs();const ag=m&&age(m.birth);const minor=ag!==''&&ag<19;
-    $('#box').innerHTML=`<form id="ctw"><h2>회원 가입 계약서 받기</h2>
-    <div class="pbg" style="margin:10px 0"><span>회원 검색</span><div class="pbs"><input id="ctw-q" type="search" autocomplete="off" placeholder="이름, 휴대폰 뒷자리" value="${m?esc(m.name):''}"><div id="ctw-r" class="pbd" hidden></div></div></div>
-    ${ex?`<div class="msinfo">${esc(m.name)}님은 ${esc(ex[1].date)}에 이미 가입 계약서에 서명했어요. 양식이 바뀌었거나 다시 받아야 할 때만 새로 받으세요. <button type="button" class="lnk" data-ctv="${esc(ex[0])}">기존 계약서 보기</button></div>`:''}
-    ${mid?`<div class="ctbox ctbig"><h2 style="text-align:center;margin:4px 0 10px">${esc(ctTitle())}</h2>
+/* o(선택): draft=아직 저장 안 한 새 회원, pass=지금 사는 이용권, onSign=서명 뒤 저장할 일, onBack=뒤로, onLater=서명 없이 진행(기존 회원만) */
+function ctWrite(mid0,o){let mid=mid0||'';o=o||{};let keyOn=0;
+  const draw=()=>{const m=o.draft||S.members[mid];const ex=mid&&ctJoin(mid);const short=!!(ex&&o.pass);const L=short?[]:ctSecs();const K=ctKey(o.pass);const ag=m&&age(m.birth);const minor=ag!==''&&ag<19;
+    $('#box').innerHTML=`<form id="ctw"><h2>${o.draft?'회원 가입 · 확인하고 서명하기':short?'이용권 내용 확인하고 서명하기':o.pass?'회원 가입·이용권 확인하고 서명하기':'회원 가입 계약서 받기'}</h2>
+    ${o.draft||o.pass?`<p class="sub"><b>${esc(m.name)}</b>님께 화면을 보여 드리고 직접 확인·서명을 받아 주세요. ${o.draft?'서명해야 회원 등록이 끝나요.':'서명하면 판매가 등록돼요.'}</p>`:`
+    <div class="pbg" style="margin:10px 0"><span>회원 검색</span><div class="pbs"><input id="ctw-q" type="search" autocomplete="off" placeholder="이름, 휴대폰 뒷자리" value="${m?esc(m.name):''}"><div id="ctw-r" class="pbd" hidden></div></div></div>`}
+    ${ex&&!short?`<div class="msinfo">${esc(m.name)}님은 ${esc(ex[1].date)}에 이미 가입 계약서에 서명했어요. 양식이 바뀌었거나 다시 받아야 할 때만 새로 받으세요. <button type="button" class="lnk" data-ctv="${esc(ex[0])}">기존 계약서 보기</button></div>`:''}
+    ${mid?`<div class="ctkey"><h3>꼭 확인해 주세요</h3>${ctKeyHtml(K)}<label class="ck ctkc"><input type="checkbox" id="ctw-key"> 위 내용을 읽고 이해했어요 (필수)</label></div>
+    ${short?'':`<div class="ctbox ctbig"><h2 style="text-align:center;margin:4px 0 10px">${esc(ctTitle())}</h2>
     <table class="ctt"><tr><th>이름</th><td>${esc(m.name)}</td><th>성별</th><td>${esc(m.gender||'-')}</td></tr><tr><th>생년월일</th><td>${esc(m.birth||'-')}</td><th>연락처</th><td>${esc(phone(m.phone))}</td></tr>
     <tr><th>주소</th><td colspan="3"><input id="ctw-addr" value="${esc([m.addr,m.addr2].filter(Boolean).join(' '))}" placeholder="주소 (선택)"></td></tr>
     <tr><th>건강 상태 고지<label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;cursor:pointer;white-space:nowrap"><input type="checkbox" id="ctw-hn0" style="width:20px;height:20px" ${/^\s*(없음|특이사항 없음)\s*$/.test(m.healthNote||'')?'checked':''}> 없음</label></th><td colspan="3"><textarea id="ctw-hn" rows="2" placeholder="질병·통증 부위, 수술·부상 이력, 복용 약, 임신 여부 등. 없으면 왼쪽 '없음'에 체크">${esc(m.healthNote||'')}</textarea></td></tr></table>
     ${L.map(s=>`<h3>${esc(s.t)} <span class="note">(${s.req?'필수':'선택'})</span></h3><div class="ctsec">${ctPara(s.x)}</div>
       ${s.k==='photo'?`<label class="ck ctag"><input type="checkbox" data-ag="photo"> 자세 분석용 촬영에 동의합니다 (선택)</label><label class="ck ctag"><input type="checkbox" data-ag="photoPr"> 홍보(SNS·블로그) 활용에 동의합니다 (선택)</label>`:`<label class="ck ctag"><input type="checkbox" data-ag="${s.k}" ${s.req?'data-req="1"':''}> 위 내용을 읽었고 동의합니다 (${s.req?'필수':'선택'})</label>`}`).join('')}
     </div>
-    <label class="ck ctall"><input type="checkbox" id="ctw-all"> 위 내용을 모두 읽었고 모든 항목(선택 포함)에 동의합니다</label>
+    <label class="ck ctall"><input type="checkbox" id="ctw-all"> 위 내용을 모두 읽었고 모든 항목(선택 포함)에 동의합니다</label>`}
     ${minor?`<div class="msinfo">만 19세 미만 회원이에요. 법정대리인(부모 등)의 이름·관계·서명을 함께 받아 주세요.</div><div class="grid2"><label>법정대리인 이름<input id="ctw-gn"></label><label>관계<input id="ctw-gr" placeholder="예: 어머니"></label></div>`:''}
     <div class="sgw"><div class="meta">회원 서명 · 마우스나 터치패드를 누른 채로 움직이거나, 손가락으로 써 주세요</div><canvas id="ctw-c" width="900" height="260"></canvas><button type="button" class="sm" id="ctw-clr">다시 쓰기</button></div>
     ${minor?`<div class="sgw"><div class="meta">법정대리인 서명</div><canvas id="ctw-c2" width="900" height="260"></canvas><button type="button" class="sm" id="ctw-clr2">다시 쓰기</button></div>`:''}`:''}
-    <div class="note" id="ctw-w" style="color:var(--bad)"></div><div class="row"><button type="button" data-x>취소</button>${mid?'<button class="pri">서명 완료 · 저장</button>':''}</div></form>`;
-    const q=$('#ctw-q'),R=$('#ctw-r');q.oninput=()=>{const M=matches(q.value);R.hidden=!q.value.trim();R.innerHTML=M.length?M.map(([id,mm])=>`<div class="pbo" data-pm="${esc(id)}"><b>${esc(mm.name)}</b><span>${esc(phone(mm.phone))}</span></div>`).join(''):'<div class="pbo none">검색된 회원이 없어요</div>'};
-    R.onclick=e=>{const o=e.target.closest('[data-pm]');if(!o)return;mid=o.dataset.pm;draw()};
+    <div class="note" id="ctw-w" style="color:var(--bad)"></div><div class="row"><button type="button" data-x>취소</button>${o.onBack?'<button type="button" id="ctw-back">← 이전 화면</button>':''}${o.onLater?'<button type="button" id="ctw-later">서명은 나중에 받기</button>':''}${mid?`<button class="pri">${o.draft?'서명하고 회원 등록 끝내기':o.pass?'서명하고 판매 등록':'서명 완료 · 저장'}</button>`:''}</div></form>`;
+    if($('#ctw-back'))$('#ctw-back').onclick=o.onBack;if($('#ctw-later'))$('#ctw-later').onclick=()=>{close();o.onLater()};
+    const q=$('#ctw-q'),R=$('#ctw-r');if(q)q.oninput=()=>{const M=matches(q.value);R.hidden=!q.value.trim();R.innerHTML=M.length?M.map(([id,mm])=>`<div class="pbo" data-pm="${esc(id)}"><b>${esc(mm.name)}</b><span>${esc(phone(mm.phone))}</span></div>`).join(''):'<div class="pbo none">검색된 회원이 없어요</div>'};
+    if(R)R.onclick=e=>{const x=e.target.closest('[data-pm]');if(!x)return;mid=x.dataset.pm;draw()};
     if($('[data-ctv]'))$('[data-ctv]').onclick=e=>ctView(e.target.dataset.ctv);
     if(!mid)return;
+    keyOn=0;$('#ctw-key').onchange=e=>{keyOn=e.target.checked?Date.now():0};
     const cv=$('#ctw-c'),cv2=$('#ctw-c2');sigPad(cv);if(cv2)sigPad(cv2);
     $('#ctw-clr').onclick=()=>{cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.dataset.ink=''};
     if($('#ctw-clr2'))$('#ctw-clr2').onclick=()=>{cv2.getContext('2d').clearRect(0,0,cv2.width,cv2.height);cv2.dataset.ink=''};
     {const h0=$('#ctw-hn0'),ht=$('#ctw-hn');if(h0&&ht){const sync=()=>{ht.disabled=h0.checked;if(h0.checked)ht.value='없음'};h0.onchange=()=>{if(!h0.checked&&ht.value==='없음')ht.value='';sync();if(!h0.checked)ht.focus()};ht.oninput=()=>{if(ht.value.trim()&&ht.value.trim()!=='없음')h0.checked=false};sync()}}
-    $('#ctw-all').onchange=e=>$$('#ctw [data-ag]').forEach(x=>x.checked=e.target.checked);
+    if($('#ctw-all'))$('#ctw-all').onchange=e=>$$('#ctw [data-ag]').forEach(x=>x.checked=e.target.checked);
     $('#ctw').onsubmit=e=>{e.preventDefault();const w=t=>{$('#ctw-w').textContent=t};
+      if(!keyOn){$('#ctw-key').scrollIntoView({block:'center'});return w('「꼭 확인해 주세요」 내용을 읽고 체크해 주세요.')}
       const miss=$$('#ctw [data-req]').filter(x=>!x.checked);if(miss.length)return w(`필수 동의 ${miss.length}개에 체크해 주세요.`);
-      if(!val('ctw-hn')&&!($('#ctw-hn0')&&$('#ctw-hn0').checked))return w('건강 상태 고지 칸을 채우거나, 특이사항이 없으면 "없음"에 체크해 주세요.');
+      if(!short&&!val('ctw-hn')&&!($('#ctw-hn0')&&$('#ctw-hn0').checked))return w('건강 상태 고지 칸을 채우거나, 특이사항이 없으면 "없음"에 체크해 주세요.');
       if(!cv.dataset.ink)return w('회원 서명을 받아 주세요.');
       if(minor&&(!val('ctw-gn')||!cv2.dataset.ink))return w('법정대리인 이름과 서명을 받아 주세요.');
+      const key={lines:K,at:keyOn,pid:o.pass&&o.pass.id||''},id=uid();
+      if(short){const c={kind:'pass',mid,mname:m.name,mphone:m.phone,title:'이용권 내용 확인서',key,pid:key.pid,joinId:ex[0],joinDate:ex[1].date,sign:sigData(cv),guard:minor?{name:val('ctw-gn'),rel:val('ctw-gr'),sign:sigData(cv2)}:null,center:cfg().name||'바른몸 연구소',date:today(),at:Date.now(),by:meId,ua:navigator.userAgent.slice(0,120)};
+        close();put('contracts',id,c);if(o.onSign)o.onSign(id);return}
       const agree={};$$('#ctw [data-ag]').forEach(x=>agree[x.dataset.ag]=x.checked?1:0);
-      const c={kind:'join',mid,mname:m.name,mphone:m.phone,mbirth:m.birth||'',mgender:m.gender||'',maddr:val('ctw-addr'),healthNote:val('ctw-hn'),title:ctTitle(),secs:ctSecs().map(({k,t,req,x})=>({k,t,req,x})),agree,
+      const c={kind:'join',mid,mname:m.name,mphone:m.phone,mbirth:m.birth||'',mgender:m.gender||'',maddr:val('ctw-addr'),healthNote:val('ctw-hn'),title:ctTitle(),secs:ctSecs().map(({k,t,req,x})=>({k,t,req,x})),agree,key,
         sign:sigData(cv),guard:minor?{name:val('ctw-gn'),rel:val('ctw-gr'),sign:sigData(cv2)}:null,center:cfg().name||'바른몸 연구소',date:today(),at:Date.now(),by:meId,ua:navigator.userAgent.slice(0,120)};
-      const id=uid();put('contracts',id,c);
-      put('members',mid,{...S.members[mid],healthNote:c.healthNote,smsAd:!!agree.ad,photoOk:!!agree.photo,photoPr:!!agree.photoPr,ctAt:c.date});
-      close();toast(`${c.mname}님 계약서를 저장했어요.`);setTimeout(()=>ctView(id),200)}};
+      if(o.draft&&Object.values(S.members).some(x=>x&&!x.deleted&&digits(x.phone)===digits(m.phone)))return w('그 사이 같은 번호의 회원이 등록됐어요. 회원검색에서 찾아보세요.');
+      close();put('contracts',id,c);
+      const mb={...m,...(S.members[mid]||{})};delete mb.ctWait;put('members',mid,{...mb,healthNote:c.healthNote,smsAd:!!agree.ad,photoOk:!!agree.photo,photoPr:!!agree.photoPr,ctAt:c.date});
+      if(o.onSign)return o.onSign(id);
+      toast(`${c.mname}님 계약서를 저장했어요.`);setTimeout(()=>ctView(id),200)}};
   modal('',null,0);draw();
 }
 function ctPrint(html,title){const w=window.open('','_blank');if(!w)return toast('팝업이 막혀 있어요. 팝업을 허용해 주세요.');
@@ -2390,7 +2424,7 @@ function ctPrint(html,title){const w=window.open('','_blank');if(!w)return toast
 async function ctView(id){const c=S.contracts[id];if(!c)return;
   if(c.kind==='bodycodi'){const w=window.open('','_blank');try{const u=await window.BM_PHOTO_URL(c.file);if(w)w.location=u;else location.href=u}catch(e){if(w)w.close();toast('PDF를 열 수 없어요. 인터넷 연결을 확인해 주세요.')}return}
   const m=S.members[c.mid],ps=c.kind==='join'?(D.byM[c.mid]||[]).filter(p=>(p.saleDate||p.start||'')>=(c.date||'')||live(p.info.st)||p.info.st==='예정'):[];
-  modal(`<div id="ctp">${c.kind==='join'?ctJoinDoc(c)+ctSignBlock(c):ctDoc(c)+`<div class="ctsg"><span>회원 서명</span>${c.sign?`<img src="${esc(c.sign)}" alt="${esc(c.mname)} 서명">`:'<span class="meta">서명 없음</span>'}</div>`}</div>
+  modal(`<div id="ctp">${c.kind==='join'?ctJoinDoc(c)+ctSignBlock(c):c.kind==='pass'?ctPassSign(c)+ctSignBlock(c):ctDoc(c)+`<div class="ctsg"><span>회원 서명</span>${c.sign?`<img src="${esc(c.sign)}" alt="${esc(c.mname)} 서명">`:'<span class="meta">서명 없음</span>'}</div>`}</div>
   ${ps.length?`<h3 style="margin-top:14px">이 계약이 적용되는 이용권 (이용권 계약 내역서)</h3><ul class="list">${ps.map(p=>`<li><div class="grow">${esc(p.name)}<div class="meta">${esc(p.start)} ~ ${esc(p.end)} · ${p.kind==='count'?esc(p.total)+'회':'기간제'} · ${won(p.price)}</div></div><button class="sm" data-cpd="${esc(p.id)}">내역서</button></li>`).join('')}</ul>`:''}
   <div class="row"><button type="button" id="ctv-m">회원 보기</button>${BOSS()?'<button type="button" class="dan" id="ctv-d">삭제</button>':''}<button type="button" id="ctv-p">인쇄·PDF 저장</button><button type="button" class="pri" data-x>닫기</button></div>`);
   $('#ctv-m').onclick=()=>{if(m)openMember(c.mid)};
@@ -2405,7 +2439,7 @@ function ctPassDoc(pid){const p=S.passes[pid];if(!p)return;const m=S.members[p.m
   const pays=Object.values(S.pays).filter(x=>x.pid===pid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const html=`<div class="ctdoc"><h2 style="text-align:center">이용권 계약 내역서</h2><p class="meta" style="text-align:center">${esc(cfg().name||'바른몸 연구소')} · 발급일 ${today()}</p>
   <table class="ctt"><tr><th>회원</th><td>${esc(m.name||'')}</td><th>연락처</th><td>${esc(phone(m.phone))}</td></tr>
-  <tr><th>이용권</th><td colspan="3">${esc(p.name)}</td></tr><tr><th>이용 기간</th><td>${esc(p.start)} ~ ${esc(p.end)}</td><th>이용 횟수</th><td>${p.kind==='count'?esc(p.total)+'회':'기간제'}</td></tr>
+  <tr><th>이용권</th><td colspan="3">${esc(p.name)}</td></tr><tr><th>이용 기간</th><td>${esc(p.start)} ~ ${esc(p.end)}</td><th>이용 횟수</th><td>${p.kind==='count'?esc(p.total)+'회'+(p.ev&&+p.ev.free?` (유료 ${esc(p.ev.paid)} + 무료 ${esc(p.ev.free)})`:''):'기간제'}</td></tr>
   <tr><th>정가</th><td>${won(p.list||p.price)}</td><th>할인</th><td>${won(p.disc||0)}</td></tr><tr><th>판매 금액</th><td>${won(p.price)}</td><th>미수금</th><td>${won(p.unpaid||0)}</td></tr>
   <tr><th>담당 강사</th><td>${esc(sname(p.trainer)||'-')}</td><th>현재 상태</th><td>${esc(pi.st)} · ${esc(pi.left)}</td></tr></table>
   <h3>결제 내역</h3><table class="ctt"><tr><th>날짜</th><th>수단</th><th>금액</th><th>구분</th></tr>${pays.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.method||'')}</td><td>${won(x.amount)}</td><td>${esc(x.type||'')}</td></tr>`).join('')||'<tr><td colspan="4">-</td></tr>'}</table>
@@ -2484,7 +2518,7 @@ const schShell=(ty)=>()=>`<div class="head"><div><h1>${ty==='pt'?'개인레슨 �
 <div class="seg"><button id="sc-prev" aria-label="이전">‹</button><button id="sc-now">오늘</button><button id="sc-next" aria-label="다음">›</button>
 <span class="seg" id="sc-view">${[['month','월'],['week','주'],['3d','3일'],['day','일']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${schView===k}">${l}</button>`).join('')}</span>
 ${ty==='pt'?'<button id="sc-gc">'+gcBtn()+'</button>':''}${ty==='group'?'<button id="sc-bulk">일괄 변경</button>':''}${ty==='group'?'<button id="sc-copy">이번 주 시간표 다음 주로 복사</button>':''}<button class="pri" id="sc-new">${ty==='pt'?'레슨 예약':'수업 등록'}</button></div></div>
-<div class="schwrap"><aside class="schside"><h3>강사</h3><div id="sc-staff"></div><h3 style="margin-top:14px">집계</h3><div id="sc-sum" class="schsum"></div></aside>
+${ty==='pt'?'<div id="sc-ct"></div>':''}<div class="schwrap"><aside class="schside"><h3>강사</h3><div id="sc-staff"></div><h3 style="margin-top:14px">집계</h3><div id="sc-sum" class="schsum"></div></aside>
 <div class="scroll" style="flex:1"><div id="cal"></div></div></div>`;
 const schBind=(ty)=>()=>{
   schDay=schDay||today();wk=monday(schDay);schF.type=ty;
@@ -2505,9 +2539,27 @@ function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!
   const bk=act[0],st=bk?bst(bk,d,i):'';
   const p=bk&&S.passes[bk.p],m=bk&&S.members[bk.m];
   const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>b.st==='취소');
-  const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} <span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
+  const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} ${ctChip(bk.m)}<span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
     :`<b>${esc(i.time)} ${esc(i.name||'그룹수업')}</b><span>${n}/${esc(i.cap)}명${i.room?' · '+esc(i.room):''}</span>`;
   return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))};${style}">${body}<span class="evs">${i.gid||i.gidl?'<span title="구글 캘린더 연동 확인됨">📅✓ </span>':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
+/* 개인레슨 화면 "동의서" 칸: 보이는 기간에 레슨이 있는 회원별 받음/안 받음 */
+let schCtOpen=null;
+const ctChip=mid=>{if(!S.members[mid])return'';const g=ctGot(mid);return `<span class="chip ctq ${g?'yes':'no'}" data-ctq="${esc(mid)}" title="${g?'누르면 서명한 동의서가 열려요':'누르면 동의서를 받을 수 있어요'}">${g?'✓ 동의서':'✕ 동의서 없음'}</span>`};
+function schCt(days){const el=$('#sc-ct');if(!el)return;const ids=new Set();for(const d of days)for(const i of schItems(d,'pt')){if(i.cx)continue;for(const b of(i.bk||[]))if(b.st!=='취소'&&b.st!=='대기'&&S.members[b.m])ids.add(b.m)}
+  const A=[...ids].sort((a,b)=>mname(a).localeCompare(mname(b),'ko')),no=A.filter(m=>!ctGot(m)),ok=A.filter(m=>ctGot(m));if(schCtOpen===null)schCtOpen=!schPhone();
+  const li=(m,g)=>`<button type="button" class="ctqb ${g?'yes':'no'}" data-ctq="${esc(m)}">${g?'✓':'✕'} ${esc(mname(m))}${g?`<small>${esc((g[1].date||'').slice(2).replace(/-/g,'.'))}${g[1].kind==='bodycodi'?' 바디코디':''}</small>`:'<small>서명 받기</small>'}</button>`;
+  const h=`<details class="ctqp" ${schCtOpen?'open':''}><summary><b>📝 동의서</b> <span class="yes">받음 ${ok.length}명</span> <span class="no">안 받음 ${no.length}명</span> <small>${schView==='month'?'이 달':schView==='day'?'이 날':'이 기간'} 레슨 회원 기준</small></summary><div class="ctqg"><div><h4 class="no">안 받음 ${no.length}명</h4><div>${no.map(m=>li(m)).join('')||'<small>모두 받았어요.</small>'}</div></div><div><h4 class="yes">받음 ${ok.length}명</h4><div>${ok.map(m=>li(m,ctGot(m))).join('')||'<small>아직 없어요.</small>'}</div></div></div><button type="button" class="lnk" data-ctall>이용권이 있는 전체 회원 중 안 받은 분 보기 ›</button></details>`;
+  if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;const d=el.querySelector('details');d.ontoggle=()=>{schCtOpen=d.open}}
+const ctqAt=e=>e.target.closest&&e.target.closest('[data-ctq]');
+document.addEventListener('pointerdown',e=>{if(ctqAt(e))e.stopPropagation()},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ctall]')){ctT='none';location.hash='#contracts';return}
+  const b=ctqAt(e);if(!b)return;e.preventDefault();e.stopPropagation();const g=ctGot(b.dataset.ctq);g?ctView(g[0]):ctWrite(b.dataset.ctq)},true);
+{const st=document.createElement('style');st.textContent=`.ctqp{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px;margin:0 0 10px}.ctqp summary{cursor:pointer;font-size:15px}.ctqp summary span{font-weight:700;margin-left:8px}.ctqp .yes{color:#0a7a3d}.ctqp .no{color:#c0262d}.ctqp small{color:var(--mut);margin-left:6px;font-weight:400}.ctqg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 6px}.ctqg h4{margin:0 0 6px;font-size:13px}.ctqg>div>div{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto}.ctqb{border:1px solid #9fd8b5;background:#f1fbf5;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;height:auto}.ctqb.no{border-color:#f0b4b4;background:#fff4f4}
+.ev .chip.ctq{cursor:pointer;background:#e3f6ec;color:#0a7a3d}.ev .chip.ctq.no{background:#fde8e8;color:#c0262d}@media(max-width:760px){.ctqg{grid-template-columns:1fr}.ctqb{min-height:40px}}
+.ctkey{border:2px solid #004FEC;border-radius:12px;padding:12px 14px;margin:10px 0;background:#f5f8ff}.ctkey h3{margin:0 0 6px;color:#004FEC;font-size:18px}.ctkt{width:100%;border-collapse:collapse}.ctkt th,.ctkt td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid #dbe4f5;font-size:15px;line-height:1.5}.ctkt th{width:120px;white-space:nowrap}.ctkc{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:16px}.ctkc input{width:22px;height:22px}@media(max-width:600px){.ctkt th{width:92px;white-space:normal}}
+.ctwt{background:#fff4f4;border:1px solid #f0b4b4;color:#a31515;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}`;document.head.append(st)}
+/* 서명 전인 새 회원: 회원 상세 맨 위에 표시 */
+{const _dm=drawMember;drawMember=function(){_dm.apply(this,arguments);try{const id=openMid,m=S.members[id],B=$('#box');if(!m||!m.ctWait||ctGot(id)||!B||B.querySelector('.ctwt'))return;B.insertAdjacentHTML('afterbegin',`<div class="ctwt">✕ 서명 전이라 회원 등록이 아직 안 끝났어요 <button type="button" class="sm" data-ctq="${esc(id)}">이용권 없이 지금 서명받기</button></div>`)}catch(e){}}}
 function schRender(ty){return()=>{
   const c=cfg(),t=today();
   $('#sc-staff').innerHTML=[...(IS_OWN()||schF.type!=='pt'?[['','미지정']]:[]),...staffList().filter(([k])=>IS_OWN()||schF.type!=='pt'||k===meId).map(([k,s])=>[k,s.name])].map(([k,n])=>`<label class="ck sfk"><input type="checkbox" data-sf="${esc(k)}" ${schOff.has(k)?'':'checked'}><i style="background:${esc(k?scolor(k):'#9aa4b5')}"></i>${esc(n)}</label>`).join('');
@@ -2519,6 +2571,7 @@ function schRender(ty){return()=>{
   for(const d of inRange)for(const i of schItems(d,ty)){if(i.cx)continue;cnt++;for(const b of(i.bk||[])){const s=bst(b,d,i);const k=s==='자동결석'?'결석':s;if(k in tally)tally[k]++}}
   $('#sc-t').textContent=schView==='month'?`${schDay.slice(0,4)}년 ${+schDay.slice(5,7)}월`:(schView==='week'||schView==='3d')?`${days[0].replace(/-/g,'.')} ~ ${md(days[days.length-1])}`:`${schDay.replace(/-/g,'.')} (${wd(schDay)})`;
   $('#sc-sum').innerHTML=`<div><span>수업</span><b>${cnt}</b></div>`+Object.entries(tally).map(([k,v])=>`<div><span>${k}</span><b class="st-${k}">${v}</b></div>`).join('');
+  if(ty==='pt')schCt(inRange);
   if(schView==='month'){
     $('#cal').className='mon';$('#cal').style.cssText='';
     $('#cal').innerHTML=[...'월화수목금토일'].map(w=>`<div class="mh">${w}</div>`).join('')+days.map(d=>{const L=schItems(d,ty).filter(i=>!i.cx);
@@ -3212,10 +3265,13 @@ function memberForm(id,pre){
     delete o.leadId;
     if(!o.name||phn.length<10)return $('#mf-warn').textContent='이름과 휴대폰 번호를 확인해 주세요.';
     if(!id&&Object.values(S.members).some(x=>digits(x.phone)===phn))return $('#mf-warn').textContent='같은 번호의 회원이 이미 있어요. 회원검색에서 찾아보세요.';
-    const nid=id||uid();put('members',nid,o);
-    if(pre&&pre.leadId&&S.leads[pre.leadId])put('leads',pre.leadId,{...S.leads[pre.leadId],status:'등록',mid:nid});
-    if(!id&&MCP&&svCfg().sheet)setTimeout(()=>svFetch(nid,true),1500);
-    if(sell)openMember(nid,'sell');else if(id)openMember(nid);else{close();toast(o.name+' 회원을 등록했어요.');setTimeout(()=>ask('회원 가입 계약서(서명)를 지금 받을까요?',()=>ctWrite(nid),'계약서 받기'),300)}
+    const nid=id||uid();
+    const after=()=>{if(pre&&pre.leadId&&S.leads[pre.leadId])put('leads',pre.leadId,{...S.leads[pre.leadId],status:'등록',mid:nid});
+      if(!id&&MCP&&svCfg().sheet)setTimeout(()=>svFetch(nid,true),1500)};
+    if(id){put('members',nid,o);openMember(nid);return}
+    /* 새 회원: 확인·서명까지 해야 등록이 끝남. 바로 이용권을 팔 때는 판매 창 다음에 이용권 내용까지 넣어 서명을 한 번만 받음 */
+    if(sell){put('members',nid,{...o,ctWait:Date.now()});after();openMember(nid,'sell');toast('이용권을 고르고 서명까지 받으면 등록이 끝나요.');return}
+    ctWrite(nid,{draft:o,onBack:()=>memberForm(null,{...o,...(pre&&pre.leadId?{leadId:pre.leadId}:{})}),onSign:()=>{after();toast(`${o.name}님 확인·서명까지 받아 회원 등록을 끝냈어요.`);openMember(nid)}});
   };
   $('#mf').onsubmit=e=>{e.preventDefault();save(false)};if($('#mf-sell'))$('#mf-sell').onclick=()=>save(true);
 
@@ -3295,7 +3351,7 @@ const prodSorted=()=>Object.entries(S.products).filter(([,p])=>!p.hidden).sort((
 function nextStart(mid,use){const a=(D.byM[mid]||[]).filter(p=>!['만료','환불'].includes(p.info.st)&&passUse(p)===use);const e=a.map(p=>p.end).sort().pop();return e&&e>=today()?addD(e,1):today()}
 const endOf=(start,p)=>p.days?addD(start,(+p.days)-1):addD(addM(start,+p.months||1),-1);
 let PF_EV=null;
-function sellForm(mid){PF_EV=null;
+function sellForm(mid,re){PF_EV=null;
   const cats=[...new Set(prodSorted().map(([,p])=>p.cat||'기타'))];
   $('#pf').innerHTML=`<form class="fi" id="pform"><div class="steps"><span class="on">1 이용권 종류</span><span class="on">2 상품</span><span class="on">3 결제</span></div><div class="grid2">
   <label>이용권 종류<select id="pf-cat"><option value="">전체</option>${opt(cats)}</select></label>
@@ -3303,7 +3359,8 @@ function sellForm(mid){PF_EV=null;
   <label>이용권 이름 *<input id="pf-name" required></label>
   <label>속성<select id="pf-kind">${opt([['count','횟수제'],['period','기간제']])}</select></label>
   <label>사용처<select id="pf-use">${opt([['lesson','수업 (레슨·그룹)'],['entry','입장 (헬스·시설)']])}</select></label>
-  <label id="pf-totl">횟수<input id="pf-total" type="number" min="1"></label>
+  <label id="pf-totl">횟수 (무료 포함 전체)<input id="pf-total" type="number" min="1"></label>
+  <label id="pf-freel">그중 무료 횟수<input id="pf-free" type="number" min="0" value="0"></label>
   <label>시작일<input id="pf-start" type="date" required></label>
   <label>종료일<input id="pf-end" type="date" required></label>
   <label>담당 강사<select id="pf-tr"><option value="">없음</option>${staffOpts(S.members[mid].staff)}</select></label>
@@ -3328,31 +3385,39 @@ function sellForm(mid){PF_EV=null;
   $('#pf-addl').onclick=()=>{const s=sale(),p=lines.reduce((a,l)=>a+(+l.a||0),0);lines.push({m:'현금',a:Math.max(0,s-p)});drawL();sum()};
   let prod=null;
   const calc=()=>{if(val('pf-start')&&prod)$('#pf-end').value=endOf(val('pf-start'),prod)};
-  const kind=()=>{$('#pf-totl').hidden=val('pf-kind')!=='count'};
+  const kind=()=>{$('#pf-totl').hidden=$('#pf-freel').hidden=val('pf-kind')!=='count'};
   const st=()=>{$('#pf-start').value=nextStart(mid,val('pf-use'));if(prod)calc();else if(!val('pf-end'))$('#pf-end').value=addD(addM(val('pf-start'),1),-1)};
   const prods=()=>{const c=val('pf-cat');$('#pf-prod').innerHTML=`<option value="">직접 입력</option>`+opt(prodSorted().filter(([,p])=>!c||(p.cat||'기타')===c).map(([k,p])=>[k,p.name+' · '+won(p.price)]))};
   $('#pf-cat').onchange=()=>{prods();const f=$('#pf-prod').options[1];if(f){$('#pf-prod').value=f.value;$('#pf-prod').onchange()}};
-  $('#pf-prod').onchange=()=>{PF_EV=null;prod=S.products[val('pf-prod')]||null;if(!prod)return;$('#pf-name').value=prod.name;$('#pf-kind').value=prod.kind;$('#pf-use').value=prod.use||(prod.kind==='count'?'lesson':'entry');$('#pf-total').value=prod.count||'';$('#pf-list').value=prod.price||0;$('#pf-rate').value=0;$('#pf-disc').value=0;kind();st();fillPay()};
+  $('#pf-prod').onchange=()=>{PF_EV=null;prod=S.products[val('pf-prod')]||null;if(!prod)return;$('#pf-name').value=prod.name;$('#pf-kind').value=prod.kind;$('#pf-use').value=prod.use||(prod.kind==='count'?'lesson':'entry');$('#pf-total').value=prod.count||'';$('#pf-free').value=0;$('#pf-list').value=prod.price||0;$('#pf-rate').value=0;$('#pf-disc').value=0;kind();st();fillPay()};
   $('#pf-kind').onchange=kind;$('#pf-start').onchange=calc;$('#pf-use').onchange=st;
   $('#pf-list').oninput=()=>{$('#pf-disc').value=Math.round(num('pf-list')*num('pf-rate')/100);fillPay()};
   $('#pf-rate').oninput=()=>{$('#pf-disc').value=Math.round(num('pf-list')*num('pf-rate')/100);fillPay()};
   $('#pf-disc').oninput=()=>{$('#pf-rate').value=num('pf-list')?Math.round(num('pf-disc')/num('pf-list')*1000)/10:0;fillPay()};
   $('#pf-pt').oninput=fillPay;
   $('#pf-cancel').onclick=()=>{$('#pf').innerHTML=''};
-  prods();drawL();kind();st();sum();famPick('pf-fam',[],mid);
+  prods();drawL();kind();st();sum();famPick('pf-fam',re&&re.fam||[],mid);
+  if(re){for(const k of Object.keys(re.v)){const f=document.getElementById(k);if(!f)continue;if(k==='pf-prod'){prods();prod=S.products[re.v[k]]||null}f.value=re.v[k]}lines=re.lines;PF_EV=re.ev;kind();drawL();sum()}
   $('#pform').onsubmit=e=>{e.preventDefault();
     const k=val('pf-kind'),pid=uid(),L=num('pf-list'),dc=num('pf-disc'),pt=num('pf-pt'),s=sale(),paidL=lines.filter(l=>+l.a>0),paid=paidL.reduce((a,l)=>a+(+l.a),0);
     if(!BOSS()&&dc>L*0.1)return toast('할인 10% 초과는 대표·매니저만 할 수 있어요.');
     if(pt>(+S.members[mid].points||0))return toast('보유 포인트보다 많이 쓸 수 없어요.');
-    const p={mid,name:val('pf-name'),kind:k,use:val('pf-use'),start:val('pf-start'),end:val('pf-end'),total:k==='count'?num('pf-total')||1:null,price:s,list:L,disc:dc,point:pt,unpaid:Math.max(0,s-paid),trainer:val('pf-tr'),seller:val('pf-staff'),dur:prod&&prod.dur||null,holds:[],fam:famGet('pf-fam'),...(PF_EV?{ev:PF_EV}:{}),at:Date.now(),log:[{at:today()+' '+hm(),by:sname(meId),t:'판매 등록'}]};
+    const T=num('pf-total')||1,fr=k==='count'?Math.max(0,num('pf-free')||0):0;if(fr>=T)return toast('무료 횟수는 전체 횟수보다 적어야 해요.');
+    const EV=fr?{...(PF_EV||{}),paid:T-fr,free:fr,unit:Math.round(s/(T-fr)),reg:PF_EV&&PF_EV.reg||L,price:s}:null;
+    const p={mid,name:val('pf-name'),kind:k,use:val('pf-use'),start:val('pf-start'),end:val('pf-end'),total:k==='count'?T:null,price:s,list:L,disc:dc,point:pt,unpaid:Math.max(0,s-paid),trainer:val('pf-tr'),seller:val('pf-staff'),dur:prod&&prod.dur||null,holds:[],fam:famGet('pf-fam'),...(EV?{ev:EV}:{}),at:Date.now(),log:[{at:today()+' '+hm(),by:sname(meId),t:'판매 등록'}]};
     if(!p.name||!p.start||!p.end||p.end<p.start)return toast('이용권 이름과 기간을 확인해 주세요.');
-    const base={mid,mname:S.members[mid].name,pid,item:p.name,...(PF_EV?{ev:PF_EV.id}:{}),list:L,disc:dc,type:val('pf-type'),staff:val('pf-staff'),date:val('pf-date')||today()};
-    $('#pf').innerHTML='';put('passes',pid,p);notify('sale',p.mid,pVars(p),'s'+pid);
+    const base={mid,mname:S.members[mid].name,pid,item:p.name,...(EV&&EV.id?{ev:EV.id}:{}),list:L,disc:dc,type:val('pf-type'),staff:val('pf-staff'),date:val('pf-date')||today()};
+    const back={v:Object.fromEntries($$('#pform input[id],#pform select[id]').filter(x=>/^pf-/.test(x.id)&&x.type!=='checkbox').map(x=>[x.id,x.value])),lines:lines.map(l=>({...l})),ev:PF_EV,fam:p.fam};
+    const rc=RC.pend;RC.pend=null;/* 영수증 사진은 서명 뒤 결제 기록과 같이 저장 */if(rc&&rc.paths.length)Object.assign(base,{rcpt:rc.paths,rcby:rc.by});
+    const commit=signed=>{$('#pf')&&($('#pf').innerHTML='');put('passes',pid,p);notify('sale',p.mid,pVars(p),'s'+pid);
     if(paidL.length)paidL.forEach((l,i)=>put('pays',uid(),{...base,amount:+l.a,method:l.m,at:Date.now()+i,...(i?{list:0,disc:0}:{})}));
     else put('pays',uid(),{...base,amount:0,method:'미수',at:Date.now()});
     if(pt){const m=S.members[mid];put('members',mid,{...m,points:(+m.points||0)-pt,plog:[...(m.plog||[]),{d:today(),n:-pt,r:p.name+' 결제',by:sname(meId)}]})}
     toast(`이용권을 판매했어요.${p.unpaid?' 미수금 '+won(p.unpaid):''}`);
-    setTimeout(()=>ctJoin(mid)?ask('이용권 계약 내역서를 열까요? (인쇄·문자 안내용)',()=>ctPassDoc(pid),'내역서 열기'):ask('이 회원은 회원 가입 계약서를 아직 안 받았어요. 지금 받을까요?',()=>ctWrite(mid),'계약서 받기'),400);
+    if(signed)setTimeout(()=>ask('이용권 계약 내역서를 열까요? (인쇄·문자 안내용)',()=>ctPassDoc(pid),'내역서 열기'),400);else openMember(mid,'pass')};
+    /* 새 회원(받은 동의서도, 전에 산 이용권도 없음)은 서명해야 판매가 등록됨. 기존 회원은 앞에 없을 수 있어 나중에 받기 가능 */
+    const fresh=!ctGot(mid)&&!(D.byM[mid]||[]).length;
+    ctWrite(mid,{pass:{...p,id:pid},onBack:()=>{openMember(mid,'pass');sellForm(mid,back);if(rc){RC.form='pform';RC.paths=rc.imgs||[]}},onSign:()=>commit(1),onLater:fresh?null:()=>commit(0)});
   };
 }
 function payEdit(k){
@@ -5664,7 +5729,7 @@ function evView(id){const e=S.events[id];if(!e)return;const P=evParts(e);
 function pfEv2x(evid){const pr=S.products[val('pf-prod')];if(!pr)return toast('먼저 상품(10·30·50·100회)을 골라 주세요.');const n=+pr.count,pn=EV2X.ev[n],rn=EV2X.reg[n];
   if(!pn||pr.kind!=='count')return toast('이 이벤트는 10·30·50·100회 레슨 이용권만 돼요.');const unit=Math.round((+pr.price||0)/rn);if(!unit)return toast('상품 가격을 확인해 주세요.');
   const set=(i,v)=>{const f=document.getElementById(i);if(f){f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}};
-  const base=String(pr.name).replace(/\s*\(이벤트[^)]*\)$/,'');set('pf-total',n);set('pf-rate',0);set('pf-disc',0);set('pf-list',unit*pn);$('#pf-name').value=`${base} (이벤트 유료 ${pn}+무료 ${n-pn})`;
+  const base=String(pr.name).replace(/\s*\(이벤트[^)]*\)$/,'');set('pf-total',n);set('pf-free',n-pn);set('pf-rate',0);set('pf-disc',0);set('pf-list',unit*pn);$('#pf-name').value=`${base} (이벤트 유료 ${pn}+무료 ${n-pn})`;
   PF_EV={id:evid,paid:pn,free:n-pn,unit,reg:+pr.price,price:unit*pn};toast(`이벤트가 ${won(unit*pn)} · 유료 ${pn}회 + 무료 ${n-pn}회로 넣었어요. (평소 ${won(+pr.price)})`)}
 setInterval(()=>{const d=document.getElementById('pf-date');if(!d||document.getElementById('pf-ev'))return;const L=Object.entries(S.events||{}).filter(([,e])=>evSt(e)==='진행 중');const x2=ev2xOn(today())&&!L.some(([,e])=>e.bk==='bonus2x');if(!L.length&&!x2)return;
   const box=document.createElement('div');box.id='pf-ev';box.className='pfev';box.innerHTML=`<b>🎉 진행 중인 이벤트</b>${L.map(([id,e])=>`<span class="pfev-i" style="--c:${esc(e.color||EV_COL[0])}">${esc(e.name)} · ${esc(evBen(e))}${['pct','won'].includes(e.bk)?` <button type="button" class="sm" data-pfev="${esc(id)}">할인 적용</button>`:''}${e.bk==='bonus2x'?` <button type="button" class="sm pri" data-pfev2="${esc(id)}">이벤트가 적용</button>`:''}</span>`).join('')}${x2?`<span class="pfev-i" style="--c:#1f6bff">${esc(EV2X.name)} · 유료+무료 보너스 <button type="button" class="sm pri" data-pfev2="ev2x">이벤트가 적용</button></span>`:''}`;
@@ -7969,8 +8034,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f||!RC_FORMS[f.id])r
   const stop=m=>{e.preventDefault();e.stopImmediatePropagation();toast(m)};
   if(c.st){const s=f.querySelector('#'+c.st);if(s&&!s.value){s.focus();return stop('결제한 담당자를 꼭 골라 주세요.')}}
   if(RC.busy)return stop('영수증 사진을 올리는 중이에요. 잠깐만 기다려 주세요.');
-  if(rcCard(f)&&!RC.paths.length){const b=f.querySelector('.rcbox');if(b)b.scrollIntoView({block:'center',behavior:'smooth'});return stop('카드 결제는 카드 영수증 사진을 꼭 찍어 주세요.')}
-  RC.pend={paths:RC.paths.map(x=>x.p),t0:Date.now()-50,by:meId};RC.paths=[];
+  if(rcCard(f)&&!RC.paths.length&&!window.BM_DEMO){const b=f.querySelector('.rcbox');if(b)b.scrollIntoView({block:'center',behavior:'smooth'});return stop('카드 결제는 카드 영수증 사진을 꼭 찍어 주세요.')}
+  RC.pend={imgs:RC.paths,paths:RC.paths.map(x=>x.p),t0:Date.now()-50,by:meId};RC.paths=[];
   setTimeout(()=>{const P=RC.pend;RC.pend=null;if(!P||!P.paths.length)return;Object.entries(S.pays||{}).filter(([,p])=>(p.at||0)>=P.t0&&!p.rcpt).forEach(([k,p])=>put('pays',k,{...p,rcpt:P.paths,rcby:P.by}))},1200)},true);
 /* 결제 내역: 수정 버튼 옆에 영수증 표시·추가 */
 function rcMark(){document.querySelectorAll('[data-payedit]').forEach(b=>{const k=b.dataset.payedit,p=(S.pays||{})[k];if(!p)return;const n=(p.rcpt||[]).length,sig=k+':'+n;
@@ -11370,6 +11435,11 @@ setInterval(()=>{try{if(!ready)return;const own=IS_OWN()||!meId,b=document.getEl
 .mibig{display:grid;gap:4px;background:#f4f8ff;border-radius:12px;padding:16px;margin-bottom:10px}.mibig span{font-weight:700}.mibig>b{font-size:32px;color:#004FEC;line-height:1.2}.mibig small{color:#56647a;font-size:13px}
 .mirow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e1e7f0;border-radius:12px;padding:12px 14px;margin-bottom:6px;cursor:pointer;color:#1b2a44;height:auto}.mirow span{flex:1;min-width:0;display:grid;gap:2px}.mirow small{font-size:12.5px;color:#56647a;white-space:normal;font-weight:400}.mirow strong{font-size:17px;white-space:nowrap}.mirow i{font-style:normal;color:#8a97ab}.mirow:hover{border-color:#004FEC}.mitot{background:#f3fbf6;border-color:#cfe9dc}.mitot strong{color:#0b6b45}
 .mitip{font-size:12.5px;color:#56647a;margin:6px 0 0}.miemp{text-align:center;padding:26px 0;line-height:1.7}.mih{margin-top:16px;display:grid;gap:4px}.mih button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:1px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer;color:#1b2a44;height:auto}.mih button.on{background:#f4f8ff;border-color:#cfdcf7}.mih button>span:first-child{width:36px;text-align:left}.mih em{flex:1;height:8px;background:#eef2f8;border-radius:9px;overflow:hidden}.mih u{display:block;height:100%;background:#4f86f7;border-radius:9px}.mih strong{min-width:92px;text-align:right;font-size:14px}`;document.head.appendChild(st)})();
+/* 회원 가입·동의서 연습: ?demo=ct 로 열면 연습 회원으로 가입 창이 바로 뜸 (서버 저장 없음) */
+if(window.BM_DEMO){const go=()=>memberForm(null,{name:'연습회원',phone:'01000000000',memo:'연습용 (저장 안 됨)'});
+  const b=document.createElement('div');b.id='demob';b.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99990;background:#c25700;color:#fff;border-radius:22px;padding:8px 8px 8px 16px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 20px)';
+  b.innerHTML='<span>연습 화면 · 저장 안 됨</span><button type="button" data-d="new" style="color:#c25700;background:#fff;border:0;border-radius:14px;padding:5px 10px;height:auto;min-height:0">처음부터 다시</button><button type="button" data-d="end" style="color:#c25700;background:#fff;border:0;border-radius:14px;padding:5px 10px;height:auto;min-height:0">연습 끝내기</button>';b.onclick=e=>{const k=e.target.dataset.d;if(k==='new')location.reload();if(k==='end')location.href=location.pathname};document.body.append(b);
+  let n=0;const t=setInterval(()=>{if(++n>120)return clearInterval(t);if(!ready||!IS_OWN())return;clearInterval(t);setTimeout(go,700)},250)}
 route();boot();
 }
 </script>
