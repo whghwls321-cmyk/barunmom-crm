@@ -107,7 +107,7 @@ if(e.target==$('dg')||b==$('dx'))$('dg').close()});
 
 // ---- 테스트판: 방문 세기, 참여·레슨 신청, 의견 ----
 const TEL='01065002021',TELT='010-6500-2021',C=window.BM_CFG||{},rpc=(f,b,k)=>fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',keepalive:!!k,headers:{apikey:C.key,'content-type':'application/json'},body:JSON.stringify(b)});
-let vid,mine=0,price={call:'',visit:''};try{mine=localStorage.getItem('hub-ok');vid=localStorage.getItem('body-vid');if(!vid){vid=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('');localStorage.setItem('body-vid',vid)}}catch(e){vid=vid||[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('')}
+let vid,mine=0,price={call:'',visit:''};try{mine=localStorage.getItem('hub-ok')||localStorage.getItem('body-mine');vid=localStorage.getItem('body-vid');if(!vid){vid=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('');localStorage.setItem('body-vid',vid)}}catch(e){vid=vid||[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('')}
 const hit=(e,t)=>{if(!mine)rpc('beta_hit',{v:vid,e,t:t||null},1).catch(()=>{})};
 const WAY={call:['통화 레슨','멀리 계셔도 돼요'],visit:['방문 레슨','광주 수등로 211']},pt=k=>price[k]||'가격은 연락드릴 때 안내';
 function offer(){return `<div class="card of"><h2>따라 해도 그대로라면</h2><p>선생님이 내 몸에 맞게 직접 봐 드려요.</p><div class="wy">${['call','visit'].map(k=>`<a href="#lesson-${k}"><b>${WAY[k][0]}</b><small>${WAY[k][1]}</small></a>`).join('')}</div></div><button class="en" data-idea>이 답에 대해 한마디 남기기</button>`}
