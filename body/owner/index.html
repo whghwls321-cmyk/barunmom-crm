@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>길잡이 테스트 현황</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../../hub/icon-192.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#101013);--card:light-dark(#fff,#1e1e24);--ink:light-dark(#191f28,#f9fafb);--sub:light-dark(#5f6b7a,#a9a9b6);--line:light-dark(#e5e8eb,#32323b);--blue:#3182f6;--tint:light-dark(#e8f3ff,#1d2f4d);--tink:light-dark(#1b64da,#8fc0ff);--red:light-dark(#d22030,#ff8a93)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:960px;margin:auto;padding:20px 16px 48px}body.ph .in{max-width:430px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}h1{font-size:26px;letter-spacing:-.03em;margin:0 auto 0 4px}h2{font-size:19px;margin:0 0 12px;letter-spacing:-.02em}
+button,.b{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.top button{background:var(--card)}.pri{background:var(--blue)!important;color:#fff}.del{color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}body.ph .g{grid-template-columns:minmax(0,1fr)}.c{background:var(--card);border-radius:20px;padding:22px}.w{grid-column:1/-1}
+details{border-top:1px solid var(--line)}details:first-of-type{border:0}summary{list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:52px;cursor:pointer}summary::-webkit-details-marker{display:none}summary b{font-size:22px;font-variant-numeric:tabular-nums}summary small{color:var(--sub);font-size:14px;font-weight:500;margin-left:6px}details p{margin:0 0 12px;color:var(--sub);font-size:15px}
+.big b{font-size:34px}.s{color:var(--sub);font-size:15px;margin:0}.p{border-top:1px solid var(--line);padding:14px 0}.p:first-of-type{border:0}.p.d{opacity:.55}.p b{font-size:17px}.p p{margin:4px 0;white-space:pre-wrap}.p div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 10px}.r i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--blue);min-width:4px}
+label{display:block;font-weight:600;margin:0 0 12px}input,textarea{font:inherit;width:100%;border:0;background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;margin-top:6px}textarea{min-height:150px;resize:vertical}
+@media(max-width:680px){.g{grid-template-columns:minmax(0,1fr)}h1{width:100%}}
+</style></head><body><div class="in"><div class="top"><h1>길잡이 테스트 현황</h1><button id="re" hidden>새로고침</button><button id="vw">휴대폰 화면</button><a class="b pri" href="../">길잡이 열기</a></div><div id="m"><div class="c"><p class="s">확인하고 있어요.</p></div></div></div>
+<script src="../../config.js"></script><script src="../../supabase.js"></script>
+<script>
+{
+const T={"cuff":"옆으로 누워 자면 어깨가 아파요","frozen":"어깨가 굳어서 팔이 안 올라가요","rhom":"날갯죽지 안쪽이 쑤셔요","si":"허리 아래, 엉덩이 위 한쪽이 아파요","menis":"무릎 연골이 찢어졌대요","pf":"아침에 첫발을 디디면 발바닥이 아파요","ankle":"쪼그려 앉으면 뒤로 넘어가요","run":"달리기를 더 잘하고 싶어요","overhead":"팔을 들 때 어깨가 아파요","front":"어깨 앞쪽이 콕콕 아파요","tingle":"팔과 손이 저려요","midback":"등 가운데가 뻐근하고 아파요","disc":"허리 디스크 때문에 다리까지 아파요","arth":"무릎 관절염이 있어요","elbow":"물건을 쥐면 팔꿈치 바깥이 아파요","sprain":"발목을 자꾸 삐어요","knot":"목과 어깨 뭉침이 안 풀려요","tweak":"허리를 자꾸 삐끗해요","patella":"뛰거나 앉을 때 무릎 앞이 아파요","sit":"하루 종일 앉아 있어요","core":"몸통을 단단하게 만들고 싶어요","round":"어깨가 앞으로 말렸어요","begin":"헬스장에 처음 가요","lean":"살은 빼고 근육은 늘리고 싶어요","sq100":"집에서 하나만 꾸준히 하고 싶어요","nosquat":"스쿼트가 불편한데 다리를 키우고 싶어요","lat":"등을 넓게 만들고 싶어요","wide":"어깨가 넓어 보이고 싶어요","neck":"목이 앞으로 나왔어요","posture":"바른 자세가 뭔지 모르겠어요","achil":"뒤꿈치 위 힘줄이 아파요","tendon":"힘줄이 자꾸 아파요","lift":"무거운 걸 들면 허리가 걱정돼요","buttock":"엉덩이 깊은 곳이 아파요","gait":"내가 바르게 걷는지 모르겠어요","warm":"운동 전에 뭘 해야 할지 모르겠어요","flex":"늘려도 금방 다시 뻣뻣해요","numb":"손발이 자주 저려요","chronic":"사진은 멀쩡하다는데 계속 아파요","cuffop":"어깨 힘줄이 찢어졌대요","backop":"허리 수술을 할지 고민돼요","kneeop":"인공 무릎 수술, 언제 해야 할까요?","bunion":"엄지발가락이 휘어 수술이 고민돼요","weight":"적게 먹고 운동해도 안 빠져요","muscle":"운동해도 근육이 안 늘어요","sarc":"나이 들면서 힘이 빠져요"},$=i=>document.getElementById(i),URLB=new URL('../',location.href).href;
+const el=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{}))n.startsWith('on')?e[n]=v:e.setAttribute(n,v);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const card=(h,...k)=>el('section',{class:'c'},el('h2',{},h),...k),msg=(t,link)=>$('m').replaceChildren(el('div',{class:'c'},el('p',{class:'s'},t),link?el('p',{},el('a',{class:'b pri',href:'../../'},'바른몸 CRM에서 로그인')):''));
+const vw=p=>{document.body.classList.toggle('ph',p);$('vw').textContent=p?'넓은 화면':'휴대폰 화면';try{localStorage.setItem('body-own-ph',p?'1':'')}catch(e){}};$('vw').onclick=()=>vw(!document.body.classList.contains('ph'));try{if(localStorage.getItem('body-own-ph'))vw(true)}catch(e){}
+const KD={join:'테스트 참여',lesson:'레슨 신청',idea:'의견'},WY={call:'통화 레슨',visit:'방문 레슨'},fp=p=>p.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+const when=a=>new Date(a).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+const SHARE=`몸이 불편할 때 바로 눌러 보는 "몸 고민 길잡이"를 만들었어요.\n지금 상황을 누르면 답 한 줄과 할 일 하나가 나와요. 가입 없이 무료예요.\n아직 테스트 중이라, 써 보고 한마디 남겨 주시면 큰 도움이 돼요.\n${URLB}`;
+let sb;const call=async(f,a)=>{const r=await sb.rpc(f,a);if(r.error)throw r.error;return r.data};
+const row=(n,v,base,why,big)=>el('details',{class:big?'big':''},el('summary',{},el('span',{},n),el('span',{},el('b',{},v.toLocaleString('ko-KR')),el('small',{},'명'+(base!=null&&!big?` · ${base?Math.round(v/base*100):0}%`:'')))),el('p',{},why));
+const act=(b,f)=>async()=>{b.disabled=true;try{await f();await load()}catch(e){b.disabled=false;b.textContent='안 됐어요. 다시 누르기'}};
+const person=p=>{const d=el('button',{},p.done?'안 한 일로 되돌리기':'연락했어요'),x=el('button',{class:'del'},'지우기');d.onclick=act(d,()=>call('beta_set',{i:p.id,dn:!p.done}));let sure=0;x.onclick=()=>{if(!sure){sure=1;x.textContent='정말 지우기 (되돌릴 수 없음)';return}act(x,()=>call('beta_set',{i:p.id,del:true}))()};
+return el('div',{class:'p'+(p.done?' d':'')},el('b',{},p.kind=='idea'?'의견':`${p.name}님, ${p.kind=='lesson'?WY[p.way]:KD[p.kind]}`),el('p',{class:'s'},[when(p.at),p.area,p.kind=='idea'?'':p.ad?'레슨 소식 받기 동의':'레슨 소식은 보내지 않기'].filter(Boolean).join(' · ')),p.msg?el('p',{},p.msg):'',el('div',{},p.phone?el('a',{class:'b pri',href:'tel:'+p.phone},fp(p.phone)):'',p.phone?el('a',{class:'b',href:'sms:'+p.phone},'문자'):'',p.kind=='idea'?'':d,x))};
+const load=async()=>{const s=await call('beta_stats'),a=s.all,o=a.open||0,by=k=>s.people.filter(p=>p.kind==k),mx=Math.max(1,...s.days.map(d=>d.n)),tm=Math.max(1,...s.topics.map(d=>+d.t2||+d.n)),today=(s.days.find(d=>d.d==s.today)||{n:0}).n;
+const list=(h,k,no)=>{const l=by(k).sort((x,y)=>x.done-y.done),c=card(`${h} ${l.length}건`,...(l.length?l.map(person):[el('p',{class:'s'},no)]));return c};
+const bar=(n,v,m)=>{const i=el('i');i.style.width=v/m*100+'%';return el('div',{class:'r'},el('span',{},n),el('span',{},v.toLocaleString('ko-KR')),i)};
+const inp=(k,l,h)=>{const i=el('input',{maxlength:40,placeholder:h});i.value=s.price[k]||'';i.dataset.k=k;return el('label',{},l,i)},sv=el('button',{class:'pri'},'가격 저장'),pr=card('화면에 보이는 가격',inp('call','통화 레슨','비워 두면 "가격은 연락드릴 때 안내"로 보여요'),inp('visit','방문 레슨','예: 30분 7만 원부터'),sv);
+sv.onclick=act(sv,async()=>{for(const i of pr.querySelectorAll('input'))await call('beta_price_set',{kk:i.dataset.k,vv:i.value})});
+const ta=el('textarea',{'aria-label':'공유 글'});ta.value=SHARE;const cp=el('button',{class:'pri'},'글 복사하기');cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='복사했어요'}catch(e){ta.select();cp.textContent='글을 골라 뒀어요. 복사하세요'}};
+const g=el('div',{class:'g'},
+card('얼마나 쓰고 있나요',row('들어온 사람',o,null,`오늘은 ${today}명이에요. 같은 휴대폰으로 여러 번 와도 1명으로 세고, 대표님 기기는 빼요. 휴대폰과 컴퓨터를 둘 다 쓰면 2명으로 세요.`,1),row('답까지 본 사람',a.answer||0,o,'고민을 눌러 답 화면까지 간 사람이에요. %는 들어온 사람 가운데 비율이에요.'),row('영상을 누른 사람',a.video||0,o,'유튜브 영상 버튼을 누른 사람이에요.'),row('다른 날 또 온 사람',s.back,o,'날짜가 다른 날 두 번 넘게 온 사람이에요. 이 숫자가 높을수록 진짜 쓸모가 있다는 뜻이에요.')),
+card('판매까지 이어지나요',row('레슨 화면을 본 사람',a.offer||0,o,'통화·방문 레슨 신청 화면을 연 사람이에요.'),row('레슨 신청',s.lessons,o,'이름과 번호를 남긴 사람이에요. 같은 번호는 1명으로 세요.'),row('전화·문자를 누른 사람',a.tel||0,o,'신청 대신 전화나 문자 버튼을 누른 사람이에요.'),row('테스트 참여(가입)',s.joins,o,'테스트에 참여하겠다고 이름과 번호를 남긴 사람이에요.')),
+list('레슨 신청','lesson','아직 없어요. 신청이 들어오면 여기에서 바로 전화할 수 있어요.'),list('의견','idea','아직 없어요.'),list('테스트 참여','join','아직 없어요.'),
+card('많이 본 고민',...(s.topics.length?s.topics.map(t=>bar(T[t.t]||t.t,+t.n,tm)):[el('p',{class:'s'},'아직 없어요.')]),el('p',{class:'s'},'본 횟수예요. 누가 봤는지는 저장하지 않아요.')),
+card('날짜별 들어온 사람',...(s.days.length?s.days.map(d=>bar(d.d.slice(5).replace('-','/'),d.n,mx)):[el('p',{class:'s'},'아직 없어요.')])),
+card('사람들에게 보낼 글',ta,cp),pr);
+$('m').replaceChildren(g);$('re').hidden=false};
+$('re').onclick=()=>load().catch(()=>msg('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'));
+(async()=>{try{sb=supabase.createClient(BM_CFG.url,BM_CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});const{data}=await sb.auth.getSession();if(!data.session)return msg('대표 계정으로 로그인한 뒤 다시 열어 주세요.',1);await load()}catch(e){/대표만/.test(e.message||'')?msg('대표 계정만 볼 수 있어요.',1):msg('불러오지 못했어요. 잠시 뒤 새로고침해 주세요.')}})();
+}
+</script></body></html>
