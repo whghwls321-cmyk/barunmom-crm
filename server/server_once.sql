@@ -1,13 +1,5 @@
--- 바른몸 CRM 24시간 서버 연동: 한 번만 Run (12/29)
--- ① 바디코디 연동 함수를 10분마다 실행  ② 봇이 오늘 이후 예약 저장  ③ 봇이 이용권·결제 새로 넣기(기존 기록 덮어쓰기·삭제 불가)
-create extension if not exists pg_cron;
-create extension if not exists pg_net;
-select cron.schedule('bodycodi-sync','*/10 * * * *',$j$
-  select net.http_post(
-    url:='https://dvdepgzrkqmckrjkzzkk.supabase.co/functions/v1/bodycodi-sync',
-    headers:=jsonb_build_object('Content-Type','application/json','x-region','ap-northeast-2','apikey','sb_publishable_0wu-z8CYmyPZyYn0uqZqMA_Pf6B4d-k','Authorization','Bearer sb_publishable_0wu-z8CYmyPZyYn0uqZqMA_Pf6B4d-k'),
-    body:='{"by":"cron"}'::jsonb, timeout_milliseconds:=60000)
-$j$);
+-- 바른몸 CRM 서버 저장 함수(12/29 실행함): 봇이 오늘 이후 예약 저장, 이용권·결제 새로 넣기(덮어쓰기·삭제 불가)
+-- 바디코디 10분 자동 실행(cron bodycodi-sync)은 껐음: 바디코디 서버가 자동 수집을 금지한다고 답함
 
 create or replace function public.bot_put_sched(c text, i text, d jsonb) returns void
 language plpgsql security definer set search_path=public,extensions as $$
@@ -37,3 +29,8 @@ begin
 end $$;
 revoke all on function public.bot_add_sale(text,text,jsonb,jsonb) from public;
 grant execute on function public.bot_add_sale(text,text,jsonb,jsonb) to anon, authenticated;
+
+-- 연동 함수(service_role)가 CRM 자료를 읽고 넣을 수 있게(삭제 권한 없음)
+grant usage on schema public to service_role;
+grant select, insert, update on public.docs to service_role;
+grant select on public.bot_keys to service_role;
