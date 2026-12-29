@@ -8,60 +8,78 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#f2f4f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="내 프로그램">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ef);--mut:light-dark(#666,#aaa)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#17171c);--card:light-dark(#fff,#24242b);--ink:light-dark(#191f28,#f2f4f6);--mut:light-dark(#6b7684,#9ea6b2);--tint:light-dark(#f2f4f6,#33333d);--blue:#3182f6}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.top{display:flex;justify-content:flex-end;padding:10px 14px}
-.vm{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
-.vm button{font:inherit;font-size:14px;padding:0 12px;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer}
-.vm button.on{background:var(--ink);color:var(--bg)}
-main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;padding:0 14px 14px;width:100%;max-width:1240px;margin:0 auto}
-body.mob main{grid-template-columns:minmax(0,1fr);max-width:480px}
-main a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:22px;text-decoration:none;color:#fff;min-height:220px;padding:24px;text-align:center}
-main a:focus-visible{outline:4px solid #ffe600;outline-offset:3px}
-.crm{background:#1f5fd6}.ins{background:#ffe600}.eco{background:light-dark(#111,#2c2c2a)}
-svg{width:84px;height:84px}
-b{font-size:clamp(30px,6vw,44px);font-weight:700}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top,main{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:10px;padding-top:20px}
+h1{font-size:26px;letter-spacing:-.5px;margin:0;margin-right:auto}
+#ins{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer}
+.vm{display:flex;background:light-dark(#e5e8eb,#2c2c35);border-radius:12px;padding:3px}
+.vm button{font:inherit;font-size:14px;font-weight:600;padding:0 12px;min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--mut);cursor:pointer}
+.vm button.on{background:var(--card);color:var(--ink)}
+main{padding-bottom:48px}
+h2{font-size:18px;letter-spacing:-.3px;margin:32px 0 12px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g.big{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
+.g a{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:18px;text-decoration:none;color:inherit;min-height:88px;transition:transform .12s}
+.g a:active{transform:scale(.98)}
+@media(hover:hover){.g a:hover{box-shadow:0 6px 20px rgba(0,0,0,.08)}}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.g i{flex:none;width:48px;height:48px;border-radius:14px;background:var(--tint);display:grid;place-items:center;font-size:26px;font-style:normal}
+.g b{display:block;font-size:17px;font-weight:700;letter-spacing:-.3px}
+.g span{display:block;font-size:14px;color:var(--mut)}
+.big a{padding:26px 24px}.big i{width:64px;height:64px;font-size:34px;border-radius:18px}.big b{font-size:23px}.big span{font-size:15px}
+#more{color:var(--mut);margin:28px 0 0}
+@media(max-width:860px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g,.g.big{grid-template-columns:minmax(0,1fr)}.big a{padding:20px 18px}.top{flex-wrap:wrap}h1{width:100%}}
+body.mob .top,body.mob main{max-width:480px}
+body.mob .g,body.mob .g.big{grid-template-columns:minmax(0,1fr)}
+body.mob .top{flex-wrap:wrap}body.mob h1{width:100%}
 #gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #gate p{color:var(--mut);margin:0}
-#gate a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:#1f5fd6;color:#fff;text-decoration:none;font-weight:700}
+#gate a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:14px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}
 .hide{display:none!important}
-.top{gap:10px;align-items:center}
-#ins{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#ffe600;color:#111;cursor:pointer;margin-right:auto}
 </style>
 <link rel="stylesheet" href="../mfit/mfit.css?v=1220g"><script src="../mfit/mfit.js?v=1220g" defer></script>
 </head>
 <body>
 <div id="gate"><p id="gm">확인 중…</p></div>
-<div class="top hide" id="top"><button id="ins" type="button" class="hide">📲 홈 화면에 추가</button><div class="vm" role="group" aria-label="화면 크기"><button id="vd" class="on" type="button">데스크톱</button><button id="vmb" type="button">모바일</button></div></div>
+<div class="top hide" id="top"><h1>내 프로그램</h1><button id="ins" type="button" class="hide">홈 화면에 추가</button><div class="vm" role="group" aria-label="화면 크기"><button id="vd" class="on" type="button">데스크톱</button><button id="vmb" type="button">모바일</button></div></div>
 <main class="hide" id="main">
-<a class="crm" href="../">
-<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 13.8c1.8.7 3 2.6 3 5.2"/></svg>
-<b>바른몸 CRM</b></a>
-<a class="eco" href="../economy.html">
-<svg viewBox="0 0 24 24" fill="none" stroke="#ffe600" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>
-<b>경제 프로그램</b></a>
-<a class="ins" href="../inspire/">
-<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>
-<b style="color:#111">사업 영감</b></a>
-</main>
+<div class="g big">
+<a href="../"><i>💪</i><div><b>바른몸 CRM</b><span>회원, 예약, 매출 관리</span></div></a>
+<a href="../economy.html"><i>📈</i><div><b>경제 프로그램</b><span>주식, 부동산, 채권, 뉴스</span></div></a>
 </div>
+<!-- 공개해도 되는 프로그램만 여기에. 비공개 프로그램 이름·링크는 이 파일(공개 저장소)에 쓰지 말고 서버 botlog/hub_apps에 넣기 -->
+<div id="secs"></div>
+<p id="more" class="hide"></p>
+</main>
 <script src="../pwa-install.js?v=1221"></script>
 <script src="../config.js"></script>
 <script src="../supabase.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
+const PUB=[{sec:'사업',apps:[{i:'💡',t:'사업 영감',d:'참고할 사이트 16곳',u:'../inspire/'},{i:'🏆',t:'세계 로고 수상작',d:'로고 4,739개 구경하기',u:'../logos/'}]}];
+const draw=L=>{const m=new Map();for(const s of [...(L||[]),...PUB])m.set(s.sec,[...(m.get(s.sec)||[]),...s.apps]);
+ const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+ $('secs').replaceChildren(...[...m].flatMap(([h,apps])=>{const g=el('div');g.className='g';for(const p of apps){if(!/^(https:\/\/|\.\.\/)/.test(p.u))continue;const a=el('a');a.href=p.u;if(p.u.startsWith('https:')){a.target='_blank';a.rel='noopener'}const d=el('div');d.append(el('b',p.t),el('span',p.d));a.append(el('i',p.i),d);g.append(a)}return [el('h2',h),g]}))};
+const say=t=>{$('more').textContent=t;$('more').classList.toggle('hide',!t)};
+let cached=null;try{cached=JSON.parse(localStorage.getItem('hub-apps'))}catch(e){}
+draw(cached);
+const load=async sb=>{const r=await sb.from('docs').select('data').eq('col','botlog').eq('id','hub_apps').maybeSingle();
+ if(r.error||!r.data){if(!cached)say('나머지 프로그램 목록을 불러오지 못했어요. 새로고침해 주세요.');return}
+ draw(r.data.data.secs);say('');try{localStorage.setItem('hub-apps',JSON.stringify(r.data.data.secs))}catch(e){}};
 const setM=m=>{document.body.classList.toggle('mob',m);$('vd').classList.toggle('on',!m);$('vmb').classList.toggle('on',m);try{localStorage.setItem('hub-mob',m?'1':'')}catch(e){}};
 $('vd').addEventListener('click',()=>setM(false));$('vmb').addEventListener('click',()=>setM(true));
 try{if(localStorage.getItem('hub-mob'))setM(true)}catch(e){}
 const open=()=>{$('gate').classList.add('hide');$('top').classList.remove('hide');$('main').classList.remove('hide');try{localStorage.setItem('hub-ok','1')}catch(e){}};
-const deny=t=>{try{localStorage.removeItem('hub-ok')}catch(e){}$('top').classList.add('hide');$('main').classList.add('hide');$('gate').classList.remove('hide');$('gate').innerHTML='<h2>대표 전용 화면이에요</h2><p></p><a href="../">바른몸 CRM에서 대표로 로그인</a>';$('gate').querySelector('p').textContent=t};
+const deny=t=>{try{localStorage.removeItem('hub-ok');localStorage.removeItem('hub-apps')}catch(e){}$('top').classList.add('hide');$('main').classList.add('hide');$('gate').classList.remove('hide');$('gate').innerHTML='<h2>대표 전용 화면이에요</h2><p></p><a href="../">바른몸 CRM에서 대표로 로그인</a>';$('gate').querySelector('p').textContent=t};
 try{if(localStorage.getItem('hub-ok'))open()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 /* 홈 화면에 추가: 공통 ../pwa-install.js (안드로이드는 설치 창 바로·앱 안 화면이면 크롬으로, 아이폰 안내는 아이폰만) */
@@ -75,7 +93,7 @@ $('ins').addEventListener('click',()=>BMInstall.go());
   if(!s){deny('이 기기에서 대표 계정으로 로그인한 뒤 다시 열어 주세요.');return}
   const r=await sb.from('accounts').select('role').eq('uid',s.user.id).maybeSingle();
   if(r.error){if(localStorage.getItem('hub-ok'))return;deny('확인하지 못했어요. 인터넷 연결을 확인해 주세요.');return}
-  if(r.data&&r.data.role==='대표')open();else deny('대표 계정만 열 수 있어요.');
+  if(r.data&&r.data.role==='대표'){open();await load(sb)}else deny('대표 계정만 열 수 있어요.');
  }catch(e){try{if(localStorage.getItem('hub-ok'))return}catch(_){}deny('확인하지 못했어요. 잠시 후 다시 열어 주세요.')}
 })();
 }
