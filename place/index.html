@@ -43,52 +43,60 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font
 .shot .tap{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent;z-index:5;padding:0}.shot .cap{position:absolute;left:10px;top:10px;z-index:6;background:rgba(25,31,40,.78);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700;pointer-events:none}
 .shot .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px 16px 12px;font-size:15px;color:var(--sub)}.shot .x{display:none}
 .shot.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:1000}.shot.full .tap{display:none}.shot.full .x{display:block;position:absolute;right:14px;top:14px;z-index:7;background:#fff;color:#191f28;box-shadow:0 2px 10px rgba(0,0,0,.3)}body.fs{overflow:hidden}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:22px}.home a{background:var(--card);color:var(--ink);text-decoration:none;border-radius:24px;padding:22px;min-height:168px;display:flex;flex-direction:column}.home b{font-size:24px;line-height:1.25}.home .n{margin-top:auto;font-size:32px;font-weight:800;color:var(--blue)}.home .n small{font-size:15px;color:var(--sub);font-weight:600;margin-left:8px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-weight:700;text-decoration:none}.use{border-radius:14px;padding:12px 14px;font-weight:600;background:var(--fill);color:var(--blue)}.use.bad{background:var(--redf);color:var(--red)}.m .home{grid-template-columns:1fr}.shot a.msg{color:var(--blue);font-weight:700}
 #gate{min-height:70vh;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}.hide{display:none!important}
 </style><link rel="stylesheet" href="../mfit/mfit.css?v=1220g"><script src="../mfit/mfit.js?v=1220g" defer></script></head><body><div id="gate"><p id="gm">확인 중이에요</p><a class="b hide" id="gl" href="../" style="padding:0 24px">대표로 로그인</a></div><main class="hide" id="app">
-<h1 id="ttl"></h1><p class="sub" id="seen" style="margin-top:10px"></p>
+<a class="back" id="back" href="#">← 처음으로</a><h1 id="ttl"></h1><p class="sub" id="seen" style="margin-top:10px"></p>
 <div class="chips" id="view"><button data-v="" aria-pressed="true">컴퓨터 화면</button><button data-v="m" aria-pressed="false">휴대폰 화면</button></div>
-<section class="calc" aria-label="내 돈 계산 조건">
+<section class="calc" id="calc" aria-label="내 돈 계산 조건">
 <label for="loan">대출 비율 <b id="loanv"></b><input type="range" id="loan" min="0" max="80" step="5" value="70"></label>
 <label for="up">최저가보다 더 쓰는 금액 <b id="upv"></b><input type="range" id="up" min="0" max="50" step="5" value="10"></label>
 <label for="rate">대출 이자(1년) <b id="ratev"></b><input type="range" id="rate" min="3" max="8" step="0.5" value="5"></label>
 </section>
-<div class="chips" id="sort"></div><div id="list"></div>
-<h2>위험해서 뺀 물건</h2><div class="panel" id="out"></div>
+<div class="home" id="home"></div><div class="chips" id="sort"></div><div id="list"></div>
+<h2 id="outh">위험해서 뺀 물건</h2><div class="panel" id="out"></div>
 <p class="note" id="onb"></p>
-<p class="note">필요한 내 돈은 낙찰가에서 대출을 뺀 금액에 취득세 4.6%와 등기 비용 100만 원(가정)을 더한 값이에요. 인테리어비와 밀린 관리비는 빠져 있어요. 실제 대출 비율과 이자는 은행이 물건을 보고 정해요.</p>
-<p class="note">순서는 가격, 넓이, 위치, 서류에 보이는 위험을 보고 정했어요. 입찰을 권하는 뜻은 아니에요. 임차인과 등기 내용은 입찰 전에 <a href="https://www.courtauction.go.kr" style="color:var(--blue)">대법원 경매정보</a>의 매각물건명세서로 꼭 확인하세요.</p>
-</main><script src="../config.js"></script><script src="../supabase.js"></script><script src="shots.js"></script><script>{
+<p class="note" id="cn">필요한 내 돈은 낙찰가에서 대출을 뺀 금액에 취득세 4.6%와 등기 비용 100만 원(가정)을 더한 값이에요. 인테리어비와 밀린 관리비는 빠져 있어요. 실제 대출 비율과 이자는 은행이 물건을 보고 정해요.</p>
+<p class="note" id="on">순서는 가격, 넓이, 위치, 서류에 보이는 위험을 보고 정했어요. 입찰을 권하는 뜻은 아니에요. 임차인과 등기 내용은 입찰 전에 <a href="https://www.courtauction.go.kr" style="color:var(--blue)">대법원 경매정보</a>의 매각물건명세서로 꼭 확인하세요.</p>
+</main><script src="../config.js"></script><script src="../supabase.js"></script><script src="shots.js?v=2"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return (e?e+'억 ':'')+(r?r.toLocaleString()+'만':e?'':'0')+' 원'};
 const day=s=>{const [y,m,d]=s.split('-').map(Number),n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const md=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일(${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`};
-let D,sort='pick';const pick={},open=new Set();
-const calc=o=>{const b=o.min*(1+$('up').value/100),l=b*$('loan').value/100;return{b,l,cash:b-l+b*.046+100,mon:l*$('rate').value/1200}};
+let D,Q=null,sort='pick';const pick={},open=new Set();
+const calc=o=>{const ch=Q.kind!=='center',b=ch?o.min:o.min*(1+$('up').value/100),l=ch?0:b*$('loan').value/100;return{b,l,cash:b-l+b*.046+100,mon:l*$('rate').value/1200}};
 const bld=(f,t)=>{const n=Math.min(Math.max(t,2),8),h=66/n,at=f<0?-1:t>8?Math.min(f,7):f;let s='';for(let i=1;i<=n;i++){const y=74-i*h,on=i===at;s+=`<rect x="20" y="${y}" width="52" height="${h-2}" rx="2" fill="${on?'var(--blue)':'var(--gray)'}"/>`}
 if(f<0)s+=`<rect x="20" y="78" width="52" height="16" rx="2" fill="var(--blue)"/>`;
 return `<svg viewBox="0 0 92 112" role="img" aria-label="${f<0?'지하 1층':f+'층'} 위치">${s}<path d="M4 75.500H88" stroke="var(--sub)" stroke-width="2"/><text x="46" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="var(--blue)">${f<0?'지하 1층':f+'층'}</text></svg>`};
-const card=x=>{const o=x.opts[pick[x.id]||0],c=calc(o),d=day(x.bid),ov=c.cash>7000,mx=o.hist[0];
-return `<article><div class="top"><div><span class="tag${d<=14?' hot':''}">${d>0?'입찰 '+d+'일 전':d===0?'오늘 입찰':'입찰 끝남'}</span>${x.found===D.updated?'<span class="tag">새로 찾음</span>':''}<h3>${esc(x.name)}</h3><p class="sub">${esc(x.area)} · ${Math.round(o.py)}평</p></div>${bld(x.floor,x.top)}</div>
-<div class="md" data-m="${esc(x.id)}"></div><p style="font-weight:600">${esc(x.one)}</p>
+const card=x=>{const o=x.opts[pick[x.id]||0],c=calc(o),d=x.bid?day(x.bid):null,ch=Q.kind!=='center',ov=!ch&&c.cash>7000,mx=o.hist?.[0];
+return `<article><div class="top"><div><span class="tag${d!=null&&d<=14?' hot':''}">${d==null?'바로 살 수 있는 땅':d>0?'입찰 '+d+'일 전':d===0?'오늘 입찰':'입찰 끝남'}</span>${x.found===D.updated?'<span class="tag">새로 찾음</span>':''}<h3>${esc(x.name)}</h3><p class="sub">${esc(x.area)} · ${ch?(+o.py).toLocaleString():Math.round(o.py)}평</p></div>${x.floor?bld(x.floor,x.top):''}</div>
+<div class="md" data-m="${esc(x.id)}"></div><p style="font-weight:600">${esc(x.one)}</p>${x.use?`<p class="use ${x.use[0]==='ok'?'':'bad'}">${esc(x.use[1])}</p>`:''}
 ${x.opts.length>1?`<div class="chips opts">${x.opts.map((q,i)=>`<button data-o="${x.id}" data-i="${i}" aria-pressed="${i===(pick[x.id]||0)}">${esc(q.label)}</button>`).join('')}</div>`:''}
-<div><p class="sub">최저가</p><p class="price">${won(o.min)}<small>${Math.round(100-o.min/o.appr*100)}% 내려옴</small></p></div>
-<div><div class="stairs" role="img" aria-label="감정가에서 최저가까지 ${o.hist.length-1}번 내려온 가격">${o.hist.map(h=>`<i style="height:${Math.max(4,h/mx*100)}%"></i>`).join('')}</div><div class="ends"><span>감정가 ${won(o.appr)}</span><span>${o.hist.length-1}번 안 팔림</span></div></div>
-<div class="${ov?'over':''}"><div class="cash"><span class="sub">필요한 내 돈</span><b>${won(c.cash)}</b></div><div class="gauge"><span class="zone"></span><span class="pin" style="left:${Math.min(97,Math.max(3,c.cash/100))}%"></span></div><div class="ends"><span>0원</span><span>${ov?'7천만 원을 넘어요':c.cash<5000?'5천만 원 안이에요':'5천만~7천만 원 사이예요'}</span><span>1억</span></div></div>
+<div><p class="sub">${d==null?'파는 값':'최저가'}</p><p class="price">${won(o.min)}${o.appr>o.min?`<small>${Math.round(100-o.min/o.appr*100)}% 내려옴</small>`:''}</p></div>
+${o.hist?.length>1?`<div><div class="stairs" role="img" aria-label="감정가에서 최저가까지 ${o.hist.length-1}번 내려온 가격">${o.hist.map(h=>`<i style="height:${Math.max(4,h/mx*100)}%"></i>`).join('')}</div><div class="ends"><span>감정가 ${won(o.appr)}</span><span>${o.hist.length-1}번 안 팔림</span></div></div>`:''}
+<div class="${ov?'over':''}"><div class="cash"><span class="sub">${ch?'대출 없이 드는 돈':'필요한 내 돈'}</span><b>${won(c.cash)}</b></div>${ch?'':`<div class="gauge"><span class="zone"></span><span class="pin" style="left:${Math.min(97,Math.max(3,c.cash/100))}%"></span></div><div class="ends"><span>0원</span><span>${ov?'7천만 원을 넘어요':c.cash<5000?'5천만 원 안이에요':'5천만~7천만 원 사이예요'}</span><span>1억</span></div>`}</div>
 <details data-d="${x.id}"${open.has(x.id)?' open':''}><summary>자세히 보기</summary>
 <ul>${x.good.map(g=>`<li>${esc(g)}</li>`).join('')}${x.bad.map(g=>`<li class="bad">${esc(g)}</li>`).join('')}</ul>
 <p style="font-weight:700">안전 확인</p><ul>${x.safe.map(s=>`<li class="${s[0]==='ok'?'':s[0]}">${esc(s[1])}<small>${esc(s[2])}</small></li>`).join('')}</ul>
-<dl><dt>이 가격에 받으면</dt><dd>${won(c.b)}</dd><dt>대출</dt><dd>${won(c.l)}</dd><dt>매달 이자</dt><dd>${won(c.mon)}</dd><dt>입찰 때 낼 보증금</dt><dd>${won(Math.ceil(o.min*.1))}</dd><dt>입찰일</dt><dd>${md(x.bid)} 오전 9:55</dd><dt>담당</dt><dd>${esc(x.dept)}</dd><dt>사건번호</dt><dd>${esc(o.case)}</dd><dt>지은 해</dt><dd>${esc(x.built)}</dd><dt>주소</dt><dd>${esc(x.addr)}</dd></dl></details>
-<div class="go"><a class="b" href="${esc(o.url)}">경매 사진 보기</a><a class="b s" href="https://map.naver.com/p/search/${encodeURIComponent(x.addr)}">네이버 지도</a></div></article>`};
-const S={pick:['추천 순',()=>0],cash:['내 돈 적은 순',(a,b)=>a.opts[0].min-b.opts[0].min],size:['넓은 순',(a,b)=>b.opts[0].py-a.opts[0].py],date:['입찰 빠른 순',(a,b)=>a.bid<b.bid?-1:1]};
+<dl>${ch?'':`<dt>이 가격에 받으면</dt><dd>${won(c.b)}</dd><dt>대출</dt><dd>${won(c.l)}</dd><dt>매달 이자</dt><dd>${won(c.mon)}</dd>`}${x.bid?`<dt>입찰 때 낼 보증금</dt><dd>${won(Math.ceil(o.min*.1))}</dd><dt>입찰일</dt><dd>${md(x.bid)} 오전 ${esc(x.time||'9:55')}</dd>`:''}${x.dept?`<dt>담당</dt><dd>${esc(x.dept)}</dd>`:''}${o.case?`<dt>사건번호</dt><dd>${esc(o.case)}</dd>`:''}${x.built?`<dt>지은 해</dt><dd>${esc(x.built)}</dd>`:''}<dt>주소</dt><dd>${esc(x.addr)}</dd></dl></details>
+<div class="go"><a class="b" href="${esc(o.url)}">${x.bid?'경매 사진 보기':'원문 보기'}</a><a class="b s" href="https://map.naver.com/p/search/${encodeURIComponent(x.addr)}">네이버 지도</a></div></article>`};
+const S={pick:['추천 순',()=>0],cash:['내 돈 적은 순',(a,b)=>a.opts[0].min-b.opts[0].min],size:['넓은 순',(a,b)=>b.opts[0].py-a.opts[0].py],date:['입찰 빠른 순',(a,b)=>(a.bid||'9')<(b.bid||'9')?-1:1]};
 const draw=()=>{$('loanv').textContent=$('loan').value+'%';$('upv').textContent='+'+$('up').value+'%';$('ratev').textContent=$('rate').value+'%';
-if(!D)return;$('sort').innerHTML=Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===sort}">${v[0]}</button>`).join('');
-const L=D.items.filter(x=>day(x.bid)>=0);$('ttl').textContent=`광주·전남 상가 ${D.seen.court+D.seen.onbid}건에서 광주 ${L.length}곳을 골랐어요`;
-$('list').innerHTML=[...L].sort(S[sort][1]).map(card).join('')||'<p>지금 고를 만한 물건이 없어요.</p>';for(const m of document.querySelectorAll('[data-m]'))m.replaceWith(SHOTS.get(L.find(x=>x.id===m.dataset.m)))};
+if(!D)return;const live=q=>q.items.filter(x=>!x.bid||day(x.bid)>=0);Q=D.secs.find(q=>'#'+q.id===location.hash)||null;
+for(const i of['back','sort','list','out','outh','onb','cn','on'])$(i).classList.toggle('hide',!Q);$('home').classList.toggle('hide',!!Q);$('calc').classList.toggle('hide',Q?.kind!=='center');
+if(!Q){$('ttl').textContent='어떤 물건을 볼까요?';$('seen').textContent=md(D.updated)+' 기준';$('home').innerHTML=D.secs.map(q=>{const L=live(q),m=L.length?Math.min(...L.flatMap(x=>x.opts.map(o=>o.min))):0;return `<a href="#${esc(q.id)}"><b>${esc(q.name)}</b><span class="sub">${esc(q.sub)}</span><span class="n">${L.length?L.length+'곳':'찾는 중'}${m?`<small>${won(m)}부터</small>`:''}</span></a>`}).join('');return}
+const L=live(Q);$('ttl').textContent=Q.ttl+(L.length?` ${L.length}곳`:'');$('seen').textContent=`${md(D.updated)} 기준 · ${Q.src}`;$('onb').textContent=Q.note;
+$('out').innerHTML=Q.out.map(o=>`<div class="row"><span>${esc(o[0])}</span><span>${esc(o[1])}</span></div>`).join('');for(const i of['out','outh'])$(i).classList.toggle('hide',!Q.out.length);
+$('cn').classList.toggle('hide',Q.kind!=='center');$('on').classList.toggle('hide',Q.kind==='land');
+$('sort').innerHTML=Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===sort}">${k==='cash'&&Q.kind!=='center'?'싼 순':v[0]}</button>`).join('');
+$('list').innerHTML=[...L].sort(S[sort][1]).map(card).join('')||`<p>${Q.kind==='land'?'지금 땅을 찾고 있어요. 찾으면 여기에 나와요.':'지금 고를 만한 물건이 없어요.'}</p>`;for(const m of document.querySelectorAll('[data-m]'))m.replaceWith(SHOTS.get(L.find(x=>x.id===m.dataset.m)))};
+addEventListener('hashchange',()=>{sort='pick';draw();scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('v'in b.dataset){document.body.classList.toggle('m',b.dataset.v==='m');for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b)}if(b.dataset.s)sort=b.dataset.s;if(b.dataset.o)pick[b.dataset.o]=+b.dataset.i;draw()});
 document.addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(i)e.target.open?open.add(i):open.delete(i)},true);
 for(const i of['loan','up','rate'])$(i).addEventListener('input',draw);
 draw();
-const show=d=>{D=d;$('seen').textContent=`${md(d.updated)} 기준 · 두인옥션 ${d.seen.court}건, 온비드 ${d.seen.onbid}건 확인`;$('onb').textContent=d.onbidNote;$('out').innerHTML=d.out.map(o=>`<div class="row"><span>${esc(o[0])}</span><span>${esc(o[1])}</span></div>`).join('');$('gate').classList.add('hide');$('app').classList.remove('hide');draw()};
+const show=d=>{D=d;$('gate').classList.add('hide');$('app').classList.remove('hide');draw()};
 const deny=(t,l)=>{$('gm').textContent=t;$('gl').classList.toggle('hide',!l)};
 (async()=>{try{const c=window.BM_CFG||{},sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});
 const {data}=await sb.auth.getSession();if(!data.session)return deny('대표 계정으로 로그인한 뒤 다시 열어 주세요.',1);
