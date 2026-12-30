@@ -215,8 +215,10 @@ header{background:#fff;border-bottom:1px solid #e3e5ea;box-shadow:none;position:
 @media(min-width:761px){#menu{flex:1 0 auto;max-width:100%}#menu .mi>a{min-height:48px}}
 #menu .mi.on>a{color:#004fec}
 .car{font-style:normal;font-size:11px;margin-left:4px}
-.dd{display:none;position:absolute;top:58px;left:4px;min-width:170px;background:#fff;border:1px solid #e3e5ea;border-radius:6px;box-shadow:0 8px 24px rgb(0 0 0/.12);padding:6px 0;z-index:40}
+.dd{display:none;position:absolute;top:calc(100% - 1px);left:4px;min-width:170px;background:#fff;border:1px solid #e3e5ea;border-radius:6px;box-shadow:0 8px 24px rgb(0 0 0/.12);padding:6px 0;z-index:40}
 .mi:hover .dd,.mi:focus-within .dd{display:block}
+/* 12/30 마우스만 대도 하위 메뉴까지 내려가게: 메뉴와 목록 사이 빈틈(10px)을 없애고, 다른 메뉴에 대면 앞에 눌렀던 목록은 닫음 */
+@media(min-width:761px){#menu:has(.mi:hover) .mi:not(:hover) .dd{display:none}}
 #menu .dd a{display:block;min-height:0;padding:9px 16px;font-size:14px;font-weight:500;color:#333;border:0;white-space:nowrap}
 #menu .dd a:hover,#menu .dd a.on{background:#f0f4ff;color:#004fec}
 
@@ -1841,6 +1843,8 @@ function route(){
   render();
 }
 addEventListener('hashchange',()=>{close();route()});
+/* 하위 메뉴가 화면 오른쪽 밖으로 나가면 안쪽으로 당김 */
+{const fit=e=>{const mi=e.target.closest('.mi'),d=mi&&mi.querySelector('.dd');if(!d||d.dataset.fit===String(innerWidth)||innerWidth<=760)return;d.style.left='';const o=d.getBoundingClientRect();if(!o.width)return;d.dataset.fit=innerWidth;const x=o.right-(document.documentElement.clientWidth-8);if(x>0)d.style.left=(4-x)+'px'};$('#menu').addEventListener('mouseover',fit);$('#menu').addEventListener('focusin',fit)}
 $('#h-back').onclick=()=>history.back();$('#h-re').onclick=()=>{cur='';route();toast('새로 불러왔어요.')};
 $('#tb-brief').onclick=briefing;$('#tb-mem').onclick=e=>{e.preventDefault();memberForm()};$('#tb-lead').onclick=e=>{e.preventDefault();leadForm()};
 $('#tb-out').onclick=e=>{e.preventDefault();if(window.BM_LOGOUT)return BM_LOGOUT();if(mode==='db'&&USER&&myUid){try{sessionStorage.removeItem('bm-auth');sessionStorage.removeItem('bm-act')}catch(x){}if(!isOwn){authOK=false;$('#gate').dataset.k='';render();return}const ms=myStaff();meId=ms?ms[0]:'';cur='';$('#me').dataset.h='';location.hash='home';route();toast('대표 계정으로 돌아왔어요.');return}meId='';try{localStorage.removeItem('gymboard-me')}catch(x){}cur='';$('#me').dataset.h='';location.hash='home';route();toast('로그아웃했어요. 오른쪽 위에서 사용자를 고르세요.')};
