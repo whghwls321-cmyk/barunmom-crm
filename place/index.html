@@ -38,7 +38,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font
 .panel{background:var(--card);border-radius:24px;padding:8px 20px}.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span:last-child{color:var(--red);text-align:right;font-size:15px}
 .note{font-size:14px;color:var(--sub);margin-top:14px}
 @media(max-width:700px){section.calc{grid-template-columns:1fr;gap:6px}.row{display:block}.row span{display:block}.row span:last-child{text-align:left}}
-.m main{max-width:430px}.m section.calc{grid-template-columns:1fr;gap:6px}.m .row,.m .row span{display:block}.m .row span:last-child{text-align:left}#view{margin-top:14px}@media(max-width:700px){#view{display:none}}
+.m main{max-width:430px}.m section.calc{grid-template-columns:1fr;gap:6px}.m .row,.m .row span{display:block}.m .row span:last-child{text-align:left}#view{margin-top:14px}#sort{margin-top:14px}article ul{margin-bottom:0}@media(max-width:700px){#view{display:none}}
 .md{display:grid;gap:8px}.shot{position:relative;height:210px;border-radius:16px;overflow:hidden;background:var(--line)}.shot.map{height:170px}.cv{position:absolute;inset:0}
 .shot .tap{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent;z-index:5;padding:0}.shot .cap{position:absolute;left:10px;top:10px;z-index:6;background:rgba(25,31,40,.78);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700;pointer-events:none}
 .shot .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px 16px 12px;font-size:15px;color:var(--sub)}.shot .x{display:none}
@@ -59,7 +59,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font
 <p class="note" id="onb"></p>
 <p class="note" id="cn">필요한 내 돈은 낙찰가에서 대출을 뺀 금액에 취득세 4.6%와 등기 비용 100만 원(가정)을 더한 값이에요. 인테리어비와 밀린 관리비는 빠져 있어요. 실제 대출 비율과 이자는 은행이 물건을 보고 정해요.</p>
 <p class="note" id="on">순서는 가격, 넓이, 위치, 서류에 보이는 위험을 보고 정했어요. 입찰을 권하는 뜻은 아니에요. 임차인과 등기 내용은 입찰 전에 <a href="https://www.courtauction.go.kr" style="color:var(--blue)">대법원 경매정보</a>의 매각물건명세서로 꼭 확인하세요.</p>
-</main><script src="../config.js"></script><script src="../supabase.js"></script><script src="shots.js?v=2"></script><script>{
+</main><script src="../config.js"></script><script src="../supabase.js"></script><script src="shots.js?v=3"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return (e?e+'억 ':'')+(r?r.toLocaleString()+'만':e?'':'0')+' 원'};
 const day=s=>{const [y,m,d]=s.split('-').map(Number),n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
@@ -81,14 +81,15 @@ ${o.hist?.length>1?`<div><div class="stairs" role="img" aria-label="감정가에
 <p style="font-weight:700">안전 확인</p><ul>${x.safe.map(s=>`<li class="${s[0]==='ok'?'':s[0]}">${esc(s[1])}<small>${esc(s[2])}</small></li>`).join('')}</ul>
 <dl>${ch?'':`<dt>이 가격에 받으면</dt><dd>${won(c.b)}</dd><dt>대출</dt><dd>${won(c.l)}</dd><dt>매달 이자</dt><dd>${won(c.mon)}</dd>`}${x.bid?`<dt>입찰 때 낼 보증금</dt><dd>${won(Math.ceil(o.min*.1))}</dd><dt>입찰일</dt><dd>${md(x.bid)} 오전 ${esc(x.time||'9:55')}</dd>`:''}${x.dept?`<dt>담당</dt><dd>${esc(x.dept)}</dd>`:''}${o.case?`<dt>사건번호</dt><dd>${esc(o.case)}</dd>`:''}${x.built?`<dt>지은 해</dt><dd>${esc(x.built)}</dd>`:''}<dt>주소</dt><dd>${esc(x.addr)}</dd></dl></details>
 <div class="go"><a class="b" href="${esc(o.url)}">${x.bid?'경매 사진 보기':'원문 보기'}</a><a class="b s" href="https://map.naver.com/p/search/${encodeURIComponent(x.addr)}">네이버 지도</a></div></article>`};
+const news=x=>`<article><div><span class="tag">${esc(x.tag)}</span>${x.found===D.updated?'<span class="tag hot">새 소식</span>':''}<h3>${esc(x.name)}</h3><p class="sub">${esc(x.from)}${x.until?' · '+md(x.until)+'까지':''}</p></div><ul>${x.points.map(g=>`<li>${esc(g)}</li>`).join('')}</ul><p class="use">${esc(x.why)}</p><a class="b s" href="${esc(x.url)}">원문 보기</a></article>`;
 const S={pick:['추천 순',()=>0],cash:['내 돈 적은 순',(a,b)=>a.opts[0].min-b.opts[0].min],size:['넓은 순',(a,b)=>b.opts[0].py-a.opts[0].py],date:['입찰 빠른 순',(a,b)=>(a.bid||'9')<(b.bid||'9')?-1:1]};
 const draw=()=>{$('loanv').textContent=$('loan').value+'%';$('upv').textContent='+'+$('up').value+'%';$('ratev').textContent=$('rate').value+'%';
-if(!D)return;const live=q=>q.items.filter(x=>!x.bid||day(x.bid)>=0);Q=D.secs.find(q=>'#'+q.id===location.hash)||null;
+if(!D)return;const live=q=>q.items.filter(x=>!(x.bid||x.until)||day(x.bid||x.until)>=0);Q=D.secs.find(q=>'#'+q.id===location.hash)||null;
 for(const i of['back','sort','list','out','outh','onb','cn','on'])$(i).classList.toggle('hide',!Q);$('home').classList.toggle('hide',!!Q);$('calc').classList.toggle('hide',Q?.kind!=='center');
-if(!Q){$('ttl').textContent='어떤 물건을 볼까요?';$('seen').textContent=md(D.updated)+' 기준';$('home').innerHTML=D.secs.map(q=>{const L=live(q),m=L.length?Math.min(...L.flatMap(x=>x.opts.map(o=>o.min))):0;return `<a href="#${esc(q.id)}"><b>${esc(q.name)}</b><span class="sub">${esc(q.sub)}</span><span class="n">${L.length?L.length+'곳':'찾는 중'}${m?`<small>${won(m)}부터</small>`:''}</span></a>`}).join('');return}
-const L=live(Q);$('ttl').textContent=Q.ttl+(L.length?` ${L.length}곳`:'');$('seen').textContent=`${md(D.updated)} 기준 · ${Q.src}`;$('onb').textContent=Q.note;
+if(!Q){$('ttl').textContent='어떤 물건을 볼까요?';$('seen').textContent=md(D.updated)+' 기준';$('home').innerHTML=D.secs.map(q=>{const L=live(q),nw=q.kind==='news',m=!nw&&L.length?Math.min(...L.flatMap(x=>x.opts.map(o=>o.min))):0;return `<a href="#${esc(q.id)}"><b>${esc(q.name)}</b><span class="sub">${esc(q.sub)}</span><span class="n">${L.length?L.length+(nw?'개':'곳'):nw?'새 소식 없음':'찾는 중'}${m?`<small>${won(m)}부터</small>`:''}</span></a>`}).join('');return}
+const L=live(Q);$('ttl').textContent=Q.ttl+(L.length?` ${L.length}${Q.kind==='news'?'개':'곳'}`:'');$('seen').textContent=`${md(D.updated)} 기준 · ${Q.src}`;$('onb').textContent=Q.note;
 $('out').innerHTML=Q.out.map(o=>`<div class="row"><span>${esc(o[0])}</span><span>${esc(o[1])}</span></div>`).join('');for(const i of['out','outh'])$(i).classList.toggle('hide',!Q.out.length);
-$('cn').classList.toggle('hide',Q.kind!=='center');$('on').classList.toggle('hide',Q.kind==='land');
+$('cn').classList.toggle('hide',Q.kind!=='center');$('on').classList.toggle('hide',Q.kind==='land'||Q.kind==='news');$('sort').classList.toggle('hide',Q.kind==='news');if(Q.kind==='news'){$('list').innerHTML=L.map(news).join('')||'<p>아직 새 소식이 없어요.</p>';return}
 $('sort').innerHTML=Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===sort}">${k==='cash'&&Q.kind!=='center'?'싼 순':v[0]}</button>`).join('');
 $('list').innerHTML=[...L].sort(S[sort][1]).map(card).join('')||`<p>${Q.kind==='land'?'지금 땅을 찾고 있어요. 찾으면 여기에 나와요.':'지금 고를 만한 물건이 없어요.'}</p>`;for(const m of document.querySelectorAll('[data-m]'))m.replaceWith(SHOTS.get(L.find(x=>x.id===m.dataset.m)))};
 addEventListener('hashchange',()=>{sort='pick';draw();scrollTo(0,0)});
