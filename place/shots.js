@@ -28,4 +28,4 @@ const fill=async(x,ph,mp)=>{let n,p;try{n=await load();p=await find(n,x)}catch(e
   n.Event.addListener(v,'init',aim);n.Event.addListener(v,'pano_changed',aim);n.Event.addListener(v,'pano_status',s=>{if(s==='ERROR')say(ph,'이 자리는 거리뷰가 없어요.');else{say(ph,'');aim()}});
   ph.fit=()=>v.setSize(size(ph))}else say(ph,'오늘 거리뷰 무료 횟수를 다 썼어요.')};
 const see=new IntersectionObserver(L=>{for(const i of L)if(i.isIntersecting){see.unobserve(i.target);i.target.go()}},{rootMargin:'300px'});
-return{get(x){let e=done.get(x.id);if(!e){e=document.createElement('div');e.className='md';const ph=box('pic','건물 거리뷰'),mp=box('map','위치');e.append(ph,mp);e.go=()=>fill(x,ph,mp);done.set(x.id,e);see.observe(e)}return e}}})();
+return{get(x){let e=done.get(x.id);if(!e){e=document.createElement('div');e.className='md';const ph=box('pic',x.floor?'건물 거리뷰':'거리뷰'),mp=box('map','위치');e.append(ph,mp);e.go=()=>fill(x,ph,mp);done.set(x.id,e);see.observe(e)}return e}}})();
