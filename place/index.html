@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>대표 전용 화면</title><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#101013);--card:light-dark(#fff,#1c1c21);--ink:light-dark(#191f28,#f2f4f6);--sub:light-dark(#5b6675,#a9b2bd);--line:light-dark(#e5e8eb,#2f3037);--blue:light-dark(#1b6fe8,#5b9dff);--fill:light-dark(#e8f3ff,#1b2c45);--red:light-dark(#d92f3f,#ff7a85);--redf:light-dark(#ffeeee,#3a2024);--green:light-dark(#067a55,#3ccf9b);--gray:light-dark(#d1d6db,#454852)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:28px 16px 64px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:0;letter-spacing:-.02em}h2{font-size:22px;margin:40px 0 12px}h3{font-size:20px;line-height:1.3;margin:0}
+p{margin:0}.sub{color:var(--sub);font-size:15px}
+section.calc{background:var(--card);border-radius:24px;padding:20px;margin:22px 0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+label{display:block;font-size:15px;color:var(--sub)}label b{float:right;color:var(--blue);font-size:17px}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--card);color:var(--sub);cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0b1a30)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:16px;align-items:start}
+article{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:16px}
+.top{display:grid;grid-template-columns:1fr 92px;gap:12px}
+.tag{display:inline-block;border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700;background:var(--fill);color:var(--blue);margin:0 4px 8px 0}.tag.hot{background:var(--redf);color:var(--red)}
+.price{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.price small{font-size:15px;color:var(--red);font-weight:700;letter-spacing:0;margin-left:6px;white-space:nowrap}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:74px}.stairs i{flex:1;background:var(--gray);border-radius:5px 5px 0 0}.stairs i:last-child{background:var(--blue)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:6px}
+.gauge{position:relative;height:14px;border-radius:7px;background:var(--line);margin:10px 0 6px}
+.zone{position:absolute;inset-block:0;left:50%;width:20%;background:var(--fill);border:2px solid var(--blue);border-radius:4px}
+.pin{position:absolute;top:-5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--blue);border:4px solid var(--card)}.over .pin{background:var(--red)}
+.cash{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cash b{font-size:20px}.over b{color:var(--red)}
+.opts button{background:var(--bg);min-height:44px;padding:0 13px;font-size:15px}.opts button[aria-pressed=true]{background:var(--fill);color:var(--blue)}
+details{border-top:1px solid var(--line);padding-top:4px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;rotate:45deg;margin-right:6px}details[open]>summary::after{rotate:225deg}
+ul{margin:0 0 14px;padding:0;list-style:none}li{padding:5px 0 5px 28px;position:relative;font-size:15px}
+li::before{position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;font-size:13px;line-height:20px;text-align:center;font-weight:800;content:"✓";background:var(--fill);color:var(--blue)}
+li.bad::before{content:"!";background:var(--redf);color:var(--red)}li.wait::before{content:"?";background:var(--line);color:var(--sub)}li small{display:block;color:var(--sub);font-size:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:15px}dt{color:var(--sub)}dd{margin:0;text-align:right;font-weight:600}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}a.b{display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--blue);color:light-dark(#fff,#0b1a30);font-weight:700;text-decoration:none;text-align:center}a.b.s{background:var(--fill);color:var(--blue)}
+.panel{background:var(--card);border-radius:24px;padding:8px 20px}.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span:last-child{color:var(--red);text-align:right;font-size:15px}
+.note{font-size:14px;color:var(--sub);margin-top:14px}
+@media(max-width:700px){section.calc{grid-template-columns:1fr;gap:6px}.row{display:block}.row span{display:block}.row span:last-child{text-align:left}}
+.m main{max-width:430px}.m section.calc{grid-template-columns:1fr;gap:6px}.m .row,.m .row span{display:block}.m .row span:last-child{text-align:left}#view{margin-top:14px}@media(max-width:700px){#view{display:none}}
+.md{display:grid;gap:8px}.shot{position:relative;height:210px;border-radius:16px;overflow:hidden;background:var(--line)}.shot.map{height:170px}.cv{position:absolute;inset:0}
+.shot .tap{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent;z-index:5;padding:0}.shot .cap{position:absolute;left:10px;top:10px;z-index:6;background:rgba(25,31,40,.78);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700;pointer-events:none}
+.shot .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px 16px 12px;font-size:15px;color:var(--sub)}.shot .x{display:none}
+.shot.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:1000}.shot.full .tap{display:none}.shot.full .x{display:block;position:absolute;right:14px;top:14px;z-index:7;background:#fff;color:#191f28;box-shadow:0 2px 10px rgba(0,0,0,.3)}body.fs{overflow:hidden}
+#gate{min-height:70vh;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}.hide{display:none!important}
+</style><link rel="stylesheet" href="../mfit/mfit.css?v=1220g"><script src="../mfit/mfit.js?v=1220g" defer></script></head><body><div id="gate"><p id="gm">확인 중이에요</p><a class="b hide" id="gl" href="../" style="padding:0 24px">대표로 로그인</a></div><main class="hide" id="app">
+<h1 id="ttl"></h1><p class="sub" id="seen" style="margin-top:10px"></p>
+<div class="chips" id="view"><button data-v="" aria-pressed="true">컴퓨터 화면</button><button data-v="m" aria-pressed="false">휴대폰 화면</button></div>
+<section class="calc" aria-label="내 돈 계산 조건">
+<label for="loan">대출 비율 <b id="loanv"></b><input type="range" id="loan" min="0" max="80" step="5" value="70"></label>
+<label for="up">최저가보다 더 쓰는 금액 <b id="upv"></b><input type="range" id="up" min="0" max="50" step="5" value="10"></label>
+<label for="rate">대출 이자(1년) <b id="ratev"></b><input type="range" id="rate" min="3" max="8" step="0.5" value="5"></label>
+</section>
+<div class="chips" id="sort"></div><div id="list"></div>
+<h2>위험해서 뺀 물건</h2><div class="panel" id="out"></div>
+<p class="note" id="onb"></p>
+<p class="note">필요한 내 돈은 낙찰가에서 대출을 뺀 금액에 취득세 4.6%와 등기 비용 100만 원(가정)을 더한 값이에요. 인테리어비와 밀린 관리비는 빠져 있어요. 실제 대출 비율과 이자는 은행이 물건을 보고 정해요.</p>
+<p class="note">순서는 가격, 넓이, 위치, 서류에 보이는 위험을 보고 정했어요. 입찰을 권하는 뜻은 아니에요. 임차인과 등기 내용은 입찰 전에 <a href="https://www.courtauction.go.kr" style="color:var(--blue)">대법원 경매정보</a>의 매각물건명세서로 꼭 확인하세요.</p>
+</main><script src="../config.js"></script><script src="../supabase.js"></script><script src="shots.js"></script><script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return (e?e+'억 ':'')+(r?r.toLocaleString()+'만':e?'':'0')+' 원'};
+const day=s=>{const [y,m,d]=s.split('-').map(Number),n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const md=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일(${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`};
+let D,sort='pick';const pick={},open=new Set();
+const calc=o=>{const b=o.min*(1+$('up').value/100),l=b*$('loan').value/100;return{b,l,cash:b-l+b*.046+100,mon:l*$('rate').value/1200}};
+const bld=(f,t)=>{const n=Math.min(Math.max(t,2),8),h=66/n,at=f<0?-1:t>8?Math.min(f,7):f;let s='';for(let i=1;i<=n;i++){const y=74-i*h,on=i===at;s+=`<rect x="20" y="${y}" width="52" height="${h-2}" rx="2" fill="${on?'var(--blue)':'var(--gray)'}"/>`}
+if(f<0)s+=`<rect x="20" y="78" width="52" height="16" rx="2" fill="var(--blue)"/>`;
+return `<svg viewBox="0 0 92 112" role="img" aria-label="${f<0?'지하 1층':f+'층'} 위치">${s}<path d="M4 75.500H88" stroke="var(--sub)" stroke-width="2"/><text x="46" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="var(--blue)">${f<0?'지하 1층':f+'층'}</text></svg>`};
+const card=x=>{const o=x.opts[pick[x.id]||0],c=calc(o),d=day(x.bid),ov=c.cash>7000,mx=o.hist[0];
+return `<article><div class="top"><div><span class="tag${d<=14?' hot':''}">${d>0?'입찰 '+d+'일 전':d===0?'오늘 입찰':'입찰 끝남'}</span>${x.found===D.updated?'<span class="tag">새로 찾음</span>':''}<h3>${esc(x.name)}</h3><p class="sub">${esc(x.area)} · ${Math.round(o.py)}평</p></div>${bld(x.floor,x.top)}</div>
+<div class="md" data-m="${esc(x.id)}"></div><p style="font-weight:600">${esc(x.one)}</p>
+${x.opts.length>1?`<div class="chips opts">${x.opts.map((q,i)=>`<button data-o="${x.id}" data-i="${i}" aria-pressed="${i===(pick[x.id]||0)}">${esc(q.label)}</button>`).join('')}</div>`:''}
+<div><p class="sub">최저가</p><p class="price">${won(o.min)}<small>${Math.round(100-o.min/o.appr*100)}% 내려옴</small></p></div>
+<div><div class="stairs" role="img" aria-label="감정가에서 최저가까지 ${o.hist.length-1}번 내려온 가격">${o.hist.map(h=>`<i style="height:${Math.max(4,h/mx*100)}%"></i>`).join('')}</div><div class="ends"><span>감정가 ${won(o.appr)}</span><span>${o.hist.length-1}번 안 팔림</span></div></div>
+<div class="${ov?'over':''}"><div class="cash"><span class="sub">필요한 내 돈</span><b>${won(c.cash)}</b></div><div class="gauge"><span class="zone"></span><span class="pin" style="left:${Math.min(97,Math.max(3,c.cash/100))}%"></span></div><div class="ends"><span>0원</span><span>${ov?'7천만 원을 넘어요':c.cash<5000?'5천만 원 안이에요':'5천만~7천만 원 사이예요'}</span><span>1억</span></div></div>
+<details data-d="${x.id}"${open.has(x.id)?' open':''}><summary>자세히 보기</summary>
+<ul>${x.good.map(g=>`<li>${esc(g)}</li>`).join('')}${x.bad.map(g=>`<li class="bad">${esc(g)}</li>`).join('')}</ul>
+<p style="font-weight:700">안전 확인</p><ul>${x.safe.map(s=>`<li class="${s[0]==='ok'?'':s[0]}">${esc(s[1])}<small>${esc(s[2])}</small></li>`).join('')}</ul>
+<dl><dt>이 가격에 받으면</dt><dd>${won(c.b)}</dd><dt>대출</dt><dd>${won(c.l)}</dd><dt>매달 이자</dt><dd>${won(c.mon)}</dd><dt>입찰 때 낼 보증금</dt><dd>${won(Math.ceil(o.min*.1))}</dd><dt>입찰일</dt><dd>${md(x.bid)} 오전 9:55</dd><dt>담당</dt><dd>${esc(x.dept)}</dd><dt>사건번호</dt><dd>${esc(o.case)}</dd><dt>지은 해</dt><dd>${esc(x.built)}</dd><dt>주소</dt><dd>${esc(x.addr)}</dd></dl></details>
+<div class="go"><a class="b" href="${esc(o.url)}">경매 사진 보기</a><a class="b s" href="https://map.naver.com/p/search/${encodeURIComponent(x.addr)}">네이버 지도</a></div></article>`};
+const S={pick:['추천 순',()=>0],cash:['내 돈 적은 순',(a,b)=>a.opts[0].min-b.opts[0].min],size:['넓은 순',(a,b)=>b.opts[0].py-a.opts[0].py],date:['입찰 빠른 순',(a,b)=>a.bid<b.bid?-1:1]};
+const draw=()=>{$('loanv').textContent=$('loan').value+'%';$('upv').textContent='+'+$('up').value+'%';$('ratev').textContent=$('rate').value+'%';
+if(!D)return;$('sort').innerHTML=Object.entries(S).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===sort}">${v[0]}</button>`).join('');
+const L=D.items.filter(x=>day(x.bid)>=0);$('ttl').textContent=`광주·전남 상가 ${D.seen.court+D.seen.onbid}건에서 광주 ${L.length}곳을 골랐어요`;
+$('list').innerHTML=[...L].sort(S[sort][1]).map(card).join('')||'<p>지금 고를 만한 물건이 없어요.</p>';for(const m of document.querySelectorAll('[data-m]'))m.replaceWith(SHOTS.get(L.find(x=>x.id===m.dataset.m)))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('v'in b.dataset){document.body.classList.toggle('m',b.dataset.v==='m');for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b)}if(b.dataset.s)sort=b.dataset.s;if(b.dataset.o)pick[b.dataset.o]=+b.dataset.i;draw()});
+document.addEventListener('toggle',e=>{const i=e.target.dataset?.d;if(i)e.target.open?open.add(i):open.delete(i)},true);
+for(const i of['loan','up','rate'])$(i).addEventListener('input',draw);
+draw();
+const show=d=>{D=d;$('seen').textContent=`${md(d.updated)} 기준 · 두인옥션 ${d.seen.court}건, 온비드 ${d.seen.onbid}건 확인`;$('onb').textContent=d.onbidNote;$('out').innerHTML=d.out.map(o=>`<div class="row"><span>${esc(o[0])}</span><span>${esc(o[1])}</span></div>`).join('');$('gate').classList.add('hide');$('app').classList.remove('hide');draw()};
+const deny=(t,l)=>{$('gm').textContent=t;$('gl').classList.toggle('hide',!l)};
+(async()=>{try{const c=window.BM_CFG||{},sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});
+const {data}=await sb.auth.getSession();if(!data.session)return deny('대표 계정으로 로그인한 뒤 다시 열어 주세요.',1);
+const a=await sb.from('accounts').select('role').eq('uid',data.session.user.id).maybeSingle();if(a.error)throw a.error;if(a.data?.role!=='대표')return deny('대표 계정만 열 수 있어요.',1);
+const q=await sb.from('docs').select('data').eq('col','botlog').eq('id','auction_guide').maybeSingle();if(q.error||!q.data)throw q.error||Error('none');show(q.data.data)}catch(e){console.error(e);deny('자료를 불러오지 못했어요. 새로고침해 주세요.')}})();
+}</script></body></html>
