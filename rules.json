@@ -9316,5 +9316,26 @@
       "mk": "coin",
       "coin_list": "KRW-BTC,KRW-RED,KRW-XRP,KRW-ETH,KRW-PROVE,KRW-NEAR,KRW-ARKM,KRW-COW,KRW-SOL,KRW-TRUST,KRW-SUPER,KRW-SAFE,KRW-ONDO,KRW-SOMI,KRW-XLM,KRW-FF,KRW-ENA,KRW-PENGU,KRW-WLD,KRW-CKB,KRW-DOGE"
     }
+  },
+  {
+    "rid": "c48249c7a8",
+    "t": "2027-01-01T00:58:50.241426+09:00",
+    "sid": "trend-coind-1",
+    "name": "📈 추세 1등 🪙 하루 봉 · 6일 사이 3%↑ 따라 사기 · 40일",
+    "desc": "초고속(bar:tfd:g:mom:6:3에 삼): 손익분기+8.0% 익절·−8.0% 손절·3456000초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 8.0,
+      "sl": 8.0,
+      "hold_s": 3456000,
+      "maxn": 0,
+      "tick_s": 30,
+      "day_loss": 5,
+      "sig_mode": "bar:tfd:g:mom:6:3"
+    },
+    "cond": {
+      "mk": "coin",
+      "coin_list": "KRW-BTC,KRW-XRP,KRW-MINA,KRW-ETH,KRW-PROVE,KRW-RED,KRW-TRUST,KRW-SOL,KRW-NEAR,KRW-FLUID,KRW-MLK,KRW-SAFE,KRW-COW,KRW-ARKM,KRW-ONDO,KRW-XLM,KRW-AHT,KRW-CKB,KRW-ENA,KRW-FF,KRW-SOMI,KRW-DOGE,KRW-WLD"
+    }
   }
 ]
