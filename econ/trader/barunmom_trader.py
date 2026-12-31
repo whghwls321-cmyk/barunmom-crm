@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-8c-trendhold"
+VER = "cloud-8d-trendslot"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2202,8 +2202,10 @@ def trend_adopt(c):
             if "win" not in r:
                 continue
             win = r["win"][:3]
-            for wi in range(len(win), 3):
-                old = next((s for s in ss if s.get("id") == "trend-%s-%d" % (key, wi + 1)), None)
+            for wi, sid in [(i, "trend-%s-%d%s" % (key, i + 1, sfx)) for i in range(3) for sfx in ("", "b")]:
+                if wi < len(win):
+                    continue
+                old = next((s for s in ss if s.get("id") == sid), None)
                 if old and old.get("on") and not old.get("held"):
                     old["on"] = False
                     old.pop("no_new", None)
@@ -2220,7 +2222,27 @@ def trend_adopt(c):
                        "scan_k": 3, "maxn": 0, "practice_only": True, "sig_mode": "bar:tf%s:" % tf + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 3600,
                        "cool_s": 0, "day_loss": 5, "budget": 1000000, "cond": {"mk": mk, lk: ",".join(r.get("codes") or [])}, "trend_t": m.get("t"),
                        "why": "지난 %s~%s 1시간 봉 시험: 뒤 30%% 기간 %d번, 1번 평균 %+.2f%% (수수료·미끄러짐 뺀 값)" % (r.get("from"), r.get("to"), (x.get("te") or {}).get("n", 0), (x.get("te") or {}).get("ev", 0))}
-                old = next((s for s in ss if s.get("id") == tid), None)
+                # 12/31: 옛 규칙이 들고 있으면 새 규칙이 자리를 못 받던 문제 → 자리 2개(N, Nb) 중 같은 규칙 또는 빈 자리를 씀
+                same = lambda o: o.get("sig_mode") == new["sig_mode"] and o.get("tp") == new["tp"] and o.get("sl") == new["sl"] and o.get("hold_s") == new["hold_s"]
+                cands = [next((s for s in ss if s.get("id") == t2), None) for t2 in (tid, tid + "b")]
+                pick = next((i for i, o in enumerate(cands) if o and same(o)), None)
+                if pick is None:
+                    pick = next((i for i, o in enumerate(cands) if not o or not o.get("held")), None)
+                if pick is None:
+                    continue
+                for i, o in enumerate(cands):  # 안 고른 자리: 다른 규칙이면 정리만
+                    if i != pick and o and o.get("on") and not same(o):
+                        if not o.get("held"):
+                            o["on"] = False
+                            o.pop("no_new", None)
+                            ch = True
+                        elif not o.get("no_new"):
+                            o["no_new"] = True
+                            o["no_new_why"] = "새로 통과한 규칙에 자리를 넘김 → 들고 있는 것만 정리, 새로 안 삼"
+                            ch = True
+                tid = (tid, tid + "b")[pick]
+                new["id"] = tid
+                old = cands[pick]
                 if old:
                     if old.get("sig_mode") == new["sig_mode"] and old.get("tp") == new["tp"] and old.get("sl") == new["sl"] and old.get("hold_s") == new["hold_s"]:
                         if not old.get("on") and not old.get("guard_off"):
