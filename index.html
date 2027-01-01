@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{if(localStorage.getItem("bm-view")==="pc")document.querySelector("meta[name=viewport]").setAttribute("content","width=1280")}catch(e){}</script>
-<meta name="robots" content="njtile1219"><meta name="bm-build" content="202612300820"><title>바른몸 CRM</title>
+<meta name="robots" content="njtile1219"><meta name="bm-build" content="202701011030"><title>바른몸 CRM</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/icons/apple-180.png"><link rel="icon" href="app/icons/icon-192.png"><meta name="theme-color" content="#3182f6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="바른몸 CRM">
 
 <meta name="claude:search" content="레슨 스튜디오와 피트니스 센터를 위한 회원관리 CRM 웹 앱입니다. 스케줄러, 입장관리, 고객관리, 이용권 관리, 인사관리, 회계관리, 통계분석, 센터관리 메뉴로 개인레슨·그룹수업 주간 캘린더, 출석 체크, 회원 상세, 이용권 판매와 홀딩, 잠재고객 상담, 급여정산, 일일 마감, 월별 매출 통계를 다룹니다. 짙은 남색 상단 메뉴와 흰 바탕, 하늘색과 주황 강조색의 업무용 화면입니다.">
@@ -68,7 +68,7 @@ main{padding:18px max(2vw,12px) 70px;max-width:1440px;margin:0 auto}
 .meta,.note{font-size:13px;color:var(--mut)}
 .empty{color:var(--mut);padding:16px 0;text-align:center}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap;vertical-align:1px}
-.st-이용중,.st-예약,.st-문의{color:var(--blue)}.st-임박,.st-대기,.st-상담,.st-OT예약{color:var(--orink)}.st-만료,.st-결석,.st-실패,.st-환불,.st-자동결석{color:var(--bad)}.st-정지중{color:var(--hold)}.st-예정,.st-없음,.st-취소,.st-퇴사{color:var(--mut)}.st-출석,.st-등록,.st-마감,.st-재직{color:var(--ok)}
+.st-이용중,.st-예약,.st-문의{color:var(--blue)}.st-임박,.st-대기,.st-상담,.st-OT예약{color:var(--orink)}.st-만료,.st-결석,.st-당일취소,.st-실패,.st-환불,.st-자동결석{color:var(--bad)}.st-정지중{color:var(--hold)}.st-예정,.st-없음,.st-취소,.st-퇴사{color:var(--mut)}.st-출석,.st-등록,.st-마감,.st-재직{color:var(--ok)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .tools input[type=search]{flex:1 1 220px;width:auto}
 .tools select,.tools input[type=month],.tools input[type=date]{width:auto}
@@ -1087,6 +1087,7 @@ return {run(cfg){stop();C=cfg;C.i=C.i||0;draw()},stop,next,get on(){return !!C},
 #bmg .bmgptr{position:fixed;z-index:5;display:none;align-items:center;gap:6px;pointer-events:none;animation:bmgpt 1s ease-in-out infinite}#bmg .bmgpi{font-size:40px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}#bmg .bmgpt{background:#0a4dff;color:#fff;font-weight:800;font-size:16px;padding:8px 12px;border-radius:999px;box-shadow:0 6px 16px rgba(10,77,255,.4);white-space:nowrap}@keyframes bmgpt{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-8px)}}
 body:has(#bmg) #gm-tog{display:none}#bmg .bmgcnt{white-space:nowrap}@media(max-width:480px){#bmg .bmgcnt{display:none}}#bmg .bmgvia{display:none;margin-top:6px;font-weight:800;color:#e65100;font-size:16px}#bmg .bmgbox.via .bmgvia{display:block}#bmg .bmgbox.via .bmgtap{display:none}
 #bmg-sg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10040;font:inherit;font-size:14px;font-weight:800;padding:10px 16px;border-radius:999px;border:2px solid #0a4dff;background:#fff;color:#0a4dff;box-shadow:0 6px 18px rgba(10,77,255,.2);cursor:pointer}</style>
+<script>/* 취소 두 가지: 취소(차감 없음) · 당일취소(1회 차감, 대표 2027-01-01) */function isCx(st){return st==='취소'||st==='당일취소'}</script>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script>/* ===== 바른몸 CRM 웹 서버 연결 (Supabase): 로그인·임직원 등록·데이터 ===== */
@@ -1269,7 +1270,7 @@ function mbEvp(){const E=EV2X,ti=MB.evt||0,mi=MB.evm||50,T=E.tiers[ti],u=T.u[mi]
   <div class="mbevp-pg">${esc(MB_EV_PROG[mi])}</div>${pk}
   <div class="mbevp-how"><b>${P?`${esc(P.part)} 통증(최근 ${P.s}점)이 있는 분이 병원에서 흔히 받는 치료로 비교했어요`:'병원비는 이렇게 계산했어요'}</b><br>병원 1번 = ${esc(HS.d)} = <b>${w(H)}</b>. 실제 진료는 진단·병원·지역마다 다르고, 실손보험이 있으면 일부를 돌려받을 수 있어요. 병원 치료와 운동은 목적이 달라서, 통증이 심하면 먼저 진료를 받아 보세요.<br>
   출처: <a href="https://m.dailypharm.com/user/news/340008" target="_blank" rel="noopener">도수치료 관리급여 4만3850원(2026.7.1 시행)</a> · <a href="https://biz.sbs.co.kr/amp/article/20000332554" target="_blank" rel="noopener">2026 비급여 진료비 공개(보건복지부·심평원, 2026.9.3)</a></div>
-  <div class="mbevp-nt">· 무료 레슨은 결제한 유료 레슨을 모두 쓴 뒤 열려요.<br>· 환불할 때 무료 레슨은 빼고, 남은 유료 레슨만큼 계산해요.<br>· 예약 변경·취소는 24시간 전까지 가능해요. 이후에는 1회 차감돼요.<br>· 등록은 센터에 말씀해 주세요.${(MB.d&&MB.d.center&&MB.d.center.tel)?` <a href="tel:${esc(mdig(MB.d.center.tel))}">전화하기</a>`:''}</div></div>`}
+  <div class="mbevp-nt">· 무료 레슨은 결제한 유료 레슨을 모두 쓴 뒤 열려요.<br>· 환불할 때 무료 레슨은 빼고, 남은 유료 레슨만큼 계산해요.<br>· 예약 변경·취소는 전날까지 가능해요. 당일 취소는 1회 차감돼요.<br>· 등록은 센터에 말씀해 주세요.${(MB.d&&MB.d.center&&MB.d.center.tel)?` <a href="tel:${esc(mdig(MB.d.center.tel))}">전화하기</a>`:''}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-evpt],[data-evpm]');if(!b||!MB.d)return;if(b.dataset.evpt!=null)MB.evt=+b.dataset.evpt;else MB.evm=+b.dataset.evpm;mbRender()});
 const mbEvCss='.mbevp-pass{margin-top:8px}.mbevp-seg{display:flex;gap:4px;height:10px}.mbevp-seg i{background:#e9eef8;border-radius:5px;overflow:hidden;display:block}.mbevp-seg u{display:block;height:100%;background:#004FEC}.mbevp-seg i.fr{background:repeating-linear-gradient(45deg,#eef0f4,#eef0f4 4px,#e2e5ec 4px,#e2e5ec 8px)}.mbevp-seg i.fr.op{background:#e3f6ec}.mbevp-seg i.fr u{background:#22a06b}.mbevp-lg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:#556;margin-top:5px}.mbevp-lg .op{color:#22a06b}'
 +'.mbevp-top{background:#004FEC;color:#fff;border-radius:14px;padding:18px 16px;text-align:center}.mbevp-top>span{font-size:12px;opacity:.85;letter-spacing:.1em}.mbevp-top h3{margin:4px 0 2px;font-size:22px}.mbevp-top p{margin:0;font-size:13px;opacity:.9}.mbevp-f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.mbevp-f div{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 2px}.mbevp-f em{display:block;font-style:normal;font-size:11px;opacity:.8}.mbevp-f b{font-size:13.5px}'
@@ -1288,10 +1289,10 @@ function mbCalc(d){const t=mtoday(),used={},resv={},rows=[],absD=((d.center||{})
   for(const[day,items]of Object.entries(d.sched||{}))for(const it of(items||[]))for(const b of(it.bk||[])){
     const st=it.cx?'폐강':mbst(b,day,it);rows.push({day,it,b,st});if(it.cx||!b.p)continue;
     const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;
-    if(st==='출석'||((st==='결석'||st==='자동결석')&&absD))used[b.p]=(used[b.p]||0)+k1;else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1}
-  for(const f of(d.famsched||[])){if(f.cx||!f.p)continue;const it={time:f.time,type:f.type,ded:f.ded},b={st:f.st,p:f.p};const st=mbst(b,f.day,it);const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;if(st==='출석'||((st==='결석'||st==='자동결석')&&absD))used[b.p]=(used[b.p]||0)+k1;else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1}
+    if(st==='출석'||st==='당일취소'||((st==='결석'||st==='자동결석')&&absD))used[b.p]=(used[b.p]||0)+k1;else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1}
+  for(const f of(d.famsched||[])){if(f.cx||!f.p)continue;const it={time:f.time,type:f.type,ded:f.ded},b={st:f.st,p:f.p};const st=mbst(b,f.day,it);const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;if(st==='출석'||st==='당일취소'||((st==='결석'||st==='자동결석')&&absD))used[b.p]=(used[b.p]||0)+k1;else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1}
   rows.sort((a,b)=>(a.day+' '+(a.it.time||'')).localeCompare(b.day+' '+(b.it.time||'')));
-  const cn={};rows.forEach(r=>{const b=r.b;if(b.p&&!r.it.cx&&['출석','결석','예약'].includes(b.st)){cn[b.p]=(cn[b.p]===undefined?(+((d.passes||{})[b.p]||{}).pre||0):cn[b.p])+1;r.seq=cn[b.p]}});
+  const cn={};rows.forEach(r=>{const b=r.b;if(b.p&&!r.it.cx&&['출석','결석','예약','당일취소'].includes(b.st)){cn[b.p]=(cn[b.p]===undefined?(+((d.passes||{})[b.p]||{}).pre||0):cn[b.p])+1;r.seq=cn[b.p]}});
   const ps=Object.entries(d.passes||{}).map(([id,p])=>{const u=(used[id]||0)+(+p.pre||0),r=resv[id]||0,rem=p.kind==='count'?(Number(p.total)||0)-u:null,dl=p.end?mdiff(t,p.end):null;let st;
     if(p.refunded)st='환불';else if((p.holds||[]).some(h=>h.s<=t&&t<=h.e))st='정지중';else if(p.start>t)st='예정';else if((p.end&&p.end<t)||(rem!==null&&rem<=0))st='만료';else if((dl!==null&&dl<=7)||(rem!==null&&rem<=3))st='임박';else st='이용중';
     return{id,...p,u,r,rem,dl,st}}).sort((a,b)=>{const o=x=>['이용중','임박','정지중','예정'].includes(x.st)?0:1;return o(a)-o(b)||(b.end||'').localeCompare(a.end||'')});
@@ -1496,7 +1497,7 @@ function mbRender(){const d=MB.d;if(!d)return;let g=$g('#mbp');if(!g){const st=d
   else if(MB.tab==='ev')body=EVs.map(e=>`<div class="ps" style="border-left:4px solid ${esc(e.color||'#004FEC')}"><div class="n">${esc(e.name||'')}</div><div class="mt">${esc(e.s||'')}${e.e?' ~ '+esc(e.e):''}</div>${e.desc?`<div class="nt" style="margin-top:6px">${esc(e.desc)}</div>`:''}</div>`).join('')||'<div class="em">진행 중인 이벤트가 없어요.</div>';
   else if(MB.tab==='nj'){const L=mbNjSes(d).sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,MB.lim.nj||10);body=L.map(x=>`<div class="ps"><div class="n">${esc(x.d||'')} 레슨일지</div>${['state','cause','ex','do','fb','next'].map(k=>x[k]&&x[k].length?`<div class="mt" style="margin-top:6px"><b>${({state:'오늘의 상태',cause:'원인',ex:'진행한 운동',do:'한 것',fb:'변화·피드백',next:'다음 단계'})[k]}</b><br>${(Array.isArray(x[k])?x[k]:[x[k]]).map(esc).join('<br>')}</div>`:'').join('')}</div>`).join('')||'<div class="em">레슨일지가 없어요.</div>'}
   else if(MB.tab==='res'){const hist=c.rows.filter(r=>!(r.st==='예약'&&r.day>=c.t)).reverse(),lim=MB.lim.res||30;
-    const line=r=>`<tr><td>${esc(r.day.slice(2))} (${mdow(r.day)}) ${esc(r.it.time||'')}</td><td>${esc(r.it.name||(r.it.type==='group'?'그룹수업':'개인레슨'))}${(d.staff||{})[r.it.staff]?`<div class="mt">${esc(d.staff[r.it.staff])}</div>`:''}</td><td>${r.seq?r.seq+'회차':'-'}</td><td class="r"><span class="chip ${r.st==='출석'?'gr':r.st==='예약'?'':r.st==='결석'?'r':'g'}">${esc(r.st)}</span></td></tr>`;
+    const line=r=>`<tr><td>${esc(r.day.slice(2))} (${mdow(r.day)}) ${esc(r.it.time||'')}</td><td>${esc(r.it.name||(r.it.type==='group'?'그룹수업':'개인레슨'))}${(d.staff||{})[r.it.staff]?`<div class="mt">${esc(d.staff[r.it.staff])}</div>`:''}</td><td>${r.seq?r.seq+'회차':'-'}</td><td class="r"><span class="chip ${r.st==='출석'?'gr':r.st==='예약'?'':r.st==='결석'||r.st==='당일취소'?'r':'g'}">${esc(r.st)}</span></td></tr>`;
     body=`<h3>다가오는 예약 ${up.length}건</h3>${up.length?`<table><tr><th>일시</th><th>수업</th><th>회차</th><th class="r">상태</th></tr>${up.map(line).join('')}</table>`:'<div class="em">예약된 수업이 없어요.</div>'}
     <h3 style="margin-top:16px">지난 기록 · 출석 ${att.length}회</h3>${hist.length?`<table><tr><th>일시</th><th>수업</th><th>회차</th><th class="r">상태</th></tr>${hist.slice(0,lim).map(line).join('')}</table>${hist.length>lim?`<button class="more" data-more="res">더 보기 (${hist.length-lim}건 남음)</button>`:''}`:'<div class="em">기록이 없어요.</div>'}`}
   else if(MB.tab==='pay'){body=`<div class="mt" style="margin-bottom:8px">결제 ${paid.length}회 · 합계 <b style="color:#004FEC">${mwon(tot)}</b>${pays.some(p=>(+p.amount||0)<0)?' (환불 차감)':''}</div>${pays.length?`<table><tr><th>날짜</th><th>내용</th><th>수단</th><th class="r">금액</th></tr>${pays.map(p=>`<tr><td>${esc(p.date||'')}</td><td>${esc(p.item||'')}${p.type?`<div class="mt">${esc(p.type)}</div>`:''}</td><td>${esc(p.method||'')}</td><td class="r" style="${(+p.amount||0)<0?'color:#d02b2b':''}">${mwon(p.amount)}</td></tr>`).join('')}</table>`:'<div class="em">결제 내역이 없어요.</div>'}`}
@@ -1782,7 +1783,7 @@ function derive(){
       (lessons[b.m]=lessons[b.m]||[]).push({day,it,b,st});
       if(st==='출석'&&(!last[b.m]||last[b.m]<day))last[b.m]=day;
       if(!b.p)continue;
-      const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;if(st==='출석'||((st==='결석'||st==='자동결석')&&cfg().absDeduct!==false))used[b.p]=(used[b.p]||0)+k1;
+      const k1=it.type==='group'?Math.max(0,+(it.ded??1)):1;if(st==='출석'||st==='당일취소'||((st==='결석'||st==='자동결석')&&cfg().absDeduct!==false))used[b.p]=(used[b.p]||0)+k1;
       else if(st==='예약')resv[b.p]=(resv[b.p]||0)+k1;
     }}
   for(const[id,m]of Object.entries(S.members))if(m.lastVisit&&(!last[id]||last[id]<m.lastVisit))last[id]=m.lastVisit;
@@ -1790,7 +1791,7 @@ function derive(){
   for(const[id,p]of Object.entries(S.passes)){const o={id,...p,info:pinfo({id,...p},used,resv,t)};(byM[p.mid]=byM[p.mid]||[]).push(o);for(const f of(Array.isArray(p.fam)?p.fam:[]))if(f&&f!==p.mid)(byM[f]=byM[f]||[]).push(o)}
   Object.values(byM).forEach(a=>a.sort((x,y)=>(y.end||'').localeCompare(x.end||'')));
   const seq={},bl=[];
-  for(const[day,doc]of Object.entries(S.sched))for(const it of(doc.items||[])){if(it.cx)continue;for(const b of(it.bk||[]))if(b.p&&['출석','결석','예약'].includes(b.st))bl.push([day+' '+it.time,b])}
+  for(const[day,doc]of Object.entries(S.sched))for(const it of(doc.items||[])){if(it.cx)continue;for(const b of(it.bk||[]))if(b.p&&['출석','결석','예약','당일취소'].includes(b.st))bl.push([day+' '+it.time,b])}
   bl.sort((a,b)=>a[0].localeCompare(b[0]));const cn={};
   for(const[,b]of bl){cn[b.p]=(cn[b.p]===undefined?(+(S.passes[b.p]||{}).pre||0):cn[b.p])+1;seq[b.id]=cn[b.p]}
   D={t,used,resv,last,visits,todayList,byM,lessons,seq};
@@ -2181,10 +2182,10 @@ RENDER.home=()=>{
     $('#hm-act').innerHTML=`<button data-go="${hTab==='pt'?'sched':'gsched'}">스케줄 보기</button>`;
     const items=((S.sched[hDay]&&S.sched[hDay].items)||[]).filter(i=>i.type===hTab&&!i.cx&&(!isTrainer()||hTab==='group'||i.staff===meId)).sort((a,b)=>a.time.localeCompare(b.time));
     if(hTab==='pt'){$('#hm-th').innerHTML=th([['시간','12%'],['회원',''],['이용권',''],['강사','14%'],['상태','12%']]);
-      const R=[];items.forEach(i=>(i.bk||[]).filter(b=>b.st!=='취소').forEach(b=>R.push([i,b])));
+      const R=[];items.forEach(i=>(i.bk||[]).filter(b=>!isCx(b.st)).forEach(b=>R.push([i,b])));
       $('#hm-tb').innerHTML=R.length?R.map(([i,b])=>`<tr class="click" data-item="${hDay}|${esc(i.id)}"><td class="c">${esc(i.time)}</td><td><b>${esc(mname(b.m))}</b>${bkSeq(b)}</td><td>${esc((S.passes[b.p]||{}).name||'')}</td><td class="c">${esc(sname(i.staff))}</td><td class="c">${chip(bst(b,hDay,i))}</td></tr>`).join(''):emp(5,'개인레슨 예약이 없습니다.');
     }else{$('#hm-th').innerHTML=th([['시간','12%'],['수업',''],['강사','16%'],['룸','14%'],['예약','14%']]);
-      $('#hm-tb').innerHTML=items.length?items.map(i=>`<tr class="click" data-item="${hDay}|${esc(i.id)}"><td class="c">${esc(i.time)}</td><td><b>${esc(i.name||'그룹수업')}</b></td><td class="c">${esc(sname(i.staff))}</td><td class="c">${esc(i.room||'')}</td><td class="c">${(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기').length}/${esc(i.cap)}</td></tr>`).join(''):emp(5,'그룹수업이 없습니다.');}
+      $('#hm-tb').innerHTML=items.length?items.map(i=>`<tr class="click" data-item="${hDay}|${esc(i.id)}"><td class="c">${esc(i.time)}</td><td><b>${esc(i.name||'그룹수업')}</b></td><td class="c">${esc(sname(i.staff))}</td><td class="c">${esc(i.room||'')}</td><td class="c">${(i.bk||[]).filter(b=>!isCx(b.st)&&b.st!=='대기').length}/${esc(i.cap)}</td></tr>`).join(''):emp(5,'그룹수업이 없습니다.');}
   }else{
     $('#hm-f').innerHTML=`<span class="meta">${esc(hDay.replace(/-/g,'.'))} (${wd(hDay)}) 입장 기록</span>`;
     $('#hm-act').innerHTML='<button data-go="entry">체크인</button>';
@@ -2470,7 +2471,7 @@ function bfCards(){
   const t=today(),c=bfCfg(),mm=t.slice(5);
   const liveP=Object.values(D.byM).flat().filter(p=>live(p.info.st)&&!p.refunded);
   const uniq=a=>[...new Map(a.map(x=>[x.m,x])).values()];
-  const todayBk=new Set();((S.sched[t]&&S.sched[t].items)||[]).forEach(i=>!i.cx&&(i.bk||[]).forEach(b=>b.st!=='취소'&&b.st!=='대기'&&todayBk.add(b.p)));
+  const todayBk=new Set();((S.sched[t]&&S.sched[t].items)||[]).forEach(i=>!i.cx&&(i.bk||[]).forEach(b=>!isCx(b.st)&&b.st!=='대기'&&todayBk.add(b.p)));
   const L=[
    ['last','오늘이 마지막 수업','오늘','or','⏱','오늘 마지막 수업을 앞둔 회원이에요. 재등록 안내 타이밍을 놓치지 마세요.',uniq(liveP.filter(p=>p.kind==='count'&&todayBk.has(p.id)&&p.info.rem!==null&&p.info.rem<=1).map(p=>({m:p.mid,s:p.name}))),'재등록 안내'],
    ['exp0','오늘 이용권 만료','오늘','or','⚠','오늘 이용권이 만료돼요. 오늘 가볍게 리마인드해보세요.',uniq(liveP.filter(p=>p.end===t).map(p=>({m:p.mid,s:p.name+' 오늘 만료'}))),'만료 안내'],
@@ -2518,7 +2519,7 @@ function briefAuto(){if(!ready||!Object.keys(S.members).length)return;try{if(loc
 let wk=null;const schF={type:'',staff:''};
 function monday(s){const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ds(d)}
 const bkSeq=b=>{const p=S.passes[b.p];return p&&D.seq&&D.seq[b.id]&&p.kind==='count'?` (${D.seq[b.id]}/${p.total})`:''};
-const itemTitle=i=>i.type==='pt'?((i.bk||[]).filter(b=>b.st!=='취소').map(b=>mname(b.m)+bkSeq(b)).join(', ')||'개인레슨 (빈 시간)'):(i.name||'그룹수업');
+const itemTitle=i=>i.type==='pt'?((i.bk||[]).filter(b=>!isCx(b.st)).map(b=>mname(b.m)+bkSeq(b)).join(', ')||'개인레슨 (빈 시간)'):(i.name||'그룹수업');
 let schView=(matchMedia('(max-width:760px)').matches?'day':'week'),schDay=null;const schOff=new Set();
 const schShell=(ty)=>()=>`<div class="head"><div><h1>${ty==='pt'?'개인레슨 스케줄':'그룹수업 스케줄'}</h1><div class="sub" id="sc-t"></div></div>
 <div class="seg"><button id="sc-prev" aria-label="이전">‹</button><button id="sc-now">오늘</button><button id="sc-next" aria-label="다음">›</button>
@@ -2541,17 +2542,17 @@ const schBind=(ty)=>()=>{
     const r=col.getBoundingClientRect(),c=cfg(),m=Math.floor((e.clientY-r.top)/52*2)*30+c.open*60;itemForm(null,col.dataset.d,mt(Math.min(m,c.closeH*60-30)),null,ty)});
 };
 const schItems=(d,ty)=>(S.sched[d]&&S.sched[d].items||[]).filter(i=>i.type===ty&&!schOff.has(i.staff||'')&&(IS_OWN()||ty==='group'||i.staff===meId)).sort((a,b)=>a.time.localeCompare(b.time));
-function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기'),n=act.length;
+function evHtml(i,d,style){const act=(i.bk||[]).filter(b=>!isCx(b.st)&&b.st!=='대기'),n=act.length;
   const bk=act[0],st=bk?bst(bk,d,i):'';
   const p=bk&&S.passes[bk.p],m=bk&&S.members[bk.m];
-  const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>b.st==='취소');
-  const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip('취소')}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} ${ctChip(bk.m)}<span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
+  const cb=!bk&&i.type==='pt'&&(i.bk||[]).find(b=>isCx(b.st));
+  const body=i.type==='pt'?(cb?`<b>${esc(i.time)} ${esc(mname(cb.m))}</b>${chip(cb.st)}`:i.guest?`<b>${esc(i.time)} ${esc(i.name)}</b><span>미등록 회원</span>`:bk?`<b>${esc(i.time)} ${esc(mname(bk.m))}${bkSeq(bk)}</b>${chip(st)} ${ctChip(bk.m)}<span>${esc(m?phone(m.phone):'')}</span><span>${esc(p?p.name:'이용권 없음')}</span>`:`<b>${esc(i.time)} 빈 시간</b>`)
     :`<b>${esc(i.time)} ${esc(i.name||'그룹수업')}</b><span>${n}/${esc(i.cap)}명${i.room?' · '+esc(i.room):''}</span>`;
   return `<div class="ev ${i.cx||cb?'cx':''}" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))};${style}">${body}<span class="evs">${i.gid||i.gidl?'<span title="구글 캘린더 연동 확인됨">📅✓ </span>':''}${esc(sname(i.staff)||i.gcn||'')}</span></div>`}
 /* 개인레슨 화면 "동의서" 칸: 보이는 기간에 레슨이 있는 회원별 받음/안 받음 */
 let schCtOpen=null;
 const ctChip=mid=>{if(!S.members[mid])return'';const g=ctGot(mid);return `<span class="chip ctq ${g?'yes':'no'}" data-ctq="${esc(mid)}" title="${g?'누르면 서명한 동의서가 열려요':'누르면 동의서를 받을 수 있어요'}">${g?'✓ 동의서':'✕ 동의서 없음'}</span>`};
-function schCt(days){const el=$('#sc-ct');if(!el)return;const ids=new Set();for(const d of days)for(const i of schItems(d,'pt')){if(i.cx)continue;for(const b of(i.bk||[]))if(b.st!=='취소'&&b.st!=='대기'&&S.members[b.m])ids.add(b.m)}
+function schCt(days){const el=$('#sc-ct');if(!el)return;const ids=new Set();for(const d of days)for(const i of schItems(d,'pt')){if(i.cx)continue;for(const b of(i.bk||[]))if(!isCx(b.st)&&b.st!=='대기'&&S.members[b.m])ids.add(b.m)}
   const A=[...ids].sort((a,b)=>mname(a).localeCompare(mname(b),'ko')),no=A.filter(m=>!ctGot(m)),ok=A.filter(m=>ctGot(m));if(schCtOpen===null)schCtOpen=!schPhone();
   const li=(m,g)=>`<button type="button" class="ctqb ${g?'yes':'no'}" data-ctq="${esc(m)}">${g?'✓':'✕'} ${esc(mname(m))}${g?`<small>${esc((g[1].date||'').slice(2).replace(/-/g,'.'))}${g[1].kind==='bodycodi'?' 바디코디':''}</small>`:'<small>서명 받기</small>'}</button>`;
   const h=`<details class="ctqp" ${schCtOpen?'open':''}><summary><b>📝 동의서</b> <span class="yes">받음 ${ok.length}명</span> <span class="no">안 받음 ${no.length}명</span> <small>${schView==='month'?'이 달':schView==='day'?'이 날':'이 기간'} 레슨 회원 기준</small></summary><div class="ctqg"><div><h4 class="no">안 받음 ${no.length}명</h4><div>${no.map(m=>li(m)).join('')||'<small>모두 받았어요.</small>'}</div></div><div><h4 class="yes">받음 ${ok.length}명</h4><div>${ok.map(m=>li(m,ctGot(m))).join('')||'<small>아직 없어요.</small>'}</div></div></div><button type="button" class="lnk" data-ctall>이용권이 있는 전체 회원 중 안 받은 분 보기 ›</button></details>`;
@@ -2573,7 +2574,7 @@ function schRender(ty){return()=>{
   if(schView==='day')days=[schDay];else if(schView==='3d')days=[0,1,2].map(i=>addD(schDay,i));else if(schView==='week')days=[...Array(7)].map((_,i)=>addD(wk,i));
   else{const st=monday(schDay.slice(0,8)+'01');days=[...Array(42)].map((_,i)=>addD(st,i))}
   const inRange=schView==='month'?days.filter(d=>d.slice(0,7)===schDay.slice(0,7)):days;
-  const tally={예약:0,출석:0,결석:0,취소:0,대기:0};let cnt=0;
+  const tally={예약:0,출석:0,결석:0,당일취소:0,취소:0,대기:0};let cnt=0;
   for(const d of inRange)for(const i of schItems(d,ty)){if(i.cx)continue;cnt++;for(const b of(i.bk||[])){const s=bst(b,d,i);const k=s==='자동결석'?'결석':s;if(k in tally)tally[k]++}}
   $('#sc-t').textContent=schView==='month'?`${schDay.slice(0,4)}년 ${+schDay.slice(5,7)}월`:(schView==='week'||schView==='3d')?`${days[0].replace(/-/g,'.')} ~ ${md(days[days.length-1])}`:`${schDay.replace(/-/g,'.')} (${wd(schDay)})`;
   $('#sc-sum').innerHTML=`<div><span>수업</span><b>${cnt}</b></div>`+Object.entries(tally).map(([k,v])=>`<div><span>${k}</span><b class="st-${k}">${v}</b></div>`).join('');
@@ -2581,7 +2582,7 @@ function schRender(ty){return()=>{
   if(schView==='month'){
     $('#cal').className='mon';$('#cal').style.cssText='';
     $('#cal').innerHTML=[...'월화수목금토일'].map(w=>`<div class="mh">${w}</div>`).join('')+days.map(d=>{const L=schItems(d,ty).filter(i=>!i.cx);
-      return `<div class="md ${d.slice(0,7)!==schDay.slice(0,7)?'out':''} ${d===t?'today':''}" data-mday="${d}"><div class="mdn">${+d.slice(8)}</div>${L.slice(0,4).map(i=>{const bk=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기');return `<div class="mi" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))}">${esc(i.time)} ${esc(ty==='pt'?(bk?mname(bk.m):'빈 시간'):(i.name||'그룹수업'))}</div>`}).join('')}${L.length>4?`<div class="note">+${L.length-4}건 더</div>`:''}</div>`}).join('');
+      return `<div class="md ${d.slice(0,7)!==schDay.slice(0,7)?'out':''} ${d===t?'today':''}" data-mday="${d}"><div class="mdn">${+d.slice(8)}</div>${L.slice(0,4).map(i=>{const bk=(i.bk||[]).find(b=>!isCx(b.st)&&b.st!=='대기');return `<div class="mi" data-item="${d}|${esc(i.id)}" style="--c:${esc(evColor(i))}">${esc(i.time)} ${esc(ty==='pt'?(bk?mname(bk.m):'빈 시간'):(i.name||'그룹수업'))}</div>`}).join('')}${L.length>4?`<div class="note">+${L.length-4}건 더</div>`:''}</div>`}).join('');
     return}
   $('#cal').className='cal';$('#cal').style.gridTemplateColumns=`${schPhone()?36:52}px repeat(${days.length},minmax(0,1fr))`;$('#cal').style.minWidth=days.length>1&&!schPhone()?'820px':'0';$('#cal').dataset.n=days.length;
   const H=Math.max(1,c.closeH-c.open);
@@ -2599,7 +2600,7 @@ function schRender(ty){return()=>{
 }}
 /* ---------- 구글 캘린더 연동: 예약 작업이 gcal/{날짜}에 일정을 넣으면 회원 이름으로 맞춰 개인레슨 예약을 만든다 ---------- */
 let GCU=[],gcBusy=false,gcTimer=null;const gcNewSent={};
-const gcName=t=>{let x=String(t||'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/취소/g,'');if(/님/.test(x))x=x.split('님')[0];return x.replace(/고정|[-_.,~!·]/g,'').replace(/\s+/g,'').trim()};
+const gcName=t=>{let x=String(t||'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/당일\s*취소|취소/g,'');if(/님/.test(x))x=x.split('님')[0];return x.replace(/고정|[-_.,~!·]/g,'').replace(/\s+/g,'').trim()};
 const gcKey=e=>String(e).replace(/[^A-Za-z0-9_]/g,'').slice(-40);
 const gcLooks=t=>/님|고정|\(고\)/.test(t);
 /* 회원 이름은 '님'에서 자르지 않음(예: 진성화님어머니 ≠ 진성화) */
@@ -2639,10 +2640,11 @@ function gcSync(){
         /* 대표 규칙 12/19: 구글 일정 색이 회색(Graphite)이면 취소 */
         if(ev.x&&ex&&ex.gid&&!(ex.bk||[]).length){items=items.filter(i=>i!==ex);ch=true;continue}
         if(ev.x){const it=ex||items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st==='예약')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
-          if(it&&(d>t||tmin(it.time)>tmin(hm()))&&(it.bk||[]).some(b=>b.m===mid&&b.st==='예약')){items=items.map(i=>i===it?{...i,...(i.gid||i.gidl?{}:{gidl:ev.e}),bk:(i.bk||[]).map(b=>b.m===mid&&b.st==='예약'?{...b,st:'취소',gcx:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:ev.e+'_x',d,a:ev.a,m:mid,s:ev.s||it.staff||'',c:ev.c||'',how:'cancel',at:Date.now()})}
+          const dc=!!ev.dc,up=b=>b.m===mid&&(b.st==='예약'||(/당일\s*취소/.test(ev.t)&&b.st==='취소'&&!b.nodc));
+          if(it&&(dc||d>t||tmin(it.time)>tmin(hm()))&&(it.bk||[]).some(up)){items=items.map(i=>i===it?{...i,...(i.gid||i.gidl?{}:{gidl:ev.e}),bk:(i.bk||[]).map(b=>up(b)?{...b,st:dc?'당일취소':'취소',gcx:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:ev.e+'_x',d,a:ev.a,m:mid,s:ev.s||it.staff||'',c:ev.c||'',how:'cancel',at:Date.now()})}
           continue}
-        if(ex&&(ex.bk||[]).some(b=>b.gcx&&b.st==='취소')){items=items.map(i=>i===ex?{...i,bk:i.bk.map(b=>b.gcx&&b.st==='취소'?{...b,st:'예약',gcx:0}:b)}:i);ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);ch=true}
-        if(!ex){const dup=items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&b.st!=='취소')&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
+        if(ex&&(ex.bk||[]).some(b=>b.gcx&&isCx(b.st))){items=items.map(i=>i===ex?{...i,bk:i.bk.map(b=>b.gcx&&isCx(b.st)?{...b,st:'예약',gcx:0}:b)}:i);ex=items.find(i=>i.gid===ev.e||i.gidl===ev.e);ch=true}
+        if(!ex){const dup=items.find(i=>!i.gid&&!i.gidl&&(i.bk||[]).some(b=>b.m===mid&&!isCx(b.st))&&Math.abs(tmin(i.time)-tmin(ev.a))<=60);
           if(dup){items=items.map(i=>i===dup?{...i,gidl:ev.e}:i);ch=true;ok.push({e:ev.e,d,a:ev.a,m:mid,s:ev.s||dup.staff||'',c:ev.c||'',how:'link',at:Date.now()});continue}}
         if(ex&&ex.gidl===ev.e)continue;
         if(!ex){const p=pick(mid,ev.d),k=gcKey(ev.e);
@@ -2654,7 +2656,7 @@ function gcSync(){
       /* 대표 12/26: 구글에서 지운 일정도 취소(손으로 넣고 연결만 된 예약). 이미 지난 시간은 건드리지 않음 */
       const fut=i=>d>t||tmin(i.time)>tmin(hm());
       for(const it of items.slice())if(it.gidl&&!ids.has(it.gidl)&&fut(it)&&(it.bk||[]).some(b=>b.st==='예약')){items=items.map(i=>i===it?{...i,bk:i.bk.map(b=>b.st==='예약'?{...b,st:'취소',gcx:1,gcdel:1,cxAt:Date.now()}:b)}:i);ch=true;ok.push({e:it.gidl+'_d',d,a:it.time,m:((it.bk||[])[0]||{}).m||'',s:it.staff||'',c:'',how:'cancel',at:Date.now()})}
-      const keep=items.filter(i=>!i.gid||ids.has(i.gid)||(i.bk||[]).some(b=>b.st==='출석'||b.st==='결석'));
+      const keep=items.filter(i=>!i.gid||ids.has(i.gid)||(i.bk||[]).some(b=>b.st==='출석'||b.st==='결석'||b.st==='당일취소'));
       if(keep.length!==items.length){items=keep;ch=true}
       if(ch)put('sched',d,{...(S.sched[d]||{}),items});
     }
@@ -2737,7 +2739,7 @@ function grpBulk(){const t=today();
   const pick=()=>{const a=val('gb-a'),b=val('gb-b'),n=val('gb-n'),s=val('gb-s'),w=val('gb-w'),R=[];
     for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;if(w!==''&&String(pd(d).getDay())!==w)continue;
       for(const it of(doc.items||[]))if(it.type==='group'&&(!n||(it.name||'그룹수업')===n)&&(s==='*'||it.staff===s))R.push([d,it])}return R};
-  const cnt=()=>{$('#gb-tl').hidden=val('gb-act')!=='staff';const R=pick();$('#gb-c').textContent=`대상 수업 ${R.length}개 · 예약 회원 ${R.reduce((x,[,i])=>x+(i.bk||[]).filter(b=>b.st!=='취소').length,0)}명`};
+  const cnt=()=>{$('#gb-tl').hidden=val('gb-act')!=='staff';const R=pick();$('#gb-c').textContent=`대상 수업 ${R.length}개 · 예약 회원 ${R.reduce((x,[,i])=>x+(i.bk||[]).filter(b=>!isCx(b.st)).length,0)}명`};
   $('#gbf').oninput=cnt;$('#gbf').onchange=cnt;cnt();
   $('#gbf').onsubmit=e=>{e.preventDefault();const R=pick();if(!R.length)return toast('대상 수업이 없어요.');const act=val('gb-act'),to=val('gb-t');
     const go=()=>{const byD={};R.forEach(([d,it])=>{(byD[d]=byD[d]||[]).push(it.id)});
@@ -2748,7 +2750,7 @@ function grpBulk(){const t=today();
 function autoCancel(){const c=cfg();const h=+c.autoCx||0;if(!h||!BOSS())return;const now=Date.now();
   for(const d of[today(),addD(today(),1)]){const doc=S.sched[d];if(!doc)continue;let ch=false;
     const items=(doc.items||[]).map(it=>{if(it.type!=='group'||it.cx||!it.min)return it;const st=pd(d);const[H,M]=it.time.split(':').map(Number);st.setHours(H,M);
-      const left=(st.getTime()-now)/36e5;const n=(it.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기').length;if(left<=h&&left>0&&n<it.min){ch=true;return{...it,cx:true,autoCx:Date.now()}}return it});
+      const left=(st.getTime()-now)/36e5;const n=(it.bk||[]).filter(b=>!isCx(b.st)&&b.st!=='대기').length;if(left<=h&&left>0&&n<it.min){ch=true;return{...it,cx:true,autoCx:Date.now()}}return it});
     if(ch)put('sched',d,{items})}}
 function saveItem(d,it){const doc=S.sched[d]||{items:[]};put('sched',d,{items:[...(doc.items||[]).filter(x=>x.id!==it.id),it]})}
 function removeItem(d,id){const doc=S.sched[d];if(doc)put('sched',d,{items:doc.items.filter(x=>x.id!==id)})}
@@ -2808,7 +2810,7 @@ function ptBook(date,time,mid0,staff0){
     if(p&&!left&&p.kind==='count')why='남은 횟수가 없어요.';else if(byCnt&&L.length>=lim)why='남은 횟수 '+left+'회까지';else if(byEnd&&L.length<lim)why='이용권 만료일 '+p.end+'까지';
     return{L,why}};
   const rpInfo=()=>{const el=$('#pb-rpi');if(!el)return;if(!rp.on){el.textContent='';return}const{L,why}=rpDates();el.textContent=L.length?`총 ${L.length}회 · ${L[0]} ~ ${L[L.length-1]}${why?' ('+why+')':''}`:(why||'예약할 날짜가 없어요.')};
-  const rpConf=(x,s,dur,sf,mid)=>{const a=tm(s),b=a+dur,out=[];(S.sched[x]&&S.sched[x].items||[]).forEach(y=>{if(y.cx)return;const ya=tm(y.time),yb=ya+(+y.dur||50);if(!(ya<b&&a<yb))return;const bks=(y.bk||[]).filter(k=>k.st!=='취소');
+  const rpConf=(x,s,dur,sf,mid)=>{const a=tm(s),b=a+dur,out=[];(S.sched[x]&&S.sched[x].items||[]).forEach(y=>{if(y.cx)return;const ya=tm(y.time),yb=ya+(+y.dur||50);if(!(ya<b&&a<yb))return;const bks=(y.bk||[]).filter(k=>!isCx(k.st));
       if(mid&&bks.some(k=>k.m===mid)){out.push(`회원 본인 다른 예약 ${y.time}${y.staff&&S.staff&&S.staff[y.staff]?' ('+(S.staff[y.staff].name||'')+')':''}`);return}
       if(sf&&y.staff===sf){if(y.type==='pt'){if(y.guest)out.push(`${y.time} ${y.name||'미등록'} (미등록)`);else if(bks.length)out.push(`${y.time} ${bks.map(k=>mname(k.m)).join(', ')}`);else if(!y.bk||!y.bk.length)out.push(`${y.time} ${y.name||'기타 일정'}`)}else out.push(`${y.time} ${y.name||'그룹수업'} (그룹수업)`)}});return out};
   const rpPreview=(L,s,dur,sf,mid,go,who2)=>{const R=L.map(x=>({x,c:rpConf(x,s,dur,sf,mid)}));const nc=R.filter(r=>r.c.length).length;const dn=['일','월','화','수','목','금','토'];
@@ -2837,7 +2839,7 @@ function ptBook(date,time,mid0,staff0){
     if(!p)return w('예약할 이용권이 없어요.');
     if(p.kind==='count'&&p.info.rem-p.info.resv<=0)return w('남은 횟수가 모두 예약돼 있어요.');
     if(d<p.start||d>p.end)return w(`이 이용권은 ${p.start} ~ ${p.end} 사이에만 예약할 수 있어요.`);
-    const sf=val('pb-st');const clash=(S.sched[d]&&S.sched[d].items||[]).find(x=>x.type==='pt'&&!x.cx&&x.staff===sf&&sf&&tm(x.time)<tm(s)+dur&&tm(s)<tm(x.time)+(+x.dur||50)&&(x.bk||[]).some(b=>b.st!=='취소'));
+    const sf=val('pb-st');const clash=(S.sched[d]&&S.sched[d].items||[]).find(x=>x.type==='pt'&&!x.cx&&x.staff===sf&&sf&&tm(x.time)<tm(s)+dur&&tm(s)<tm(x.time)+(+x.dur||50)&&(x.bk||[]).some(b=>!isCx(b.st)));
     if(rp.on){const{L,why}=rpDates();if(!L.length)return w(why||'예약할 날짜가 없어요.');
       return rpPreview(L,s,dur,sf,mid,ok=>{const grp=uid();ok.forEach((x,i)=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),rg:grp,bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(x,nit);if(!i)notify('book',mid,bkVars(x,nit),'b'+nit.bk[0].id)});toast(`${mname(mid)}님 ${ok.length}회 반복 예약했어요.`)},mname(mid)+'님')}
     const go=()=>{const nit={id:uid(),type:'pt',name:'',time:s,dur,staff:sf,room:'',cap:1,memo:val('pb-memo'),bk:[{id:uid(),m:mid,p:p.id,st:'예약',at:Date.now()}]};saveItem(d,nit);notify('book',mid,bkVars(d,nit),'b'+nit.bk[0].id);close();toast(`${mname(mid)}님 ${d.slice(5).replace('-','/')} ${s} 예약했어요.`)};
@@ -2888,27 +2890,27 @@ function copyWeek(){
 function openItem(key){modal('',()=>drawItem(key),1);drawItem(key)}
 function drawItem(key){
   const{d,it}=findItem(key);if(!it){close();return}
-  const act=(it.bk||[]).filter(b=>b.st!=='취소'&&b.st!=='대기'),wait=(it.bk||[]).filter(b=>b.st==='대기');
+  const act=(it.bk||[]).filter(b=>!isCx(b.st)&&b.st!=='대기'),wait=(it.bk||[]).filter(b=>b.st==='대기');
   $('#box').innerHTML=`<div class="btop"><div><h2>${esc(itemTitle(it))}</h2><div class="sub">${esc(d)} (${wd(d)}) ${esc(it.time)} · ${esc(it.dur)}분 · ${it.type==='pt'?'개인레슨':'그룹수업'} · ${esc(sname(it.staff)||'강사 미지정')}${it.room?' · '+esc(it.room):''} · ${act.length}/${esc(it.cap)}명${wait.length?` · 대기 ${wait.length}`:''}</div>${it.min&&act.length<it.min&&!it.cx?`<div class="note" style="color:var(--bad)">최소 인원 ${esc(it.min)}명에 못 미쳐요. 폐강할지 확인하세요.</div>`:''}</div>
   <div class="seg"><button class="sm" id="ii-edit">수정</button><button class="sm" id="ii-cx">${it.cx?'폐강 취소':'폐강'}</button><button class="sm" data-x>닫기</button></div></div>
   <div class="fi"><label for="ii-q">예약 추가</label><input id="ii-q" type="search" placeholder="회원 이름, 전화번호, 회원번호" autocomplete="off"><div id="ii-r"></div></div>
   ${(it.bk||[]).length?`<ul class="list">${it.bk.map(b=>{const st=bst(b,d,it);const p=S.passes[b.p];const inf=p?pinfo({id:b.p,...p},D.used,D.resv,D.t):null;return `<li><div class="grow"><b>${esc(mname(b.m))}</b> ${chip(st)}<div class="meta">${p?esc(p.name)+(inf&&inf.rem!==null?' · 남은 '+inf.rem+'회':''):'이용권 없음'}</div></div>
-  ${st==='대기'?'':`<button class="sm" data-bk="${esc(b.id)}" data-s="출석">출석</button><button class="sm" data-bk="${esc(b.id)}" data-s="결석">결석</button>`}<button class="sm dan" data-bk="${esc(b.id)}" data-s="취소">취소</button></li>`}).join('')}</ul>`:'<div class="empty">예약한 회원이 없어요.</div>'}
-  <p class="note">예약하면 횟수가 묶이고, 출석이나 결석으로 확정할 때 차감돼요. 수업 시간이 지나면 자동으로 출석 처리돼요. 안 온 회원만 결석을 눌러 주세요. 취소하면 대기 1순위가 자동으로 예약돼요.</p>`;
+  ${st==='대기'?'':`<button class="sm" data-bk="${esc(b.id)}" data-s="출석">출석</button><button class="sm" data-bk="${esc(b.id)}" data-s="결석">결석</button>`}${st!=='대기'&&d<=today()?`<button class="sm dan" data-bk="${esc(b.id)}" data-s="당일취소">당일취소 (1회 차감)</button>`:''}${st==='대기'||d!==today()||BOSS()?`<button class="sm dan" data-bk="${esc(b.id)}" data-s="취소">${st!=='대기'&&d<=today()?'차감 없이 취소':'취소'}</button>`:''}</li>`}).join('')}</ul>`:'<div class="empty">예약한 회원이 없어요.</div>'}
+  <p class="note">예약하면 횟수가 묶이고, 출석이나 결석으로 확정할 때 차감돼요. 수업 시간이 지나면 자동으로 출석 처리돼요. 안 온 회원만 결석을 눌러 주세요. 레슨 당일에 취소하면 1회 차감되고, 전날까지 취소하면 차감되지 않아요. 취소하면 대기 1순위가 자동으로 예약돼요.</p>`;
   $('#ii-edit').onclick=()=>itemForm(key);
   $('#ii-cx').onclick=()=>{saveItem(d,{...it,cx:!it.cx});toast(it.cx?'수업을 다시 열었어요.':'폐강했어요. 예약 횟수는 묶이지 않아요.')};
   $('#ii-q').oninput=()=>{$('#ii-r').innerHTML=matches(val('ii-q')).slice(0,6).map(([id,m])=>{const p=usable(id,'lesson');return `<div class="hit" style="padding:8px 0"><div class="grow"><b>${esc(m.name)}</b> <span class="meta">${esc(phone(m.phone))} · ${p?esc(p.name)+' '+esc(p.info.left):'레슨 이용권 없음'}</span></div><button class="sm pri" data-addbk="${esc(id)}">${act.length>=it.cap?'대기 등록':'예약'}</button></div>`}).join('')};
   $('#box').onclick=e=>{
     const a=e.target.closest('[data-addbk]');
-    if(a){const mid=a.dataset.addbk;if((it.bk||[]).some(b=>b.m===mid&&b.st!=='취소'))return toast('이미 예약된 회원이에요.');
+    if(a){const mid=a.dataset.addbk;if((it.bk||[]).some(b=>b.m===mid&&!isCx(b.st)))return toast('이미 예약된 회원이에요.');
       const al=it.allow||(it.cls&&S.classes[it.cls]&&S.classes[it.cls].allow)||[],need=it.ded??1;const p=(D.byM[mid]||[]).filter(x=>(x.info.st==='이용중'||x.info.st==='임박')&&(al.length?al.includes(x.cat):['lesson','group'].includes(passUse(x)))&&d>=x.start&&d<=x.end&&(x.kind!=='count'||x.info.rem-x.info.resv>=need)).sort((x,y)=>x.end.localeCompare(y.end))[0],st=act.length>=it.cap?'대기':'예약';
       if(al.length&&!p)return toast(`이 수업은 ${al.join(', ')} 이용권으로만 참석할 수 있어요.`);
       const wl=it.wait??(it.cls&&S.classes[it.cls]?S.classes[it.cls].wait:null);if(st==='대기'&&wl!=null&&(it.bk||[]).filter(b=>b.st==='대기').length>=wl)return toast(wl?`대기 인원(${wl}명)이 다 찼어요.`:'이 수업은 대기를 받지 않아요.');
       const nb={id:uid(),m:mid,p:p?p.id:null,st,at:Date.now()};saveItem(d,{...it,bk:[...(it.bk||[]),nb]});if(st==='예약')notify('book',mid,bkVars(d,it),'b'+nb.id);toast(`${mname(mid)}님 ${st}했어요.${p?'':' 레슨 이용권이 없어 횟수는 차감되지 않아요.'}`);return}
     const b=e.target.closest('[data-bk]');
-    if(b){const s=b.dataset.s,was=it.bk.find(x=>x.id===b.dataset.bk);let bk=it.bk.map(x=>x.id===b.dataset.bk?{...x,st:s}:x);
-      if(s==='취소'&&was.st!=='대기'){const w=bk.find(x=>x.st==='대기');if(w){bk=bk.map(x=>x===w?{...x,st:'예약'}:x);toast(`${mname(w.m)}님이 대기에서 예약으로 바뀌었어요.`)}}
-      saveItem(d,{...it,bk});if(s==='취소'&&was.st==='예약')notify('cancel',was.m,bkVars(d,it),'c'+was.id)}
+    if(b){const s=b.dataset.s,was=it.bk.find(x=>x.id===b.dataset.bk);let bk=it.bk.map(x=>x.id===b.dataset.bk?{...x,st:s,...(isCx(s)?{cxAt:Date.now(),nodc:s==='취소'?1:0}:{})}:x);
+      if(isCx(s)&&!isCx(was.st)&&was.st!=='대기'){const w=bk.find(x=>x.st==='대기');if(w){bk=bk.map(x=>x===w?{...x,st:'예약'}:x);toast(`${mname(w.m)}님이 대기에서 예약으로 바뀌었어요.`)}}
+      saveItem(d,{...it,bk});if(isCx(s)&&was.st==='예약')notify('cancel',was.m,bkVars(d,it),'c'+was.id)}
   };
 }
 
@@ -2946,7 +2948,7 @@ function gcGen(id){const c=S.classes[id];if(!c)return;let n=0;const t=today();
     put('sched',d,{items:[...(doc.items||[]),{id:uid(),type:'group',cls:id,name:c.name,time:c.time,dur:c.dur,staff:c.staff,room:c.room,cap:c.cap,min:c.min,wait:c.wait??null,ded:c.ded??1,allow:c.allow||[],bk:[]}]});n++}
   toast(n?`${c.name} 수업 ${n}건을 시간표에 넣었어요.`:'새로 만들 수업이 없어요. 이미 시간표에 있어요.')}
 function gcDel(id){const t=today();let n=0;
-  for(const[d,doc]of Object.entries(S.sched)){if(d<t)continue;const keep=(doc.items||[]).filter(i=>!(i.cls===id&&!(i.bk||[]).some(b=>b.st!=='취소')));if(keep.length!==(doc.items||[]).length){n+=(doc.items||[]).length-keep.length;put('sched',d,{items:keep})}}
+  for(const[d,doc]of Object.entries(S.sched)){if(d<t)continue;const keep=(doc.items||[]).filter(i=>!(i.cls===id&&!(i.bk||[]).some(b=>!isCx(b.st))));if(keep.length!==(doc.items||[]).length){n+=(doc.items||[]).length-keep.length;put('sched',d,{items:keep})}}
   del('classes',id);toast(`삭제했어요. 앞으로의 수업 ${n}건도 지웠어요.`)}
 
 /* ---------- 입장관리 ---------- */
@@ -2987,7 +2989,7 @@ function checkin(mid){
 }
 function uncheck(cid,day){day=day||Object.keys(S.days).find(d=>(S.days[d].list||[]).some(c=>c.id===cid));if(!day)return;const doc=S.days[day];put('days',day,{list:doc.list.filter(c=>c.id!==cid)})}
 SHELL.bookings=()=>`<div class="head"><div><h1>예약 내역</h1><div class="sub" id="bk-s"></div></div><div class="seg"><button id="bk-csv">내역 복사</button></div></div>
-<div class="tools"><select id="bk-r" aria-label="기간">${opt([['today','오늘'],['yday','어제'],['week','최근 1주'],['month','이번 달(당월)'],['prev','지난 달(전월)'],['custom','직접 지정']])}</select><input type="date" id="bk-a" aria-label="시작일"><input type="date" id="bk-b" aria-label="종료일"><select id="bk-st" aria-label="상태">${opt([['','모든 상태'],'예약','출석','결석','자동결석','취소','대기'])}</select><select id="bk-sf" aria-label="강사"></select><input type="search" id="bk-q" placeholder="회원 이름·전화·수업·강사 검색" autocomplete="off"><select id="bk-ps" aria-label="페이지 당" style="width:auto">${opt([['20','20개씩'],['50','50개씩'],['100','100개씩']])}</select></div>
+<div class="tools"><select id="bk-r" aria-label="기간">${opt([['today','오늘'],['yday','어제'],['week','최근 1주'],['month','이번 달(당월)'],['prev','지난 달(전월)'],['custom','직접 지정']])}</select><input type="date" id="bk-a" aria-label="시작일"><input type="date" id="bk-b" aria-label="종료일"><select id="bk-st" aria-label="상태">${opt([['','모든 상태'],'예약','출석','결석','자동결석','당일취소','취소','대기'])}</select><select id="bk-sf" aria-label="강사"></select><input type="search" id="bk-q" placeholder="회원 이름·전화·수업·강사 검색" autocomplete="off"><select id="bk-ps" aria-label="페이지 당" style="width:auto">${opt([['20','20개씩'],['50','50개씩'],['100','100개씩']])}</select></div>
 <div class="tbl scroll"><table class="stack mstbl"><thead><tr>${BK_COLS.map(([k,l])=>`<th data-bks="${k}" class="sortable">${l}<i></i></th>`).join('')}</tr></thead><tbody id="bk-tb"></tbody></table></div><div class="mspg" id="bk-pg"></div>`;
 const BK_COLS=[['day','예약 날짜'],['time','예약 시간'],['m','예약 회원'],['ph','전화번호'],['sf','예약한 수업 또는 강사'],['pd','이용권 내역'],['seq','회차'],['rem','잔여횟수'],['pn','가격 정책'],['st','이용 상태'],['price','판매가']];
 let bkSort={k:'day',d:-1},bkPage=0;
@@ -3010,7 +3012,7 @@ BIND.bookings=()=>{if(!BIND.bookings.v){BIND.bookings.v=1;$('#bk-r').value='toda
 RENDER.bookings=()=>{const c=val('bk-r')==='custom';$('#bk-a').style.display=$('#bk-b').style.display=c?'':'none';
   const sel=$('#bk-sf'),v=sel.value;sel.innerHTML='<option value="">모든 강사</option>'+staffOpts(v);
   const R=bkRows().filter(r=>IS_OWN()||r.it.type!=='pt'||r.it.staff===meId),cnt=k=>R.filter(r=>r.st===k).length;
-  $('#bk-s').textContent=`${R.length}건 · 예약 ${cnt('예약')} · 출석 ${cnt('출석')} · 결석 ${cnt('결석')+cnt('자동결석')} · 취소 ${cnt('취소')}`;
+  $('#bk-s').textContent=`${R.length}건 · 예약 ${cnt('예약')} · 출석 ${cnt('출석')} · 결석 ${cnt('결석')+cnt('자동결석')} · 당일취소 ${cnt('당일취소')} · 취소 ${cnt('취소')}`;
   const ps=+val('bk-ps')||20,np=Math.max(1,Math.ceil(R.length/ps));if(bkPage>=np)bkPage=np-1;
   $$('[data-bks]').forEach(th=>{th.querySelector('i').textContent=bkSort.k===th.dataset.bks?(bkSort.d>0?' ▲':' ▼'):''});
   $('#bk-tb').innerHTML=R.length?R.slice(bkPage*ps,bkPage*ps+ps).map(r=>`<tr><td>${esc(r.day)} (${wd(r.day)})</td><td>${esc(r.time)}</td><td><a href="#bookings" data-open="${esc(r.bk.m)}">${esc(r.m)}</a></td><td>${esc(r.ph)}</td><td>${esc(r.sf)}</td><td>${esc(r.pd)}</td><td>${r.seq&&r.p?esc(r.seq+'/'+r.p.total):''}</td><td>${r.rem!==''?esc(r.rem)+'회':''}</td><td>${esc(r.pn)}</td><td>${chip(r.st)}</td><td>${r.price!==''?won(r.price):''}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">예약 내역이 없어요.</td></tr>';
@@ -3941,7 +3943,7 @@ function staffDetail(id,tab){const s=S.staff[id];if(!s)return;if(!IS_OWN()&&id!=
   if(tab==='info')body=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
   ${card('담당 회원 정보',mine.length+'명',mine.slice(0,300).map(([k])=>mc(k)).join('')||'<p class="meta">없어요.</p>')}
   ${card('개인레슨 이용권 회원 목록',pl.length+'명',pl.map(mc).join('')||'<p class="meta">없어요.</p>')}
-  ${card('오늘 스케줄',sch.length+'건',sch.map(i=>`<div style="padding:6px 8px;border-left:3px solid #7a52d6;margin-bottom:6px"><b>${esc(i.time)}</b> ${esc((i.bk||[]).filter(b=>b.st!=='취소').map(b=>mname(b.m)).join(', ')||i.name||'빈 시간')}<div class="meta">${i.dur||''}분 ${esc(((i.bk||[])[0]&&S.passes[(i.bk||[])[0].p]||{}).name||i.name||'')}</div></div>`).join('')||'<p class="meta">없어요.</p>')}
+  ${card('오늘 스케줄',sch.length+'건',sch.map(i=>`<div style="padding:6px 8px;border-left:3px solid #7a52d6;margin-bottom:6px"><b>${esc(i.time)}</b> ${esc((i.bk||[]).filter(b=>!isCx(b.st)).map(b=>mname(b.m)).join(', ')||i.name||'빈 시간')}<div class="meta">${i.dur||''}분 ${esc(((i.bk||[])[0]&&S.passes[(i.bk||[])[0].p]||{}).name||i.name||'')}</div></div>`).join('')||'<p class="meta">없어요.</p>')}
   </div>`;
   if(tab==='cert')body=certTab(id);
   if(tab==='hours'){const H=JSON.parse(JSON.stringify(s.hours||{}));sdDetail.H=H;
@@ -4070,7 +4072,7 @@ function payroll2(sid,ym){
   // 개인레슨 수당
   if(h.lesson&&h.lesson.on){const l=h.lesson,rows=[];
     Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).sort().forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='pt'||i.cx||i.staff!==sid)return;
-      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석'].includes(st))return;const ps=b.bcu?{name:b.bcu[0],total:+b.bcu[1]||0,price:+b.bcu[2]||0,unpaid:0,_bc:1}:S.passes[b.p];if(!ps)return;rows.push({d,i,b,st,ps})})}));
+      (i.bk||[]).forEach(b=>{const st=bst(b,d,i);if(!['출석','결석','자동결석','당일취소'].includes(st))return;const ps=b.bcu?{name:b.bcu[0],total:+b.bcu[1]||0,price:+b.bcu[2]||0,unpaid:0,_bc:1}:S.passes[b.p];if(!ps)return;rows.push({d,i,b,st,ps})})}));
     const ownSales=pays.filter(([,p])=>p.staff===sid).reduce((a,[,p])=>a+(+p.amount||0),0);
     let n=0;rows.forEach(r=>{const pid=prodOfPass(r.ps),cf=l.prods[pid]||l.prods['name:'+r.ps.name];n+=r.st==='출석'?1:0;
       const tb=l.tierBy==='count'?n:ownSales,ti=tierOf(l.tiers,tb),isN=payIsNew(r.b.p),rs=cf?(((!isN&&cf.rv)?cf.rv:cf.v)||[]):[],v=cf&&ti?(+rs[ti.i]||0):0;
@@ -4081,7 +4083,7 @@ function payroll2(sid,ym){
       if(r.st==='출석')R.lessonN++;else R.absN++;R.lesson+=pay;R.lessonRows.push({...r,unit,rate:cf?v:null,pay,ot,isNew:isN})})}
   // 그룹수업 수당
   if(h.group&&h.group.on){const g=h.group;Object.entries(S.sched).filter(([d])=>d.startsWith(ym)).forEach(([d,doc])=>(doc.items||[]).forEach(i=>{if(i.type!=='group'||i.cx||i.staff!==sid)return;
-    const att=(i.bk||[]).filter(b=>{const s=bst(b,d,i);return g.att==='all'?['출석','결석','자동결석'].includes(s):g.att==='att'?s==='출석':['출석','결석'].includes(s)}).length;
+    const att=(i.bk||[]).filter(b=>{const s=bst(b,d,i);return g.att==='all'?['출석','결석','자동결석','당일취소'].includes(s):g.att==='att'?s==='출석':['출석','결석','당일취소'].includes(s)}).length;
     const cv=(g.classes||{})[i.cls]||null,per=cv?+cv.v||0:+g.per||0,pay=g.mode==='fixed'?per:per*att;R.group+=pay;R.groupRows.push({d,i,att,pay})}))}
   R.comm=Math.round(R.comm);R.lesson=Math.round(R.lesson);R.group=Math.round(R.group);return R}
 function payFinal(sid,ym){const R=payroll2(sid,ym),sv=S.payroll[ym+'_'+sid],adj=(sv&&sv.adj)||{};const h=R.h;
@@ -4495,7 +4497,7 @@ SHELL.stlesson=()=>{const[a,b]=qrRange('month');return `<div class="head"><div><
 <div class="tbl scroll"><table class="mstbl"><thead><tr><th>문자수신</th><th>날짜</th><th>수업시간</th><th>이용 정보</th><th>담당강사</th><th>회원 정보</th><th>상태</th><th>메모</th></tr></thead><tbody id="sl-tb"></tbody></table></div><div class="mspg" id="sl-pg"></div></div>`};
 function slRows(){const a=val('sl-a'),b=val('sl-b'),sf=val('sl-sf'),cat=val('sl-cat'),ot=val('sl-ot'),q=val('sl-q'),R=[];
   for(const[day,doc]of Object.entries(S.sched)){if(day<a||day>b)continue;for(const it of(doc.items||[])){if(it.type==='group'||it.cx)continue;if(sf&&it.staff!==sf)continue;if(ot&&isOT(it))continue;
-    for(const bk of(it.bk||[])){const st=bst(bk,day,it);if(st==='취소'||st==='대기')continue;const p=S.passes[bk.p]||{};if(cat&&(p.cat||'')!==cat)continue;const m=S.members[bk.m]||{};
+    for(const bk of(it.bk||[])){const st=bst(bk,day,it);if(isCx(st)||st==='대기')continue;const p=S.passes[bk.p]||{};if(cat&&(p.cat||'')!==cat)continue;const m=S.members[bk.m]||{};
       const r={day,it,bk,st,p,m};if(q&&![m.name,digits(m.phone),p.name,p.cat,sname(it.staff)].some(x=>String(x||'').includes(q)))continue;R.push(r)}}}
   return R.sort((x,y)=>(y.day+y.it.time).localeCompare(x.day+x.it.time))}
 BIND.stlesson=()=>{qrBind('sl',()=>{slPage=0;RENDER.stlesson()});$('#sl-go').onclick=()=>{slPage=0;RENDER.stlesson()};['sl-a','sl-b','sl-ot','sl-sf','sl-cat','sl-ps'].forEach(k=>$('#'+k).onchange=()=>{slPage=0;RENDER.stlesson()});$('#sl-q').oninput=()=>{slPage=0;RENDER.stlesson()};
@@ -5194,11 +5196,11 @@ function famLbl(p,id){if(p.mid&&p.mid!==id)return ` <span class="chip" style="ba
 const QE_DN=['일','월','화','수','목','금','토'];
 function qeConf(d,time,dur,sf,mid,exId){const a=tmin(time),b=a+(+dur||50),out=[];
   for(const y of((S.sched[d]&&S.sched[d].items)||[])){if(y.id===exId||y.cx)continue;const ya=tmin(y.time),yb=ya+(+y.dur||50);if(!(ya<b&&a<yb))continue;
-    const bks=(y.bk||[]).filter(k=>k.st!=='취소'&&k.st!=='대기');
+    const bks=(y.bk||[]).filter(k=>!isCx(k.st)&&k.st!=='대기');
     if(mid&&bks.some(k=>k.m===mid)){out.push(`회원 본인 다른 예약 ${y.time}`);continue}
     if(sf&&y.staff===sf){if(y.type!=='pt')out.push(`${y.time} ${y.name||'그룹수업'}`);else if(y.guest)out.push(`${y.time} ${y.name||'미등록'}`);else if(bks.length)out.push(`${y.time} ${bks.map(k=>mname(k.m)).join(', ')}`);else out.push(`${y.time} ${y.name||'기타 일정'}`)}}
   return out}
-const qeMid=it=>{const b=(it.bk||[]).find(k=>k.st!=='취소');return b?b.m:null};
+const qeMid=it=>{const b=(it.bk||[]).find(k=>!isCx(k.st));return b?b.m:null};
 const qeWho=it=>it.guest?(it.name||'미등록 회원'):(qeMid(it)?mname(qeMid(it)):(it.name||'일정'));
 function qeSeries(it,from){const L=[];if(!it.rg)return L;for(const[d,doc]of Object.entries(S.sched))for(const y of(doc.items||[]))if(y.rg===it.rg&&!y.cx&&(!from||d>=from))L.push({d,it:y});return L.sort((a,b)=>a.d.localeCompare(b.d))}
 /* 옮기기 실행: ch = [{d,it,nd,patch}] */
@@ -5206,7 +5208,7 @@ function qeApply(ch,msg){for(const c of ch){const nit={...c.it,...c.patch};if(c.
 /* 범위(이 일정만/이후 전체)와 겹침을 보여 주고 확인 */
 function qeConfirm(key,nd,patch,title){const{d,it}=findItem(key);if(!it)return;const mid=qeMid(it),ser=qeSeries(it,d);
   const build=scope=>{const base=scope==='after'&&ser.length>1?ser:[{d,it}];const shift=diff(d,nd);
-    return base.map(s=>{const dd=s.d===d?nd:addD(s.d,shift);const p={...patch};const pid=(s.it.bk||[]).find(k=>k.st!=='취소');const ps=pid&&S.passes[pid.p];
+    return base.map(s=>{const dd=s.d===d?nd:addD(s.d,shift);const p={...patch};const pid=(s.it.bk||[]).find(k=>!isCx(k.st));const ps=pid&&S.passes[pid.p];
       return{d:s.d,it:s.it,nd:dd,patch:p,conf:qeConf(dd,p.time||s.it.time,p.dur||s.it.dur,p.staff!==undefined?p.staff:s.it.staff,qeMid(s.it),s.it.id),late:ps&&ps.end&&dd>ps.end}})};
   let scope='one';
   const draw=()=>{const R=build(scope),nc=R.filter(r=>r.conf.length).length,nl=R.filter(r=>r.late).length;
@@ -5233,16 +5235,16 @@ function qeBind(key){const{d,it}=findItem(key);if(!it||!$('#qe-save'))return;
   $('#qe-save').onclick=()=>{const nd=val('qe-d'),t=val('qe-t');if(!nd||!t)return toast('날짜와 시간을 넣어 주세요.');const patch={time:t,dur:+val('qe-dur')||50,staff:val('qe-sf'),memo:val('qe-m')};
     if(nd===d&&t===it.time&&patch.dur===(+it.dur||50)&&patch.staff===(it.staff||'')&&patch.memo===(it.memo||''))return toast('바뀐 내용이 없어요.');
     qeConfirm(key,nd,patch,'일정 수정')};
-  if($('#qe-rcx'))$('#qe-rcx').onclick=()=>{const L=qeSeries(it,d);ask(`${qeWho(it)}님 ${d}부터 반복 일정 ${L.length}개를 취소할까요? 묶였던 횟수는 풀려요.`,()=>{L.forEach(s=>{if(s.it.guest||!(s.it.bk||[]).length)removeItem(s.d,s.it.id);else saveItem(s.d,{...s.it,bk:s.it.bk.map(k=>k.st==='예약'||k.st==='대기'?{...k,st:'취소'}:k)})});toast(`반복 일정 ${L.length}개를 취소했어요.`)},'반복 일정 취소')};
+  if($('#qe-rcx'))$('#qe-rcx').onclick=()=>{const L=qeSeries(it,d);ask(`${qeWho(it)}님 ${d}부터 반복 일정 ${L.length}개를 취소할까요? 묶였던 횟수는 풀려요.${d===today()?' 오늘 레슨은 당일취소라 1회 차감돼요.':''}`,()=>{L.forEach(s=>{if(s.it.guest||!(s.it.bk||[]).length)removeItem(s.d,s.it.id);else saveItem(s.d,{...s.it,bk:s.it.bk.map(k=>k.st==='예약'||k.st==='대기'?{...k,st:k.st==='예약'&&s.d===today()?'당일취소':'취소',cxAt:Date.now()}:k)})});toast(`반복 일정 ${L.length}개를 취소했어요.`)},'반복 일정 취소')};
   if($('#qe-rgo')){const sync=()=>{$('#qe-rdt').hidden=val('qe-ru')!=='date';$('#qe-rn').hidden=val('qe-ru')!=='n';const r=qeRpDates(key);$('#qe-ri').textContent=r.L.length?`총 ${r.L.length}회 · ${r.L[0]} ~ ${r.L[r.L.length-1]}${r.why?' ('+r.why+')':''}`:(r.why||'')};
     ['qe-ru','qe-rdt','qe-rn'].forEach(k=>$('#'+k).addEventListener('input',sync));$$('#box [data-qrd]').forEach(c=>c.onchange=sync);sync();
     $('#qe-rgo').onclick=()=>{const r=qeRpDates(key);if(!r.L.length)return toast(r.why||'만들 날짜가 없어요.');const mid=qeMid(it);
       const R=r.L.map(x=>({x,c:qeConf(x,it.time,it.dur,it.staff,mid,null)}));const nc=R.filter(q=>q.c.length).length;
       modal(`<h2>${esc(qeWho(it))} 반복 일정 만들기</h2><p class="note">${R.length}회 중 <b style="color:${nc?'#d14':'inherit'}">${nc}회는 다른 일정과 겹쳐요.</b> 겹치는 날은 기본으로 빠져 있어요.</p><div id="qr-l" style="max-height:50vh;overflow:auto;border:1px solid #e3e8f0;border-radius:8px">${R.map((q,i)=>`<label class="ck" style="display:flex;gap:8px;padding:7px 10px;border-bottom:1px solid #eef2f7;${q.c.length?'background:#fff4f4':''}"><input type="checkbox" data-qr="${i}" ${q.c.length?'':'checked'}><span style="min-width:120px">${q.x} (${QE_DN[pd(q.x).getDay()]}) ${esc(it.time)}</span><span style="color:${q.c.length?'#d14':'#2a8a4a'}">${q.c.length?'겹침: '+esc(q.c.join(' / ')):'가능'}</span></label>`).join('')}</div><div class="row" style="margin-top:10px"><button data-x>취소</button><button class="pri" id="qr-go">예약하기</button></div>`);
-      $('#qr-go').onclick=()=>{const ok=$$('#qr-l [data-qr]').filter(c=>c.checked).map(c=>R[+c.dataset.qr].x);if(!ok.length)return;const grp=it.rg||uid();const bk0=(it.bk||[]).find(k=>k.st!=='취소');
+      $('#qr-go').onclick=()=>{const ok=$$('#qr-l [data-qr]').filter(c=>c.checked).map(c=>R[+c.dataset.qr].x);if(!ok.length)return;const grp=it.rg||uid();const bk0=(it.bk||[]).find(k=>!isCx(k.st));
         saveItem(d,{...it,rg:grp});ok.forEach(x=>saveItem(x,{...it,id:uid(),rg:grp,bk:bk0?[{id:uid(),m:bk0.m,p:bk0.p,st:'예약',at:Date.now()}]:[]}));close();toast(`반복 일정 ${ok.length}개를 만들었어요.`)}}}}
 function qeRpDates(key){const{d,it}=findItem(key);const days=$$('#box [data-qrd]').filter(c=>c.checked).map(c=>+c.dataset.qrd);if(!days.length)return{L:[],why:'요일을 골라 주세요.'};
-  const mode=val('qe-ru');const bk=(it.bk||[]).find(k=>k.st!=='취소');const p0=bk&&bk.p&&(D.byM[bk.m]||[]).find(x=>x.id===bk.p);
+  const mode=val('qe-ru');const bk=(it.bk||[]).find(k=>!isCx(k.st));const p0=bk&&bk.p&&(D.byM[bk.m]||[]).find(x=>x.id===bk.p);
   let until=mode==='date'?val('qe-rdt'):'9999-12-31',lim=mode==='n'?Math.max(0,parseInt(val('qe-rn'))||0):Infinity;if(mode==='date'&&!until)return{L:[],why:'끝나는 날짜를 골라 주세요.'};if(mode==='n'&&!lim)return{L:[],why:'횟수를 적어 주세요.'};
   let why='',left=Infinity;if(p0){if(p0.end&&p0.end<until){until=p0.end;why='이용권 만료일 '+p0.end+'까지'}if(p0.kind==='count'){left=Math.max(0,(p0.info.rem||0)-(p0.info.resv||0));if(left<lim){lim=left;why='남은 횟수 '+left+'회까지'}}}
   if(until==='9999-12-31'&&lim===Infinity)return{L:[],why:'끝나는 날짜나 횟수를 정해 주세요.'};if(!lim)return{L:[],why:'이용권 남은 횟수가 없어요.'};
@@ -5321,13 +5323,13 @@ async function bcSyncResv(){const a=addD(today(),-21),b=addD(today(),180);const 
       const mins=+(String(r.product_name||'').match(/(\d+)분/)||[])[1]||50;const sf=bcStaffId(r.coach_name);const P=(D.byM[mid]||[]).filter(p=>p.name===r.option_name);let p=P.find(x=>x.start<=w.d&&w.d<=x.end)||P[0];if(!p){const V=(D.byM[mid]||[]).filter(x=>x.kind==='count'&&x.start<=w.d&&w.d<=x.end&&(!mins||!x.dur||+x.dur===mins));if(V.length===1)p=V[0]}
       items.push({id:uid(),type:'pt',name:'',time:w.t,dur:mins,staff:sf,room:'',cap:1,memo:'',bk:[{id:uid(),m:mid,p:p?p.id:null,st,bst:st,at:Date.now(),bc:1,bcs:seq}]});ch++;bcLog(`새 예약 ${mname(mid)} ${w.d} ${w.t} (${st})`);continue}
     /* 대표·직원이 CRM에서 직접 고친 상태(k.man, 또는 마지막 동기화 값 k.bst와 다름)는 바디코디가 덮어쓰지 않음 */
-    const man=hit.k.man||(hit.k.bst!=null&&hit.k.st!==hit.k.bst);
+    const man=hit.k.man||hit.k.st==='당일취소'||(hit.k.bst!=null&&hit.k.st!==hit.k.bst);
     if(man){if(!hit.k.man){hit.k.man=1;ch++}if(hit.k.st!==st&&!BC.mem['mn'+seq+st]){BC.mem['mn'+seq+st]=1;bcLog(`${mname(mid)} ${w.d} ${w.t}: CRM에서 고친 '${hit.k.st}' 유지 (바디코디 '${st}')`)}}
     else{if(hit.k.st!==st){const was=hit.k.st;hit.k.st=st;hit.k.prev=was;ch++;bcLog(`${mname(mid)} ${w.d} ${w.t}: ${was} → ${st}${was==='취소'||st==='취소'?' (바디코디 기준)':''}`)}if(hit.k.bst!==st){hit.k.bst=st;ch++}}
     /* 시간·담당 바뀜 */
     if(hit.it.time!==w.t&&(hit.it.bk||[]).length===1){bcLog(`${mname(mid)} ${w.d}: 시간 ${hit.it.time} → ${w.t}`);hit.it.time=w.t;ch++}}
   /* 바디코디에서 사라진 예약(번호 있는 것만) → 취소 */
-  for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;for(const it of(doc.items||[]))for(const k of(it.bk||[]))if(k.bcs&&!seen.has(k.bcs)&&k.st!=='취소'&&!k.man){const items=dget(d);const it2=items.find(x=>x.id===it.id);const k2=it2&&it2.bk.find(x=>x.id===k.id);if(k2){k2.prev=k2.st;k2.st='취소';ch++;bcLog(`${mname(k.m)} ${d} ${it.time}: 바디코디에서 지워져 취소`)}}}
+  for(const[d,doc]of Object.entries(S.sched)){if(d<a||d>b)continue;for(const it of(doc.items||[]))for(const k of(it.bk||[]))if(k.bcs&&!seen.has(k.bcs)&&!isCx(k.st)&&!k.man){const items=dget(d);const it2=items.find(x=>x.id===it.id);const k2=it2&&it2.bk.find(x=>x.id===k.id);if(k2){k2.prev=k2.st;k2.st='취소';ch++;bcLog(`${mname(k.m)} ${d} ${it.time}: 바디코디에서 지워져 취소`)}}}
   let wrote=0;for(const[d,items]of Object.entries(days)){const old=JSON.stringify((S.sched[d]&&S.sched[d].items)||[]);if(JSON.stringify(items)!==old){bput('sched',d,{...(S.sched[d]||{}),items});wrote++}}
   return wrote}
 async function bcCycle(){if(BC.busy||!BC.on)return;BC.busy=true;const t0=Date.now();try{
@@ -5373,22 +5375,22 @@ const schPhone=()=>matchMedia('(max-width:760px)').matches;
 })();
 /* 일정 세부 창: 회원 전자계약서 받음/안 받음 + 바로 보기 */
 (function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{
-  const{it}=findItem(key);if(!it)return;const act=(it.bk||[]).filter(b=>b.st!=='취소');if(!act.length)return;
+  const{it}=findItem(key);if(!it)return;const act=(it.bk||[]).filter(b=>!isCx(b.st));if(!act.length)return;
   const ctBtn=mid=>{const L=typeof ctOf==='function'?ctOf(mid):[];const c=L.find(([,c])=>c.kind==='join'&&c.sign)||L[0];
     return c?`<button type="button" class="sm" data-ctv="${esc(c[0])}" style="color:#0a7a3d;border-color:#9fd8b5" title="${esc(mname(mid))} 전자계약서 보기">✔ 전자계약서 확인하기</button>`
             :`<button type="button" class="sm" data-ctw="${esc(mid)}" style="color:#c0262d;border-color:#f0b4b4" title="${esc(mname(mid))} 전자계약서 없음">✘ 전자계약서 미작성</button>`};
   const seg=document.querySelector('#box .btop .seg');
   if(seg&&act.length===1&&!seg.querySelector('[data-ctv],[data-ctw]'))seg.insertAdjacentHTML('afterbegin',ctBtn(act[0].m));
-  else if(act.length>1)document.querySelectorAll('#box ul.list>li').forEach((li,i)=>{const b=(it.bk||[])[i];if(b&&b.st!=='취소'&&!li.querySelector('[data-ctv],[data-ctw]')){const g=li.querySelector('.grow');if(g)g.insertAdjacentHTML('afterend',ctBtn(b.m))}});
+  else if(act.length>1)document.querySelectorAll('#box ul.list>li').forEach((li,i)=>{const b=(it.bk||[])[i];if(b&&!isCx(b.st)&&!li.querySelector('[data-ctv],[data-ctw]')){const g=li.querySelector('.grow');if(g)g.insertAdjacentHTML('afterend',ctBtn(b.m))}});
   document.querySelectorAll('#box [data-ctv]').forEach(b=>b.onclick=()=>ctView(b.dataset.ctv));
   document.querySelectorAll('#box [data-ctw]').forEach(b=>b.onclick=()=>ask(`${mname(b.dataset.ctw)} 회원은 받은 전자계약서가 없어요. 지금 작성할까요?`,()=>ctWrite(b.dataset.ctw),'작성하기'));
  }catch(e){}}})();
 /* 일정 색상 (구글 캘린더처럼): 일정 색 > 회원 색 > 강사 색 */
 const EV_COLS=[['#d50000','토마토'],['#e67c73','플라밍고'],['#f4511e','귤'],['#f6bf26','바나나'],['#33b679','세이지'],['#0b8043','바질'],['#039be5','공작'],['#3f51b5','블루베리'],['#7986cb','라벤더'],['#8e24aa','포도'],['#616161','흑연']];
-function evColor(i){if(i.color)return i.color;if(i.type==='pt'){const b=(i.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(i.bk||[])[0];const m=b&&S.members[b.m];if(m&&m.color)return m.color}if(i.rg)return '#33b679';return scolor(i.staff)}
+function evColor(i){if(i.color)return i.color;if(i.type==='pt'){const b=(i.bk||[]).find(b=>!isCx(b.st)&&b.st!=='대기')||(i.bk||[])[0];const m=b&&S.members[b.m];if(m&&m.color)return m.color}if(i.rg)return '#33b679';return scolor(i.staff)}
 (function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{
   const{d,it}=findItem(key);if(!it)return;const top=document.querySelector('#box .btop');if(!top||document.getElementById('evcol'))return;
-  const b=it.type==='pt'?((it.bk||[]).find(b=>b.st!=='취소'&&b.st!=='대기')||(it.bk||[])[0]):null,mid=b&&b.m,mc=mid&&S.members[mid]&&S.members[mid].color;
+  const b=it.type==='pt'?((it.bk||[]).find(b=>!isCx(b.st)&&b.st!=='대기')||(it.bk||[])[0]):null,mid=b&&b.m,mc=mid&&S.members[mid]&&S.members[mid].color;
   const cur=it.color||mc||'';
   top.insertAdjacentHTML('afterend',`<div id="evcol"><span class="evcl">색상</span><span class="evsw">${EV_COLS.map(([c,n])=>`<button type="button" data-evc="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')}<button type="button" data-evc="" class="evdef" title="${it.rg?'기본(반복 예약 녹색)':'기본(강사 색)'}" aria-label="기본 색" aria-pressed="${!cur}" style="background:${esc(it.rg?'#33b679':scolor(it.staff))}">↺</button></span>
    ${mid?`<span class="evsc"><label><input type="radio" name="evc-s" value="m" ${it.color?'':'checked'}> ${esc(mname(mid))} 회원 일정 모두</label><label><input type="radio" name="evc-s" value="i" ${it.color?'checked':''}> 이 일정만</label></span>`:''}</div>`);
@@ -5666,7 +5668,7 @@ function lrCfgEdit(){const c=lrCfg();lrCollect();const keep=LR;
   document.getElementById('ce-reset').onclick=()=>{put('settings','assess',{fav:lrCfg().fav});setTimeout(back,50)};
   document.getElementById('ce-ok').onclick=()=>{put('settings','assess',{rom:rows('ce-rom',4),mmt:rows('ce-mmt',3),fav:document.getElementById('ce-fav').value.split('\n').map(s=>s.trim()).filter(Boolean),rec:Object.fromEntries(document.getElementById('ce-rec').value.split('\n').map(l=>l.split('|')).filter(a=>a.length>1&&a[0].trim()).map(a=>[a[0].trim(),a[1].split(',').map(x=>x.trim()).filter(Boolean)])),stg:document.getElementById('ce-stg').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('항목을 저장했어요.');setTimeout(back,50)}}
 /* 일정 세부 창에 "레슨 기록" 버튼 */
-(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');if(!b||!S.members[b.m])return;
+(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>!isCx(x.st)&&x.st!=='대기');if(!b||!S.members[b.m])return;
   const seg=document.querySelector('#box .btop .seg');if(!seg||seg.querySelector('[data-lrit]'))return;const has=lrOf(b.m).find(([,r])=>r.date===d);
   seg.insertAdjacentHTML('afterbegin',`<button type="button" class="sm lritb" data-lrit="1">📋 ${has?'레슨 기록 보기':'레슨 기록 쓰기'}</button>`);
   seg.querySelector('[data-lrit]').onclick=()=>has?lrOpen(b.m,has[0]):lrOpen(b.m,null,d)}catch(e){}}})();
@@ -5677,7 +5679,7 @@ function svCompact(s){if(!s)return '<div class="lrempty sm">이 회원의 메타
     if(!(base in ix)){ix[base]=G.length;G.push({b:base,L:[]})}G[ix[base]].L.push({sub,a})});
   const wide=g=>g.L.length>2||g.L.some(x=>x.a.length>40);
   return `<div class="svc"><div class="svch"><b>🧠 메타인지 테스트</b><span>${esc(s.ts||'')} 응답${s.n>1?` · 총 ${s.n}회`:''}</span></div><div class="svcg">${G.map(g=>`<div class="svci${wide(g)?' w':''}"><div class="svq">${esc(g.b)}</div>${g.L.length===1&&!g.L[0].sub?`<div class="sva">${esc(g.L[0].a)}</div>`:`<div class="svsub">${g.L.map(x=>`<span><em>${esc(x.sub)}</em>${esc(x.a)}</span>`).join('')}</div>`}</div>`).join('')}</div></div>`}
-(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');const m=b&&S.members[b.m];if(!m)return;
+(function(){const _di=drawItem;drawItem=function(key){_di.apply(this,arguments);try{const{it}=findItem(key);if(!it||it.type!=='pt')return;const b=(it.bk||[]).find(x=>!isCx(x.st)&&x.st!=='대기');const m=b&&S.members[b.m];if(!m)return;
   const seg=document.querySelector('#box .btop .seg');if(!seg||seg.querySelector('[data-svbtn]'))return;const s=m.survey||svOf(m);
   seg.insertAdjacentHTML('afterbegin',`<button type="button" class="sm svbtn" data-svbtn="1" ${s?'':'title="사전설문 없음"'}>🧠 메타인지 테스트${s?'':' 없음'}</button>`);
   seg.querySelector('[data-svbtn]').onclick=ev=>{const ex=document.getElementById('svpanel');if(ex){ex.parentNode.removeChild(ex);ev.currentTarget.setAttribute('aria-pressed','false');return}
@@ -6481,7 +6483,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 setTimeout(function(){const dm=drawMember;window.drawMember=drawMember=function(){if(AIP.mid&&document.getElementById('aip'))return aipTab(AIP.tab);return dm.apply(this,arguments)}},60);
 /* 일정 창: 매일 보는 것 위로, 수정·반복·예약 추가는 아래로 접기 */
 setTimeout(function(){const _di=drawItem;window.drawItem=drawItem=function(key){_di.apply(this,arguments);try{const{d,it}=findItem(key);if(!it||it.type!=='pt')return;const box=document.getElementById('box');const top=box&&box.querySelector('.btop');if(!top)return;
-  const b=(it.bk||[]).find(x=>x.st!=='취소'&&x.st!=='대기');const mid=b&&b.m,m=mid&&S.members[mid];
+  const b=(it.bk||[]).find(x=>!isCx(x.st)&&x.st!=='대기');const mid=b&&b.m,m=mid&&S.members[mid];
   // 접기
   const qe=box.querySelector('.qe'),fi=box.querySelector('#ii-q')&&box.querySelector('#ii-q').closest('.fi');if(qe||fi){const det=document.createElement('details');det.className='aidet';det.innerHTML='<summary>✎ 일정 수정 · 반복 · 예약 추가</summary>';if(qe)det.appendChild(qe);if(fi)det.appendChild(fi);box.appendChild(det)}
   if(!m||box.querySelector('.aihub'))return;const own=true;/* 12/18 대표 지시: 직원도 대표와 똑같이 8칸 */const L=lrOf(mid),last=L[0]&&L[0][1],stN=lrCfg().stg;
@@ -6626,7 +6628,7 @@ const BIO={ver:'생리 시간표 v1',
    if(/잠을? ?(못|설)|수면 ?(부족|시간이 대부분 4)|새벽 ?[2-4]시/.test(tx)){f*=1.15;why.push('최근 일지 수면 부족 ×1.15')}
    if(/스트레스|과로|업무 강도/.test(tx)){f*=1.08;why.push('최근 일지 스트레스·과로 ×1.08')}
    if(/항암|입원|대상포진|수술/.test(tx)){f*=1.3;why.push('치료·입원 중/직후 ×1.3')}
-   let fr=0;try{const t0=new Date(Date.now()-28*864e5).toISOString().slice(0,10);Object.entries(S.sched||{}).forEach(([d,v])=>{if(d>=t0)(v.items||[]).forEach(it=>(it.bk||[]).forEach(b=>{if(b.m===mid&&b.st!=='취소')fr++}))})}catch(e){}
+   let fr=0;try{const t0=new Date(Date.now()-28*864e5).toISOString().slice(0,10);Object.entries(S.sched||{}).forEach(([d,v])=>{if(d>=t0)(v.items||[]).forEach(it=>(it.bk||[]).forEach(b=>{if(b.m===mid&&!isCx(b.st))fr++}))})}catch(e){}
    if(n&&n.ses){const t0=new Date(Date.now()-28*864e5).toISOString().slice(0,10);fr=Math.max(fr,n.ses.filter(s=>s.d&&s.d>=t0).length)}
    const wk=fr/4;if(wk>=2){f*=.9;why.push(`주 ${wk.toFixed(1)}회 ×0.9`)}else if(wk<1){f*=1.2;why.push(`주 ${wk.toFixed(1)}회(적음) ×1.2`)}
    try{const R=IX.run(mid);const s=R.preds.length?R.preds[R.preds.length-1].slope:0;if(s>.4){f*=.9;why.push('지금까지 회복이 빠른 편 ×0.9')}else if(s<-.2){f*=1.1;why.push('최근 지수가 내려가는 중 ×1.1')}}catch(e){}
@@ -6709,7 +6711,7 @@ const BODY={ver:'연결 엔진 v1 (2026-12-17)',
    if(sv&&sv.q){const i=sv.q.findIndex(q=>/직업|업무|하루.*앉/.test(q));const a=String((sv.a||[])[i]||'');if(a)W('life',/사무|앉|컴퓨터|운전|개발|디자인/.test(a)?45:70,`설문 "${a.slice(0,20)}"`,'설문')}
    /* 부하: 최근 7일 vs 28일 평균(ACWR) — 레슨 기록 부하(RPE×분), 없으면 수업 횟수 */
    const L=typeof mlHist==='function'?mlHist(mid):[],t=today(),d7=IX.add(t,-7),d28=IX.add(t,-28);let a7=0,a28=0,ok=false;L.forEach(x=>{if(x.load!=null&&x.r.date){ok=true;if(x.r.date>d7)a7+=x.load;if(x.r.date>d28)a28+=x.load}});
-   let cnt7=0,cnt28=0;try{Object.entries(S.sched||{}).forEach(([d,v])=>{if(d>d28&&d<=t)(v.items||[]).forEach(it=>(it.bk||[]).forEach(b=>{if(b.m===mid&&b.st!=='취소'){cnt28++;if(d>d7)cnt7++}}))})}catch(e){}
+   let cnt7=0,cnt28=0;try{Object.entries(S.sched||{}).forEach(([d,v])=>{if(d>d28&&d<=t)(v.items||[]).forEach(it=>(it.bk||[]).forEach(b=>{if(b.m===mid&&!isCx(b.st)){cnt28++;if(d>d7)cnt7++}}))})}catch(e){}
    const ac=ok&&a28?a7/(a28/4):cnt28?cnt7/(cnt28/4):null;if(ac!=null){V.acwr={v:Math.round(Math.max(0,100-Math.max(0,ac-1)*120-Math.max(0,.6-ac)*60)),raw:+ac.toFixed(2),why:`최근 1주 ${ok?'부하':'수업'}가 4주 평균의 ${ac.toFixed(2)}배 (0.8~1.3이 안전, 1.5 넘으면 위험)`,src:ok?'레슨 기록 RPE×분':'스케줄'}}
    W('freq',Math.min(100,cnt28/8*100),`최근 4주 수업 ${cnt28}회`,'스케줄');
    /* 회복 지수(IX)에서 영역 값 이어받기 */
@@ -10539,7 +10541,7 @@ const GD_TOPICS=()=>{return [
   {t:'일정 옮기기·고치기',go:'sched',b:['스케줄의 일정을 <b>끌어서</b> 다른 시간·날짜에 놓으면 옮겨져요.','일정을 눌러 창 맨 아래 <b>수정·반복·예약 추가</b>를 펼치면 시간·메모를 고칠 수 있어요.','휴대폰에서는 화면을 <b>좌우로 밀면</b> 날짜가 바뀌어요.']}]},
  {k:'attend',ic:'✅',t:'출석·결석·취소',d:'수업 시간이 지나면 자동 출석',kw:'출석 결석 취소 노쇼 자동 출석 차감 잔여',s:[
   {t:'자동 출석',go:'sched',b:['우리 센터는 <b>수업 시간이 지나면 자동으로 출석</b> 처리돼요. 따로 누를 필요 없어요.','출석이 되면 이용권 <b>남은 횟수가 1회 줄어요</b>.']},
-  {t:'안 온 회원은 결석으로',go:'sched',b:['회원이 안 왔으면 그 일정을 눌러 <b>결석</b>으로 바꿔 주세요.','결석 차감 여부는 센터 설정을 따라요. 정확한 남은 횟수를 위해 꼭 바꿔 주세요.','미리 연락 온 경우는 <b>예약 취소</b>를 눌러요. 24시간 전 취소·변경 규칙은 회원 화면에도 안내돼요.']}]},
+  {t:'안 온 회원은 결석으로',go:'sched',b:['회원이 안 왔으면 그 일정을 눌러 <b>결석</b>으로 바꿔 주세요.','결석 차감 여부는 센터 설정을 따라요. 정확한 남은 횟수를 위해 꼭 바꿔 주세요.','전날까지 연락 온 경우는 <b>취소</b>(차감 없음), 레슨 당일에 취소한 경우는 <b>당일취소</b>(1회 차감)예요.']}]},
  {k:'lrec',ic:'📝',t:'레슨 기록 쓰기',d:'통증·가동범위·근력·운동, 마우스만으로',kw:'레슨 기록 통증 VAS ROM 가동범위 MMT 근력 운동 RPE 사진 영상 일지 저장 직전',s:[
   {t:'일정을 눌러 레슨 기록 열기',go:'sched',b:['스케줄에서 수업 일정을 누르면 창 <b>맨 위에 레슨 기록</b>이 있어요. 그 날짜 기록으로 저장돼요.','<b>직전 수업 값이 미리 채워져</b> 있어서 바뀐 것만 고치면 돼요.']},
   {t:'통증 VAS',go:'sched',b:['VAS(Visual Analog Scale, 통증 점수 0~10): 3D 몸 그림에서 <b>아픈 곳을 누르고</b> 점수를 골라요.','몸을 돌려 <b>뒤쪽</b>도 찍을 수 있어요. 낮을수록 좋아진 거예요.']},
@@ -11468,7 +11470,7 @@ setInterval(chk,60000);document.addEventListener('visibilitychange',function(){i
 (function(){
 var LANGS=[['ko','한국어','ko-KR'],['en','English','en-US'],['zh-CN','中文','zh-CN'],['ja','日本語','ja-JP'],['vi','Tiếng Việt','vi-VN'],['ru','Русский','ru-RU'],['mn','Монгол','mn-MN'],['uz','Oʻzbek','uz-UZ'],['th','ไทย','th-TH'],['id','Bahasa Indonesia','id-ID'],['tl','Filipino','fil-PH'],['ne','नेपाली','ne-NP'],['hi','हिन्दी','hi-IN'],['es','Español','es-ES'],['fr','Français','fr-FR'],['de','Deutsch','de-DE'],['ar','العربية','ar-SA'],['kk','Қазақ','kk-KZ']];
 /* 짧은 화면 단어는 영어를 거쳐 번역해야 정확해서, 영어 뜻을 정해 둠 */
-var GL={'새로고침':'Refresh','로그아웃':'Log out','로그인':'Log in','대표':'Owner','직원·매니저':'Staff','회원':'Member','이름':'Name','휴대폰 번호':'Mobile number','내 정보 보기':'View my info','확인 중…':'Checking…','불러오는 중…':'Loading…','이용권':'Membership','예약·출석':'Bookings & attendance','결제 내역':'Payments','계약서':'Contracts','공지':'Notices','내 정보':'My info','내 몸 변화':'My body progress','레슨 기록':'Lesson records','레슨일지':'Lesson journal','이벤트':'Events','한눈에 보기':'At a glance','다음 수업':'Next class','이번 달 출석':'Attendance this month','최근 12주 출석':'Attendance, last 12 weeks','이번 주':'This week','예약 없음':'No booking','남은 횟수':'Sessions left','이용 중 이용권':'Active memberships','다가오는 예약':'Upcoming bookings','출석':'Attended','결석':'Absent','취소':'Cancelled','예약':'Booked','담당':'Trainer','생년월일':'Date of birth','가입일':'Join date','포인트':'Points','← 돌아가기':'← Back','인쇄·PDF 저장':'Print / save PDF','더 보기':'Show more','곧 끝나요':'Ending soon','오늘':'Today','없음':'None'};
+var GL={'새로고침':'Refresh','로그아웃':'Log out','로그인':'Log in','대표':'Owner','직원·매니저':'Staff','회원':'Member','이름':'Name','휴대폰 번호':'Mobile number','내 정보 보기':'View my info','확인 중…':'Checking…','불러오는 중…':'Loading…','이용권':'Membership','예약·출석':'Bookings & attendance','결제 내역':'Payments','계약서':'Contracts','공지':'Notices','내 정보':'My info','내 몸 변화':'My body progress','레슨 기록':'Lesson records','레슨일지':'Lesson journal','이벤트':'Events','한눈에 보기':'At a glance','다음 수업':'Next class','이번 달 출석':'Attendance this month','최근 12주 출석':'Attendance, last 12 weeks','이번 주':'This week','예약 없음':'No booking','남은 횟수':'Sessions left','이용 중 이용권':'Active memberships','다가오는 예약':'Upcoming bookings','출석':'Attended','결석':'Absent','당일취소':'Same-day cancellation','취소':'Cancelled','예약':'Booked','담당':'Trainer','생년월일':'Date of birth','가입일':'Join date','포인트':'Points','← 돌아가기':'← Back','인쇄·PDF 저장':'Print / save PDF','더 보기':'Show more','곧 끝나요':'Ending soon','오늘':'Today','없음':'None'};
 var HANGUL=/[가-힣]/,API='https://translate.googleapis.com/translate_a/t?client=gtx&format=text&dt=t';
 function L(k){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===k)return LANGS[i];return null}
 function guess(){var q=(location.search.match(/[?&]lang=([\w-]+)/)||[])[1];if(q&&L(q))return q;try{var s=localStorage.getItem('bm-lang');if(s&&L(s))return s}catch(e){}
