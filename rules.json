@@ -9400,5 +9400,42 @@
       "mk": "coin",
       "coin_list": "KRW-BTC,KRW-XRP,KRW-MINA,KRW-ETH,KRW-PROVE,KRW-FLUID,KRW-SOL,KRW-TRUST,KRW-RED,KRW-NEAR,KRW-MLK,KRW-SAFE,KRW-WLD,KRW-ONDO,KRW-COW,KRW-AHT,KRW-CKB,KRW-SOMI,KRW-DOGE,KRW-XLM,KRW-ENA,KRW-SUI"
     }
+  },
+  {
+    "rid": "3d27a88bb6",
+    "t": "2027-01-01T10:06:10.185231+09:00",
+    "sid": "math",
+    "name": "📐 수학 규칙",
+    "desc": "초고속(bar:ai에 삼): 손익분기+2.0% 익절·−0.3% 손절·180초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 2.0,
+      "sl": 0.3,
+      "hold_s": 180,
+      "sig_mode": "bar:ai"
+    },
+    "cond": {
+      "mk": "coin"
+    }
+  },
+  {
+    "rid": "235acc7d98",
+    "t": "2027-01-01T10:06:10.389680+09:00",
+    "sid": "math-best-coin-4",
+    "name": "📐 수학 4등 🪙 · AI 점수 상위 (로지스틱 회귀) 3분",
+    "desc": "초고속(bar:ai에 삼): 손익분기+2.0% 익절·−0.3% 손절·180초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 2.0,
+      "sl": 0.3,
+      "hold_s": 180,
+      "maxn": 0,
+      "tick_s": 2,
+      "day_loss": 3,
+      "sig_mode": "bar:ai"
+    },
+    "cond": {
+      "mk": "coin"
+    }
   }
 ]
