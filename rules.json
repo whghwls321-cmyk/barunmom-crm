@@ -9680,5 +9680,26 @@
     "cond": {
       "mk": "coin"
     }
+  },
+  {
+    "rid": "63a3cafeca",
+    "t": "2027-01-01T17:53:38.583956+09:00",
+    "sid": "trend-coind-3b",
+    "name": "📈 추세 3등 🪙 하루 봉 · 6일 사이 2%↑ 따라 사기 · 3일",
+    "desc": "초고속(bar:tfd:g:mom:6:2에 삼): 손익분기+12.0% 익절·−3.0% 손절·259200초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 12.0,
+      "sl": 3.0,
+      "hold_s": 259200,
+      "maxn": 0,
+      "tick_s": 30,
+      "day_loss": 5,
+      "sig_mode": "bar:tfd:g:mom:6:2"
+    },
+    "cond": {
+      "mk": "coin",
+      "coin_list": "KRW-BTC,KRW-XRP,KRW-ETH,KRW-MINA,KRW-FLUID,KRW-SOL,KRW-TRUST,KRW-NEAR,KRW-WLD,KRW-MLK,KRW-PROVE,KRW-AHT,KRW-ONDO,KRW-COW,KRW-WAVES,KRW-TAIKO,KRW-ENA,KRW-FF,KRW-DOGE,KRW-XLM"
+    }
   }
 ]
