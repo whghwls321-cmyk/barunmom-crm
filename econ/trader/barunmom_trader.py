@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-8d-trendslot"
+VER = "cloud-8e-trendcool"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2202,6 +2202,10 @@ def trend_adopt(c):
             if "win" not in r:
                 continue
             win = r["win"][:3]
+            for s0 in ss:  # 정리 중인 자리도 손절 뒤 쉬기 같게
+                if str(s0.get("id", "")).startswith("trend-%s-" % key) and s0.get("cool_s") != (86400 if tf == "d" else 3600):
+                    s0["cool_s"] = 86400 if tf == "d" else 3600
+                    ch = True
             for wi, sid in [(i, "trend-%s-%d%s" % (key, i + 1, sfx)) for i in range(3) for sfx in ("", "b")]:
                 if wi < len(win):
                     continue
@@ -2220,7 +2224,7 @@ def trend_adopt(c):
                 lk = "coin_list" if mk == "coin" else "us_list"
                 new = {"id": tid, "name": "📈 추세 %d등 %s · %s · %s" % (wi + 1, flag, x.get("name") or x["sig"], ("%d일" % (x["H"] // 24)) if tf == "d" else ("%d시간" % x["H"])), "hf": 1, "on": True, "ext": 0, "tick_s": 30,
                        "scan_k": 3, "maxn": 0, "practice_only": True, "sig_mode": "bar:tf%s:" % tf + x["sig"], "tp": x["tp"], "sl": x["sl"], "hold_s": x["H"] * 3600,
-                       "cool_s": 0, "day_loss": 5, "budget": 1000000, "cond": {"mk": mk, lk: ",".join(r.get("codes") or [])}, "trend_t": m.get("t"),
+                       "cool_s": 86400 if tf == "d" else 3600, "day_loss": 5, "budget": 1000000, "cond": {"mk": mk, lk: ",".join(r.get("codes") or [])}, "trend_t": m.get("t"),
                        "why": "지난 %s~%s 1시간 봉 시험: 뒤 30%% 기간 %d번, 1번 평균 %+.2f%% (수수료·미끄러짐 뺀 값)" % (r.get("from"), r.get("to"), (x.get("te") or {}).get("n", 0), (x.get("te") or {}).get("ev", 0))}
                 # 12/31: 옛 규칙이 들고 있으면 새 규칙이 자리를 못 받던 문제 → 자리 2개(N, Nb) 중 같은 규칙 또는 빈 자리를 씀
                 same = lambda o: o.get("sig_mode") == new["sig_mode"] and o.get("tp") == new["tp"] and o.get("sl") == new["sl"] and o.get("hold_s") == new["hold_s"]
@@ -2250,6 +2254,9 @@ def trend_adopt(c):
                             ch = True
                         if old.get("no_new"):
                             old.pop("no_new", None)
+                            ch = True
+                        if old.get("cool_s") != new["cool_s"]:  # 1/1: 손절 뒤 같은 코인을 몇 분 만에 다시 사서 또 손절하던 문제 → 한 봉(하루/1시간) 쉬기
+                            old["cool_s"] = new["cool_s"]
                             ch = True
                         if old.get("name") != new["name"]:
                             old["name"] = new["name"]
