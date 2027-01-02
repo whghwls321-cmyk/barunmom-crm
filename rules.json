@@ -8506,7 +8506,15 @@
     "cond": {
       "mk": "coin",
       "coin_list": "KRW-BTC,KRW-XRP,KRW-ETH,KRW-MINA,KRW-PROVE,KRW-FLUID,KRW-TRUST,KRW-SOL,KRW-RED,KRW-NEAR,KRW-MLK,KRW-SAFE,KRW-ARKM,KRW-WLD,KRW-ONDO,KRW-COW,KRW-AHT,KRW-XLM,KRW-CKB,KRW-ENA,KRW-SOMI,KRW-DOGE,KRW-SUI"
-    }
+    },
+    "verdicts": [
+      {
+        "t": "2027-01-02T23:52:37.155611+09:00",
+        "v": "추세 규칙 자동으로 끔: 17번 거래, 1번당 -3.41% (하루 봉이라 10번에서 판단)",
+        "n": 17,
+        "ev": -3.405
+      }
+    ]
   },
   {
     "rid": "3643195d7d",
