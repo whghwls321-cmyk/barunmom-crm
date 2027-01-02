@@ -1,22 +1,5 @@
 [
   {
-    "rid": "999a139206",
-    "t": "2026-12-19T14:55:05.360581+09:00",
-    "sid": "math",
-    "name": "📐 수학 규칙",
-    "desc": "초고속(bar:mr에 삼): 손익분기+0.5% 익절·−2.0% 손절·1800초 정리·동시 무제한",
-    "params": {
-      "hf": 1,
-      "tp": 0.5,
-      "sl": 2.0,
-      "hold_s": 1800,
-      "sig_mode": "bar:mr"
-    },
-    "cond": {
-      "mk": "coin"
-    }
-  },
-  {
     "rid": "edbd2e2504",
     "t": "2026-12-19T14:55:05.365247+09:00",
     "sid": "math",
@@ -9815,6 +9798,27 @@
     },
     "cond": {
       "mk": "all"
+    }
+  },
+  {
+    "rid": "6138ef5bf6",
+    "t": "2027-01-02T23:38:33.679779+09:00",
+    "sid": "trend-coind-2",
+    "name": "📈 추세 2등 🪙 하루 봉 · 6일 사이 1%↑ 따라 사기 · 10일",
+    "desc": "초고속(bar:tfd:g:mom:6:1에 삼): 손익분기+12.0% 익절·−3.0% 손절·864000초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 12.0,
+      "sl": 3.0,
+      "hold_s": 864000,
+      "maxn": 0,
+      "tick_s": 30,
+      "day_loss": 5,
+      "sig_mode": "bar:tfd:g:mom:6:1"
+    },
+    "cond": {
+      "mk": "coin",
+      "coin_list": "KRW-BTC,KRW-XRP,KRW-ETH,KRW-KAVA,KRW-AVNT,KRW-NEAR,KRW-SOL,KRW-CTC,KRW-ENA,KRW-DOGE,KRW-ORBS,KRW-WLD,KRW-TRUST,KRW-FLUID,KRW-ONDO,KRW-SUI,KRW-DATA,KRW-ADA,KRW-XLM,KRW-RED,KRW-0G,KRW-ATH"
     }
   }
 ]
