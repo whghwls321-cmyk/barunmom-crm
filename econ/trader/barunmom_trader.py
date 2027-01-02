@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-8e-trendcool"
+VER = "cloud-8f-trendguard"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -2249,6 +2249,8 @@ def trend_adopt(c):
                 old = cands[pick]
                 if old:
                     if old.get("sig_mode") == new["sig_mode"] and old.get("tp") == new["tp"] and old.get("sl") == new["sl"] and old.get("hold_s") == new["hold_s"]:
+                        if old.get("guard_off") and old.get("guard_off") == rule_save(new):
+                            continue  # 실제로 져서 꺼진 규칙은 시험을 다시 통과해도 안 켬
                         if not old.get("on") and not old.get("guard_off"):
                             old["on"] = True
                             ch = True
@@ -2564,6 +2566,18 @@ def lab_guard():
                 sc["on"] = False
                 sc["guard_off"] = rid
                 verdict = "자동으로 끔: %d번 거래, 1번당 %+.2f%%, 95%% 범위 %+.2f~%+.2f%% (확실히 짐)" % (st["n"], st["ev"], st["lo"], st["hi"])
+            elif sc.get("on") and str(sc.get("id", "")).startswith("trend-") and st["n"] >= 10 and st["ev"] < -1.0:
+                # 1/2: 하루 봉 추세 규칙은 거래가 느려 30번까지 기다리면 너무 많이 잃음 → 10번 넘게 1번당 −1%보다 나쁘면 끔(새로 안 사고 들고 있는 건 정리)
+                if sc.get("held"):
+                    if not sc.get("no_new"):
+                        sc["no_new"] = True
+                        sc["no_new_why"] = "실제로 %d번 1번당 %+.2f%% → 새로 안 삼" % (st["n"], st["ev"])
+                        ch = True
+                    sc["guard_off"] = rid
+                else:
+                    sc["on"] = False
+                    sc["guard_off"] = rid
+                    verdict = "추세 규칙 자동으로 끔: %d번 거래, 1번당 %+.2f%% (하루 봉이라 10번에서 판단)" % (st["n"], st["ev"])
             elif st["n"] >= 100 and st["lo"] > 0 and not sc.get("verified"):
                 sc["verified"] = True
                 verdict = "검증 통과: %d번 거래, 1번당 %+.2f%%, 95%% 범위 %+.2f~%+.2f%% (확실히 이김)" % (st["n"], st["ev"], st["lo"], st["hi"])
