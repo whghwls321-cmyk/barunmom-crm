@@ -1,22 +1,5 @@
 [
   {
-    "rid": "edbd2e2504",
-    "t": "2026-12-19T14:55:05.365247+09:00",
-    "sid": "math",
-    "name": "📐 수학 규칙",
-    "desc": "초고속(bar:mr에 삼): 손익분기+0.5% 익절·−1.2% 손절·3600초 정리·동시 무제한",
-    "params": {
-      "hf": 1,
-      "tp": 0.5,
-      "sl": 1.2,
-      "hold_s": 3600,
-      "sig_mode": "bar:mr"
-    },
-    "cond": {
-      "mk": "coin"
-    }
-  },
-  {
     "rid": "4d3f82a79a",
     "t": "2026-12-19T14:55:05.369905+09:00",
     "sid": "math",
@@ -9823,6 +9806,27 @@
       "tick_s": 30,
       "day_loss": 5,
       "sig_mode": "bar:tfd:g:mom:6:1"
+    },
+    "cond": {
+      "mk": "coin",
+      "coin_list": "KRW-BTC,KRW-XRP,KRW-ETH,KRW-KAVA,KRW-AVNT,KRW-NEAR,KRW-SOL,KRW-CTC,KRW-ENA,KRW-DOGE,KRW-ORBS,KRW-WLD,KRW-TRUST,KRW-FLUID,KRW-ONDO,KRW-SUI,KRW-DATA,KRW-ADA,KRW-XLM,KRW-RED,KRW-0G,KRW-ATH"
+    }
+  },
+  {
+    "rid": "ddde4c2456",
+    "t": "2027-01-02T23:58:38.313108+09:00",
+    "sid": "trend-coind-1b",
+    "name": "📈 추세 1등 🪙 하루 봉 · 6일 사이 2%↑ 따라 사기 · 5일",
+    "desc": "초고속(bar:tfd:g:mom:6:2에 삼): 손익분기+20.0% 익절·−3.0% 손절·432000초 정리·동시 무제한",
+    "params": {
+      "hf": 1,
+      "tp": 20.0,
+      "sl": 3.0,
+      "hold_s": 432000,
+      "maxn": 0,
+      "tick_s": 30,
+      "day_loss": 5,
+      "sig_mode": "bar:tfd:g:mom:6:2"
     },
     "cond": {
       "mk": "coin",
