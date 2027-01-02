@@ -43,7 +43,7 @@ KW_REAL = os.environ.get("BARUNMOM_KW_URL", "https://api.kiwoom.com")
 KW_MOCK = os.environ.get("BARUNMOM_KW_MOCK_URL", "https://mockapi.kiwoom.com")
 KW_TOKEN = os.path.join(HOME, "kiwoom_token.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-VER = "cloud-8f-trendguard"
+VER = "cloud-8g-trendone"
 CLOUD = os.environ.get("BARUNMOM_CLOUD") == "1"  # GitHub 등 클라우드: 키움 없이 공개 시세(야후·업비트)로 연습만
 
 DEFAULT = {
@@ -1971,6 +1971,10 @@ def hf_tick(c, sc):
         chk[code] = {"code": code, "name": q.get("name", code), "px": px, "ch": q.get("ch"), "ok": up, "why": why_c}
         if stop_why or not up or len(sc["held"]) >= maxn or sc["cool"].get(code, 0) > time.time():
             continue
+        if str(sc.get("id", "")).startswith("trend-") and code in _THELD and code not in sc["held"]:
+            # 1/3: 추세 자리 3곳이 같은 코인(RED)을 같이 들다 한꺼번에 손절 → 다른 추세 자리가 이미 들고 있으면 안 삼
+            chk[code]["why"] += " · 다른 추세 자리가 이미 들고 있어 안 삼"
+            continue
         one = px * fx * (1 + bf / 100)
         per = float(sc.get("per") or 0) or (sc["pool"] / max(1, maxn - len(sc["held"])) if maxn < 10 ** 6 else float(sc.get("budget") or sc["pool"]) / 10)
         if not c.get("live"):  # 연습: 실제 연습 계좌 남은 돈의 1/4까지만 (여러 규칙이 같이 돌아도 돈이 바닥나지 않게)
@@ -2000,6 +2004,8 @@ def hf_tick(c, sc):
         sc["held"][code] = {"name": q.get("name", code), "px": px, "qty": qty, "cost": cost, "t": t.isoformat(), "ts": time.time(), "live": r.get("kind") == "LIVE",
                             "us": us, "fx": fx, "sig": mode, "mv": round(mv, 4), "be": be_price(px, bf, sf)}
         sc["pool"] -= cost
+        if str(sc.get("id", "")).startswith("trend-"):
+            _THELD.add(code)
         sc["ev"].insert(0, {"t": now().isoformat(), "m": ("%s %s개 삼 %s" % (q.get("name", code), ("%.6f" % qty).rstrip("0").rstrip("."), fmt_px(code, px))) if coin else ("%s %d주 삼 %s" % (q.get("name", code), qty, fmt_px(code, px))), "code": code, "side": "buy", "px": px})
     del sc["ev"][60:]
     sc["chk"] = sorted(chk.values(), key=lambda x: x["code"] not in sc["held"])[:12]
@@ -2999,6 +3005,9 @@ def _ts(s):
         return 0
 
 
+_THELD = set()  # 추세 자리들이 들고 있는 종목(같은 종목 겹쳐 사지 않기)
+
+
 def hf_loop():
     """초고속 스캘핑 전용 줄 (sc_loop와 따로, 1초 안팎 간격)"""
     while True:
@@ -3008,6 +3017,8 @@ def hf_loop():
                 with _BL:
                     ss = sc_load()
                 act = [x for x in ss if x.get("on") and x.get("hf")]
+                _THELD.clear()
+                _THELD.update(k for x in ss if str(x.get("id", "")).startswith("trend-") for k in (x.get("held") or {}))
                 if act:
                     c = cfg()
                     for sc in act:
